@@ -1,8 +1,8 @@
 # Requirements Flow Diagram（需求主链路图）
 
-本页是 [Requirements-SPEC-v0.1](Requirements-SPEC-v0.1) 的可视化视图，用于需求评审时对照**端到端主链路、需求 ID 与验收基线**。图由 `archify`（workflow / schema v2，contract `readable-v2`）按需求文本生成，不含任何技术架构或组件选型。
+👉 **在线交互版：[jiale-li-orion.github.io/SecFusionAgent](https://jiale-li-orion.github.io/SecFusionAgent/)**（站点根路径直接就是本节交付的那份单文件 HTML）
 
-![需求主链路图（浅色，2048×1320）](https://raw.githubusercontent.com/wiki/jiale-li-orion/SecFusionAgent/prd-flow/prd-requirements-flow.visual-check.2048x1320.light.png)
+本页是 [Requirements-SPEC-v0.1](Requirements-SPEC-v0.1) 的可视化视图，用于需求评审时对照**端到端主链路、需求 ID 与验收基线**。图由 `archify`（workflow / schema v2，contract `readable-v2`）按需求文本生成，不含任何技术架构或组件选型。
 
 ## 主链路
 
@@ -34,15 +34,19 @@
 | `prd-flow/*.visual-check.*.png` | 渲染证据截图（1440×900 / 2048×1320，明暗双主题） |
 | `prd-flow/prd-requirements-flow.visual-check.json` | 浏览器证据回执（含产物 SHA-256 绑定） |
 
-浏览器直接打开 raw 链接会看到 HTML 源码（GitHub 以 `text/plain` 提供 `.html`），请下载后本地打开；也可直接 clone 本 wiki 仓库。
-
-![需求主链路图（深色，2048×1320）](https://raw.githubusercontent.com/wiki/jiale-li-orion/SecFusionAgent/prd-flow/prd-requirements-flow.visual-check.2048x1320.dark.png)
+线上交互版见页首链接（Pages 直接托管这份 HTML）；raw 链接只能看到源码（GitHub 以 `text/plain` 提供 `.html`），也可 clone 本 wiki 仓库后本地打开。
 
 ## 校验与证据
 
 - 确定性交付：9/9 成品检查通过，composition `showcase` **0 error / 0 warning**；产物 SHA-256 `f5d3d42e7f79bcc72f2d8c1e51c0c264a74814ba756d9d278f40f634f978371a`（811227 B）。
 - 浏览器证据：1440×900 / 1600×1000 / 1920×1080 / 2048×1320 × 明暗双主题，容纳与文字可读性全部通过，无诊断项。
 - 感知复核：人工查看明暗主题渲染截图，无节点裁切与标签遮挡。
+
+静态渲染截图（仅作渲染证据与静态备份，交互请用页首链接）：
+
+![需求主链路图（浅色，2048×1320）](https://raw.githubusercontent.com/wiki/jiale-li-orion/SecFusionAgent/prd-flow/prd-requirements-flow.visual-check.2048x1320.light.png)
+
+![需求主链路图（深色，2048×1320）](https://raw.githubusercontent.com/wiki/jiale-li-orion/SecFusionAgent/prd-flow/prd-requirements-flow.visual-check.2048x1320.dark.png)
 
 ## 重新生成
 
