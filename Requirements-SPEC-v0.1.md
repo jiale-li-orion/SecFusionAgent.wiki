@@ -18,13 +18,53 @@ AI 安全情报分散在 CVE/NVD、安全社区、厂商公告、论文、技术
 
 赛题给出的风险对象包括 AI 基础设施与推理框架、模型与数据层、AI 应用与 Agent、供应链等。v0.1 面向这些对象做公开情报采集、融合、研判和问答，不包含 0day 发现或真实资产攻击能力。
 
-## 3. 项目定位
+## 3. 项目定位与需求推导
 
-SecFusionAgent 将多源公开信息整理为可追溯、可关联、可查询的 AI 安全情报，并由 Agent 围绕具体调查目标完成证据搜集、跨源关联和安全研判。用户得到的结果需要同时回答两个问题：结论是什么，以及结论由哪些证据支持。
+SecFusionAgent 将多源公开信息整理为可追溯、可关联、可查询的 AI 安全情报，并由 Agent 围绕具体调查目标完成证据搜集、跨源关联和安全研判。用户得到的结果需要同时回答两个问题：结论是什么，以及结论由哪些 evidence 支持。
 
-项目同时承担比赛交付、AI Testing / Eval、网络安全学习和完整软件工程实践。工程能力通过需求、评测和运维约束进入本 SPEC，不在需求阶段预设实现技术。
+### 3.1 项目目标
 
-产品主流程由持续监测、raw evidence 留存、normalization / dedup、enrichment、多源 evidence 关联、Agent investigation、security analysis / judgement、QA / report 和 evaluation 构成。
+项目同时承担三类目标。比赛目标是覆盖赛题优秀档要求，并形成能够在技术报告、演示和答辩中由数据与实验支撑的结果；学习目标是把主要增量放在网络安全与 AI Testing / Eval，而非重复一个普通 Agent / RAG 项目；工程目标是完整经历前端、后端、数据、Agent、测试、安全测试、CI/CD、部署、监控、运维和故障反馈，使关键技术都能解释选择理由、实现机制、测试方法、failure mode 和 trade-off。
+
+因此，Agent 只是产品中的调查与决策组件。项目完成度由业务闭环、质量闭环、安全边界和工程生命周期共同决定。
+
+### 3.2 从赛题痛点推导产品责任
+
+赛题背景给出的痛点可以直接推导出产品责任，但每项责任还需要对应的质量约束，否则只能证明“功能存在”，无法证明系统解决了原问题。
+
+| 赛题观察 | 需求含义 | 产品责任 | 质量问题 |
+| --- | --- | --- | --- |
+| AI 安全信息分散在漏洞库、社区、厂商、论文、博客等来源 | 单一来源无法形成完整情报 | 持续多源监测、raw evidence 留存、统一实体、dedup 与 provenance | 覆盖是否足够、是否及时、是否漏采或重复 |
+| 传统流程依赖人工采集 | 情报生产速度和规模受人工限制 | 增量采集、自动 enrichment、自动关联、失败恢复 | 自动化是否稳定，异常后能否恢复 |
+| 传统系统依赖规则匹配 | 异构表达、实体对齐和跨文档关系难以处理 | normalization、entity resolution、语义关联与多源 evidence 组织 | 关联是否正确，enrichment precision / recall 是否足够 |
+| 安全人员需要影响范围、修复建议、攻击链等决策信息 | 数据汇总还没有形成安全研判 | Agent investigation、security analysis、QA / report | 回答是否 grounded，是否支持跨文档、多跳和不确定性表达 |
+| 赛题要求准确率，但没有统一测试集和 gold standard | 指标本身依赖评测协议 | fixed benchmark / golden set、regression、可复现 evaluation protocol | 指标能否复现，不同版本能否公平比较 |
+| 情报来源与工具输出均来自外部环境 | 恶意内容可能污染知识或诱导 Agent 行为 | untrusted content 隔离、权限边界、AI Security Testing | injection、poisoned source、tool misuse 下是否仍满足边界 |
+| 决赛评价包含自动化、DevOps、监控和现场运行 | 单次脚本演示不足以覆盖系统性要求 | 可部署、可观察、可恢复、可回归的软件系统 | 故障能否定位，版本能否发布，行为能否审计 |
+
+这条推导关系决定需求的组织方式：监测、富化和问答构成业务能力；evidence、evaluation、安全测试和 observability 横跨整条链路，不能作为项目末尾的附加项。
+
+赛题的功能指标、性能指标和优化指标也按同一逻辑读取。情报监测的功能完整性与监测时效是一项能力的“有没有”和“做得怎样”；情报富化对应富化维度与 precision / recall；情报问答对应覆盖范围与 accuracy / multi-hop / latency。Agent 编排、自动化、异常恢复和 DevOps 则横跨这些业务阶段。后续设计与测试都沿这种对应关系组织，避免为每个评分项单独造一个演示功能。
+
+### 3.3 业务闭环、质量闭环与工程闭环
+
+业务闭环负责把公开信息转成可用于研判的情报。持续监测产生 raw evidence；normalization / dedup 将多源材料归到稳定实体；enrichment 补充漏洞、产品、版本、PoC、CVSS、论文和修复信息；多源 evidence 关联形成调查基础；Agent investigation 根据当前证据选择后续查询和工具；security analysis 区分事实、推断、冲突和未知；QA / report 将结果交付给用户。
+
+质量闭环与业务闭环逐段对应。采集验证 coverage、freshness、duplicate handling 和 parser correctness；富化验证 precision、recall、entity resolution 和 evidence correctness；检索与问答验证 retrieval、groundedness、citation、multi-hop、accuracy 和 latency；Agent 验证 task success、tool-call correctness、trajectory、recovery 和 cost；系统级验证 regression、fault injection 与 AI Security Testing。模型、prompt、tool policy、数据源解析或其他行为发生变化后，都回到同一 benchmark 比较。
+
+工程闭环保证前两条链能够持续运行。项目采用 `SPEC → 需求评审 → DESIGN → 技术评审 → PROBE → 实现 → 测试 / Eval / Security Testing → Release → Deploy → Operate → Incident / Feedback → 下一轮迭代`。其中 probe 只用于消除关键技术不确定性，不用大型实现替代设计。
+
+### 3.4 Agent 与 Evaluation 的位置
+
+Agent 处理“后续动作依赖当前 evidence、tool result 或 task state”的动态调查；固定采集、确定性校验和指标计算保持为可直接验证的系统流程。Agent 的质量因此由任务成功、tool calling、trajectory、recovery 和审计记录衡量，而非 Agent 数量或框架复杂度。
+
+Evaluation 从需求阶段开始定义。赛题中的 enrichment accuracy、QA accuracy、多跳推理和响应时间只有在样本、gold、计算规则和版本固定后才有可比意义。官方口径未明确时，项目先建立内部 protocol；官方标准公布后再做映射。评测同时用于证明比赛指标、阻止 regression 和暴露 failure mode。
+
+### 3.5 AI 安全主攻方向
+
+赛题列出 AI 基础设施/推理框架、模型与数据层、AI 应用与 Agent、供应链四类参考风险。当前 P0 的安全分析与安全测试重点放在**模型与数据层风险**以及**AI 应用 / Agent 风险**，覆盖 prompt injection、indirect prompt injection、system prompt leakage、data poisoning、poisoned source、Agent 越权、tool misuse 和 privilege violation。
+
+AI Infra / 推理框架与供应链风险仍属于监测、知识覆盖和问答对象，但 v0.1 不以自主发现这两类漏洞或建设专项漏洞挖掘能力作为主线。比赛策略由此分成两层：广度上完整覆盖评分要求，深度上集中证明模型/数据层与 Agent 风险的分析、安全测试和防护边界。差异化来自安全问题的深度、可审计 evidence、可复现 evaluation 和完整工程闭环，而非继续增加彼此孤立的功能数量。
 
 ## 4. 用户与场景
 
@@ -40,31 +80,45 @@ v0.1 覆盖以下使用场景：
 - 回答需要跨多个来源、多个实体或多步证据关联的安全问题；
 - 新漏洞或安全情报发布后，在规定时效内进入采集和富化链路；
 - 从漏洞详情、研判结果或回答回溯到支撑结论的来源；
+- 对 prompt injection、poisoned source、Agent 越权等重点风险执行可复现安全测试；
 - 数据源、工具或自动化任务发生异常后，暴露故障状态并按既定生命周期恢复或结束。
 
-## 5. 产品边界
+## 5. 产品分解与边界
 
-### 5.1 v0.1 范围
+### 5.1 业务阶段
+
+业务链按照 evidence 如何逐步获得更高决策价值拆成六段，evaluation 横跨全部阶段。
+
+| 阶段 | 输入 | 主要变化 | 输出 | 主要验收 |
+| --- | --- | --- | --- | --- |
+| Monitor | 外部安全来源 | 持续发现、增量采集 | raw evidence | coverage、freshness、稳定性 |
+| Normalize | raw evidence | 解析、normalization、dedup、entity resolution | 统一事实对象 | parser correctness、去重、实体正确性 |
+| Enrich | 事实对象 | 补充多源上下文并建立关联 | evidence bundle | precision、recall、provenance |
+| Investigate | 用户问题或待研判事件 | Agent 根据中间结果选择查询和工具 | 调查轨迹与补充 evidence | task success、tool correctness、recovery |
+| Judge | evidence bundle | 区分事实、推断、冲突和未知 | security judgement | groundedness、证据强度、可解释性 |
+| Deliver | judgement + evidence | 组织自然语言答案或报告 | QA / report | accuracy、citation、multi-hop、latency |
+
+任何阶段产生的加工结果都保留到 raw evidence 的 provenance；最终 claim 的证据链可以沿业务阶段反向核验。
+
+### 5.2 v0.1 范围
 
 - AI 安全多源情报的持续监测与增量采集；
 - raw evidence、来源与时间信息留存；
-- normalization、dedup、实体解析和多源关联；
+- normalization、dedup、entity resolution 和多源关联；
 - 漏洞与安全事件的多维 enrichment；
-- Agent 自主调查、任务编排和 tool calling；
-- 安全研判、自然语言问答、跨文档和多跳问题求解；
+- Agent investigation、任务编排和 tool calling；
+- security judgement、自然语言问答、跨文档和多跳问题求解；
 - evidence / provenance、执行审计和结果追溯；
-- fixed benchmark、回归评测、fault injection 与 AI Security Testing；
-- 运行监控、异常恢复和工程化交付。
+- fixed benchmark、regression、fault injection 与 AI Security Testing；
+- CI/CD、可部署性、运行监控、异常恢复和运维反馈。
 
-### 5.2 尚未冻结
+### 5.3 尚未冻结
 
-以下事项保留到需求评审或赛事确认：
-
-- AI 安全风险 taxonomy 的最终分类与各类别样本覆盖比例；
+- 官方 evaluation 是否提供统一测试集、gold standard、隐藏评测及统一计算口径；
+- “实时监测”除发布到采集 `≤ 6 小时` 外是否存在更细的轮询或推送要求；
 - “受影响互联网资产”的数据来源、地域范围和资产边界；
 - 自动报告属于 P1，日报、周报等固定分发形态与发布节奏尚未确定；
-- “实时监测”除发布到采集 `≤ 6 小时` 外是否存在更细的轮询或推送要求；
-- 官方不存在统一 gold set 时，内部 benchmark 的最终样本规模和构造协议；
+- 内部 benchmark 的最终样本规模、gold 构造流程与人工裁定协议；
 - 组织内部资产、私有情报源和闭源数据的接入范围。
 
 ## 6. 产品不变量
@@ -485,7 +539,7 @@ v1 不包含以下能力：
 2. **实时/增量监测**：优秀档同时使用“实时监测”“增量监测”和 `≤ 6h`，需要确认赛事实际验收的是固定延迟 SLA、持续轮询/推送能力，还是现场演示行为。
 3. **受影响互联网资产**：确认允许和期望展示的数据源、地域/资产范围及只读情报分析边界。
 4. **`≤ 5s` QA 分类**：冻结交互式 QA 与长时 Agent investigation 的分类规则，分别统计响应延迟。
-5. **风险类别覆盖**：决定 v0.1 benchmark 是否要求四类参考风险都具有最小样本，以及各类别覆盖比例。
+5. **风险类别覆盖**：决定 v0.1 benchmark 是否要求四类参考风险都具有最小样本，以及各类别覆盖比例；该问题只影响覆盖口径，不改变模型/数据层与 Agent 风险作为 P0 深挖方向。
 
 这些问题在正式验收设计前形成 decision，并记录进入后续 SPEC 版本。
 
