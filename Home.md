@@ -6,7 +6,7 @@
 
 ## 需求主链路图
 
-👉 **在线交互版：[jiale-li-orion.github.io/SecFusionAgent](https://jiale-li-orion.github.io/SecFusionAgent/)**
+Website：[jiale-li-orion.github.io/SecFusionAgent](https://jiale-li-orion.github.io/SecFusionAgent/)**
 
 单文件 HTML（主题切换、缩放、搜索、关系追踪、导出，可离线另存）。
 
