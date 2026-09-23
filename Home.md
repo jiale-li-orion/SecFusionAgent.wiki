@@ -6,6 +6,8 @@
 
 Website：[jiale-li-orion.github.io/SecFusionAgent](https://jiale-li-orion.github.io/SecFusionAgent/)
 
+需求基线：[Requirements-SPEC-v0.1](Requirements-SPEC-v0.1) · 赛题原文：[赛题九](赛题原文-赛题九)
+
 
 ## 项目开发流程
 
