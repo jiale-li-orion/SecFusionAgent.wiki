@@ -8,11 +8,11 @@
 
 👉 **在线交互版：[jiale-li-orion.github.io/SecFusionAgent](https://jiale-li-orion.github.io/SecFusionAgent/)**
 
-站点根路径直接就是 archify 交付的单文件 HTML（主题切换、缩放、搜索、关系追踪、导出、单文件可离线另存），不在 wiki 里放截图副本（wiki 只能渲染 Markdown，无法内嵌交互页面）。
+单文件 HTML（主题切换、缩放、搜索、关系追踪、导出，可离线另存）。
 
 `持续监测 -> raw evidence -> normalization / dedup -> enrichment -> evidence 关联 -> Agent investigation -> security analysis / judgement -> QA / report -> evaluation`
 
-每个节点带对应需求 ID，另有一条 `regression 回灌` 反馈边。需求 ID 对照表、校验证据与重新生成命令见 **[Requirements-Flow-Diagram](Requirements-Flow-Diagram)**。
+链路中每个节点标注对应需求 ID，另有一条 `regression 回灌` 反馈边。
 
 ## 当前需求基线
 
@@ -31,7 +31,6 @@
 ## 文档状态
 
 - `Requirements-SPEC-v0.1.md`：需求基线，进入需求评审。
-- `Requirements-Flow-Diagram.md`：需求主链路图（archify workflow），对应 §3 端到端链路与 §10 验收基线。
 - 技术设计：尚未开始。
 - 实现：尚未开始。
 
