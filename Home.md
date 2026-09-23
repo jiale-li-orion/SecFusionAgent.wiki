@@ -4,6 +4,14 @@
 
 当前阶段：**Requirements / 需求评审**。当前文档是待人工 review 的需求草案，尚未冻结。技术架构、组件选型、数据存储方案、模型选择、Agent 拓扑和实现计划均不在本阶段范围内。
 
+## 需求主链路图
+
+[![SecFusionAgent v0.1 需求主链路与验收基线](https://raw.githubusercontent.com/wiki/jiale-li-orion/SecFusionAgent/prd-flow/prd-requirements-flow.visual-check.2048x1320.light.png)](https://raw.githubusercontent.com/wiki/jiale-li-orion/SecFusionAgent/prd-flow/prd-requirements-flow.visual-check.2048x1320.light.png)
+
+`持续监测 -> raw evidence -> normalization / dedup -> enrichment -> evidence 关联 -> Agent investigation -> security analysis / judgement -> QA / report -> evaluation`
+
+每个节点带对应需求 ID，另有一条 `regression 回灌` 反馈边。点击图片看原尺寸，交互版（主题切换、缩放、搜索、导出）与需求 ID 对照表见 **[Requirements-Flow-Diagram](Requirements-Flow-Diagram)**。
+
 ## 当前需求基线
 
 项目主流程：`持续监测 -> raw evidence -> normalization / dedup -> enrichment -> evidence 关联 -> Agent investigation -> security analysis / judgement -> QA / report -> evaluation`。
