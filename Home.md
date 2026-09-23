@@ -21,6 +21,7 @@
 ## 文档状态
 
 - `Requirements-SPEC-v0.1.md`：需求基线，进入需求评审。
+- `Requirements-Flow-Diagram.md`：需求主链路图（archify workflow），对应 §3 端到端链路与 §10 验收基线。
 - 技术设计：尚未开始。
 - 实现：尚未开始。
 

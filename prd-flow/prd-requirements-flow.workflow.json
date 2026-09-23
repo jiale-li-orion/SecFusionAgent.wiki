@@ -1,0 +1,51 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "SecFusionAgent v0.1 需求主链路与验收基线",
+    "locale": "zh-CN",
+    "output": "docs/prd-requirements-flow.html",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "intake", "label": "采集到证据", "focus": ["monitor", "evidence", "enrich"], "note": "多源增量采集如何沉淀为可追溯证据与富化结果。" },
+      { "id": "boundary-agent", "label": "安全边界与 Agent 调查", "focus": ["enrich", "guard", "investigate"], "note": "外部内容先隔离，再驱动有界、可审计的调查。" },
+      { "id": "verdict-eval", "label": "研判交付与评测闭环", "focus": ["judge", "answer", "evaluate", "investigate"], "note": "研判如何交付，并由冻结评测集与 regression 复核。" }
+    ]
+  },
+  "lanes": [
+    { "id": "collect", "label": "情报监测与证据" },
+    { "id": "intel", "label": "富化与安全边界" },
+    { "id": "deliver", "label": "调查 · 研判 · 交付" },
+    { "id": "eval", "label": "Testing / Eval" }
+  ],
+  "mainPath": ["monitor", "evidence", "enrich", "guard", "investigate", "judge", "answer", "evaluate"],
+  "semanticChecks": {
+    "allowedRoots": ["monitor"],
+    "requiredPaths": [{ "from": "monitor", "to": "evaluate" }]
+  },
+  "nodes": [
+    { "id": "monitor", "lane": "collect", "col": 0, "type": "external", "label": "多源持续监测", "sublabel": "≥7 类 AI 安全来源", "tag": "FR-MON-01~05", "width": 128 },
+    { "id": "evidence", "lane": "collect", "col": 1, "type": "database", "label": "原始证据留存", "sublabel": "规范化 · 去重 · 来源与时间", "tag": "R-INV-02", "width": 128 },
+    { "id": "enrich", "lane": "intel", "col": 2, "type": "backend", "label": "情报富化与关联", "sublabel": "CVSS · PoC · 修复 · 论文", "tag": "FR-ENR-01~03", "width": 128 },
+    { "id": "guard", "lane": "intel", "col": 3, "type": "security", "label": "不可信输入隔离", "sublabel": "外部内容默认不可信", "tag": "R-INV-04", "width": 128 },
+    { "id": "investigate", "lane": "deliver", "col": 3, "type": "backend", "label": "Agent 自主调查", "sublabel": "拆解 · 工具调用 · 异常处理", "tag": "FR-AGT-01~06", "width": 128 },
+    { "id": "judge", "lane": "deliver", "col": 4, "type": "security", "label": "安全研判", "sublabel": "影响范围 · 利用条件", "tag": "FR-ANA-01/02", "width": 128 },
+    { "id": "answer", "lane": "deliver", "col": 5, "type": "frontend", "label": "问答与报告", "sublabel": "跨文档 · 多跳 · ≤5 秒", "tag": "FR-QA-01~08", "width": 128 },
+    { "id": "evaluate", "lane": "eval", "col": 5, "type": "security", "label": "benchmark 评测", "sublabel": "golden set · regression", "tag": "FR-EVAL-01~07", "width": 128 }
+  ],
+  "edges": [
+    { "from": "monitor", "to": "evidence", "label": "增量采集", "role": "main" },
+    { "from": "evidence", "to": "enrich", "role": "main" },
+    { "from": "enrich", "to": "guard", "label": "外部来源内容", "role": "main" },
+    { "from": "guard", "to": "investigate", "label": "仅作证据", "role": "main", "variant": "security" },
+    { "from": "investigate", "to": "judge", "label": "证据支撑的结论", "role": "main" },
+    { "from": "judge", "to": "answer", "label": "研判结果", "role": "main" },
+    { "from": "answer", "to": "evaluate", "label": "冻结评测集计分", "role": "main" },
+    { "from": "evaluate", "to": "investigate", "label": "regression 回灌", "role": "return", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "v0.1 验收基线（§10）", "items": ["≥7 类 AI 安全数据源", "发布到采集 ≤6 小时；富化 P/R ≥95%", "问答准确率 ≥95%；交互 ≤5 秒"] },
+    { "dot": "cyan", "title": "证据与结论分层（§6）", "items": ["关键结论须可定位来源证据", "无来源的模型输出不入事实层", "原始内容与加工结果分离留存"] },
+    { "dot": "amber", "title": "Testing / Eval 与工程化（§8 / §9）", "items": ["冻结 benchmark 与 regression", "fault injection 验证恢复与有界终止", "CI/CD、容器化、告警与自愈"] }
+  ]
+}
