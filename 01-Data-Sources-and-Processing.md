@@ -185,11 +185,11 @@ AI Infra 以 repo 为 anchor 建立以下关系：
 
 ### 模型与数据层
 
-该类覆盖 prompt injection、system prompt leakage、data poisoning、model poisoning/backdoor、model extraction、privacy leakage 等对象和攻击方式。通用来源中的论文、研究博客、模型/数据平台、标准与安全社区已经进入 source registry；专项 taxonomy、目标平台、数据集、benchmark 与监测对象由下一份专题报告固定。
+该类覆盖 prompt injection、system prompt leakage、data poisoning、model poisoning/backdoor、model extraction、privacy leakage 等对象和攻击方式。通用来源中的论文、研究博客、模型/数据平台、标准与安全社区已经进入 source registry；专项 taxonomy、文献证据链、benchmark 与研究监测对象见 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security)。
 
 ### AI 应用与智能体
 
-该类覆盖 Agent tool use、permission、secret、memory/state、sandbox、browser/computer use、MCP/skill、多 Agent interaction 等风险。GitHub、厂商研究、论文、红队报告和应用安全材料继续复用通用数据层；专项 repo/app 范围、事件 schema 和安全测试对象由后续报告固定。
+该类覆盖 Agent tool use、permission、secret、memory/state、sandbox、browser/computer use、MCP/skill、多 Agent interaction 等风险。GitHub、厂商研究、论文、红队报告和应用安全材料继续复用通用数据层；专项 trust boundary、代表案例、事件 schema、安全测试对象和 Technical Design 预备约束见 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security)。
 
 ### 供应链
 
