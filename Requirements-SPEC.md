@@ -1,6 +1,6 @@
 # SecFusionAgent 需求基线
 
-改动产品行为、技术设计或评测口径之前先读本文。本文定义 SecFusionAgent 的拆解依据、模块划分、数据语义与验收口径。评分表、交付物清单与赛程时间由[赛题九原文](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现)持有；技术架构、组件选型、模型、数据库与接口属于 Technical Design Review。
+改动产品行为、技术设计或评测口径之前先读本文。本文定义 SecFusionAgent 的拆解依据、模块划分、数据语义与验收口径。需求评审于 `2026-09-25` 完成，本文件作为冻结需求基线；改变 M1–M8、C1–C3、验收口径或四类风险边界的设计变更需要重新进入 Requirements Review。评分表、交付物清单与赛程时间由[赛题九原文](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现)持有；技术架构、组件选型、模型、数据库与接口属于 Technical Design Review。
 
 ## 拆解依据
 
@@ -37,21 +37,21 @@
 
 ### AI 基础设施 / 推理框架
 
-对象依据公开部署量、历史漏洞密度、公开 PoC、patch、版本信息与社区活跃度选定，这些量决定一个 repo 能否支撑富化与固定 benchmark。真实漏洞按原因分开记录：认证与暴露面、输入处理与代码执行、模型或插件加载、资源与租户隔离、配置、依赖与运行环境，各自的证据来源、影响对象与修复形式不同。目标 repo 及其漏洞类型分布在 Technical Design Review 前定稿。
+对象依据公开部署量、历史漏洞密度、公开 PoC、patch、版本信息与社区活跃度选定，这些量决定一个 repo 能否支撑富化与固定 benchmark。真实漏洞按原因分开记录：认证与暴露面、输入处理与代码执行、模型或插件加载、资源与租户隔离、配置、依赖与运行环境，各自的证据来源、影响对象与修复形式不同。目标 repo、L0–L5 功能层与 repo graph 由 [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 持有。
 
 ### 模型与数据层
 
-`prompt injection`（提示词注入）、`system prompt leakage`（系统提示词泄漏）、`data poisoning`（数据投毒）发生在不同的数据进入路径，分别对应训练与微调数据、外部知识或 RAG、运行时上下文、用户输入、模型输出。该类单独开专题，逐项确定攻击入口、被影响对象、可观察证据、修复方式与测试方法，再固定系统内的分类与 benchmark 样本。
+模型与数据层按 Training / Fine-tuning Integrity、Model Artifact Integrity、Inference / Alignment Integrity、Confidentiality / Privacy、Retrieval / Embedding Integrity 五组组织；prompt injection 作为跨层 technique 连接模型行为、retrieval content 与 Agent/tool execution。taxonomy、文献证据链、前沿情报监测和 residual risk 表达由 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security) 持有。
 
 ### AI 应用与 Agent
 
-Agent 越权同时来自模型决策与软件执行两条路径。模型侧看 prompt/context、任务规划、tool selection、权限、secret、memory/state、human approval、sandbox 与容器或虚拟化隔离；执行侧看用户/浏览器、前端、网络传输、后端逻辑、数据库、操作系统与基础设施。情报与安全测试按路径分别记录原因，同一现象在两条路径上得出不同修复结论。
+Agent/Application 以 goal/context、tool/action、identity/privilege、execution boundary、memory/state、inter-agent/workflow 六类 trust boundary 组织风险。模型决策与软件执行分别记录原因和控制位置；sandbox、network、credential、memory、MCP/tool 与 side effect 的安全语义由 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security) 持有。
 
 ### 供应链
 
-供应链分上游开发引入、中游构建交付、下游运行分发三层。上游是开源依赖、开发工具、源码、外包代码、模型与数据资产；中游是 CI/CD、构建环境、制品、签名与发布；下游是镜像仓库、更新通道、插件或模型分发、最终部署。每一级留下可观察对象：依赖清单、构建与发布记录、制品与签名信息、镜像与分发通道。富化把一条依赖或制品从引入到交付的路径补全，输出受影响版本与传播范围；`provenance`（来源链路）与影响传播是这一类的富化重点。
+供应链覆盖上游开发引入、中游构建交付与下游运行分发，主要对象包括 dependency、package、artifact、container image、model/data artifact、plugin/skill、build 和 distribution channel。`depends-on`、`contains`、`built-from`、`published-as`、`distributed-as`、`deployed-with` 等影响传播语义由 [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 持有。
 
-四类之外的候选风险有模型窃取、隐私泄漏、memory poisoning、模型后门、算力滥用与多租户隔离，它们当前落在上述对象上，按保密性、完整性、可用性、权限边界或来源真实性记录攻击方式与影响。现有分类无法解释的新问题出现时再扩类。
+模型窃取、隐私泄漏、memory poisoning、模型后门、算力滥用与多租户隔离均能落入上述对象类别，并按攻击方式、影响与控制边界继续细分。当前没有证据支持新增第五个并列风险域；出现无法由四类对象和现有 relation 表达的新问题时重新进入 Requirements Review。
 
 ## M1 情报监测
 
@@ -143,14 +143,18 @@ Agent 越权同时来自模型决策与软件执行两条路径。模型侧看 p
 | 演示效果 | [M7 评测](#m7-评测) 演示案例 |
 | 创新性、系统性、实用性、团队协作 | [拆解依据](#拆解依据)；[模块结构](#模块结构)；[M8 工程与运行](#m8-工程与运行) |
 
-## 待确认问题
+## 需求评审结论与设计移交
 
-以下问题改变模块边界、指标口径或样本范围，由需求评审或赛事方确认后再进入技术设计。
+Requirements Review 已完成。原 T0–T4 均不再阻塞 Technical Design：
 
-- 赛事方是否提供统一 benchmark、gold standard 或隐藏评测。——**待询问，T0待办**
-- `实时监测` 除 `≤6h` 之外是否有固定轮询或推送要求。——**无具体要求，个人认为可以采取5min轮询频率，1h LLM处理频率，做好分层处理，每一层推送频率不同**
-- 受影响互联网资产允许使用的来源、地域与查询方式。——**当前具体调研一下，T1待办**
-- 普通 QA 与长时 investigation 的划分阈值。——**先行悬置，待技术评审确定**
-- AI Infra 的目标 repo 及其漏洞类型分布；供应链纳入的制品与分发通道范围。——**待调研，T2待办**
-- 模型与数据层专题的 taxonomy 拆分方式，四类风险在 benchmark 中的样本比例。——**拆分方式稍后整理，T3待办，样本比例后续随之确定**
-- 四类之外是否存在需要独立成类的 AI 风险。**调研，T4待办**
+| 项目 | 冻结结论 | 后续 ownership |
+|---|---|---|
+| T0 benchmark 来源 | 选手自行构建数据集，测评阶段由评委使用 | M7 设计固定 benchmark、gold 与回归版本 |
+| T1 受影响互联网资产 | 资产对象、evidence 语义和 Censys/Shodan/FOFA/ZoomEye 等 provider 类型已固定 | 具体 query、fingerprint 映射、地域过滤与验证方法进入 M3 Design / Probe |
+| T2 AI Infra / 供应链 | AI Infra target repo、功能层和 repo graph 已固定；供应链对象、制品与传播关系已进入基线 | 具体 connector、SBOM/provenance 处理和 graph execution 进入 M1–M3 Design |
+| T3 模型与数据 taxonomy | 五组 risk family 与跨层 prompt injection 语义已固定 | benchmark 样本比例由 M7 按证据可得性和比赛覆盖目标设计，不改变需求分类 |
+| T4 其他 AI 风险 | 当前候选均可落入四类对象与现有攻击/影响维度 | 新风险无法表达时重新打开 Requirements Review |
+
+`实时监测` 没有统一轮询要求。M1 根据 source registry 的 update semantics 分别设计 delta、API、Git、RSS、页面 diff 与 on-demand schedule，并以 `≤6h` 作为比赛验收目标。普通 QA 与长时 investigation 的路由阈值属于 M5/M6 Technical Design；该阈值不改变两模块的职责边界。
+
+冻结后的实现顺序保持 `M1/M2 → M3 → M4 → M5 → M6`，M7 与 M8 横切推进。Technical Design 从 information intake / knowledge plane 开始，把已经固定的 source、evidence、object、relation 与 retrieval contract 落成可执行的数据流和组件接口。

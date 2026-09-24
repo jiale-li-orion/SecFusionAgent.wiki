@@ -2,7 +2,7 @@
 
 本文固定 SecFusionAgent 在需求阶段的数据源分类、来源 authority、本地持久化、索引、更新、检索与跨源关联策略，并记录当前已经完成的风险分类导向数据源补充。M1 情报监测、M2 证据留存与规范化、M3 情报富化共享这套基线。数据库产品、消息系统、向量检索实现、调度器、抓取框架和 Agent orchestration 由 Technical Design 决定。
 
-赛题给出的 AI 安全风险参考分为四类：AI 基础设施 / 推理框架、模型与数据层、AI 应用与智能体、供应链。四类在需求层保持并列，各自拥有后续的数据源补充、风险 taxonomy 与 benchmark。本文先固定通用数据处理策略，并完成 AI 基础设施 / 推理框架的数据监测对象；另外三类由后续报告继续补充。
+赛题给出的 AI 安全风险参考分为四类：AI 基础设施 / 推理框架、模型与数据层、AI 应用与智能体、供应链。四类在需求层保持并列。本文固定通用数据处理策略和 AI 基础设施监测对象；模型/数据与 Agent/Application 专项语义见 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security)，供应链 relation 与复用边界见 [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership)。
 
 ## 通用数据源
 
@@ -124,7 +124,7 @@ M2 为跨源对象建立稳定身份。CVE ID、GHSA ID、repo full name、packa
 
 ## 风险分类导向的数据源补充
 
-通用数据源解决“从哪里持续发现和获取材料”。四类 AI 安全风险继续定义“针对哪些对象建立额外索引、需要哪些专项来源、怎样组织漏洞和关联关系”。四类保持同一层级，后续报告分别扩展。
+通用数据源解决“从哪里持续发现和获取材料”。四类 AI 安全风险定义各自的 anchor object、专项 relation、风险 taxonomy 与 benchmark 入口；各类共享 source registry、evidence、object/relation 和 retrieval kernel。
 
 ### AI 基础设施 / 推理框架
 
@@ -193,9 +193,9 @@ AI Infra 以 repo 为 anchor 建立以下关系：
 
 ### 供应链
 
-供应链与前三类保持并列，关注 source、dependency、package、container、model/data artifact、plugin/skill、deployment artifact 及其构建和分发关系。通用 object/relation 层已经能够表达 repo、commit、package、artifact、dependency 和 release；哪些制品进入供应链风险范围、分发通道如何分层、SBOM/provenance/signature 怎样进入富化，由后续供应链报告持有。
+供应链与前三类保持并列，关注 source、dependency、package、container、model/data artifact、plugin/skill、deployment artifact 及其构建和分发关系。通用 object/relation 层表达 repo、commit、package、artifact、dependency 和 release；当前范围覆盖 dependency、package、container image、model/data artifact、plugin/skill、build 与 deployment/distribution channel，传播 relation 与复用边界由 [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 持有。
 
-AI Infra repo 的 package、container 和 dependency relation 继续记录，因为它们描述该 repo 的真实 release 和影响传播；这些关系不替代供应链风险专题的 ownership。
+AI Infra repo 的 package、container 和 dependency relation 继续记录，因为它们描述该 repo 的真实 release 和影响传播；供应链传播判断继续遵守 02 固定的 ownership。
 
 ## 受影响互联网资产
 
@@ -207,4 +207,4 @@ AI Infra repo 的 package、container 和 dependency relation 继续记录，因
 
 本报告固定以下 contract：通用数据源按照外部 authority 与本地责任接入；外部成熟数据库主要通过 query/index 复用，结构化平台维护 object/relation index，零散文档进入 managed content，高成本实时来源走 on-demand enrichment；本地 evidence、normalized object/relation 与 derived retrieval index 分层保存；任何回答和 insight 可以回到具体 evidence revision；全文和向量索引可以重建；跨源冲突保留来源差异；query layer 根据对象类型在结构化查询、relation、文档检索和外部 provider 之间路由。
 
-风险分类导向的数据源补充保持四类并列。当前完成 AI 基础设施 / 推理框架的 Core/Extended repo、L0-L5 功能层与 repo graph。模型与数据层、AI 应用与智能体、供应链继续由后续报告补全各自的监测对象、风险 taxonomy、专项来源与 benchmark。M3 的受影响互联网资产当前固定基本对象和 evidence 语义，查询策略在 probe 后落入 Technical Design。
+风险分类导向的数据源补充保持四类并列。AI 基础设施 / 推理框架的 Core/Extended repo、L0-L5 功能层与 repo graph 已固定；模型/数据与 Agent/Application 的 taxonomy、监测对象和 evidence strategy 已由 04 固定；供应链对象和传播关系由 02 固定。M3 的受影响互联网资产已经固定基本对象、provider 类型和 evidence 语义，具体 query、fingerprint 与验证策略进入 Technical Design / Probe。
