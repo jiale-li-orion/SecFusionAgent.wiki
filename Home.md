@@ -4,7 +4,7 @@
 
 当前阶段：**DESIGN / 技术设计**。
 
-Requirements 已冻结 M1–M8、C1–C3、风险边界与验收口径，01–04 固定 source、evidence、object/relation、传统 CTI 复用、normative knowledge，以及模型/数据与 Agent/Application 的专项语义。当前 DESIGN 将这些需求映射为 `Observation`、`Object`、`Claim`、`Relation` 等可执行数据 contract，并按 `M1/M2 → M3 → M4 → M5 → M6` 逐层推进。
+Requirements 已冻结 M1–M8、C1–C3、风险边界与验收口径。Requirements-SPEC 规定系统需要回答的问题、模块职责与验收口径；01 建立统一的 source、evidence、object、relation 与 retrieval contract，使漏洞数据库、代码与开发平台、论文、厂商技术报告、安全研究、法规标准和互联网资产情报能够进入同一数据语义；02 确定传统 CTI 标准、规则和平台能力的复用范围，并划定 SecFusionAgent 自身承担的 AI Security 语义加工与调查 ownership；03 将法规、标准和治理框架组织为独立的 normative knowledge，使 requirement、control、applicability 与 runtime policy 能进入查询和执行约束；04 将模型/数据与 Agent/Application 的开放安全问题组织成可追溯 evidence、风险关系和持续更新的前沿 security insight。当前 DESIGN 在这些语义基础上进一步定义 `Observation`、`Object`、`Claim`、`Relation` 等可执行数据 contract、组件 ownership 与 M1/M2/M3 processing path，并按 `M1/M2 → M3 → M4 → M5 → M6` 逐层推进。
 
 Website：[jiale-li-orion.github.io/SecFusionAgent](https://jiale-li-orion.github.io/SecFusionAgent/)
 
