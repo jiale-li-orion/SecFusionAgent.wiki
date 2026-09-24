@@ -99,6 +99,27 @@ SecFusionAgent 的 method 先继承传统 CTI baseline，再改进 analyst-heavy
 
 该分层用于理解 ownership 和评测设计，不要求与 OpenCTI/MISP 进行产品榜单式竞争。比赛评价仍以赛题要求的 source coverage、monitoring latency、enrichment precision/recall、QA quality、自动化和工程完整性为主；项目内部可以额外记录 analyst review 数量、exception rate、evidence correctness 和 investigation 增量，验证自动化是否真正减少人工工作。
 
+## 四类风险的处理关系
+
+四类风险共享 01 固定的 evidence、object、relation 与 retrieval kernel，但各自拥有不同的主要对象和关系图。分类描述风险发生在哪类对象或生命周期位置；底层数据能力负责把来源、对象、版本和证据连起来。某条情报可以同时进入多个 graph，ownership 由它正在表达的事实决定。
+
+| 风险类 | 主要 anchor | 主要关系 | 典型来源与处理 |
+|---|---|---|---|
+| AI 基础设施 / 推理框架 | repo、component、release、runtime | issue、PR、commit、affected/fixed version、integration | GitHub/GHSA/CVE/PSIRT 为主，沿 repo graph 追踪实现与修复 |
+| 模型与数据层 | model、dataset、checkpoint、training/inference behavior | derived-from、trained-on、poisoned-by、evaluated-by、leaks | 论文、博客、model/data hub、厂商报告为主，依赖 semantic extraction 与 evidence linking |
+| AI 应用与智能体 | app、Agent、tool、MCP/skill、memory/state、permission | invokes、can-access、writes-state、delegates、trusts | repo/advisory 与研究材料并用，围绕执行权限、状态和工具关系组织 |
+| 供应链 | package、artifact、image、dependency、build、distribution channel | depends-on、contains、built-from、published-as、distributed-as、deployed-with | CVE/OSV/GHSA、SBOM、lockfile、registry、container scan 等确定性数据优先 |
+
+前三类沿现有数据处理方式继续推进。AI Infra 依赖 repo graph；模型与数据层依赖 document/model/dataset graph；AI 应用与智能体依赖 app/tool/state/permission graph。它们继续复用通用 source registry、managed content、semantic extraction 和 relation store。
+
+供应链多出一类明确的传播判断：上游 vulnerability 先映射到 affected package/version，再沿 dependency、artifact、image 和 deployment 关系判断哪些下游对象真实包含该版本。CVE、OSV、GHSA、SBOM、lockfile、package registry 和 container scanner 已经能回答大量确定性问题，包括 affected version、direct/transitive dependency、artifact contents 和 fixed version。这些能力进入 baseline，由 graph traversal 完成影响传播。
+
+供应链 relation 采用成熟语义并补充项目需要的对象关系：`depends-on` 表示依赖，`contains` 表示 release/artifact 实际包含组件，`built-from` 表示制品来源，`published-as` 与 `distributed-as` 表示交付形态，`deployed-with` 表示部署组合，`affected-by` 与 `fixed-in` 连接 vulnerability 和具体版本。只有存在可验证的版本或 artifact 传播边时，通用依赖漏洞才进入某个 AI 项目的供应链影响范围。
+
+LLM/Agent 处理确定性供应链工具覆盖不到的边缘情况：声明依赖与真实 build artifact 不一致、optional backend 是否进入特定 release、组件被 vendoring 或 copy-paste 引入、upstream 已修复而 downstream 未升级、漏洞只在特定配置或 connector 启用时成立、跨 repo integration 缺少稳定 machine-readable relation。LLM 输出候选 relation 和依据，最终关系继续遵守 evidence linking 与 exception routing。
+
+四类 graph 可以交叉，但事实 ownership 保持稳定。一个 vLLM 自身的 parser 漏洞属于 AI 基础设施；该漏洞通过某 wheel、container 或下游依赖传播到其他产品时，传播事实属于供应链。一份恶意 checkpoint 触发 loader RCE 时，模型制品的安全属性属于模型/数据层，loader 的软件缺陷可以同时关联 AI Infra，制品从 Hub 到部署环境的传播链仍由供应链持有。这样可以复用同一 evidence 和 relation，不把四类风险压成同一 taxonomy。
+
 ## SecFusionAgent Ownership
 
 SecFusionAgent 拥有 AI Security specialization。通用 CTI 基础能力优先复用，项目代码和数据模型集中承载以下责任：
