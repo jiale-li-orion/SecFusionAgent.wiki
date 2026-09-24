@@ -1,68 +1,92 @@
 # SecFusionAgent Technical Design
 
-本文把冻结的 [Requirements-SPEC](Requirements-SPEC) 和 01–04 的信息输入 contract 落成系统架构、数据模型与处理接口。当前设计范围覆盖 System Architecture、Data Model、M1 情报监测、M2 证据留存与规范化、M3 情报富化与关联；M4–M8 在这套数据 contract 稳定后继续展开。数据库产品、CTI kernel 承载方式与消息系统需要通过明确 probe 决定，本文先固定不会随底层产品变化的语义边界与执行约束。
+本文把冻结的 [Requirements-SPEC](Requirements-SPEC) 和 01–04 的信息输入 contract 落成系统架构、数据模型与处理接口。当前设计展开 System Architecture、Data Model、M1 情报监测、M2 证据留存与规范化、M3 情报富化与关联；M4–M8 消费本文固定的 knowledge contract，后续在同一文档继续展开。
+
+数据库产品、CTI kernel、消息系统和检索产品仍处于 design decision / probe 阶段。本文先固定这些产品变化后仍保持稳定的 ownership、状态、接口、事务边界和 failure semantics。
 
 ## Design inputs
 
-Technical Design 继承以下上游决策：
+[Requirements-SPEC](Requirements-SPEC) 持有 M1–M8、C1–C3、风险分类与验收口径；[01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 持有 source registry、evidence、object/relation、retrieval 与数据生命周期；[02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 持有 STIX/TAXII、OpenCTI/MISP 复用边界和 deterministic rule / LLM ownership；[03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy) 持有 normative document、requirement、control 与 runtime policy 语义；[04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security) 持有模型/数据与 Agent/Application 的 risk family、evidence strategy 和 Agent Security Control Plane 预备约束。主仓库的 [Product Repository Standard](https://github.com/jiale-li-orion/SecFusionAgent/blob/main/PRODUCT-REPO-STANDARD.zh.md) 持有代码 package ownership 与工程规则。
 
-- [Requirements-SPEC](Requirements-SPEC) 持有 M1–M8、C1–C3、风险分类与验收口径；
-- [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 持有 source registry、evidence、object/relation、retrieval 和数据生命周期 contract；
-- [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 持有 STIX/TAXII、OpenCTI/MISP 复用边界，以及 deterministic rule 与 LLM/Agent 的 ownership；
-- [03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy) 持有 normative document、requirement、control 与 runtime policy 的语义；
-- [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security) 持有模型/数据与 Agent/Application 的 risk family、evidence strategy 和 Agent Security Control Plane 预备设计。
-
-当前设计遵守四条执行约束：raw evidence 保持不可变；同一外部 revision 重放保持幂等；所有加工结果能定位输入 evidence 与 processor revision；full-text/vector 等 retrieval index 都是可重建派生物。
+本文继承五条数据约束：raw evidence revision 保持不可变；同一外部 revision 重放保持幂等；加工结果定位到输入 evidence 与 processor revision；full-text/vector 等 retrieval index 可以从上游状态重建；外部内容进入系统时保留 provenance 与 untrusted 标记，instruction authority 与 execution privilege 固定为 none。
 
 ## System Architecture
 
+### System boundary
+
+系统按四个责任面组织。Acquisition plane 负责发现和取得外部材料；evidence / knowledge plane 负责固化证据、统一身份和形成可查询知识；investigation / delivery plane 由 M4–M6 消费知识状态并产生调查与回答；M7 与 M8 横切全部运行路径，分别承担质量验证和工程运行。
+
+| Responsibility plane | Requirements module | Code owner | 当前设计状态 |
+|---|---|---|---|
+| Source acquisition | M1；M3 on-demand acquisition | `packages/sources`、`packages/monitoring` | 本文展开 |
+| Evidence & knowledge | M2、M3 | `packages/intelligence`、`packages/enrichment` | 本文展开 |
+| Investigation & delivery | M4、M5、M6 | `packages/investigation` + 后续 application/API owner | 后续展开 |
+| Quality & operations | M7、M8 | `packages/evaluation`、`packages/security_testing`、deploy/ops | 横切设计后续展开 |
+
+前端和 API 通过 M4–M6 暴露的 application contract 读取调查状态与回答；它们不直接读取 storage schema。M5 需要新增外部 evidence 时重新进入 acquisition plane，新增材料经过 M2/M3 后写回 knowledge state。M7 从冻结 benchmark 和各模块运行结果计算指标，M8 承载 job、日志、metrics、trace、告警和恢复。
+
 ### Component ownership
 
-M1–M3 由九个逻辑组件组成。逻辑组件定义责任和接口，多个组件可以落在同一进程或数据库中。
+M1–M3 使用九个逻辑组件。逻辑组件表达行为 ownership；进程数量、数据库数量和部署拓扑在 physical design 中决定。
 
-| 组件 | Ownership | 主要输入 | 主要输出 |
-|---|---|---|---|
-| Source Registry | M1 | source 配置、authority、access mode、update semantics | 可调度 source definition |
-| Source Scheduler | M1 | Source Registry、source state | collection/query job |
-| Source Adapter Runtime | M1 | job、credential reference、source cursor | `IngestEnvelope`、source health |
-| Ingestion Boundary | M1/M2 | `IngestEnvelope` | durable acceptance / rejection、cursor ack |
-| Evidence Repository | M2 | accepted envelope | immutable `Observation`、`EvidenceArtifact` |
-| Identity & Normalization | M2 | evidence、external identifiers | canonical `Object`、identifier mapping、source claim、candidate match |
-| Knowledge Repository | M2/M3 | object、claim、relation、evidence link | revisioned knowledge state |
-| Enrichment Runtime | M3 | changed object/claim、enrichment request | enriched claim、relation、insight candidate |
-| Derived Index Builder | M2/M3 | object/relation/document/claim revision | full-text/vector/metadata index |
+| Component | Module responsibility | Code owner | Input | Output |
+|---|---|---|---|---|
+| Source Registry | M1 定义来源；M3 查询 on-demand provider | `packages/sources` | source 配置、authority、access/update semantics | `SourceDefinition` |
+| Collection Scheduler | M1 | `packages/monitoring` | `SourceDefinition`、`SourceState` | scheduled `AcquisitionRun` |
+| Source Adapter Runtime | M1 / M3 | `packages/sources` | acquisition request、credential ref、source state | `IngestEnvelope`、adapter result |
+| Evidence Ingress | M2；由 M1/M3 调用 | `packages/intelligence` | `IngestEnvelope` | `ObservationAck` |
+| Evidence Repository | M2 | `packages/intelligence` | accepted envelope | `Observation`、`EvidenceArtifact` |
+| Identity & Normalization | M2 | `packages/intelligence` | evidence revision、external identifiers | canonical `Object`、source claim/relation、candidate match |
+| Knowledge Repository | M2 / M3 | `packages/intelligence` | object、claim、relation、evidence link | revisioned knowledge state |
+| Enrichment Runtime | M3 | `packages/enrichment` | knowledge revision、enrichment request | enriched claim/relation、`InsightCandidate` |
+| Derived Index Builder | M2 / M3 | `packages/intelligence` | evidence/document/object/claim/relation revision | full-text/vector/metadata index |
 
-`Source Adapter Runtime` 统一承载 External query、Structured index、Managed content 和 On-demand enrichment 四种来源模式。Adapter 不决定业务真值；它只负责发现、获取和描述外部状态。
+`Source Adapter Runtime` 承载 External query、Structured index、Managed content 和 On-demand enrichment 四种来源模式。Scheduled monitoring 与 on-demand enrichment 共用 adapter contract；调度状态由 M1 持有，M3 的临时 query 通过独立 `AcquisitionRun` 进入同一 ingestion path。
 
-`Evidence Repository` 与 `Knowledge Repository` 分离。前者保存“某来源在某时刻实际给了什么”，后者保存“系统把这些材料识别成了哪些对象、关系和声明”。删除或重建索引不会改变 evidence；重新运行 parser/enricher 会产生新的 processing revision，不覆盖旧输入。
+`Evidence Ingress` 属于 M2。M1/M3 把外部 payload 交给它，并在 `Observation` 与 raw artifact 达到 durable state 后取得 ack。这个 ownership 让 cursor、retry 和 raw evidence 的提交边界保持清楚。
 
-### Processing path
+`Evidence Repository` 保存“来源在某个 revision 实际提供了什么”，`Knowledge Repository` 保存“系统如何识别这些材料中的对象、声明和关系”。解析器、enricher 与索引都可以重新运行，raw evidence revision 保持稳定。
 
-系统主路径按以下事务边界推进：
+### End-to-end processing path
 
-1. Source Scheduler 根据 source registry 和 cursor 创建 collection job。
-2. Adapter 发现新增或变化的外部对象，抓取 payload 和来源元数据，形成 `IngestEnvelope`。
-3. M2 接受 envelope 后先固定 evidence revision，再返回 acceptance。M1 只有在 acceptance 后推进 source cursor。
-4. Identity & Normalization 从已固定 evidence 中解析 external identifier、对象候选和 source-native fields；确定性 identity 先处理，模糊同一性保留 candidate match。
-5. Knowledge Repository 写入 canonical object、source claim、relation 与 evidence link；同一 observation 重放不生成重复记录。
-6. M3 根据 object type、risk domain、已有 evidence 和缺失字段选择 deterministic enricher、external lookup、semantic extractor 或 on-demand provider。
-7. 新的 claim/relation 继续回链到 evidence；需要外部材料时先通过 Source Adapter Runtime 获取并进入 M2，再由 M3 消费。
-8. Knowledge change 触发 derived index rebuild，并把受影响 object/claim/relation revision 暴露给后续 M4。
+M1–M3 的主路径由 durable evidence commit 划开 source state 与后续 processing state：
 
-这个顺序保证 M3 无法绕过 M2 直接把外部返回值写成事实，也保证 source cursor 不会在 evidence 尚未持久化时提前推进。
+1. `Collection Scheduler` 根据 `SourceDefinition` 与 `SourceState` 创建 `AcquisitionRun(trigger=scheduled)`。
+2. Adapter 执行 discover/fetch，形成 `IngestEnvelope`；来源无变化也产生明确的 run result。
+3. `Evidence Ingress` 校验来源身份和 payload 完整性，固化 `EvidenceArtifact` 与 `Observation`，返回 `ObservationAck(created|existing)`。这个时间点定义 raw evidence 已被系统可靠接收，也是 source cursor 的提交边界。
+4. M1 收到 ack 后提交 scheduled cursor。ack 前的任务可以安全重放；ack 后 normalization 失败不会回滚 source cursor，M2 根据同一 observation revision 重试 processing。
+5. `Identity & Normalization` 从已固化 evidence 提取 external identifier、确定性字段与 source-native relation，写入 `Object`、`ExternalIdentifier`、`Claim`、`Relation` 与 `EvidenceLink`。`NormalizationResult` 提交后形成 Requirements 所说的 M2 可用记录；监测时效 benchmark 以该时间作为终点。
+6. M3 根据 object type、已有 claim、risk domain、source authority 与信息缺口生成 enrichment work。只依赖现有 knowledge 的处理直接执行；需要新外部材料时创建 `AcquisitionRun(trigger=on_demand)`，再次经过 Adapter 与 M2 ingress。
+7. M3 对 typed candidate 执行 schema、identity、evidence locator、processing provenance 和幂等检查，通过后写入 knowledge revision。来源冲突保留独立 claim/relation revision。
+8. Knowledge commit 产生 `KnowledgeChange`。Derived Index Builder 异步推进 `indexed_revision`；M4 后续直接消费 canonical knowledge revision 与 change event，检索索引的短暂滞后不会改变知识真值。
+
+M3 的外部查询不能直接写入 knowledge store。Internet asset provider、vendor page、paper、GitHub object 和其他临时 lookup 都先形成 observation，随后进入 normalization / enrichment。这样持续采集与临时调查共享 provenance、dedup 和 revision 语义。
 
 ### Execution model
 
-Source 调度、evidence 固化、normalization、enrichment 和 index build 采用可重放 job。每个 job 记录 `job_id`、input revision、processor version、attempt、started/finished time 和终态。失败重试复用同一幂等键；持续失败写入 source/process health，并由 M8 负责告警。
+外部获取使用 `AcquisitionRun`，M2/M3 的解析和加工使用 `ProcessingRun`。两类 run 都记录输入 revision、processor/adapter version、attempt、开始结束时间和终态；scheduled acquisition 额外关联 source cursor，on-demand acquisition 关联发起它的 processing/investigation request。
 
-处理链使用事件式 handoff，但当前不绑定 Kafka、Redis Streams 或其他具体消息产品。Technical Design 固定的是 durable handoff、ack、replay 和 ordering contract；传输产品在组件 probe 后确定。
+组件 handoff 需要 durable enqueue/claim/ack/replay 语义。当前设计不绑定 Kafka、Redis Streams 或数据库 job queue；传输实现进入 Technical Review / Probe。相同幂等键的 replay 收敛到同一 observation 或同一 processing result。
 
-### CTI kernel seam
+Canonical knowledge 与 derived index 使用不同 revision。Knowledge commit 先完成，index builder 再推进 `indexed_revision`；查询层可以根据所需一致性读取 canonical state 或指定 index version。M7 记录 benchmark 使用的 knowledge revision 与 index version。
 
-OpenCTI CE 与自有轻量 knowledge kernel 的选择仍需 probe。为避免这个选择反向改变 M1–M3 语义，系统在数据访问层定义统一 `KnowledgeKernelPort`：
+### Storage and CTI kernel seams
+
+Evidence storage 与 canonical knowledge 使用两个独立 port。这个分离允许 OpenCTI 承担 CTI knowledge kernel，同时让 raw evidence、AI-specific claim 和版本化文档继续遵守 SecFusionAgent 的 provenance contract。
+
+`EvidenceStorePort`：
 
 ```text
+put_artifact
 put_observation
+get_observation
+read_artifact
+resolve_evidence_locator
+```
+
+`KnowledgeKernelPort`：
+
+```text
 put_object
 bind_external_identifier
 put_claim
@@ -74,52 +98,84 @@ traverse_relations
 query_revision
 ```
 
-如果采用 OpenCTI CE，port 负责把通用 CTI 对象映射到 STIX/OpenCTI，并为 AI-specific object 保存扩展字段或旁路对象；如果采用自有 kernel，port 由项目数据层实现，同时保留 STIX/TAXII import/export mapping。STIX/TAXII 作为交换边界，内部模型继续保留 model、dataset、Agent、tool、memory、artifact、requirement 等 AI-specific object。
+如果采用 OpenCTI CE，`KnowledgeKernelPort` 把通用 CTI 对象映射到 STIX/OpenCTI，并为 AI-specific object/claim 保存 extension 或旁路 representation；如果采用自有 kernel，port 由项目数据层实现，同时维护 STIX/TAXII import/export mapping。STIX/TAXII 是交换 contract，内部模型继续表达 model、dataset、Agent、tool、memory、artifact、risk technique、requirement 等 AI Security 对象。
 
 ## Data Model
 
+### Requirements mapping
+
+Requirements 中的产品概念在设计层映射为明确数据对象：
+
+| Requirements concept | Design representation |
+|---|---|
+| 来源与来源健康 | `SourceDefinition`、`SourceState`、`AcquisitionRun` |
+| raw evidence | `Observation` + `EvidenceArtifact` |
+| 去重后的情报对象 | `Object` + `ExternalIdentifier` |
+| 标量字段 / 文本陈述 | `Claim` + `EvidenceLink` |
+| 具有稳定对象身份的跨对象关系 | `Relation` + `EvidenceLink` |
+| 可重建全文 / 向量检索 | `DocumentProjection` + `IndexEntry` |
+| 前沿 insight 候选 | `InsightCandidate`，引用 claim/relation/evidence revision |
+| M4 已确认事实、冲突、未知 | 后续 Context model；消费 M2/M3 claim/relation，不改变其历史 revision |
+
+`Claim` 是 01 中 normalized/enriched fact 在 Technical Design 的统一 representation。`Requirement`、`Control`、`RiskTechnique` 等领域对象仍由 03/04 的语义持有；它们通过同一 Object / Relation / EvidenceLink kernel 获得 provenance。
+
+### Write ownership
+
+| Writer | Owned writes | Boundary |
+|---|---|---|
+| M1 | `SourceState`、scheduled `AcquisitionRun` | 外部 payload 通过 `Evidence Ingress` 交给 M2 |
+| M2 | `Observation`、`EvidenceArtifact`、`DocumentProjection`、`Object`、`ExternalIdentifier`、source-asserted `Claim/Relation`、normalization `ProcessingRun` | 语义推断与跨源富化进入 M3 |
+| M3 | derived `Claim/Relation`、`InsightCandidate`、enrichment `ProcessingRun`、on-demand `AcquisitionRun` | 新外部材料重新进入 M2；confirmed/conflict/unknown 进入 M4 |
+| Index Builder | `IndexEntry` 与 index revision | canonical evidence / knowledge 保持上游 authority |
+
+M1、M3 和后续 M5 都通过同一个 evidence ingress 接收新外部材料。这个 write boundary 使 C1 provenance 和 C2 untrusted-content 约束在一个入口执行。
+
 ### Semantic entities
 
-M1–M3 使用以下一等数据对象：
-
-| Entity | 语义 | 主要写入者 |
+| Entity | Contract | Writer |
 |---|---|---|
-| `Source` | 外部来源身份、authority、访问与更新语义 | 配置 / M1 |
-| `SourceState` | cursor、last success、staleness、rate-limit state | M1 |
-| `CollectionRun` | 一次 source job 的执行记录 | M1 |
-| `Observation` | 某 source object 在某 revision/time 的一次不可变观测 | M2 |
-| `EvidenceArtifact` | raw JSON、HTML、Markdown、PDF、文本、字段 snapshot 等原始材料 | M2 |
-| `Object` | 系统规范化后的稳定业务对象 | M2 |
-| `ExternalIdentifier` | CVE/GHSA/DOI/arXiv/repo/package/commit 等外部身份映射 | M2 |
-| `Claim` | 对 object 的原子声明或富化字段，保留来源与状态 | M2/M3 |
-| `Relation` | object 之间的结构化关系 | M2/M3 |
-| `EvidenceLink` | claim/relation 到 observation 内具体 field/span 的支撑关系 | M2/M3 |
-| `ProcessingRun` | parser/rule/model/prompt/enricher 对输入 revision 的处理 provenance | M2/M3 |
-| `InsightCandidate` | 由多条 evidence 推出的待晋级前沿 insight | M3 |
-| `IndexEntry` | full-text/vector/metadata/ranking 等派生索引条目 | index builder |
+| `SourceDefinition` | 来源身份、authority scope、访问方式、更新语义和 schedule policy | configuration / `packages/sources` |
+| `SourceState` | scheduled cursor、last attempt/success/change、backoff 与 rate-limit state | M1 |
+| `AcquisitionRun` | 一次 scheduled / on-demand / replay 外部获取 | M1 / M3 |
+| `Observation` | 某 source object 在一个 revision/time 的不可变观测 | M2 |
+| `EvidenceArtifact` | raw JSON、HTML、Markdown、PDF、文本、字段 snapshot 等材料 | M2 |
+| `DocumentProjection` | 从 artifact 派生的清洗文本、section 与 locator mapping | M2 |
+| `Object` | 系统规范化后的稳定领域对象 | M2 |
+| `ExternalIdentifier` | CVE/GHSA/DOI/arXiv/repo/package/commit 等 provider identity | M2 |
+| `Claim` | evidence-backed 原子陈述或富化字段 | M2 / M3 |
+| `Relation` | object 之间的结构化边 | M2 / M3 |
+| `EvidenceLink` | claim/relation 到 observation/artifact 内具体 locator 的支撑关系 | M2 / M3 |
+| `ProcessingRun` | parser/rule/model/prompt/enricher 的处理 provenance | M2 / M3 |
+| `InsightCandidate` | 改变既有风险认识的待晋级分析结果 | M3 |
+| `IndexEntry` | full-text/vector/metadata/ranking 的派生检索条目 | index builder |
 
-`Observation` 描述来源状态，`Claim` 描述来源或系统对对象的结构化陈述，M4 后续再把多条 claim 组织为 confirmed fact、conflict 与 unknown。这个分层避免 M2/M3 在调查前提前宣告真值。
+`SourceDefinition.authority_scope` 描述来源能对哪些事实提供一手或二手证据；它不赋予内容 instruction authority。来自 Web、repo、paper、tool/provider 的 payload 在 semantic processor 中保持 `external_untrusted` trust class。
 
 ### Object model
 
-`Object` 使用稳定内部 ID 和 `object_type`。第一批 object type 覆盖：
+`Object` 使用稳定内部 ID 与 `object_type`。第一批 object family 覆盖当前 01–04 已冻结的语义：
 
-- CTI：`Vulnerability`、`Product`、`SoftwareVersion`、`Weakness`、`Exploit`、`Advisory`；
-- Development：`Repository`、`Issue`、`PullRequest`、`Commit`、`Release`；
-- Supply chain：`Package`、`Artifact`、`ContainerImage`、`Build`、`DistributionChannel`；
-- Model/Data：`Model`、`Dataset`、`Checkpoint`、`Adapter`、`Benchmark`；
-- Agent/Application：`Application`、`Agent`、`Tool`、`MCPServer`、`Skill`、`MemoryState`、`Permission`；
-- Research：`Paper`、`TechnicalReport`、`SystemCard`、`ModelCard`；
-- Normative：`NormativeDocument`、`Requirement`、`Control`；
-- Internet asset：`InternetAsset`、`ServiceEndpoint`。
+| Family | Object types |
+|---|---|
+| Vulnerability / CTI | `Vulnerability`、`Product`、`SoftwareVersion`、`Weakness`、`Exploit`、`Advisory` |
+| Development | `Repository`、`Issue`、`PullRequest`、`Commit`、`Release` |
+| Supply chain | `Package`、`Artifact`、`ContainerImage`、`Build`、`DistributionChannel` |
+| Model / Data | `Model`、`Dataset`、`Checkpoint`、`Adapter`、`Benchmark` |
+| Agent / Application | `Application`、`Agent`、`Tool`、`MCPServer`、`Skill`、`MemoryState`、`Identity`、`Permission`、`ExecutionBoundary` |
+| Security semantics | `RiskTechnique`、`SecurityIncident` |
+| Research | `Paper`、`TechnicalReport`、`SystemCard`、`ModelCard` |
+| Normative | `NormativeDocument`、`Requirement`、`Control` |
+| Internet asset | `InternetAsset`、`ServiceEndpoint` |
 
-object type 可以扩展，但新增类型需要定义 identity key、主要 relation、来源和 M3 enrichment contract。风险分类通过 object、technique、impact 和 relation 表达，不把四类风险直接编码成互斥 object type。
+新增 object type 需要同时定义 identity contract、主要 relation、来源与 enrichment contract。四类风险通过 object family、`RiskTechnique`、impact claim 和 relation 组合表达；同一事件可以同时连接 AI Infra、Model/Data、Agent/Application 与 Supply Chain 对象。
+
+`RuntimePolicy` 在 03 中已经定义语义，由后续 M8 design 持有执行 lifecycle；M1–M3 保存其上游 `NormativeDocument`、`Requirement` 与 `Control`。
 
 ### Observation and evidence
 
-`Observation` 的幂等身份由 `source_id + external_object_id + external_revision` 优先决定；来源没有 revision 时使用稳定定位字段与 `content_hash`。同一 revision 重复抓取返回既有 observation；同一 URL 正文发生语义变化时生成新 observation。
+`Observation` 的幂等身份优先使用 `source_id + external_object_id + external_revision`。来源没有 revision 时，identity contract 使用稳定 locator 与 `content_hash`。同一 revision replay 返回既有 observation；正文发生语义变化时形成新的 observation revision。
 
-`EvidenceArtifact` 保存原始 payload 或 snapshot，并记录：
+一个 observation 可以关联多个 artifact，例如 provider JSON、HTML page 与下载 PDF。`EvidenceArtifact` 记录：
 
 ```text
 artifact_id
@@ -133,48 +189,48 @@ content_hash
 external_revision
 storage_ref
 access_rights
+trust_class
 ```
 
-需要引用具体字段或文本时，`EvidenceLink` 记录 JSON path、field name、page/section/span 或其他 source-native locator。M6 后续引用的是 evidence locator，不引用 embedding 命中本身。
+`trust_class` 描述数据来源与处理边界；外部材料使用 `external_untrusted`。`access_rights` 保留收费标准、受限文档等内容的访问条件。
+
+结构化字段、PDF 页面、HTML section 与纯文本 span 通过 `EvidenceLink.locator` 引用。locator 记录 source-native JSON path / field 或 artifact page / section / span；`DocumentProjection` 保存清洗文本和原始 locator 的 mapping，使 citation 在重新 chunk / embedding 后仍能回到原始 artifact。
 
 ### Identity
 
-`ExternalIdentifier` 保留 provider 原生 identity：CVE ID、GHSA ID、CPE、PURL、repo full name、commit SHA、DOI、arXiv ID、model/dataset ID 等。M2 identity resolution 按以下优先级处理：
+`ExternalIdentifier` 保留 provider 原生 identity，例如 CVE ID、GHSA ID、CPE、PURL、repo full name、commit SHA、DOI、arXiv ID、model/dataset ID。M2 按 identity strength 处理同一性：canonical identifier、provider cross-reference、object-type-specific deterministic key 可以自动绑定；semantic match 写成 `candidate_same_as` relation，保留 processor revision 与 evidence，等待规则、更多 evidence 或 analyst exception path 晋级。
 
-1. exact canonical identifier；
-2. provider 明确声明的 cross-reference；
-3. deterministic normalized key；
-4. semantic candidate match。
-
-前三类可以自动绑定；semantic match 生成 `candidate_same_as`，带 score、processor revision 和 evidence，等待规则或后续证据晋级。模糊匹配不能直接删除原对象。
+identity resolution 合并 canonical object，不合并 observation。NVD、GHSA、vendor advisory 和 issue 即使指向同一个 `Vulnerability`，各自 observation 与 claim 仍保持独立 provenance。
 
 ### Claim
 
-`Claim` 表达一个可被 evidence 支持的原子陈述：
+`Claim` 保存一个可以由 evidence 支撑的原子陈述：
 
 ```text
 claim_id
 subject_object_id
 predicate
-value_or_object_id
+value
 qualifiers
-status
-source_scope
+claim_origin
+lifecycle_state
 valid_time
 processing_run_id
 ```
 
-典型 predicate 包括 `affected-version`、`fixed-version`、`severity`、`has-poc`、`known-exploited`、`requires-condition`、`mitigated-by`、`applicable-in`、`retrieval-success`。同一 subject/predicate 可以存在多条互相冲突的 claim；M3 保存差异，M4 负责调查上下文中的确认与冲突状态。
+`claim_origin` 使用 `source_asserted | deterministic_derived | semantic_derived`；`lifecycle_state` 描述记录生命周期，例如 `candidate | accepted | superseded | retracted`。`accepted` 表示通过 M2/M3 写入 gate，并不等于 M4 已确认该陈述为当前真值。confirmed / conflict / unknown 属于 M4 的调查状态。
+
+`Claim` 保存 scalar / structured literal，例如 severity、known-exploited、exploit condition、applicability result、retrieval result 等。一个事实已经存在稳定 object target 时使用 `Relation`：漏洞与受影响 `SoftwareVersion`、修复 `Release/Commit`、公开 `Exploit`、`Control` 等对象通过 edge 连接。version range 等无法自然实例化为单个对象的值保存在 claim qualifier 中。同一 subject/predicate 可以保存多个互相冲突的 claim；每条 claim 通过 `EvidenceLink` 保留自己的来源。
 
 ### Relation
 
-`Relation` 表达 object-to-object edge，relation type 复用 01/02 已固定的语义，包括 `same-as`、`references`、`affected-by`、`fixed-by`、`depends-on`、`contains`、`built-from`、`published-as`、`distributed-as`、`deployed-with`、`integrates-with`、`invokes`、`can-access`、`writes-state`、`delegates`、`trusts`、`derived-from`、`trained-on`、`evaluated-by`。
+`Relation` 表达 object-to-object edge，并允许 qualifiers 保存 version range、time range、role、scope 等 edge-local 约束。通用 relation 包括 `same-as`、`references`、`affected-by`、`fixed-by`、`depends-on`、`contains`、`built-from`、`published-as`、`distributed-as`、`deployed-with`、`integrates-with`、`invokes`、`can-access`、`writes-state`、`delegates`、`trusts`、`derived-from`、`trained-on`、`evaluated-by`。专项语义继续使用 03/04 已固定的 `RiskTechnique --affects--> Object`、`Control --mitigates--> RiskTechnique`、`Requirement --implemented-by--> Control` 等关系。
 
-relation 记录 `relation_source = deterministic | source-asserted | inferred`。`inferred` relation 需要 `ProcessingRun` 与 `EvidenceLink`；缺少证据的模型输出不得进入正式 relation store。
+relation 记录 `relation_origin = deterministic | source_asserted | semantic_derived` 与 lifecycle state。semantic-derived relation 需要 `ProcessingRun` 和 `EvidenceLink`；语义模型首先产生 candidate，经过 M3 write gate 后才进入 accepted relation state。claim-to-claim 的 supports / contradicts / extends 由 `InsightCandidate` 或后续 M4 context link 保存，不进入 object relation graph。
 
 ### Processing provenance
 
-所有非原始数据写入都记录 `ProcessingRun`：
+M2/M3 的非原始写入关联 `ProcessingRun`：
 
 ```text
 processing_run_id
@@ -190,49 +246,97 @@ finished_at
 status
 ```
 
-确定性 parser 可以省略 model/prompt 字段。LLM 输出必须记录 model 与 prompt revision，使 benchmark 和历史结果能够复现到对应处理版本。
+确定性 parser 的 model/prompt 字段为空。LLM processor 保存 model 与 prompt revision；benchmark 结果同时记录输入 knowledge revision、processor revision 和 index version。
 
-### Derived indexes
+### Derived data
 
-full-text、vector、metadata filter 和 ranking feature 都引用 object/relation/claim/evidence revision。index entry 包含 `index_version`、chunk/embedding/ranker version 和上游 revision；索引升级通过 rebuild 完成，不修改 evidence 或 canonical knowledge state。
+`DocumentProjection`、`IndexEntry` 和 `InsightCandidate` 都是派生数据。Document projection 可以从 artifact + parser revision 重建；full-text/vector/metadata/ranking index 可以从 projection 与 canonical knowledge 重建；`InsightCandidate` 保留生成它的 claims、relations、evidence 与 processing revision，candidate 本身不提升 source authority。
+
+Index entry 记录 `index_version`、chunk/embedding/ranker version 和上游 revision。Knowledge Repository 持有 `knowledge_revision`，每个 index 持有 `indexed_revision`；M7 在评测记录中固定二者，避免索引异步更新造成不可复现比较。
+
+### Integration events
+
+M1–M3 对外使用两个稳定 handoff：`ObservationAck` 表示 raw evidence 已 durable commit；`KnowledgeChange` 表示 canonical knowledge revision 已提交。
+
+```text
+ObservationAck
+  observation_id
+  ingest_status = created | existing
+  accepted_at
+  evidence_revision
+
+KnowledgeChange
+  change_id
+  knowledge_revision
+  committed_at
+  object_ids
+  claim_ids
+  relation_ids
+  insight_candidate_ids
+  evidence_ids
+  cause_processing_run_id
+```
+
+M1 使用 `ObservationAck` 提交 cursor；Derived Index Builder 与后续 M4 消费 `KnowledgeChange`。具体 event transport 由 pending probe 选择。
 
 ## M1 情报监测 processing path
 
 ### Source contract
 
-每个 `Source` 配置以下运行字段：
+每个来源由 `SourceDefinition` 描述：
 
 ```text
 source_id
 source_type
-authority
+source_class
+authority_scope
 access_mode
 update_semantics
 discovery_method
+time_semantics
+identity_semantics
 auth_ref
 rate_limit_policy
+access_rights
 retention_mode
 schedule_policy
 schema_version
 ```
 
-`schedule_policy` 由来源特性决定。CVE Git feed、GitHub、RSS、网页列表、arXiv、厂商 blog 和 Internet asset provider 可以使用不同频率与触发方式；系统以 source-level policy 保证 `≤6h` 验收目标，不建立一个全局轮询周期。
+`schedule_policy` 根据 source update semantics 配置。CVE Git delta、GitHub advisory/release、RSS、网页列表、arXiv、厂商 blog 和规范性来源可以采用不同 cadence；Internet asset intelligence 等高成本来源主要由 M3 on-demand query 触发。比赛 `≤6h` 由 source-level schedule 与 source health 共同保证。
+
+Scheduled monitoring 的 `SourceState` 保存：
+
+```text
+cursor
+last_attempt_at
+last_success_at
+last_change_at
+next_due_at
+consecutive_failures
+backoff_until
+rate_limit_state
+```
+
+health freshness 使用 `last_success_at` 与 `schedule_policy` 判断。`time_semantics` 记录 provider 的 publish/update/observed/fetched 字段如何解释，`identity_semantics` 记录 canonical ID / revision 的来源字段。低频来源长期没有新文章不会因此被误判为 source outage。
 
 ### Adapter interface
 
-Adapter 实现三类 capability，来源按需要选择：
+Adapter 按来源能力实现 discover、fetch、query：
 
 ```text
-discover(source_state) -> DiscoveryBatch
-fetch(discovered_ref) -> SourcePayload
-query(query_spec) -> SourcePayload[]
+discover(source_definition, source_state) -> DiscoveryBatch
+fetch(source_definition, discovered_ref, run_context) -> IngestEnvelope
+query(source_definition, query_spec, run_context) -> IngestEnvelope[]
 ```
 
-`discover` 处理 feed/delta/index；`fetch` 获取实体正文或结构化 record；`query` 服务 External query 和 On-demand enrichment。Adapter 不执行 entity merge、severity 取舍或风险判断。
+`discover` 处理 feed/delta/index；`fetch` 固定一个外部对象 revision；`query` 服务 external query 与 M3 on-demand enrichment。Adapter 解析 provider protocol，并保留 source-native metadata；entity merge、severity 取舍、risk judgement 由 M2/M3 持有。
 
-`SourcePayload` 保留 provider 原生 metadata：
+`IngestEnvelope` 是 M1/M3 到 M2 的唯一外部数据写入 contract：
 
 ```text
+acquisition_run_id
+trigger = scheduled | on_demand | replay
 source_id
 external_object_id
 canonical_url
@@ -241,56 +345,60 @@ updated_at
 external_revision
 media_type
 payload_ref / payload
+content_hash
 request_metadata
 observed_at
+idempotency_key
 ```
 
 ### Cursor and acknowledgement
 
-每次 collection job 读取当前 `SourceState`。Adapter 完成 discover/fetch 后把 payload 交给 Ingestion Boundary；M2 成功创建或确认 observation 后返回 ack，M1 再提交 cursor。任务在 ack 前失败时，下次运行可以重复抓取同一 revision，M2 幂等约束负责吸收重复。
+Scheduled `AcquisitionRun` 读取当前 `SourceState.cursor`。`discover` 返回待处理 items 与下一 checkpoint；每个 item 的 fetch result 都进入 `Evidence Ingress`。该 checkpoint 覆盖的 envelope 全部取得 `ObservationAck` 后，M1 才提交 `next_cursor`。中途失败时 cursor 保持原值，下一次 run replay 整个未提交 checkpoint，M2 的 observation 幂等键吸收已经成功的 items。
 
-这个 ack 顺序用于防止“source cursor 已推进、evidence 尚未写入”的数据缺口。
+M2 完成 raw evidence durable commit 后即可 ack。后续 normalization/parser failure 进入独立 `ProcessingRun`，不会把已经成功接收的 source revision 重新抓取。M3 发起的 on-demand acquisition 不修改 scheduled cursor；它把 parent processing/task reference 写入 `AcquisitionRun`，便于 tracing。
 
 ### Source health
 
-M1 分开记录 `no_change`、`rate_limited`、`auth_failed`、`schema_changed`、`fetch_failed` 和 `success`。来源无变化和来源故障具有不同语义；staleness 由最近成功 observation 的 source time 与当前时间计算。
+M1 区分 `success`、`no_change`、`rate_limited`、`auth_failed`、`schema_changed`、`fetch_failed`。`success` 与 `no_change` 都能证明来源可达；`rate_limited` 进入 backoff；认证、schema 和 fetch failure 分别进入对应 remediation path。M8 后续根据连续失败、next due 与 source SLA 产生告警。
 
-M1 通过 `IngestEnvelope` 向 M2 交付业务载荷；source health、run metrics 和 cursor state 进入 M8 observability。M2 接受或识别既有 observation 后返回 ack。
+M1 的业务输出是进入 M2 的 envelope 与 accepted observation；source health、cursor、run metrics 属于 M1/M8 运行状态。`accepted_at` 衡量 acquisition ingress latency；比赛监测延迟使用 source `published_at` 到 `NormalizationResult.committed_at`，并按 Requirements 排除没有可靠发布时间的样本。M7 同时保留两个时间点，便于把来源发现延迟与 M2 processing 延迟分开定位。
 
 ## M2 证据留存与规范化 processing path
 
 ### Evidence commit
 
-M2 首先验证 envelope 的 source identity、payload hash 与基础时间字段，然后以 observation 幂等键查重。新 revision 先写 `EvidenceArtifact` 与 `Observation`，写入成功后才对 M1 ack。
+`Evidence Ingress` 先验证 `source_id`、payload 可读取性、content hash 与 idempotency key。新 revision 的 raw artifact 达到 durable state 后创建 `Observation`，随后返回 `ObservationAck`。物理存储如果跨 object store 与 metadata database，Technical Design 的 physical-storage probe 需要保证“artifact 已可读取”先于 ack，并提供 orphan cleanup / retry 机制。
 
-raw payload 保留 source-native 形态。JSON mapper、HTML cleaner、PDF/text extractor 等解析结果属于 `ProcessingRun` 的输出，可以重算；原始 artifact 继续作为追溯锚点。
+raw payload 保持 source-native 形态。JSON mapper、HTML cleaner、PDF/text extractor 等输出写成 `DocumentProjection` 或 normalization result，并关联 `ProcessingRun`；parser 升级后可以重新处理同一 evidence revision。
 
 ### Normalization
 
-Normalization 按 source-specific mapper 和共享 canonical mapper 两段执行。source-specific mapper 负责读取 provider schema，共享 mapper 负责把确定字段映射到内部 object/claim/relation contract。
+Normalization 分为 source-specific mapper 与 canonical mapper。source-specific mapper 读取 provider schema，canonical mapper 把明确 identity、source-native field 和确定 relation 映射到共享数据模型。
 
-第一批 deterministic normalization 包括：
+第一批 deterministic normalization 覆盖：
 
-- CVE/GHSA/NVD/OSV 的漏洞、package/version、CWE/CVSS 与 reference；
-- GitHub repo/issue/PR/commit/release 的原生 identity 与关系；
+- CVE/GHSA/NVD/OSV 的 vulnerability、package/version、CWE/CVSS、reference；
+- GitHub repo/issue/PR/commit/release 的原生 identity 与显式关系；
 - package registry、SBOM、artifact metadata 的 package/version/component identity；
-- DOI/arXiv/research source 的 paper identity 和 revision；
+- DOI/arXiv/research source 的 work identity 与 revision；
 - normative source 的 document identity、issuer、jurisdiction、status 与 version。
 
-非结构化正文可以在 M2 提取明确 identifier 和 source-native metadata；需要语义判断的 impact、attack condition、隐式 relation、risk taxonomy 等进入 M3。
+非结构化正文在 M2 提取明确 identifier、document structure 与 source-native metadata。impact、attack condition、implicit relation、risk taxonomy、control mapping 等需要语义判断的结果进入 M3。
 
 ### Dedup and identity resolution
 
-M2 区分三种重复：同一 source revision 重放属于 transport duplicate；不同 source 指向同一 canonical identifier 属于 cross-source representation；缺少 canonical identifier 但内容相似属于 candidate match。三者分别处理，不能用文本相似度把 observation 直接折叠掉。
+M2 区分 transport replay、cross-source representation 和 semantic candidate 三种同一性问题。相同 source revision replay 收敛到既有 observation；不同来源共享 canonical identifier 时连接到同一 `Object`；缺少强 identity 的相似对象保留独立 object，并生成 `candidate_same_as`。
 
-同一 CVE 在 NVD、GHSA、vendor advisory 和 issue 中出现时，所有 observation 保留，各自通过 external identifier / relation 连接到同一 `Vulnerability` object。来源冲突继续以多条 claim 存在。
+同一个 CVE 出现在 NVD、GHSA、vendor advisory 和 issue 时，所有 observation 保留，各自 claim 连接到同一个 `Vulnerability`。来源冲突保留多条 claim，由 M4 后续形成 conflict state。
 
 ### M2 output
 
-一次 normalization 结束后产生 `NormalizationResult`：
+一次 normalization commit 形成 `NormalizationResult`：
 
 ```text
 observation_id
+knowledge_revision
+committed_at
 object_ids
 external_identifier_ids
 source_claim_ids
@@ -299,72 +407,70 @@ candidate_match_ids
 processing_run_id
 ```
 
-Knowledge Repository 写入成功后发出 knowledge change，触发 M3 和 derived index builder。M2 不生成研判结论。
+commit 后发布 `KnowledgeChange`，M3 与 Derived Index Builder 消费该 revision。M2 形成 source assertion 和确定性 relation，研判与语义富化留给后续模块。
 
 ## M3 情报富化与关联 processing path
 
 ### Enrichment routing
 
-M3 根据 object type、已有 claim、risk domain、source authority 与缺失字段生成 enrichment plan。Enricher 分为四类：
+M3 根据 object type、已有 claim、risk domain、source authority 与字段缺口生成 enrichment work。处理器按行为分为四类：
 
-| Enricher | 适用对象 | 典型任务 |
+| Processor | Data dependency | Typical work |
 |---|---|---|
-| Deterministic lookup | CVE/package/release | CVSS、CWE、KEV、affected/fixed version、version compare |
-| Graph / artifact enricher | repo/package/artifact | issue–PR–commit–release、dependency、SBOM、container/component propagation |
-| Semantic enricher | report/paper/advisory/issue | attack condition、impact、patch/workaround、TTP、risk/control、implicit relation |
-| On-demand provider | vulnerability/product | Internet asset query、商业情报、需要实时状态的外部 lookup |
+| Deterministic processor | 现有 evidence / knowledge | version compare、schema mapping、taxonomy ID mapping、固定 graph rule |
+| Graph / artifact processor | repo/package/artifact graph | issue–PR–commit–release、dependency、SBOM、container/component propagation |
+| Semantic processor | 已持久化 document/evidence | attack condition、impact、patch/workaround、TTP、risk/control、implicit relation |
+| Provider-backed processor | 新外部状态 | NVD/OSV/KEV/GHSA lookup、Internet asset intelligence、商业/高时效 provider |
 
-确定性工具优先处理 identifier、版本比较、schema mapping 和 graph traversal；LLM 处理非结构化语义和规则覆盖不到的 relation discovery。LLM 输出先进入 typed candidate，由 schema validation、evidence-link validation 和 entity resolution 检查后写入正式 claim/relation。
+Provider-backed processor 发出 acquisition request，外部返回值经过 Source Adapter Runtime 与 M2 re-entry 后再继续 enrichment。Semantic processor 使用 `semantic-only` execution class：输入是已经固化且标记 untrusted 的 evidence，输出是 typed candidate；processor 没有外部 action、secret 或高权限 tool capability。
+
+确定性 identifier、版本比较、schema mapping 与 graph traversal优先由规则处理。LLM 负责非结构化语义和规则覆盖不到的 relation candidate，并保留 model/prompt revision。
 
 ### External enrichment re-entry
 
-M3 需要新外部材料时调用 Source Adapter Runtime 的 `query` 或 `fetch`，返回 payload 仍进入 M2。M3 等待对应 observation/object/claim 创建完成后继续当前 enrichment job。这个 re-entry 保证 Internet asset、vendor page、paper、GitHub object 等临时 lookup 与持续采集使用同一 provenance path。
+M3 创建 `AcquisitionRun(trigger=on_demand)` 调用 provider。返回的 `IngestEnvelope` 经过 Evidence Ingress、normalization 与 knowledge commit 后，原 enrichment run 通过 `KnowledgeChange` 或显式 observation/object reference 继续。scheduled acquisition 和 on-demand acquisition 共享 evidence versioning、identity resolution 与 citation path。
+
+Internet asset enrichment 使用 provider observation 保存 query time、filter/fingerprint、host/service result 与 provider evidence。product/version 到 fingerprint 的映射作为 M3 processing input 单独版本化，资产结论带 observation time 与匹配依据。
 
 ### Entity resolution
 
-M3 处理需要上下文的模糊对齐，例如 repo/product alias、package 与 release 的非直接映射、optional backend、vendored component、paper 与实现 repo、model artifact 与 loader。输出状态使用 `accepted`、`candidate`、`rejected`；自动接受需要可验证 identifier 或强确定性规则，语义模型主要生成 candidate 和依据。
+M3 处理需要上下文的模糊对齐，例如 repo/product alias、package 与 release 的非直接映射、optional backend、vendored component、paper 与实现 repo、model artifact 与 loader。semantic model 产生 candidate 与依据；可验证 identifier 或确定性规则满足 acceptance policy 后晋级，其他候选保留 `candidate` 状态或进入 analyst exception path。
 
-### Claim and relation writing
+### Claim and relation write gates
 
-每个 enriched claim/relation 在写入前执行：
+M3 写入 candidate / accepted claim 与 relation 前执行统一 gate：
 
 1. schema validation；
 2. subject/object identity validation；
 3. evidence locator validation；
-4. processor provenance validation；
-5. idempotency / semantic duplicate check。
+4. processing provenance validation；
+5. idempotency / semantic duplicate validation。
 
-来源冲突不做 destructive merge。不同来源对 affected version、severity、fix status 或 exploitability 给出不同值时，各自 claim 保留 `source_scope` 和 evidence；M4 后续把冲突组织成调查上下文。
+来源对 affected version、severity、fix status 或 exploitability 给出不同值时，各自 claim 保留 evidence 和 valid time。M3 不做 destructive merge，也不写 M4 的 confirmed/conflict 状态。
 
 ### Domain-specific enrichment
 
-M3 在共享 pipeline 上加载领域规则：
+共享 pipeline 上加载各领域 processor：AI Infra 使用 repo/component/release/runtime graph，补 issue、fix PR/commit、affected/fixed version 与 integration；Model/Data 关联 paper、benchmark、attack、mitigation、known bypass 和 residual risk；Agent/Application 关联 context、tool、identity、sandbox、network、memory、side effect 与 incident path；Supply Chain 沿 package/artifact/image/build/distribution relation 计算传播候选；Normative Knowledge 从 document clause 抽取 `Requirement` / `Control` 与 mapping，runtime policy 留给 M8；Internet asset 把 product/version/fingerprint 与带时间的 provider observation 关联。
 
-- AI Infra 使用 repo/component/release/runtime graph，重点补 issue、fix PR/commit、affected/fixed version 和 integration；
-- Model/Data 关联 paper、benchmark、attack、mitigation、known bypass 与 residual risk；
-- Agent/Application 关联 context、tool、identity、sandbox、network、memory、side effect 与 incident path；
-- Supply Chain 沿 package/artifact/image/build/distribution relation 判断影响传播；
-- Normative Knowledge 从 document clause 抽取 requirement/control，并保留 applicability；
-- Internet asset enrichment 把 product/version/fingerprint 转成带时间的 candidate asset observation。
-
-领域逻辑扩展 enricher 和 relation，不改变 evidence/object/claim 的共享 kernel。
+领域 processor 扩展 object type、claim predicate 与 relation type，继续使用同一 EvidenceLink 与 ProcessingRun contract。
 
 ### Insight processing
 
-前沿安全情报监测发现的新 paper、vendor report、system/model card 和 independent research 先由 M2 形成 evidence/object，再由 M3 生成 `InsightCandidate`。candidate 记录它支持、反驳或扩展的既有 claim，以及是否要求新增 relation/schema。晋级后的 insight 仍引用具体 evidence revision。
+paper、vendor report、system/model card 与 independent research 先经 M2 形成 evidence/object，M3 再根据 04 的 promotion criteria 生成 `InsightCandidate`。candidate 记录关联的既有 claim、supports/contradicts/extends relation、evidence maturity 与 processing revision。Insight candidate 属于 derived analysis；它引用的 evidence authority 继续由原 source 持有。
 
 ### M3 output to M4
 
-M3 对外暴露 revisioned knowledge change：新增/修改的 object、claim、relation、insight candidate 以及关联 evidence IDs。M4 基于这些变化维护 confirmed fact、conflict、unknown 和 investigation state。M3 不决定最终回答，也不覆盖 M4 的调查判断。
+M3 commit 后发布 `KnowledgeChange`，其中包含新增或更新的 object、claim、relation、insight candidate 与 evidence IDs。M4 后续从 canonical knowledge revision 维护 confirmed fact、conflict、unknown 和 investigation state。Derived index 同时消费 change event，M4 的状态更新不依赖 index 已经追平最新 revision。
 
 ## Pending design probes
 
-当前有三项实现选择需要 probe 后进入本设计：
+当前 Technical Design 保留四项实现 probe：
 
-| Probe | 要回答的问题 | 不影响的上层 contract |
+| Probe | Decision | Stable contract |
 |---|---|---|
-| CTI kernel | OpenCTI CE 承担 kernel，还是自有轻量 kernel + STIX/TAXII mapping | evidence/object/claim/relation 语义与 M1–M3 processing path |
-| Physical storage | raw artifact、canonical knowledge、derived search/vector index 分别落在哪些存储产品 | semantic ownership 与可重建关系 |
-| Representative source E2E | CVE/GitHub/managed content/on-demand asset 各选一个来源跑通 ack、revision、replay 与 enrichment | Source Adapter / Ingestion / M2 re-entry contract |
+| CTI kernel | OpenCTI CE 作为 kernel，或自有轻量 kernel + STIX/TAXII mapping | Evidence/knowledge 分层、Object/Claim/Relation/EvidenceLink 语义 |
+| Physical storage | raw artifact、canonical knowledge、document projection、search/vector index 的实际存储产品 | 数据 ownership、revision、可重建关系 |
+| Durable job handoff | DB-backed jobs、queue/stream 或其他实现 | enqueue/claim/ack/replay/idempotency contract |
+| Representative source E2E | CVE/GitHub/managed content/on-demand asset 各跑通一个来源 | Source Adapter、Evidence Ingress、cursor ack、revision/replay、M2 re-entry |
 
-Probe 结果改变组件产品或实现方式时直接更新 Technical Design；如果发现需要改变 M1–M8 边界、C1–C3 或冻结风险分类，则重新打开 Requirements Review。
+Probe 改变组件产品、部署方式或性能参数时更新 Technical Design。Probe 需要改变 M1–M8、C1–C3、验收口径或冻结风险分类时重新进入 Requirements Review。

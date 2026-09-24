@@ -4,7 +4,7 @@
 
 当前阶段：**DESIGN / 技术设计**。
 
-Requirements 已冻结 information intake / knowledge plane 的输入语义：系统接收漏洞数据库、代码与开发平台、论文与技术报告、安全研究、法规标准和互联网资产情报，并统一组织为可追溯的 source、evidence、object、relation、claim 与 insight。01–04 分别固定通用数据 contract、传统 CTI 复用边界、normative knowledge，以及模型/数据与 Agent/Application 的专项风险语义。当前 DESIGN 将这些输入落成可执行的数据流、存储责任和组件接口，按 `M1/M2 → M3 → M4 → M5 → M6` 逐层推进。
+Requirements 已冻结 M1–M8、C1–C3、风险边界与验收口径，01–04 固定 source、evidence、object/relation、传统 CTI 复用、normative knowledge，以及模型/数据与 Agent/Application 的专项语义。当前 DESIGN 将这些需求映射为 `Observation`、`Object`、`Claim`、`Relation` 等可执行数据 contract，并按 `M1/M2 → M3 → M4 → M5 → M6` 逐层推进。
 
 Website：[jiale-li-orion.github.io/SecFusionAgent](https://jiale-li-orion.github.io/SecFusionAgent/)
 
