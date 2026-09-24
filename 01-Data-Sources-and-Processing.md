@@ -14,6 +14,7 @@
 | structured development platform | GitHub repo、GHSA、issue、PR、commit、release、package registry | repo、版本、变更、advisory、开发历史、release | 建立领域对象索引和跨对象关系，追踪新增与修改 |
 | vendor / community disclosure | Vendor PSIRT、CERT/CC、oss-security、Seebug、OSCS、bug bounty disclosure | 厂商影响判断、patch/workaround、协调披露、PoC、研究者分析 | 抓取被使用的实体内容，保留来源时间，抽取结构化事实并关联漏洞与产品 |
 | research / insight source | arXiv、会议期刊、OpenReview、Semantic Scholar、研究博客、OWASP、MITRE ATLAS | 新攻击机制、实验、taxonomy、benchmark、技术分析 | 维护文档索引与主题关系；按更新节奏采集全文或元信息，周期分析形成可检索 insight |
+| normative / policy source | 国家网信办、国家标准平台、TC260、NIST、ISO、EUR-Lex 等官方来源 | 法规、标准、要求、适用范围、技术控制与治理框架 | 保存权威版本与状态，抽取 requirement/control，维护 jurisdiction、applicability、effective/superseded 关系 |
 | Internet asset intelligence | Censys、Shodan、FOFA、ZoomEye 等 | 公网 host/service、端口、banner、证书、软件指纹与观测时间 | 在 M3 中把产品、版本与 fingerprint 映射到候选受影响资产，并保留查询条件与 observation |
 
 同一事件可以同时出现在多类来源。CVE 提供统一漏洞身份；NVD 在 CVE 基础上补充 CVSS、CWE、CPE 等信息；OSV 更接近 package/version/commit；CISA KEV 提供已知现实利用状态。GHSA、repo issue、PR 与 fix commit 补充受影响版本、真实修改边界和项目上下文。Vendor PSIRT 对自身产品版本与 patch 的判断通常具有更直接的 authority；论文与研究博客覆盖 prompt injection、memory poisoning、RAG poisoning、Agent tool misuse 等不一定进入 CVE 的风险。
