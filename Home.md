@@ -11,4 +11,5 @@ Website：[jiale-li-orion.github.io/SecFusionAgent](https://jiale-li-orion.githu
 | 文件 | 内容 |
 |---|---|
 | [Requirements-SPEC](Requirements-SPEC) | 需求基线：拆解依据、模块分层（M1–M8、C1–C3）、评测口径与命题标准映射 |
+| [Data-Sources-and-AI-Infra](Data-Sources-and-AI-Infra) | 数据源范围：来源职责、本地持久化、AI Infra repo graph、供应链制品与受影响互联网资产边界 |
 | [赛题九原文](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现) | 赛题 PDF 的文字整理稿，章节编号与评分项照原文 |
