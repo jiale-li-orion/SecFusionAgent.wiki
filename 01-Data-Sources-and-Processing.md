@@ -13,7 +13,7 @@
 | canonical vulnerability database | CVE `cvelistV5`、NVD、OSV、CISA KEV、CNNVD/CNVD | 漏洞身份、评分、弱点、受影响 package/version、已利用状态 | 接入查询与增量变化；维护外部 ID、索引、关系和被系统消费的 evidence 版本 |
 | structured development platform | GitHub repo、GHSA、issue、PR、commit、release、package registry | repo、版本、变更、advisory、开发历史、release | 建立领域对象索引和跨对象关系，追踪新增与修改 |
 | vendor / community disclosure | Vendor PSIRT、CERT/CC、oss-security、Seebug、OSCS、bug bounty disclosure | 厂商影响判断、patch/workaround、协调披露、PoC、研究者分析 | 抓取被使用的实体内容，保留来源时间，抽取结构化事实并关联漏洞与产品 |
-| research / insight source | arXiv、会议期刊、OpenReview、Semantic Scholar、研究博客、OWASP、MITRE ATLAS | 新攻击机制、实验、taxonomy、benchmark、技术分析 | 维护文档索引与主题关系；按更新节奏采集全文或元信息，周期分析形成可检索 insight |
+| research / insight source | arXiv、会议期刊、OpenReview、frontier lab 技术报告与 system/model card、厂商安全博客、独立安全研究、OWASP、MITRE ATLAS | 新攻击机制、实验、incident、taxonomy、benchmark、生产设计与 control 变化 | 按 source class 维护官方 index/revision；论文、厂商报告与独立研究分别保留 authority，分析形成可追溯 `Insight Candidate` |
 | normative / policy source | 国家网信办、国家标准平台、TC260、NIST、ISO、EUR-Lex 等官方来源 | 法规、标准、要求、适用范围、技术控制与治理框架 | 保存权威版本与状态，抽取 requirement/control，维护 jurisdiction、applicability、effective/superseded 关系 |
 | Internet asset intelligence | Censys、Shodan、FOFA、ZoomEye 等 | 公网 host/service、端口、banner、证书、软件指纹与观测时间 | 在 M3 中把产品、版本与 fingerprint 映射到候选受影响资产，并保留查询条件与 observation |
 

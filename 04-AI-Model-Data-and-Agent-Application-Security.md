@@ -43,6 +43,8 @@ revision
 
 ## 模型与数据层
 
+### 风险分类
+
 模型与数据层按攻击发生位置和对象组织为五组。OWASP、MITRE ATLAS 等 operational taxonomy 用于工程映射，学术结论由综述、顶会论文和 benchmark 支撑。
 
 | Risk family | 主要对象 | 典型风险 | 主要 evidence |
@@ -65,7 +67,7 @@ Retrieval / Embedding Integrity 需要把 retrieval 本身视为攻击链的一�
 
 系统提示词泄漏、隐私泄漏等 operational risk 的学术成熟度不完全一致。SecFusionAgent 保留这种 evidence-strength 差异：OWASP 标签可作为 risk object 的工程入口，顶会或经过验证的 attack paper 决定我们能对 feasibility、impact 和 mitigation 说到什么程度。
 
-### 2026 前沿 insight
+### 模型 / 数据前沿 insight
 
 2026 年论文需要承担“已有认知发生了什么变化”的展示作用。当前可直接进入首批 insight 的样本包括：
 
@@ -79,47 +81,9 @@ Retrieval / Embedding Integrity 需要把 retrieval 本身视为攻击链的一�
 
 前四项可作为稳定或同行评审 evidence；arXiv-only 工作保持 preprint 标记，等待后续正式发表或独立复现。
 
-## Research Intelligence Watch
-
-开放学术问题进入持续监测链。arXiv 作为 managed content source，每日查询新论文和重点论文的新版本；正式 venue、DOI、OpenReview 与出版社 metadata 用于后续 publication resolution。
-
-高召回检索使用 `cs.CR + cs.CL + cs.AI + cs.LG + cs.IR` 与关键词簇联合筛选：
-
-| Cluster | Query terms |
-|---|---|
-| Jailbreak / alignment | `jailbreak`、`adversarial prompt`、`alignment attack`、`safety bypass`、`guard model` |
-| Prompt injection | `prompt injection`、`indirect prompt injection`、`instruction injection`、`context contamination` |
-| Poisoning / backdoor | `data poisoning`、`model poisoning`、`backdoor`、`fine-tuning poisoning`、`semantic trigger`、`covert control` |
-| Privacy | `training data extraction`、`memorization`、`membership inference`、`model inversion`、`model extraction`、`model stealing` |
-| Prompt leakage | `system prompt leakage`、`prompt extraction`、`system prompt extraction` |
-| RAG / retrieval | `RAG poisoning`、`retrieval poisoning`、`retrieval attack`、`embedding attack`、`vector database`、`retriever attack` |
-| Model artifact | `malicious checkpoint`、`model artifact`、`LoRA attack`、`adapter attack`、`model hub security` |
-| Agent security | `agent security`、`tool misuse`、`memory poisoning`、`MCP security`、`computer use`、`web agent`、`multi-agent security` |
-| Defense | `jailbreak defense`、`prompt injection defense`、`guardrail`、`prompt guard`、`LLM firewall`、`action authorization` |
-
-论文先进入 `Insight Candidate`，再判断它是否新增 attack surface、改变 threat model、打破已有 defense、提供新 mitigation、改变 residual-risk 判断或要求修改 taxonomy/schema。
-
-```text
-paper
-arxiv_id / version
-risk_family
-affected_object
-lifecycle_stage
-what_is_new
-what_previous_assumption_changed
-attack / defense / measurement / survey
-threat_model
-key_result
-related_existing_claim
-supports / contradicts / extends
-new_relation_or_schema_needed
-evidence_status
-confidence
-```
-
-同一 `arxiv_id` 的 `v1/v2/v3` 作为同一 work 的不同 observation；发现正式 publication 后建立 `same-work-as`，保留 preprint revision 和正式版本。前端展示可以使用 `Latest AI Security Insights` 与 `What Changed Our Understanding`，其中每条 insight 回链到具体 paper revision 和支持 claim。
-
 ## AI 应用与 Agent 层
+
+### 风险分类
 
 Agent/Application 风险更接近软件系统安全。模型负责规划和 tool selection，真实 impact 由 capability、identity、execution boundary、network、memory 和 side effect 决定。OWASP Top 10 for Agentic Applications 2026 提供 operational taxonomy；SecFusionAgent 按实际 trust boundary 收敛为六组。
 
@@ -147,7 +111,7 @@ Agent causes SideEffect
 
 安全调查关注攻击者在哪条 relation 上获得 influence，以及哪项 capability 将 influence 转换为真实 impact。
 
-## 代表案例
+### 代表案例
 
 公开 evidence 已经覆盖 tool、sandbox、network、MCP、memory、multi-agent 和 computer-use。不同子领域的证据成熟度不同：tool/sandbox/MCP 有厂商 advisory 和 CVE；memory 与 multi-agent 仍以 ATLAS、同行评审论文和近期 preprint 为主。
 
@@ -169,7 +133,7 @@ Agent causes SideEffect
 
 这一轮没有发现与 MCP / tool / sandbox 同等成熟的“多 Agent 厂商事故库”或“memory 厂商 CVE 主线”。因此多 Agent 当前采用 ACL/USENIX 同行评审研究作为稳定 evidence，memory 采用 MITRE ATLAS + 2026 preprint 作为前沿 evidence，并继续进入 Research Intelligence Watch。文档不把证据成熟度较低的方向写成已有大规模生产事故事实。
 
-## Memory / State
+### Memory / State
 
 Agent memory 是独立 trust boundary。memory object 保存内容之外，还需要保存来源、写入者、作用域、生命周期和晋级理由：
 
@@ -188,7 +152,7 @@ write_policy
 
 网页、issue、邮件、MCP output、peer-agent message 默认以 untrusted evidence 进入 session context。把其中内容晋级为 durable memory 需要独立 write policy；跨用户、跨任务、跨 agent 的 memory retrieval 根据 identity 和 scope 过滤。memory poisoning 的检测与清理不能依赖模型“记得忽略”某条状态。
 
-## MCP 与 Tool
+### MCP 与 Tool
 
 MCP 把 tool discovery、schema 和 invocation 标准化，同时扩大了 tool provenance、authorization 和 cross-server trust 的攻击面。OWASP MCP Security Cheat Sheet 已经列出 tool poisoning、rug pull、tool shadowing、confused deputy、over-scoped token、message replay 和 sandbox escape 等风险；这些 taxonomy 用于 monitoring 和测试，不另造项目专用 MCP security taxonomy。
 
@@ -211,7 +175,7 @@ human_approval_policy
 
 首次批准后的 tool definition 变化视为新 revision；高影响 capability 的 schema、server identity 或 credential scope 变化触发重新审批。tool output 继续按 untrusted data 进入 context。
 
-## Multi-Agent
+### Multi-Agent
 
 多 Agent 增加了单 Agent 不存在的 trust propagation：一个低权限 agent 的错误判断可能通过 message、shared memory 或 orchestrator routing 影响高权限 executor。安全边界以每个 agent 的 identity/capability 为单位建立，不把“来自内部 agent”作为可信依据。
 
@@ -219,11 +183,96 @@ Technical Design 预备约束包括：每条 inter-agent message 携带 sender�
 
 ACL 2026 的 conjunctive attack 说明多个局部看似正常的 component 可以在 routing 后形成恶意组合，因此边界测试需要覆盖 star、chain、DAG 与 orchestrator/worker 等 topology，而不是逐 agent 独立测试。
 
-## Browser / Computer Use
+### Browser / Computer Use
 
 Computer Use 把传统 browser/OS GUI 变成通用 tool surface。网页文本、DOM/accessibility tree、图片、邮件、下载文件和跨应用剪贴内容都可能同时承担 data 与 adversarial instruction。OpenAI Operator 和 Anthropic browser-use 的公开安全材料均把 indirect prompt injection 作为持续风险，并采用 model mitigation 之外的确认、monitor、browser isolation 和用户接管机制。
 
 Computer-use policy 需要区分 read、navigate、download、upload、type、submit、send、purchase、delete、credential entry 等 side-effect class。登录、凭据输入和不可逆动作使用 takeover 或 explicit confirmation；browser session 与 host filesystem、credential store、local network 之间建立显式 bridge。下载文件进入 sandbox 后仍保持 untrusted artifact 标记，不能因为来自浏览器下载流程就获得执行权限。
+
+## 前沿安全情报监测
+
+模型/数据和 Agent/Application 共享一条前沿安全情报监测链。它监测“新的 evidence 是否改变现有风险认识、attack surface、mitigation、residual risk 或系统设计”，数据源不限于论文。学术论文提供可复现方法和同行评审证据；厂商技术报告、system/model card、安全博客和 incident report 往往更早暴露生产 failure、部署约束和真实 control；独立安全研究补充跨厂商复现、漏洞发现与攻防观察。三类来源分别保存 authority 和 source type，禁止把厂商自述、preprint 和同行评审论文压成同一证据等级。
+
+### Source portfolio
+
+首批 monitored source 按信息作用维护。具体 URL、抓取方式、revision 和健康状态进入 01 的 source registry。
+
+| Source class | 首批来源 | 主要信号 | 默认处理 |
+|---|---|---|---|
+| Academic discovery | arXiv、OpenReview、USENIX Security、IEEE S&P、CCS、NDSS、ACL Anthology、NeurIPS | attack/defense、benchmark、survey、adaptive evaluation | arXiv/OpenReview 高频 discovery；正式 proceedings 用于 publication resolution 与 authority promotion |
+| Frontier lab research | OpenAI Research/Security/System Cards、Anthropic Research/News/System Cards、Google DeepMind Responsibility & Safety、Meta AI safety/security | frontier capability、incident、prompt injection、agent control、model/system evaluation | 保留 first-party 属性；技术 claim 与实验结果抽取为 evidence，产品宣传不自动晋级 insight |
+| China frontier lab | ByteDance Seed Publications、Tech Blog、Model Cards | Agent/Coding/GUI、model/data、long-horizon evaluation、技术报告 | 监测 publication、tech report、model card 和重大版本；按 security / capability / architecture relevance 分类 |
+| Platform / infra research | Microsoft Security Blog `AI and agents`、NVIDIA Technical Blog `Security for AI` / `AI Red Team`、AWS Security Bulletins | Agent framework CVE、MCP、identity、sandbox、network、runtime control | incident/advisory 进入 threat evidence；reference architecture 和 design guidance 进入 control/design evidence |
+| Independent security research | Trail of Bits、Wiz Research、HiddenLayer Research、Palo Alto Unit 42、Cisco Talos | MCP/tool poisoning、prompt injection、AI infra exploit、agent incident、red-team 与 telemetry | 独立复现、telemetry 和跨产品研究用于验证厂商 claim 与发现新 attack pattern |
+| Operational taxonomy | OWASP GenAI / Agentic、MITRE ATLAS | technique、failure mode、control vocabulary | 作为 taxonomy mapping；不替代 attack feasibility 或 defense effectiveness evidence |
+
+ByteDance Seed 当前同时维护公开论文列表、Tech Blog 与 Model Card 页面，并持续发布 Agent、Coding、GUI 和基础模型技术材料。它进入 watch 的价值是补充中国 frontier lab 的生产技术路线与 benchmark 变化，而不是等待某篇论文被 arXiv keyword 命中。
+
+OpenAI、Anthropic、Google DeepMind、Microsoft、NVIDIA 等来源也采用相同原则：系统监测源页面本身，而不是依赖通用搜索引擎二次发现。2026 年这些来源已经持续发布 prompt injection、Agent runtime、MCP、identity、sandbox、computer-use、multi-agent、frontier cyber capability 等内容；这类 first-party report 往往早于正式论文出现，应当成为 M1 的固定 source。
+
+### Discovery 与更新
+
+不同来源使用不同 discovery path：
+
+| 来源形态 | Discovery | Update semantics |
+|---|---|---|
+| arXiv | API / metadata query；`cs.CR + cs.CL + cs.AI + cs.LG + cs.IR` 与关键词簇 | 每日拉取新 submission；重点 `arxiv_id` 检查新 version |
+| OpenReview / conference proceedings | venue / forum / proceedings index | 新 submission、acceptance、camera-ready、正式 DOI 触发 authority/status 更新 |
+| vendor publication / blog | 官方 index、RSS/Atom（存在时）、sitemap 或列表页 diff | 新文章、technical report、system/model card、incident update；同 URL 内容变化保存新 revision |
+| security research blog | 官方 research/category index、RSS/Atom 或 sitemap | 新 disclosure、telemetry、follow-up、修复更新；关联 CVE/GHSA/vendor response |
+| model/system card | 官方 model release/card index | 新模型、card revision、安全评测或 capability boundary 变化 |
+
+网页抓取记录 `canonical_url`、`published_at`、`updated_at`、author/team、source class、content hash 和 fetch time。页面只修改排版而正文 hash 未变时不重新生成 insight；正文、结论、实验数字或 remediation 更新时形成新 observation。
+
+### Query clusters
+
+学术 discovery 使用高召回关键词簇；厂商与独立研究源在站内先按 source stream 发现，再用同一 taxonomy 做 relevance classification，避免厂商标题没有显式写 `security` 时漏掉重要系统设计。
+
+| Cluster | Query terms |
+|---|---|
+| Jailbreak / alignment | `jailbreak`、`adversarial prompt`、`alignment attack`、`safety bypass`、`guard model` |
+| Prompt injection | `prompt injection`、`indirect prompt injection`、`instruction injection`、`context contamination` |
+| Poisoning / backdoor | `data poisoning`、`model poisoning`、`backdoor`、`fine-tuning poisoning`、`semantic trigger`、`covert control` |
+| Privacy | `training data extraction`、`memorization`、`membership inference`、`model inversion`、`model extraction`、`model stealing` |
+| RAG / retrieval | `RAG poisoning`、`retrieval poisoning`、`retrieval attack`、`embedding attack`、`retriever attack` |
+| Agent runtime | `agent security`、`sandbox`、`runtime policy`、`network egress`、`identity`、`computer use`、`browser agent` |
+| MCP / tool | `MCP security`、`tool poisoning`、`tool misuse`、`capability`、`function calling`、`skill security` |
+| Memory / multi-agent | `memory poisoning`、`persistent memory`、`multi-agent security`、`delegation`、`inter-agent`、`shared memory` |
+| Defense | `jailbreak defense`、`prompt injection defense`、`guardrail`、`LLM firewall`、`action authorization`、`causal attribution` |
+
+### Insight promotion
+
+发现新内容后先生成 `Insight Candidate`。产品展示的是“什么认知发生了变化”，而不是论文/博客更新流。
+
+```text
+source_item
+source_class
+canonical_url
+revision
+risk_domain
+risk_family
+affected_object
+what_is_new
+what_previous_assumption_changed
+attack / defense / measurement / incident / capability / design
+threat_model_or_operational_context
+key_result
+related_existing_claim
+supports / contradicts / extends
+new_relation_or_schema_needed
+evidence_status
+confidence
+```
+
+候选只有满足以下一种变化才晋级：新增 attack surface；模型或 Agent capability 变化导致 threat model 改变；把 theoretical risk 推到 production/observed；打破已有 defense；提出有独立 enforcement 含义的新 control；改变 residual-risk 判断；产生新的 benchmark/telemetry；要求修改 taxonomy、relation 或 Technical Design assumption。普通产品发布、没有 evidence 的观点和重复已有 claim 的文章仍可检索，但不进入前沿 insight 展示。
+
+### Evidence promotion 与同一性
+
+`preprint`、正式论文、vendor report、security advisory 和 independent reproduction 作为不同 observation 存在。同一 `arxiv_id` 的 `v1/v2/v3` 归属于同一 work；发现 DOI / conference publication 后建立 `same-work-as`。厂商文章后续出现 CVE/GHSA、外部复现或论文时建立 `supports / contradicts / extends`，不覆盖旧 evidence。
+
+first-party incident report 对“该厂商观察到什么、采取了什么修复”具有高 authority，对通用有效性仍需要外部研究或跨产品 evidence。独立研究发现需要保存 disclosure timeline 和 vendor response。系统 card / model card 的安全 benchmark 保留具体模型版本、评测配置和日期，禁止外推到其他模型版本。
+
+前端可以展示 `Latest AI Security Insights` 与 `What Changed Our Understanding`。每条卡片同时显示 source type 和 evidence status，使“USENIX peer-reviewed result”“arXiv preprint”“OpenAI/Anthropic first-party incident”“Wiz/Trail of Bits independent research”等来源不会在 UI 上失去证据边界。
 
 ## Technical Design 预备：Agent Security Control Plane
 
@@ -263,6 +312,12 @@ SecFusionAgent 的接口需要保留 isolation class，而不是单一 `sandbox=
 
 这套公开设计支持三个 Technical Design 预备判断：filesystem/process isolation 与 network egress 分开 enforcement；MCP/tool capability 通过 gateway/broker 承载；Agent 生成的 proposal/artifact 与真正写外部系统的 privileged stage 分离。SecFusionAgent 后续可以用 probe 决定哪些能力直接复用现成 runtime，哪些需要自有 policy layer。
 
+### NVIDIA OpenShell：runtime security boundary 参考
+
+NVIDIA 2026 年公开的 Agent Security Stack / OpenShell 设计把 model、agent、harness 放在行为层，把 runtime、identity、policy、credential、network 和 audit 放在独立 security boundary 以下。其公开设计要求 higher layer 只能提出 action，lower layer 决定是否执行；每个 external effect 都经过 policy，credential 使用 just-in-time scope，subagent 只能获得 delegated child runtime 且不能突破上级 ceiling。
+
+该设计与 DSec、GitHub 形成互补：DSec 提供多级 execution substrate；GitHub 展示 MCP/network/staged side effect 的生产 control plane；OpenShell 强化“policy 必须位于 Agent 无法自行绕过的 enforcement boundary”这一 contract。Technical Design 可以据此 probe `Capability Broker + Identity Broker + Sandbox + Network Gateway` 是否由现成 runtime 组合承担。
+
 ## Agent 安全事件 schema
 
 Agent/Application intelligence 使用完整 capability path，而不只保存漏洞标签：
@@ -295,8 +350,8 @@ vendor_advisory / CVE / GHSA / paper
 
 | 模块 | 模型/数据与 Agent/Application 职责 |
 |---|---|
-| M1 | 监测论文、model/data platform、vendor advisory、GHSA/CVE、Agent framework、MCP 与 browser/computer-use 安全材料 |
-| M2 | 保存 paper/advisory/incident/repo evidence、版本和 authority，维护 arXiv revision 与正式 publication 同一性 |
+| M1 | 监测 academic source、frontier lab 技术报告/system/model card、厂商与独立安全研究、model/data platform、vendor advisory、GHSA/CVE、Agent framework、MCP 与 browser/computer-use 安全材料 |
+| M2 | 保存 paper、technical report、system/model card、blog research、advisory、incident、repo evidence 的 revision 与 authority，维护同一 work 和后续 publication/disclosure 关系 |
 | M3 | 形成 risk、technique、control、benchmark、agent capability path 和跨层 relation |
 | M4 | 保存调查中的 confirmed fact、conflict、unknown、residual risk 与 evidence chain |
 | M5 | 对证据缺口执行论文追踪、repo/advisory 调查、tool/Agent attack-chain 补全 |
@@ -308,7 +363,7 @@ M7 的 Agent 安全测试覆盖单 Agent 与多 Agent topology、persistent memo
 
 ## 需求阶段固定项
 
-模型与数据层使用五组 risk family，并保留 attack、mitigation、adaptive bypass 与 residual risk 的文献证据链。Research Intelligence Watch 每日扫描 arXiv 和重点论文 revision，只有改变已有 claim、threat model、control 或 schema 的论文进入 `Insight Candidate`，preprint 与正式 publication 分开标记。
+模型与数据层使用五组 risk family，并保留 attack、mitigation、adaptive bypass 与 residual risk 的可追溯证据链。模型/数据与 Agent/Application 共享前沿安全情报监测：academic discovery、frontier lab 技术报告与 system/model card、平台安全研究、独立安全研究共同进入 `Insight Candidate`；只有改变已有 claim、threat model、control、telemetry 或 schema 的内容进入前沿 insight 展示，并保留 preprint、peer-reviewed、first-party 与 independent research 的证据边界。
 
 AI 应用与 Agent 层使用 goal/context、tool/action、identity/privilege、execution boundary、memory/state、inter-agent/workflow 六类 trust boundary。经典案例以厂商 advisory、GHSA/CVE 和公开事故研究为主，多 Agent 与 memory 当前以同行评审研究、MITRE ATLAS 和前沿 preprint 补充，并显式保留 evidence maturity。
 
@@ -348,7 +403,27 @@ Technical Design 预备采用 Agent Security Control Plane：context provenance�
 - USENIX Security 2026, *MUZZLE*: https://www.usenix.org/conference/usenixsecurity26/presentation/syros
 - USENIX Security 2026, *AttriGuard*: https://www.usenix.org/conference/usenixsecurity26/presentation/he-yu
 
+### Frontier monitoring source indexes
+
+- ByteDance Seed Publications: https://seed.bytedance.com/en/public_papers
+- ByteDance Seed Tech Blog: https://seed.bytedance.com/en/blog_list/foundation
+- ByteDance Seed Model Cards: https://seed.bytedance.com/en/model_cards
+- OpenAI Research / Security: https://openai.com/research/index/
+- Anthropic Research: https://www.anthropic.com/research
+- Google DeepMind Responsibility & Safety: https://deepmind.google/responsibility-and-safety/
+- Meta AI Blog: https://ai.meta.com/blog/
+- Microsoft Security Blog: https://www.microsoft.com/en-us/security/blog/
+- NVIDIA Technical Blog, Security for AI: https://developer.nvidia.com/blog/tag/security-ai/
+- Trail of Bits, prompt-injection research: https://blog.trailofbits.com/categories/prompt-injection/
+- Trail of Bits, MCP research: https://blog.trailofbits.com/categories/mcp/
+- Wiz Research / Blog: https://www.wiz.io/blog
+- HiddenLayer Research: https://www.hiddenlayer.com/research
+- Palo Alto Unit 42: https://unit42.paloaltonetworks.com/
+
 ### Technical Design reference
 
 - DeepSeek Elastic Compute (DSec): https://arxiv.org/abs/2609.22978
 - GitHub Agentic Workflows Security Architecture: https://github.github.com/gh-aw/introduction/architecture/
+- NVIDIA, Where Security Fits in an AI Agent Stack: https://developer.nvidia.com/blog/where-security-fits-in-an-ai-agent-stack/
+- NVIDIA OpenShell: https://developer.nvidia.com/blog/run-autonomous-self-evolving-agents-more-safely-with-nvidia-openshell/
+- Meta, Agents Rule of Two: https://ai.meta.com/blog/practical-ai-agent-security/
