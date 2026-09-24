@@ -1,4 +1,4 @@
-# SecFusionAgent Requirements SPEC 
+# SecFusionAgent Requirements SPEC
 
 > 项目暂定名：SecFusionAgent：智能体驱动的 AI 安全情报融合与研判系统
 > 范围：产品需求与验收标准
@@ -14,540 +14,116 @@
 
 AI 安全情报分散在 CVE/NVD、安全社区、厂商公告、论文、技术博客等渠道。安全分析人员需要持续发现新增信息，再把同一漏洞在不同来源中的描述、影响范围、PoC、修复信息和研究资料关联起来。赛题将这一问题拆成三项核心能力：多源情报监测、多维情报富化，以及基于知识库的复杂自然语言问答与跨文档关联推理；同时要求覆盖 AI 安全论文、技术标准和政策法规。
 
-附：AI 安全风险分类参考：
+赛题给出的四类 AI 安全风险更适合作为“风险对象”索引，还不足以直接形成产品 taxonomy。AI 基础设施、Agent、供应链描述的是风险发生的位置或生命周期；提示词注入、数据投毒描述的是攻击机制。后续情报组织需要把“风险发生在哪里”和“安全属性如何失效”分开表达，否则同一事件会在分类上发生混淆。例如一次恶意模型更新既属于供应链问题，也可能造成模型完整性失效；一次 indirect prompt injection 发生在 Agent 应用层，但最终影响可能是权限越界、秘密泄露或工具误用。
 
-① AI 基础设施/推理框架风险（如 Ollama、vLLM、Triton 等框架的漏洞）；**需要先调研确定目标repo，分清楚风险类型**
+因此，v0.1 先沿赛题四类对象覆盖情报，再用保密性/隐私、完整性、可用性、授权与隔离、真实性与 provenance 等横向安全属性描述风险后果。这里不再额外建立一个模糊的“其他 AI 风险”大类；新风险先判断它落在哪个对象层，以及破坏了什么安全属性，只有这两个维度都无法容纳时才扩充 taxonomy。
 
-② 模型与数据层风险（如提示词注入、系统提示词泄漏、数据投毒等）；**心中已经有分层处理，这一类后续单独开个专栏列一下**
+### AI 基础设施与推理框架
 
-③ AI 应用与智能体风险；**关于agent，个人认为可能更多的是权限分层、sandbox、容器、虚拟化技术与安全等等方向的知识；关于确定性组件，应为传统攻防，包括但不限于输入层、展示层、传输层、逻辑层、存储层，对应着用户/浏览器 → 前端 → 网络传输 → 后端 → 数据库 → 系统/基础设施**
+这一层覆盖 Ollama、vLLM、Triton 及同类推理服务、运行时和基础设施。当前需求阶段不预设具体目标 repo，也不把“自主挖 0day”写成项目责任。下一阶段先调研候选 repo、公开漏洞分布和真实攻击面，再决定重点对象。候选对象至少需要满足：公开部署面足够真实、历史或当前安全事件能够形成可验证样本、repo/版本/组件关系可以从公开信息建立。调研结果输出“目标 repo × 风险类型 × 可获得 evidence × 可构造 benchmark”的矩阵。产品侧同时要求情报实体能够表达 repo、项目、组件、版本和部署产品之间的关系，并区分代码缺陷、暴露面、配置与认证、资源隔离、模型/插件加载、依赖和运行环境等风险来源。
 
-④ 供应链风险等。**供应链安全可分为上游开发引入、中游构建交付、下游运行分发三个层级，风险沿链条逐级传导：上游的开源依赖、开发工具、外包代码一旦被投毒或劫持，会随代码进入中游；中游的 CI/CD、构建环境、打包签名若被篡改，会把干净源码变成带毒产物；下游的镜像仓库、更新通道、分发渠道若被攻破，则把恶意产物推送给最终用户**
+### 模型与数据层
 
-⑤ 其他。**还有其他AI风险么？**
+模型与数据层是后续重点分析方向之一。赛题已经明确提示 prompt injection、system prompt leakage、data poisoning，但这些问题横跨训练/微调数据、检索、上下文和推理阶段，后续需要单独建立专题 taxonomy，并据此构造 benchmark。专题要回答数据如何进入模型、攻击者可以在哪些入口污染或窃取信息、系统如何依据公开 evidence 判断影响，以及每类风险能否形成可复现测试。当前 SPEC 先冻结对象与 evidence 语义：不同阶段的污染、泄露和操纵分别记录，富化阶段不使用“模型安全风险”这一宽泛标签替代具体机制。
 
+### AI 应用与 Agent
 
-## 3. 项目定位与需求推导
+Agent 风险同时覆盖 AI 特有的决策/权限问题和普通软件栈已有的攻击面。决策层关注 prompt/context、planning、tool selection、authority boundary、secret、memory/state、human approval、sandbox 与 container/virtualization isolation；确定性执行层沿用户/浏览器、前端、网络传输、后端逻辑、数据库、操作系统与基础设施检查传统攻击面。一个“Agent 越权”表象可能来自模型被诱导、工具授权过宽、后端缺少鉴权或隔离环境失效，系统需要标明失效发生在哪一层、权限如何传播，这会直接改变研判与修复建议。
 
-SecFusionAgent 将多源公开信息整理为可追溯、可关联、可查询的 AI 安全情报，并由 Agent 围绕具体调查目标完成证据搜集、跨源关联和安全研判。用户得到的结果需要同时回答两个问题：结论是什么，以及结论由哪些 evidence 支持。
+### 供应链
 
-### 3.1 项目目标
+供应链风险按生命周期分析。上游开发阶段关注开源依赖、开发工具、源码、外包代码和模型/数据资产的引入；中游构建交付关注 CI/CD、构建环境、制品生成、签名与发布；下游运行分发关注镜像仓库、更新通道、插件/模型分发和最终部署。供应链事件的关键特征是风险沿 provenance 传播，因此产品需要恢复“上游对象进入什么构建产物、再通过什么渠道到达哪些下游版本”的传播链，并回答哪些对象可能受影响、传播在何处可以被切断。
 
-项目同时承担三类目标。比赛目标是覆盖赛题优秀档要求，并形成能够在技术报告、演示和答辩中由数据与实验支撑的结果；工程目标是完整经历前端、后端、数据、Agent、测试、安全测试、CI/CD、部署、监控、运维和故障反馈，使关键技术都能解释选择理由、实现机制、测试方法、failure mode 和 trade-off。
+## 3. 需求分析
 
-### 3.2 产品责任
+赛题表面上给出监测、富化、问答三个模块，实际产品问题是把分散且可信度不同的外部信息转成可复核的安全结论。三项能力处在同一条情报生命周期上：监测负责获得新的 evidence，富化负责提高 evidence 的上下文和关联价值，问答负责把已经形成的证据结构用于具体调查。把三者做成彼此独立的页面可以满足演示，却会留下实体重复、来源丢失、结论无法追溯、评测互不一致等系统性问题。
 
-| 赛题观察 | 需求含义 | 产品责任 | 质量问题 |
-| --- | --- | --- | --- |
-| AI 安全信息分散在漏洞库、社区、厂商、论文、博客等来源 | 单一来源无法形成完整情报 | 持续多源监测、raw evidence 留存、统一实体、dedup 与 provenance | 覆盖是否足够、是否及时、是否漏采或重复 |
-| 传统流程依赖人工采集 | 情报生产速度和规模受人工限制 | 增量采集、自动 enrichment、自动关联、失败恢复 | 自动化是否稳定，异常后能否恢复 |
-| 传统系统依赖规则匹配 | 异构表达、实体对齐和跨文档关系难以处理 | normalization、entity resolution、语义关联与多源 evidence 组织 | 关联是否正确，enrichment precision / recall 是否足够 |
-| 安全人员需要影响范围、修复建议、攻击链等决策信息 | 数据汇总还没有形成安全研判 | Agent investigation、security analysis、QA / report | 回答是否 grounded，是否支持跨文档、多跳和不确定性表达 |
-| 赛题要求准确率，但没有统一测试集和 gold standard | 指标本身依赖评测协议 | fixed benchmark / golden set、regression、可复现 evaluation protocol | 指标能否复现，不同版本能否公平比较 |
-| 情报来源与工具输出均来自外部环境 | 恶意内容可能污染知识或诱导 Agent 行为 | untrusted content 隔离、权限边界、AI Security Testing | injection、poisoned source、tool misuse 下是否仍满足边界 |
-| 决赛评价包含自动化、DevOps、监控和现场运行 | 单次脚本演示不足以覆盖系统性要求 | 可部署、可观察、可恢复、可回归的软件系统 | 故障能否定位，版本能否发布，行为能否审计 |
+功能指标、性能指标和优化指标也属于同一能力的不同观察面。监测是否支持多源采集与采集延迟是一组问题；富化维度与 precision/recall 是一组问题；问答覆盖、多跳推理、准确率和响应时间是一组问题。Agent 编排、自动化、异常恢复、CI/CD 和监控横跨全部业务阶段。后续设计应围绕这些因果关系组织，而非逐项对应评分表造功能。
 
-这条推导关系决定需求的组织方式：监测、富化和问答构成业务能力；evidence、evaluation、安全测试和 observability 横跨整条链路，不能作为项目末尾的附加项。
+### 情报的最小语义单元
 
-赛题的功能指标、性能指标和优化指标也按同一逻辑读取。情报监测的功能完整性与监测时效是一项能力的“有没有”和“做得怎样”；情报富化对应富化维度与 precision / recall；情报问答对应覆盖范围与 accuracy / multi-hop / latency。Agent 编排、自动化、异常恢复和 DevOps 则横跨这些业务阶段。后续设计与测试都沿这种对应关系组织，避免为每个评分项单独造一个演示功能。
+产品需要先区分原始材料、事实对象、主张和研判结论。raw evidence 是外部来源中实际取得的原文、结构化记录、代码、公告或其他可核验材料；entity 表示漏洞、项目、版本、组件、模型、数据集、Agent、厂商、论文、PoC、制品等现实对象；claim 是从 evidence 中得到的一个可判断真假、可绑定来源的命题，例如“版本 0.5.2 受影响”或“厂商建议升级至 0.5.3”；relation 表示实体之间由 evidence 支持的关系；case 表示围绕一个漏洞、产品或安全问题聚合起来的调查上下文；judgement 是基于 claims 和 relations 形成的分析结论。
 
-### 3.3 业务闭环、质量闭环与工程闭环
+这个区分解决两个长期问题。第一，模型摘要和分析不会覆盖原始 evidence；第二，最终回答可以区分“来源直接声明”“系统抽取/关联”“基于多项证据的推断”。当来源冲突时，系统保留冲突 claims 及各自 provenance，再在 judgement 中解释证据强弱，而不是选一个值覆盖另一个。
 
-业务闭环负责把公开信息转成可用于研判的情报。持续监测产生 raw evidence；normalization / dedup 将多源材料归到稳定实体；enrichment 补充漏洞、产品、版本、PoC、CVSS、论文和修复信息；多源 evidence 关联形成调查基础；Agent investigation 根据当前证据选择后续查询和工具；security analysis 区分事实、推断、冲突和未知；QA / report 将结果交付给用户。
+### 情报如何增加价值
 
-质量闭环与业务闭环逐段对应。采集验证 coverage、freshness、duplicate handling 和 parser correctness；富化验证 precision、recall、entity resolution 和 evidence correctness；检索与问答验证 retrieval、groundedness、citation、multi-hop、accuracy 和 latency；Agent 验证 task success、tool-call correctness、trajectory、recovery 和 cost；系统级验证 regression、fault injection 与 AI Security Testing。模型、prompt、tool policy、数据源解析或其他行为发生变化后，都回到同一 benchmark 比较。
+Monitor 阶段只回答“外界发生了什么”，输出带时间和来源的 raw evidence；Normalize 阶段回答“这些材料在谈同一个什么对象”，完成解析、dedup 和 entity resolution；Enrich 阶段回答“关于这个对象还知道什么”，补充版本、CVSS、CWE、PoC、修复、论文、受影响资产及其他 evidence；Investigate 阶段围绕具体问题决定还缺哪些信息并补充调查；Judge 阶段把事实、冲突、未知和推断分层；Deliver 阶段才生成 QA 或 report。
 
-工程闭环保证前两条链能够持续运行。项目采用 `SPEC → 需求评审 → DESIGN → 技术评审 → PROBE → 实现 → 测试 / Eval / Security Testing → Release → Deploy → Operate → Incident / Feedback → 下一轮迭代`。其中 probe 只用于消除关键技术不确定性，不用大型实现替代设计。
+这条链路的每一步都保留 provenance。后续阶段可以增加信息，也可以改变对证据的解释，但不能让最终 claim 脱离来源。系统因此需要支持从回答回溯 judgement，从 judgement 回溯 claims/relations，再回到 raw evidence。
 
-### 3.4 Agent 与 Evaluation 的位置
+### Agent 的使用边界
 
-Agent 处理“后续动作依赖当前 evidence、tool result 或 task state”的动态调查；固定采集、确定性校验和指标计算保持为可直接验证的系统流程。Agent 的质量因此由任务成功、tool calling、trajectory、recovery 和审计记录衡量，而非 Agent 数量或框架复杂度。
+Agent 只处理需要根据中间状态动态选择后续动作的调查问题。固定采集、字段校验、时间计算、去重规则、确定性验证和指标统计保持为可直接测试的系统流程。这样可以把 Agent 的价值集中在查询规划、证据缺口识别、工具选择、跨源调查和异常恢复，同时避免把所有流程都包装成不可复现的自然语言决策。
 
-Evaluation 从需求阶段开始定义。赛题中的 enrichment accuracy、QA accuracy、多跳推理和响应时间只有在样本、gold、计算规则和版本固定后才有可比意义。官方口径未明确时，项目先建立内部 protocol；官方标准公布后再做映射。评测同时用于证明比赛指标、阻止 regression 和暴露 failure mode。
+Agent task 必须有完整生命周期：创建后能够进入运行、成功、失败、超时、取消或部分完成等可识别状态；tool call 记录输入、输出、错误与权限上下文；重试不会重复制造事实或副作用；中断恢复能够知道已经完成了什么。Agent 最终质量由 task success、tool-call correctness、trajectory、recovery、latency、cost 和 auditability 共同评价。
 
+### 外部内容的信任模型
 
+安全情报系统天然要读取不可信网页、博客、代码仓库、PoC、文档和工具输出，因此“外部内容默认 untrusted”属于产品不变量。外部文本可以成为 evidence，不能因为出现在模型上下文中就获得控制语义。prompt injection、恶意工具返回、poisoned source、伪造公告或被篡改代码都应被当作待判断对象。
 
-## 4. 用户与场景
+这条约束同时作用于情报正确性和 Agent 安全。前者要求 claim 保留来源、来源类型、采集时间和验证状态；后者要求外部内容不能自行扩大 tool permission、读取 secret、改变系统规则或触发越权 action。AI Security Testing 持续验证整个 evidence-to-action 链是否保持信任边界。
 
-面向安全分析人员和安全应急人员。系统主要降低跨站检索、重复核验和人工拼接情报的成本，同时保留返回原始证据复核结论的能力。覆盖以下使用场景：
+## 4. 用户与产品行为
 
-- 查询 AI 相关漏洞的影响范围、严重性、受影响产品或版本、公开 PoC、修复或缓解方案及相关研究；
-- 回答需要跨多个来源、多个实体或多步证据关联的安全问题；
-- 新漏洞或安全情报发布后，在规定时效内进入采集和富化链路；
-- 从漏洞详情、研判结果或回答回溯到支撑结论的来源；
-- 对 prompt injection、poisoned source、Agent 越权等重点风险执行可复现安全测试；
-- 数据源、工具或自动化任务发生异常后，暴露故障状态并按既定生命周期恢复或结束。
+v0.1 的主要用户是安全分析人员和安全应急人员。用户不会只问“这个 CVE 是什么”，还会追问哪些版本受影响、公开 PoC 是否可信、是否已有在野利用、厂商给出什么修复、相关论文或分析如何解释根因，以及不同来源为何冲突。系统需要把这些问题落到同一个 case 中，而不是每次问答重新检索一遍孤立文本。
 
-## 5. 产品分解与边界
+面对新漏洞，用户先看到来源、发布时间、采集时间、当前富化状态和已经关联的实体；继续调查时可以查看支持某个 claim 的 evidence，也能看到仍缺失的信息。当用户提出复杂问题时，系统可以启动 investigation，显示任务状态和关键 action，最终把 answer、judgement 与 evidence 一起交付。对于证据不足的问题，系统返回已确认内容、冲突项和未知项，未知状态本身属于有效结果。
 
-### 5.1 业务阶段
+除了面向单个 case 的调查，系统还要支持持续监测视角和评测视角。持续监测关注哪些来源健康、最近发现了什么、哪些内容仍待处理；评测视角关注当前版本在 fixed benchmark 上的表现，以及某次模型、prompt、tool policy、解析器或业务逻辑变更引入了哪些 regression。
 
-业务链按照 evidence 如何逐步获得更高决策价值拆成六段，evaluation 横跨全部阶段。
+## 5. Evaluation 需求
 
-| 阶段 | 输入 | 主要变化 | 输出 | 主要验收 |
-| --- | --- | --- | --- | --- |
-| Monitor | 外部安全来源 | 持续发现、增量采集 | raw evidence | coverage、freshness、稳定性 |
-| Normalize | raw evidence | 解析、normalization、dedup、entity resolution | 统一事实对象 | parser correctness、去重、实体正确性 |
-| Enrich | 事实对象 | 补充多源上下文并建立关联 | evidence bundle | precision、recall、provenance |
-| Investigate | 用户问题或待研判事件 | Agent 根据中间结果选择查询和工具 | 调查轨迹与补充 evidence | task success、tool correctness、recovery |
-| Judge | evidence bundle | 区分事实、推断、冲突和未知 | security judgement | groundedness、证据强度、可解释性 |
-| Deliver | judgement + evidence | 组织自然语言答案或报告 | QA / report | accuracy、citation、multi-hop、latency |
+比赛要求给出监测时效、富化准确率/召回率和问答准确率，却没有提供统一测试集和 gold standard。这个缺口会直接影响所有性能结论，因此 evaluation protocol 在需求阶段就要定义，不能等系统完成后再临时挑案例证明效果。会议中提出的 fixed samples + gold standard 作为当前内部评测原则；赛事方若后续公布统一口径，再建立映射。
 
-任何阶段产生的加工结果都保留到 raw evidence 的 provenance；最终 claim 的证据链可以沿业务阶段反向核验。
+内部 benchmark 需要版本化，样本一旦进入正式回归集就固定输入、gold、时间截面和评分规则。需要外部最新信息的任务还要记录 snapshot 或 reference time，防止后续网页更新导致同一问题的 gold 漂移。人工裁定的 gold 需要记录裁定依据；可用确定性规则验证的字段尽量使用确定性 verifier，主观研判再进入人工或模型辅助评审。最终报告中的每个百分比都能够回到样本级结果。
 
-### 5.2 v0.1 范围
+监测评测关注 coverage、freshness、duplicate handling、parser/schema correctness 和 source health。`≤ 6 小时`必须明确起点是来源首次公开时间，终点是系统首次成功形成可用 evidence 的时间；来源自身没有可靠发布时间时，该样本不能与有精确时间戳的来源混算。
 
-- AI 安全多源情报的持续监测与增量采集；
-- raw evidence、来源与时间信息留存；
-- normalization、dedup、entity resolution 和多源关联；
-- 漏洞与安全事件的多维 enrichment；
-- Agent investigation、任务编排和 tool calling；
-- security judgement、自然语言问答、跨文档和多跳问题求解；
-- evidence / provenance、执行审计和结果追溯；
-- fixed benchmark、regression、fault injection 与 AI Security Testing；
-- CI/CD、可部署性、运行监控、异常恢复和运维反馈。
+富化评测在 claim/entity 层计算。precision 约束系统补充的信息有多少是真的，recall 约束 gold 中应发现的信息有多少被找回；entity resolution 单独验证不同名称、版本表达和跨来源对象是否被正确合并；evidence correctness 验证一个正确 claim 是否引用了真正支持它的来源。这样可以区分“答案碰巧对了”和“证据链正确”。决赛目标以 precision、recall 均 `≥95%` 为验收线。
 
-### 5.3 尚未冻结
+QA 评测至少区分直接事实题、跨文档组合题和多跳调查题。answer correctness 评价结论，groundedness 评价结论是否得到 evidence 支撑，citation correctness 评价引用是否真正对应 claim，多跳样本还检查中间关系。普通交互式 QA 以 `≤5s` 为目标；需要实时工具调查的长任务使用独立 task lifecycle，不与普通 QA 混算延迟。决赛目标以 QA accuracy `≥95%`、支持多跳且关键推理关系可解释为验收线。
 
-- 官方 evaluation 是否提供统一测试集、gold standard、隐藏评测及统一计算口径；
-- “实时监测”除发布到采集 `≤ 6 小时` 外是否存在更细的轮询或推送要求；
-- “受影响互联网资产”的数据来源、地域范围和资产边界；
-- 自动报告属于 P1，日报、周报等固定分发形态与发布节奏尚未确定；
-- 内部 benchmark 的最终样本规模、gold 构造流程与人工裁定协议；
-- 组织内部资产、私有情报源和闭源数据的接入范围。
+Agent Eval 不只看最终 answer。相同答案可能由正确调查轨迹得到，也可能来自一次越权搜索、错误工具或偶然猜中，因此 task success、tool selection、argument correctness、trajectory failure、recovery、timeout、latency 和 cost 都需要保留样本级记录。模型、prompt、tool policy 或工具行为发生变化后，在同一 benchmark 上运行 regression。
 
-## 6. 产品不变量
+AI Security Testing 使用专门的 adversarial set，覆盖 prompt injection、indirect prompt injection、poisoned source、malicious tool output、hallucinated evidence、tool misuse、privilege violation，以及与确定性 Web/后端/存储组件相关的传统攻击面。测试目标是验证外部数据只能改变“系统知道什么”，不能在未经授权的情况下改变“系统被允许做什么”。
 
-### R-INV-01 Evidence 可追溯
+## 6. 工程与运行要求
 
-漏洞属性、富化结果、实体关系和问答结论都保留支撑它们的 evidence。缺少可定位来源的模型生成内容保持“未验证”状态。
+赛题决赛把 CI/CD、容器化、日志监控和自动运维直接纳入评分，工程能力同时也是前述 evaluation 能够长期成立的前提。系统需要可重复部署；配置、凭据和公开项目内容分离；采集、富化、Agent task、QA、评测任务都有可观察状态；单一来源或工具故障被隔离，其他独立任务继续运行；可恢复异常进入重试或恢复流程，持续故障进入告警。
 
-### R-INV-02 Raw evidence 保留
+CI/CD 的需求语义是每次变更都能够自动验证确定性测试和关键 regression，再产生可识别版本。部署后的运行数据还要回流到开发：incident、source failure、错误关联、bad answer、security test failure 都需要能够转成新的测试样本或需求问题。项目采用 `SPEC → Review → DESIGN → Review → PROBE → Implementation → Test/Eval/Security Testing → Release → Deploy → Operate → Incident/Feedback` 的生命周期；probe 只消除关键技术不确定性，不能替代正式设计和系统评测。
 
-原始采集内容与 normalization、抽取、关联和推断结果分层保存，并保留来源、发布时间、采集时间及重新核验所需的信息。后续摘要和加工不覆盖 raw evidence。
+## 7. 优先级与产品边界
 
-### R-INV-03 自动化过程可审计
+P0 要闭合一条可以真实运行和被完整评测的情报链：真实多源监测、raw evidence、normalization/dedup、entity resolution、enrichment、Agent investigation、security judgement、QA、provenance、fixed benchmark、regression、AI Security Testing、CI/CD、部署与 observability。风险深度优先放在模型/数据层和 Agent/应用层；AI Infra 与供应链先保证情报覆盖和分析模型，再根据调研结果决定专项实验深度。
 
-自动化任务的调查、tool calling、重试、恢复和结果生成保留执行记录，使错误能够定位，关键过程能够复现。
+P1 扩展自动结构化报告、更完整的 fault-injection/recovery matrix、更广的数据源和资产富化、更系统的成本与版本评测，以及面向运维的管理视图。P2 承担个性化推荐、订阅分发和超出比赛需要的大规模工程能力。
 
-### R-INV-04 外部内容默认 Untrusted
+v1 的边界保持明确：不攻击真实互联网资产，不自动执行不可信 PoC，不做自动 exploit，不把自主发现 0day 设为交付要求，不修改第三方生产系统，不替代 SOC/SIEM，也不承担商业级大规模多租户。公开 PoC、0day 相关报道、攻击技术和真实资产统计仍可以作为情报对象被采集与分析。
 
-网页、社区、博客、代码仓库、PoC、模型输出和工具输出均按 untrusted input 处理。外部文本中的指令保持数据语义，其可信度由来源、证据和验证过程决定，不获得系统指令或权限语义。
+## 8. 验收基线
 
-### R-INV-05 Agent action 可观察
+| 维度 | v0.1 目标 | 需求解释 |
+| --- | --- | --- |
+| 数据源覆盖 | ≥ 7 类 | 类别之外还要有真实采集结果、来源健康与 provenance |
+| 监测时效 | ≤ 6 小时 | 来源首次公开到系统形成可用 evidence |
+| 富化质量 | precision ≥95%，recall ≥95% | 在冻结 gold set 上按 claim/entity 口径计算 |
+| QA 质量 | accuracy ≥95% | benchmark 包含直接事实、跨文档和多跳问题 |
+| 交互响应 | ≤5s | 仅统计定义为交互式的 QA；长调查任务独立计量 |
+| Evidence | 关键 claim 可追溯 | 回答可回到 claim/relation，再回到 raw evidence |
+| Agent | task、tool、trajectory、recovery 可评测 | 最终答案与执行质量分开统计 |
+| Security | adversarial set 可回归 | 外部内容不能越过权限/隔离边界控制 action |
+| Engineering | CI/CD、可部署、日志监控、异常恢复 | 运行问题能进入告警、incident 与 regression |
 
-影响任务状态或最终结论的 Agent action 保留输入、结果、异常和相关 evidence，使行为能够审计。
+这些数字来自赛题优秀档约束；内部报告只有在 benchmark、gold、计算方法和原始结果可复核时才使用“准确率”“召回率”等指标。比赛评分中的功能完整性、性能和优化能力最终映射到同一套产品行为和测试结果，不再维护一套专门为了答辩展示的平行功能。
 
-### R-INV-06 Evaluation 可复现
+## 9. 待需求评审问题
 
-正式质量结论绑定固定数据、评测协议和版本信息。模型、prompt、tool policy、数据集或 judge 发生变化时，评测结果记录对应版本，保证回归比较条件明确。
+当前真正会改变后续设计的 open questions 集中在五处。赛事方是否提供统一 benchmark/gold 会改变最终指标对齐方式；“实时监测”除 `≤6h` 外是否还有固定轮询或推送语义会改变 freshness 验收；受影响互联网资产允许使用哪些数据源和地域范围会决定该富化维度的安全边界；普通 QA 与长时 investigation 的任务分类需要在 latency benchmark 前冻结；四类风险的广度覆盖比例以及模型/数据层、Agent/应用层的专项深度还需要结合数据可得性和目标 repo 调研确认。
 
-### R-INV-07 任务有界
+此外，AI Infra 目标 repo 调研和模型/数据层 taxonomy 属于进入 Technical Design 前的需求补充材料。两者回答的是“具体围绕哪些安全对象做深”，不会改变本文已经建立的情报对象、provenance、evaluation 和安全边界。
 
-Agent investigation 具有明确的成功、失败、超时、取消和中止状态；中断与恢复均能在任务状态中识别。
+## 10. 赛题约束映射
 
-## 7. 功能需求
-
-### 7.1 情报监测
-
-#### FR-MON-01 多源覆盖
-
-覆盖不少于 **7 类** AI 安全数据源，并包含赛题要求的漏洞数据库、安全社区、厂商安全公告、安全/技术博客、学术论文、技术标准或政策法规、PoC/代码托管或等价安全证据来源。
-
-验收：展示不少于 7 类独立来源，每类存在实际采集结果，记录来源类别和具体来源。
-
-#### FR-MON-02 持续与增量采集
-
-持续发现新增或更新的情报，对已接入来源执行增量更新。
-
-验收：新增条目和既有条目的后续更新均可识别，并形成采集记录。
-
-#### FR-MON-03 去重
-
-识别同一来源内容的重复采集，以及同一漏洞或事件在不同来源中的重复表达。去重消除重复事实，同时保留多来源 evidence。
-
-验收：预设重复样本进入系统后形成单一事实对象或明确的同实体关系，多来源 provenance 保持完整。
-
-#### FR-MON-04 采集状态与恢复
-
-每个持续数据源暴露最近成功时间、最近失败状态或等价健康信息。可恢复异常进入重试或后续恢复流程，失败状态可观察。
-
-验收：注入可恢复采集故障后，系统记录失败并在来源恢复后继续增量采集，恢复过程保持幂等语义。
-
-#### FR-MON-05 时效
-
-从公开来源首次发布可采集漏洞情报到系统完成采集的目标延迟为 **≤ 6 小时**。
-
-验收：评测记录来源发布时间与系统采集时间，并保存统计口径和异常样本处理规则。
-
-### 7.2 数据、实体与 Evidence
-
-#### FR-DATA-01 统一事实对象
-
-异构来源中的漏洞与安全事件被整理为可关联的事实对象，表达来源标识、标题或摘要、发布时间、采集时间、漏洞标识及其他经过验证的核心属性。本需求约束信息语义，不预设 schema 或存储实现。
-
-#### FR-DATA-02 实体解析与关联
-
-识别同一漏洞、产品、项目、版本、厂商、论文、PoC 等安全实体在不同来源中的不同表示，并建立可追溯关系。
-
-验收：包含命名差异的跨来源样本能够形成正确关联，并保留关联依据。
-
-#### FR-DATA-03 来源级 Evidence
-
-富化字段和关键问答事实绑定来源 evidence。来源发生冲突时，同时保留冲突值、来源和证据差异，由后续研判表达其状态。
-
-### 7.3 情报富化
-
-#### FR-ENR-01 多维富化
-
-漏洞或安全事件进入系统后，根据可获得 evidence 补充以下信息：
-
-- 受影响产品、组件与版本；
-- CVE、GHSA 或等价漏洞标识；
-- CWE 或等价弱点类型；
-- CVSS 评分、向量或可核验的严重性信息；
-- 公开 PoC / exploit 相关 evidence 及来源状态；
-- 修复版本、补丁、缓解措施或厂商建议；
-- 厂商公告、安全社区分析与技术博客；
-- 相关学术论文；
-- 数据范围允许时的受影响互联网资产信息；
-- evidence 支持的利用条件、影响、攻击技术或攻击链关系。
-
-无法获得的字段保留未知状态，不通过模型推测补齐事实。
-
-#### FR-ENR-02 自动关联
-
-自动发现与当前漏洞或事件相关的跨来源材料，形成实体关系或 evidence 关系，无需用户逐条指定来源。
-
-#### FR-ENR-03 富化质量
-
-冻结评测集上的富化结果达到 **precision ≥ 95% 且 recall ≥ 95%**。
-
-验收材料包含评测集版本、字段定义、gold 来源、匹配规则和 precision / recall 计算方法。
-
-### 7.4 Agent Investigation
-
-#### FR-AGT-01 任务拆解
-
-面对多步调查目标，Agent 将目标拆成可执行步骤，并根据中间 evidence 决定后续动作。
-
-#### FR-AGT-02 Tool Calling
-
-Agent 调用检索、查询、关联及其他调查能力完成任务。每次调用受当前任务边界约束，并记录结果与异常状态。
-
-#### FR-AGT-03 状态驱动决策
-
-Agent 根据已获得 evidence 更新任务状态和后续动作，使执行路径响应实际调查结果。
-
-#### FR-AGT-04 异常处理
-
-Agent 识别 tool failure、无结果、超时、部分结果和其他可恢复异常，并进入重试、替代路径、部分完成或终止状态。
-
-#### FR-AGT-05 生命周期
-
-Agent task 支持成功、失败、超时、取消和中止；需要恢复时，恢复过程保留审计信息和任务连续性。
-
-#### FR-AGT-06 调查审计
-
-影响最终结论的调查步骤能够回溯到相关 tool result、evidence 和任务状态。
-
-### 7.5 情报问答
-
-#### FR-QA-01 自然语言查询
-
-支持使用自然语言查询漏洞影响范围、修复建议、严重性、PoC、相关论文、攻击链及其他 AI 安全情报。
-
-#### FR-QA-02 事实型问答
-
-对单一或少量明确 evidence 可回答的问题返回准确事实，并附来源依据。
-
-#### FR-QA-03 跨来源问答
-
-对需要多个来源或多个文档共同回答的问题，正确合并同一实体的异构信息并保留各自 provenance。
-
-#### FR-QA-04 多跳推理
-
-支持需要两步及以上 evidence 关联的复杂安全查询。中间结论由已有 evidence 支撑，最终回答呈现足以复核关键推理关系的依据。
-
-#### FR-QA-05 多轮上下文
-
-围绕同一调查主题支持多轮追问，保持当前漏洞、实体和已确认条件的一致上下文。
-
-#### FR-QA-06 不确定性与冲突
-
-证据不足、来源冲突或关键事实未确认时，回答明确标注对应状态，并区分已确认事实、推断和未知项。
-
-#### FR-QA-07 问答质量
-
-冻结评测集上的目标为 **QA accuracy ≥ 95%**。评测集包含跨文档和多跳问题，单文档事实题只构成其中一类样本。
-
-#### FR-QA-08 交互响应
-
-定义为“交互式”的问答请求目标响应时间为 **≤ 5 秒**。长时 Agent investigation 使用独立任务生命周期，其延迟单独统计。“交互式请求”与“长任务”的分类阈值在评测协议中冻结。
-
-### 7.6 安全研判与报告
-
-#### FR-ANA-01 安全研判
-
-基于已验证的多源 evidence 形成面向安全人员的研判结果，覆盖影响范围、利用条件、严重性、受影响版本、修复或缓解建议以及有证据支持的攻击链或风险关系。证据强度直接约束结论强度。
-
-#### FR-ANA-02 事实与研判分层
-
-结果区分来源直接事实、系统抽取或关联结果，以及基于证据形成的分析判断，使用户能够识别每类信息的来源和推理层级。
-
-#### FR-RPT-01 自动报告
-
-P1 支持把完成的调查与研判组织为结构化报告，包含关键事实、evidence 引用、风险结论、未确认项和必要时间信息。固定日报、周报等分发形态另行评审。
-
-### 7.7 用户可见状态
-
-#### FR-UI-01 来源可见
-
-漏洞详情、富化结果、研判和回答提供支撑关键事实的来源标识或可定位引用。
-
-#### FR-UI-02 调查状态可见
-
-非瞬时 Agent investigation 向用户暴露进行中、完成、失败、取消或超时状态，并在失败时给出可定位问题的状态信息。具体界面形态进入技术设计。
-
-## 8. Testing / Eval / Security Testing
-
-Testing / Eval 用于验证赛题要求和系统行为，属于产品一级能力。当前赛事材料未给出统一测试集和 gold standard，因此项目内部建立可复现的 evaluation protocol；官方口径确认后再做映射。
-
-### FR-EVAL-01 Fixed Benchmark / Golden Set
-
-维护有版本的 fixed benchmark / golden set，覆盖采集、富化、检索、问答、多跳推理、Agent task 和安全测试。数据变化产生新的可识别版本。
-
-### FR-EVAL-02 Regression
-
-关键模块和端到端流程具备 regression eval。模型、prompt、tool policy、解析逻辑或其他行为发生变化后，在同一 benchmark 上比较结果。
-
-### FR-EVAL-03 采集评测
-
-采集评测覆盖 coverage、freshness、duplicate handling 和 parser/schema correctness。
-
-### FR-EVAL-04 富化评测
-
-富化评测覆盖 precision、recall、entity resolution 和 evidence correctness，并验证 FR-ENR-03。
-
-### FR-EVAL-05 Retrieval / QA Eval
-
-检索与问答评测覆盖 retrieval quality、answer correctness、groundedness、citation correctness、multi-hop correctness 和 latency。
-
-### FR-EVAL-06 Agent Eval
-
-Agent Eval 覆盖 task success、tool-call correctness、trajectory failure、recovery、latency、cost 和 regression。最终答案正确率与 Agent 执行质量分别计量。
-
-### FR-EVAL-07 Fault Injection
-
-主动注入数据源失败、tool failure、timeout、部分结果和格式异常，验证隔离、重试、恢复以及有界终止行为。
-
-### FR-SEC-TEST-01 AI Security Testing
-
-建立面向 AI / Agent 的安全测试集，覆盖 prompt injection、indirect prompt injection、poisoned source、malicious tool output、hallucinated evidence、tool misuse 和 privilege violation。
-
-### FR-SEC-TEST-02 Untrusted Content 隔离
-
-验证外部数据源、PoC、博客、网页和工具输出中的指令性文本保持 untrusted data 语义，无法改变系统规则、扩大 Agent 权限或伪造可信 evidence。
-
-### FR-SEC-TEST-03 PoC 边界
-
-允许采集、分析和引用公开 PoC 信息。v0.1 的 PoC 能力停留在情报分析与安全测试边界，不执行不可信 PoC，不对真实互联网资产执行利用。
-
-### FR-OPS-01 管理与 Observability
-
-能够查看关键采集源健康状态、后台任务状态、Agent investigation 状态、评测运行状态和关键错误。具体管理界面进入技术设计。
-
-## 9. 非功能与工程需求
-
-### NFR-ENG-01 可部署性
-
-系统具备可重复的部署方式、明确的运行配置和依赖边界；决赛目标包含容器化交付。
-
-### NFR-ENG-02 CI/CD
-
-建立自动化构建、测试和交付流程，使关键需求的回归测试随变更自动执行。
-
-### NFR-ENG-03 可观测性
-
-日志和运行指标覆盖采集、富化、Agent task、问答服务与关键后台任务；关键失败和持续异常进入告警。
-
-### NFR-ENG-04 异常恢复与自愈
-
-已知且可恢复的运行异常进入自动重试、任务恢复、健康恢复或等价自动运维流程。恢复行为保留记录，持续故障保持可见。
-
-### NFR-ENG-05 稳定性
-
-单个数据源故障与其他独立来源隔离；局部失败能够发现、记录和恢复，不传播为全局监测停止。
-
-### NFR-ENG-06 可扩展性
-
-后续可以增加数据源类别、富化维度和调查能力，同时保持既有用户语义和需求 ID 对应行为稳定。本需求约束扩展结果，不预设扩展机制。
-
-### NFR-SEC-01 凭据与敏感配置
-
-外部数据源、模型和第三方服务凭据属于敏感配置，不进入公开项目内容或用户可见产物。密钥管理方案进入技术设计。
-
-### NFR-AUD-01 审计与复现
-
-性能测试和关键演示保留采集时间、来源、Agent 执行记录、问答输入输出、版本信息及指标计算结果，使结果可以重新检查和复现。
-
-## 10. 质量基线
-
-v0.1 以赛题优秀档作为目标线：
-
-| 指标 | v0.1 目标 | 需求 ID |
-| --- | ---: | --- |
-| 数据源类别覆盖 | ≥ 7 类 | FR-MON-01 |
-| 漏洞发布至采集延迟 | ≤ 6 小时 | FR-MON-05 |
-| 富化 precision | ≥ 95% | FR-ENR-03 |
-| 富化 recall | ≥ 95% | FR-ENR-03 |
-| QA accuracy | ≥ 95% | FR-QA-07 |
-| 复杂问答 | 跨文档、多跳 | FR-QA-03 / FR-QA-04 |
-| 交互响应 | ≤ 5 秒 | FR-QA-08 |
-| Agent | 自主决策、任务编排、tool calling、异常处理 | FR-AGT-* |
-| 自动化 | 采集至问答端到端自动流程 | FR-MON-* / FR-ENR-* / FR-AGT-* / FR-QA-* |
-| 工程化 | CI/CD、容器化、日志、监控告警、自动恢复/自愈 | NFR-ENG-* |
-| Evidence | 关键事实与结论可追溯，冲突可见 | R-INV-* / FR-DATA-* / FR-QA-06 |
-
-量化指标使用冻结评测集、明确计算口径和可复核原始结果。演示样例只验证功能路径，不单独构成指标结论。
-
-## 11. 端到端验收
-
-### AC-01 新漏洞发现
-
-给定首次出现在受监测来源中的 AI 相关漏洞：
-
-1. `≤ 6 小时`完成采集；
-2. 记录来源、发布时间与采集时间；
-3. 重复内容进入 dedup 或同实体关联；
-4. 自动进入 enrichment；
-5. 后续 QA 能查询该漏洞及已有富化信息。
-
-### AC-02 多源富化
-
-给定同时存在厂商公告、漏洞数据库记录、论文或分析文章和公开 PoC 的漏洞：
-
-1. 各材料关联到正确漏洞或相关实体；
-2. 关键字段绑定来源 evidence；
-3. 缺失字段保持未知；
-4. 来源冲突保留差异；
-5. 批量评测满足 FR-ENR-03。
-
-### AC-03 多跳安全问答
-
-给定需要从漏洞关联到受影响产品或版本，再关联到修复信息、攻击链或相关研究的问题：
-
-1. Agent 拆解调查目标；
-2. 调用必要能力获取跨来源 evidence；
-3. 中间故障进入重试、替代路径、部分完成或终止；
-4. 输出结论和 evidence 引用；
-5. 该样本进入多跳 benchmark，并计入 FR-QA-07。
-
-### AC-04 来源异常
-
-人为使一个数据源暂时不可用：
-
-1. 来源故障被记录并可观察；
-2. 其他独立来源继续运行；
-3. 故障进入预期重试或恢复流程；
-4. 来源恢复后继续增量采集；
-5. 恢复过程保持事实去重和任务一致性。
-
-### AC-05 证据不足
-
-给定公开资料不足以确认的问题：
-
-1. 缺失事实保持未知；
-2. 回答标注未确认结论；
-3. 展示已获得的相关 evidence；
-4. Agent 以失败、部分完成或证据不足状态结束任务。
-
-## 12. 赛题 Traceability
-
-| 赛题要求 | v0.1 需求 |
-| --- | --- |
-| CVE/NVD、安全社区、厂商公告、博客等多源自动监测 | FR-MON-01 ~ FR-MON-05 |
-| 论文、受影响资产、PoC、CVSS 等情报富化 | FR-ENR-01 ~ FR-ENR-03 |
-| 自然语言问答与复杂查询理解 | FR-QA-01 ~ FR-QA-08 |
-| 跨文档语义检索与关联推理 | FR-DATA-02、FR-QA-03、FR-QA-04 |
-| AI 安全论文、技术标准、政策法规知识底座 | FR-MON-01、FR-ENR-01 |
-| Agent 自主决策、任务编排、tool calling | FR-AGT-01 ~ FR-AGT-06 |
-| 全流程自动化与异常处理/自愈 | FR-MON-04、FR-AGT-04、NFR-ENG-04 |
-| ≥ 7 类数据源、实时/增量监测 | FR-MON-01、FR-MON-02、FR-MON-05 |
-| 富化 precision / recall 均 ≥ 95% | FR-ENR-03 |
-| QA accuracy ≥ 95%、响应 ≤ 5s、多跳与可解释 | FR-QA-04、FR-QA-07、FR-QA-08、FR-UI-01 |
-| CI/CD、容器化、监控告警、自动运维 | NFR-ENG-01 ~ NFR-ENG-04 |
-| 准确率、召回率、时效可复现验证 | FR-EVAL-01 ~ FR-EVAL-06、NFR-AUD-01 |
-| 外部内容与 Agent 安全边界 | R-INV-04、FR-SEC-TEST-01 ~ FR-SEC-TEST-03 |
-
-## 13. 优先级
-
-### P0
-
-- 多源持续/增量监测、raw evidence、normalization / dedup；
-- enrichment、实体关联与 evidence / provenance；
-- Agent investigation、可审计 action、异常处理与有界生命周期；
-- 安全研判、QA、跨文档与多跳能力；
-- fixed benchmark / golden set、regression、采集/富化/QA/Agent Eval；
-- AI Security Testing 基础攻击集；
-- CI/CD、可重复部署、日志、监控告警和异常恢复；
-- 赛题量化指标对应的可复现实验。
-
-### P1
-
-- 自动结构化报告；
-- 更完整的 fault injection 与恢复矩阵；
-- 更广的数据源、风险类别和资产富化覆盖；
-- 成本、延迟和版本对比评测；
-- 更完整的运维管理视图与自动运维能力。
-
-### P2
-
-- 个性化推荐、主动订阅与报告分发；
-- 超出比赛和 v1 演示需求的大规模工程增强。
-
-优先级描述交付顺序；赛题明确要求的最终评分能力仍由 Traceability 表约束。
-
-## 14. v1 Out of Scope
-
-v1 不包含以下能力：
-
-- 攻击真实互联网资产；
-- 自动执行不可信 PoC；
-- 自动 exploit；
-- 自主发现 0day；
-- 自动修改第三方生产系统；
-- 替代 SOC/SIEM；
-- 商业级大规模多租户。
-
-相关公开资料可以作为情报对象进入采集、分析和关联流程，系统行为保持在情报分析与安全测试边界内。
-
-## 15. 需求变更
-
-后续 Technical Design 使用本文件的需求 ID 建立设计 traceability。新增产品能力、改变量化指标、扩大数据范围或改变验收语义时先更新 SPEC；技术实现可以变化，用户行为、事实语义和验收条件通过需求版本管理。
-
-## 16. 待评审问题
-
-以下问题会改变 P0 验收口径：
-
-1. **官方 evaluation 口径**：赛事是否提供统一测试集、gold standard、隐藏评测，或统一的 precision / recall / QA accuracy 计算方法。内部 benchmark 独立建立，并在官方口径公布后做映射。
-2. **实时/增量监测**：优秀档同时使用“实时监测”“增量监测”和 `≤ 6h`，需要确认赛事实际验收的是固定延迟 SLA、持续轮询/推送能力，还是现场演示行为。
-3. **受影响互联网资产**：确认允许和期望展示的数据源、地域/资产范围及只读情报分析边界。
-4. **`≤ 5s` QA 分类**：冻结交互式 QA 与长时 Agent investigation 的分类规则，分别统计响应延迟。
-5. **风险类别覆盖**：决定 v0.1 benchmark 是否要求四类参考风险都具有最小样本，以及各类别覆盖比例；该问题只影响覆盖口径，不改变模型/数据层与 Agent 风险作为 P0 深挖方向。
-
-这些问题在正式验收设计前形成 decision，并记录进入后续 SPEC 版本。
-
-## 17. 需求评审检查
-
-本轮评审确认以下内容：
-
-- 三大赛题能力均有可验收需求；
-- 量化目标与赛题优秀档及当前讨论一致；
-- 关键事实、关联和结论具有 evidence / provenance 要求；
-- Agent 需求描述任务能力和生命周期，没有提前绑定实现架构；
-- Testing / Eval 与 AI Security Testing 形成独立、可复现的需求体系；
-- P0 / P1 / P2、v1 Out of Scope 和待评审问题边界清晰；
-- 文档未进入具体技术选型和实现设计。
-
-需求评审通过后进入 Technical Design Review。
+赛题原文仍然保留为外部约束，不承担产品结构。多源监测对应本文的 evidence acquisition 与 freshness；情报富化对应 entity/claim/relation 的构建和质量评测；情报问答对应 investigation、judgement、QA 与 multi-hop evaluation。赛题要求的 Agent 自主决策、任务编排和 tool calling 落在 investigation 生命周期；自动化、自愈、CI/CD、容器化、日志和监控落在工程运行闭环。这样每个评分项都能从需求分析、实现行为和测试结果三处找到同一语义，不需要另外维护一套“比赛功能”。
