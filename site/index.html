@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="SecFusionAgent 项目概览、当前实现范围与系统处理路径。">
+<meta name="description" content="SecFusionAgent 项目概览、系统处理路径与当前工程状态。">
 <title>SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
@@ -62,22 +62,27 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section engineering-status-section">
     <div class="section-head">
-      <h2>当前实现范围</h2>
-      <p class="section-intro">当前主仓库已经实现以下 M1–M3 运行路径，并有对应测试覆盖；当前工程重点是真实 PostgreSQL、Redis、MinIO 与 Celery 集成验证。完整数据模型、失败语义和模块归属以技术设计为准。</p>
+      <h2>当前工程状态</h2>
+      <p class="section-intro">当前阶段围绕 M1–M3 数据平面完成真实运行环境验证。模块边界、数据模型和失败语义以技术设计为准；这里仅记录工程推进状态。</p>
     </div>
-    <div class="split">
-      <div class="panel ui-surface ui-panel-pad-lg">
-        <h3>漏洞与结构化数据</h3>
-        <p>NVD 热工作集、热数据到长期存储的晋升、OSV / GitHub Advisory / CISA KEV 富化、GitHub 重点仓库结构化索引，以及可重建的漏洞当前视图。</p>
-        <div class="meta"><span class="tag ui-badge ui-badge--soft">高频漏洞</span><span class="tag ui-badge ui-badge--soft">重点仓库</span></div>
-      </div>
-      <div class="panel ui-surface ui-panel-pad-lg">
-        <h3>事件与受管内容</h3>
-        <p>安全事件信号聚类与长期保存、事件时间线、arXiv 文档版本与切块，以及调查案例、执行轨迹和经验记录的存储边界。</p>
-        <div class="meta"><span class="tag ui-badge ui-badge--soft">事件信号</span><span class="tag ui-badge ui-badge--soft">研究归档</span></div>
-      </div>
+    <div class="engineering-status-rail" role="list" aria-label="当前工程推进状态">
+      <article class="engineering-status-item engineering-status-item--done" role="listitem">
+        <div class="engineering-status-marker"><span>01</span><strong>已落地</strong></div>
+        <h3>M1–M3 数据平面第一版</h3>
+        <p>来源接入、采集状态、留存分流、证据固定、规范化、富化、事件路径和当前投影已经进入主仓库，并有快速测试覆盖。</p>
+      </article>
+      <article class="engineering-status-item engineering-status-item--active" role="listitem">
+        <div class="engineering-status-marker"><span>02</span><strong>当前验证</strong></div>
+        <h3>真实基础设施运行语义</h3>
+        <p>验证 PostgreSQL、Redis、MinIO、Celery 与事务 outbox 的组合行为，包括持久化、任务投递、对象存储和跨进程状态。</p>
+      </article>
+      <article class="engineering-status-item engineering-status-item--next" role="listitem">
+        <div class="engineering-status-marker"><span>03</span><strong>下一验收门槛</strong></div>
+        <h3>完整真实链路与失败恢复</h3>
+        <p>跑通来源同步 → 热状态 → 晋升 → 富化 → 当前投影，并补齐重放、失败恢复和真实集成测试。</p>
+      </article>
     </div>
   </section>
 

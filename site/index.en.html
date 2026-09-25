@@ -62,22 +62,27 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section engineering-status-section">
     <div class="section-head">
-      <h2>Current Implementation Scope</h2>
-      <p class="section-intro">The following M1–M3 paths are implemented in the main repository and covered by tests. Current engineering work is real PostgreSQL, Redis, MinIO and Celery integration validation. Full data models, failure semantics and ownership remain in Technical Design.</p>
+      <h2>Current Engineering Status</h2>
+      <p class="section-intro">The current phase validates M1–M3 data-plane behavior in the real runtime stack. Module boundaries, data models and failure semantics remain defined by Technical Design; this section records engineering progress only.</p>
     </div>
-    <div class="split">
-      <div class="panel ui-surface ui-panel-pad-lg">
-        <h3>Vulnerability and structured data</h3>
-        <p>NVD hot working set, Hot-to-Durable promotion, OSV / GitHub Advisory / CISA KEV enrichment, GitHub target-repository indexing, and rebuildable vulnerability current views.</p>
-        <div class="meta"><span class="tag ui-badge ui-badge--soft">Vulnerability updates</span><span class="tag ui-badge ui-badge--soft">Repository index</span></div>
-      </div>
-      <div class="panel ui-surface ui-panel-pad-lg">
-        <h3>Incidents and managed content</h3>
-        <p>Security incident signal correlation and promotion, durable timelines, arXiv document revisions and chunks, and storage seams for Case / Trajectory / Experience.</p>
-        <div class="meta"><span class="tag ui-badge ui-badge--soft">Incident signals</span><span class="tag ui-badge ui-badge--soft">Research archive</span></div>
-      </div>
+    <div class="engineering-status-rail" role="list" aria-label="Current engineering progress">
+      <article class="engineering-status-item engineering-status-item--done" role="listitem">
+        <div class="engineering-status-marker"><span>01</span><strong>Implemented</strong></div>
+        <h3>M1–M3 data-plane first pass</h3>
+        <p>Source acquisition, acquisition state, retention routing, evidence fixation, normalization, enrichment, incident paths and current projections are in the main repository with fast-test coverage.</p>
+      </article>
+      <article class="engineering-status-item engineering-status-item--active" role="listitem">
+        <div class="engineering-status-marker"><span>02</span><strong>Under validation</strong></div>
+        <h3>Real infrastructure semantics</h3>
+        <p>Validate PostgreSQL, Redis, MinIO, Celery and the transaction outbox together, covering persistence, task delivery, object storage and cross-process state.</p>
+      </article>
+      <article class="engineering-status-item engineering-status-item--next" role="listitem">
+        <div class="engineering-status-marker"><span>03</span><strong>Next gate</strong></div>
+        <h3>End-to-end path and failure recovery</h3>
+        <p>Exercise source sync → hot state → promotion → enrichment → current projection, then add replay, recovery and real integration tests.</p>
+      </article>
     </div>
   </section>
 
