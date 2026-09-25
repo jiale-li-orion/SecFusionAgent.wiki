@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecFusionAgent · Source Catalog & Integration Status</title>
+<meta name="description" content="Concrete source catalog, fact ownership, processing paths and integration status across eight SecFusionAgent source classes.">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/experience.css">
+</head>
+<body class="page-editorial page-source-catalog">
+<header class="topbar">
+  <a class="name" href="index.en.html">SecFusionAgent</a>
+  <nav aria-label="Primary navigation">
+    <a href="requirements.en.html">Requirements</a>
+    <a href="tech-design.en.html">Technical Design</a>
+    <a href="sources.en.html" aria-current="page">Sources & Processing</a>
+    <a href="lifecycle.en.html">Data Samples</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="source-catalog.html">中文</a>
+</header>
+
+<main class="page catalog-page">
+  <section class="catalog-hero">
+    <div>
+      <a class="catalog-back" href="sources.en.html">← Back to Sources & Processing</a>
+      <h1>Source Catalog & Integration Status</h1>
+      <p>This page lists the concrete sources, fact ownership, processing path and current code status fixed across the eight source classes.</p>
+    </div>
+    <div class="catalog-progress" aria-label="Source integration progress">
+      <div><strong>8</strong><span>source classes</span></div>
+      <div><strong>4 / 8</strong><span>with first code integration</span></div>
+      <div><strong id="metric-sources">7</strong><span>source definitions</span></div>
+    </div>
+  </section>
+
+  <div class="catalog-layout">
+    <aside class="catalog-sidebar">
+      <div class="catalog-sidebar-title">Source catalog</div>
+      <nav data-source-catalog-nav aria-label="Source classes"></nav>
+      <div class="catalog-legend">
+        <span><i class="catalog-dot catalog-dot--implemented"></i>Implemented</span>
+        <span><i class="catalog-dot catalog-dot--planned"></i>Pending</span>
+        <span><i class="catalog-dot catalog-dot--probe"></i>Probe required</span>
+        <span><i class="catalog-dot catalog-dot--dynamic"></i>Discovered per case</span>
+      </div>
+    </aside>
+    <div class="catalog-content" data-source-catalog></div>
+  </div>
+</main>
+
+<footer><div class="footer-row"><span>Source class → processing path → integration status</span></div></footer>
+<script src="data/source-catalog.en.js"></script>
+<script src="assets/source-catalog.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecFusionAgent · 来源目录与接入状态</title>
+<meta name="description" content="SecFusionAgent 八类数据源的具体来源、事实责任、处理方式与代码接入状态。">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/experience.css">
+</head>
+<body class="page-editorial page-source-catalog">
+<header class="topbar">
+  <a class="name" href="index.html">SecFusionAgent</a>
+  <nav aria-label="主导航">
+    <a href="requirements.html">需求视图</a>
+    <a href="tech-design.html">技术设计</a>
+    <a href="sources.html" aria-current="page">数据源与处理</a>
+    <a href="lifecycle.html">数据流样例</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="source-catalog.en.html">English</a>
+</header>
+
+<main class="page catalog-page">
+  <section class="catalog-hero">
+    <div>
+      <a class="catalog-back" href="sources.html">← 返回数据源与处理</a>
+      <h1>来源目录与接入状态</h1>
+      <p>这里列出八类来源已经确定的具体数据源、主要事实、处理路径和当前代码状态。来源清单来自 Requirements、01–05、Technical Design、当前来源配置与技术设计讨论记录。</p>
+    </div>
+    <div class="catalog-progress" aria-label="来源接入进度">
+      <div><strong>8</strong><span>来源类别</span></div>
+      <div><strong>4 / 8</strong><span>已有首批代码接入</span></div>
+      <div><strong id="metric-sources">7</strong><span>来源定义</span></div>
+    </div>
+  </section>
+
+  <div class="catalog-layout">
+    <aside class="catalog-sidebar">
+      <div class="catalog-sidebar-title">来源目录</div>
+      <nav data-source-catalog-nav aria-label="来源类别"></nav>
+      <div class="catalog-legend">
+        <span><i class="catalog-dot catalog-dot--implemented"></i>已接入</span>
+        <span><i class="catalog-dot catalog-dot--planned"></i>待接入</span>
+        <span><i class="catalog-dot catalog-dot--probe"></i>待探针</span>
+        <span><i class="catalog-dot catalog-dot--dynamic"></i>动态发现</span>
+      </div>
+    </aside>
+    <div class="catalog-content" data-source-catalog></div>
+  </div>
+</main>
+
+<footer><div class="footer-row"><span>来源分类 → 处理路径 → 代码接入状态</span></div></footer>
+<script src="data/source-catalog.zh.js"></script>
+<script src="assets/source-catalog.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/ui.js"></script>
+</body>
+</html>

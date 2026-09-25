@@ -50,15 +50,15 @@
       <h2>Eight source classes</h2>
       <p class="section-intro">Classes remain granular enough to preserve fact authority and update behavior. Classification follows source-stream responsibility, and one provider may expose several source streams.</p>
     </div>
-    <div class="source-list-v6" role="list">
-      <article role="listitem"><span>01</span><div><h3>Vulnerability databases</h3><p>Identity, severity, weakness, affected versions, and known exploitation.</p><small>CVE · NVD · OSV · CISA KEV · CNVD/CNNVD</small></div></article>
-      <article role="listitem"><span>02</span><div><h3>Code & development platforms</h3><p>Repositories, advisories, issues, PRs, commits, releases, and package relations.</p><small>GitHub · package registry · model hub</small></div></article>
-      <article role="listitem"><span>03</span><div><h3>Academic research</h3><p>Attacks, defenses, evaluation methods, experiments, and publication evolution.</p><small>arXiv · OpenReview · proceedings</small></div></article>
-      <article role="listitem"><span>04</span><div><h3>Vendor technical material & project advisories</h3><p>Product impact, patches, mitigations, system design, security evaluations, and incident statements.</p><small>PSIRT · security blog · system/model card · incident report</small></div></article>
-      <article role="listitem"><span>05</span><div><h3>Independent security research & community</h3><p>External reproduction, PoC, IOC/TTP, attack paths, incident response, and cross-product observations.</p><small>CERT · oss-security · Trail of Bits · Wiz · Mandiant · Unit 42 · Talos</small></div></article>
-      <article role="listitem"><span>06</span><div><h3>Regulations, standards & governance</h3><p>Requirements, controls, jurisdiction, applicability, effective, and superseded relations.</p><small>CAC · TC260 · GB/GB/T · NIST · ISO · EUR-Lex</small></div></article>
-      <article role="listitem"><span>07</span><div><h3>Internet asset intelligence</h3><p>Public hosts, services, ports, certificates, software fingerprints, and observation time.</p><small>Censys · Shodan · FOFA · ZoomEye</small></div></article>
-      <article role="listitem"><span>08</span><div><h3>Incident & news signals</h3><p>Ongoing attacks, breaches, supply-chain incidents, exploitation, fund movement, and response.</p><small>signal · telemetry · primary · forensic · authority</small></div></article>
+    <div class="source-list-v6 source-card-grid-v7" role="list">
+      <a role="listitem" href="source-catalog.en.html#vulnerability"><span>01</span><div><h3>Vulnerability databases</h3><p>Identity, severity, weakness, affected versions, and known exploitation.</p><small>CVE · NVD · OSV · CISA KEV · CNVD/CNNVD</small></div><b>View sources →</b></a>
+      <a role="listitem" href="source-catalog.en.html#development"><span>02</span><div><h3>Code & development platforms</h3><p>Repositories, advisories, issues, PRs, commits, releases, and package relations.</p><small>GitHub · package registry · model hub</small></div><b>View sources →</b></a>
+      <a role="listitem" href="source-catalog.en.html#academic"><span>03</span><div><h3>Academic research</h3><p>Attacks, defenses, evaluation methods, experiments, and publication evolution.</p><small>arXiv · OpenReview · USENIX Security · IEEE S&amp;P · CCS · NDSS · ACL · NeurIPS</small></div><b>View sources →</b></a>
+      <a role="listitem" href="source-catalog.en.html#vendor"><span>04</span><div><h3>Vendor technical material & project advisories</h3><p>Product impact, patches, mitigations, system design, security evaluations, and incident statements.</p><small>PSIRT · security blog · system/model card · incident report</small></div><b>View sources →</b></a>
+      <a role="listitem" href="source-catalog.en.html#independent"><span>05</span><div><h3>Independent security research & community</h3><p>External reproduction, PoC, IOC/TTP, attack paths, incident response, and cross-product observations.</p><small>CERT · oss-security · Trail of Bits · Wiz · Unit 42 · Talos</small></div><b>View sources →</b></a>
+      <a role="listitem" href="source-catalog.en.html#normative"><span>06</span><div><h3>Regulations, standards & governance</h3><p>Requirements, controls, jurisdiction, applicability, effective, and superseded relations.</p><small>CAC · TC260 · GB/GB/T · NIST · ISO · EUR-Lex</small></div><b>View sources →</b></a>
+      <a role="listitem" href="source-catalog.en.html#assets"><span>07</span><div><h3>Internet asset intelligence</h3><p>Public hosts, services, ports, certificates, software fingerprints, and observation time.</p><small>Censys · Shodan · FOFA · ZoomEye</small></div><b>View sources →</b></a>
+      <a role="listitem" href="source-catalog.en.html#incidents"><span>08</span><div><h3>Incident & news signals</h3><p>Ongoing attacks, breaches, supply-chain incidents, exploitation, fund movement, and response.</p><small>signal · telemetry · primary · forensic · authority</small></div><b>View sources →</b></a>
     </div>
   </section>
 
@@ -125,7 +125,7 @@
   </section>
 
   <section class="section implementation-v6">
-    <div class="implementation-v6-row"><div><span>Current implementation</span><strong><span id="metric-sources">7</span> source definitions</strong></div><p>NVD · OSV · GitHub Global Advisories · CISA KEV · GitHub target repos · arXiv · BleepingComputer</p></div>
+    <div class="implementation-v6-row implementation-summary-v7"><div><span>Code integration</span><strong>4 / 8 classes have a first integration · <span id="metric-sources">7</span> source definitions</strong></div><p>Implemented classes: vulnerability databases, code & development platforms, academic research, and incident/news signals. Vendor material, independent research, normative sources, and internet assets remain pending or require probes.</p><a href="source-catalog.en.html">View source catalog →</a></div>
   </section>
 </main>
 <footer><div class="footer-row"><span>M1 discovery · M2 evidence & normalization · M3 enrichment & linking · M4 investigation context</span></div></footer>

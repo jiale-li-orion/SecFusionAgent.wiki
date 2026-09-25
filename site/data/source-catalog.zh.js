@@ -1,0 +1,348 @@
+window.SOURCE_CATALOG = {
+  statusLabels: {
+    implemented: "已接入",
+    planned: "待接入",
+    probe: "待探针",
+    dynamic: "动态发现"
+  },
+  categories: [
+    {
+      id: "vulnerability",
+      no: "01",
+      title: "漏洞数据库",
+      summary: "围绕漏洞身份维护评分、弱点、受影响版本、修复与现实利用状态。外部数据库继续持有长期记录，本地维护高时效工作集和被实际消费的证据版本。",
+      meta: [
+        { label: "事实责任", value: "身份 / 评分 / 版本 / 利用状态" },
+        { label: "更新特征", value: "增量 + 可修改记录" },
+        { label: "主要留存", value: "热工作集 + 按需查询 + 证据晋升" }
+      ],
+      groups: [
+        {
+          title: "已固定的数据源",
+          note: "01 将这些来源归为权威漏洞数据库；它们围绕同一漏洞身份提供不同字段。",
+          items: [
+            { name: "CVE Program / cvelistV5", kind: "统一漏洞身份", role: "CVE ID、CNA 原始描述、引用与受影响信息；作为漏洞身份锚点。", path: "外部查询 / 增量", status: "planned", impl: "01 已固定，当前没有来源定义" },
+            { name: "NVD", kind: "漏洞富化", role: "CVSS、CWE、引用、发布时间与最后修改时间。", path: "hot_window", status: "implemented", impl: "nvd-cves-2" },
+            { name: "OSV", kind: "软件包与版本", role: "package、affected versions、引用与修改时间，贴近软件包生态。", path: "time_bounded", status: "implemented", impl: "osv-vulnerabilities" },
+            { name: "CISA KEV", kind: "现实利用", role: "已知在野利用、加入时间、要求动作与勒索软件使用状态。", path: "time_bounded", status: "implemented", impl: "cisa-kev" },
+            { name: "CNNVD", kind: "国内漏洞体系", role: "作为国内漏洞身份、分类和通报来源进入统一漏洞关联。", path: "外部查询", status: "planned", impl: "01 已固定，当前没有来源定义" },
+            { name: "CNVD", kind: "国内漏洞体系", role: "作为国内漏洞共享、通报和 AI 行业漏洞信息来源进入统一漏洞关联。", path: "外部查询", status: "planned", impl: "01 已固定，当前没有来源定义" }
+          ]
+        }
+      ],
+      decision: {
+        title: "处理决定",
+        text: "高频漏洞流不做长期全量镜像。最近新增、最近修改、高频访问和活动工作流对象进入 Redis 工作集；调查、问答、评测、长期关系或来源冲突真正使用到的版本再晋升为长期证据。"
+      }
+    },
+    {
+      id: "development",
+      no: "02",
+      title: "代码与开发平台",
+      summary: "围绕仓库、Advisory、Issue、PR、提交、发布和软件包建立稳定对象与关系。同一个 GitHub 数据提供方会拆成漏洞富化流和目标仓库索引流。",
+      meta: [
+        { label: "事实责任", value: "开发对象 / 修复边界 / 发布关系" },
+        { label: "更新特征", value: "稳定对象身份 + 持续修改" },
+        { label: "主要留存", value: "选择性结构化索引" }
+      ],
+      groups: [
+        {
+          title: "GitHub 来源流",
+          note: "同一平台根据对象语义进入不同路径。",
+          items: [
+            { name: "GitHub Global Advisories", kind: "漏洞富化流", role: "GHSA、软件包、受影响版本、严重度、CWE 与引用。", path: "time_bounded", status: "implemented", impl: "github-global-advisories" },
+            { name: "GitHub Target Repositories", kind: "开发对象流", role: "仓库身份、仓库状态、默认分支、归档状态，以及后续 Issue / PR / Commit / Release 图。", path: "selective_index", status: "implemented", impl: "github-target-repos" }
+          ]
+        },
+        {
+          title: "核心监测仓库",
+          note: "01 固定为 Core；当前 github-target-repos 已包含全部 8 个仓库。",
+          items: [
+            { name: "vllm-project/vllm", kind: "推理引擎 / 服务", role: "资源耗尽、输入校验、反序列化、SSRF、缓存、多模态与分布式服务。", path: "selective_index", status: "implemented", impl: "github-target-repos" },
+            { name: "sgl-project/sglang", kind: "LLM/VLM 服务框架", role: "API / 控制面、反序列化、认证、缓存、PD/KV 与 profiling。", path: "selective_index", status: "implemented", impl: "github-target-repos" },
+            { name: "ggml-org/llama.cpp", kind: "原生推理运行时", role: "解析器、内存安全、GGUF、RPC 与模型加载。", path: "selective_index", status: "implemented", impl: "github-target-repos" },
+            { name: "ollama/ollama", kind: "本地模型运行时", role: "模型拉取/创建、SSRF、模型产物与 API 暴露面。", path: "selective_index", status: "implemented", impl: "github-target-repos" },
+            { name: "BerriAI/litellm", kind: "LLM 网关 / 代理", role: "认证、SSRF、凭据、MCP、SQL 注入、沙箱与命令执行。", path: "selective_index", status: "implemented", impl: "github-target-repos" },
+            { name: "huggingface/transformers", kind: "模型加载 / 运行接口", role: "恶意模型与配置、远程代码、检查点与路径边界。", path: "selective_index", status: "implemented", impl: "github-target-repos" },
+            { name: "triton-inference-server/server", kind: "生产模型服务", role: "后端 / 插件、模型仓库、网络 API 与原生运行时。", path: "selective_index", status: "implemented", impl: "github-target-repos" },
+            { name: "NVIDIA/TensorRT-LLM", kind: "优化推理运行时", role: "原生运行时、容器、依赖与分布式服务。", path: "selective_index", status: "implemented", impl: "github-target-repos" }
+          ]
+        },
+        {
+          title: "扩展监测仓库",
+          note: "01 已固定为 Extended，当前来源配置还没有纳入。",
+          items: [
+            { name: "ray-project/ray", kind: "分布式运行时", role: "反序列化、Dashboard / 认证与分布式控制面。", path: "selective_index", status: "planned", impl: "未进入 github-target-repos 配置" },
+            { name: "bentoml/BentoML", kind: "打包 / 服务 / 部署", role: "构建、Dockerfile、归档、路径与反序列化。", path: "selective_index", status: "planned", impl: "未进入 github-target-repos 配置" },
+            { name: "LMCache/LMCache", kind: "KV 缓存层", role: "缓存完整性、隔离、哈希与连接器。", path: "selective_index", status: "planned", impl: "未进入 github-target-repos 配置" },
+            { name: "kvcache-ai/Mooncake", kind: "分布式 KV / 传输", role: "网络传输、KV 状态、RDMA / 解耦与依赖。", path: "selective_index", status: "planned", impl: "未进入 github-target-repos 配置" },
+            { name: "ai-dynamo/dynamo", kind: "数据中心分布式推理", role: "路由、分布式执行、多模态与控制面。", path: "selective_index", status: "planned", impl: "未进入 github-target-repos 配置" },
+            { name: "kserve/kserve", kind: "Kubernetes 推理控制面", role: "RBAC、准入、路由与部署配置。", path: "selective_index", status: "planned", impl: "未进入 github-target-repos 配置" },
+            { name: "safetensors/safetensors", kind: "模型产物格式", role: "解析器与模型格式边界。", path: "selective_index", status: "planned", impl: "未进入 github-target-repos 配置" }
+          ]
+        }
+      ],
+      decision: {
+        title: "处理决定",
+        text: "开发对象保留稳定 ID、版本与关系，用于回答“哪个 PR 修复哪个 Issue、哪个发布包含哪个提交”等确定性问题。正文和高成本对象按需抓取；Hugging Face TGI 只保留历史漏洞和上下游关系，不进入当前 Core 监测集合。"
+      }
+    },
+    {
+      id: "academic",
+      no: "03",
+      title: "学术研究",
+      summary: "用于获取攻击、防御、评测方法、实验结果与同行评审证据。预印本、投稿状态和正式 proceedings 分开保存，避免把不同成熟度的证据压成同一等级。",
+      meta: [
+        { label: "事实责任", value: "方法 / 实验 / 评测 / 同行评审证据" },
+        { label: "更新特征", value: "投稿、版本、录用与正式发表" },
+        { label: "主要留存", value: "长期文档版本 + 检索索引" }
+      ],
+      groups: [
+        {
+          title: "正式基线中固定的发现入口",
+          note: "04 的来源组合当前明确写下这 8 个入口。",
+          items: [
+            { name: "arXiv", kind: "预印本发现", role: "按 cs.CR / cs.CL / cs.AI / cs.LG / cs.IR 与关键词簇发现新论文并跟踪版本。", path: "durable_managed", status: "implemented", impl: "arxiv-ai-security" },
+            { name: "OpenReview", kind: "投稿与评审状态", role: "按 venue / forum 发现 submission，并跟踪 acceptance、camera-ready 与正式 DOI。", path: "durable_managed", status: "planned", impl: "04 已固定，当前没有来源定义" },
+            { name: "USENIX Security", kind: "安全会议", role: "正式 proceedings 用于 publication resolution 与同行评审证据晋升。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "IEEE S&P", kind: "安全会议", role: "正式 proceedings 与安全研究证据。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "ACM CCS", kind: "安全会议", role: "正式 proceedings 与 AI / ML / 系统安全研究。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "NDSS", kind: "安全会议", role: "正式 proceedings 与网络、系统和 AI 安全研究。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "ACL Anthology", kind: "NLP 论文规范入口", role: "用于 LLM、Prompt Injection、多智能体与语言接口安全论文的正式版本。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "NeurIPS", kind: "机器学习会议", role: "模型安全、评测集、数据与前沿能力研究。", path: "durable_managed", status: "planned", impl: "04 已固定" }
+          ]
+        }
+      ],
+      decision: {
+        title: "本轮整理发现的缺口",
+        text: "你记忆中的更完整会议/期刊清单没有保留在需求基线、01–05、技术设计、当前来源配置或技术设计讨论记录中。当前正式基线能确认的就是上面 8 个学术发现入口；更完整的会议/期刊表需要回 04 补成正式设计，再进入来源配置。"
+      }
+    },
+    {
+      id: "vendor",
+      no: "04",
+      title: "厂商技术材料与项目公告",
+      summary: "这类材料通常最早给出产品影响、补丁、缓解措施、生产故障和系统能力边界。一手属性保留到证据层，跨产品有效性继续依赖外部复现。",
+      meta: [
+        { label: "事实责任", value: "产品影响 / 修复 / 系统能力 / 一手事故说明" },
+        { label: "更新特征", value: "官方索引、博客、卡片与事故更新" },
+        { label: "主要留存", value: "受管文档 + 版本化证据" }
+      ],
+      groups: [
+        {
+          title: "前沿实验室",
+          note: "04 将这些来源作为固定 M1 监测对象，优先监测官方页面本身。",
+          items: [
+            { name: "OpenAI Research / Security / System Cards", kind: "前沿实验室", role: "前沿能力、Prompt Injection、智能体控制与模型/系统评测。", path: "durable_managed", status: "planned", impl: "04 已固定，当前没有来源定义" },
+            { name: "Anthropic Research / News / System Cards", kind: "前沿实验室", role: "智能体自主性、Prompt Injection、监督、系统卡与部署约束。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "Google DeepMind Responsibility & Safety", kind: "前沿实验室", role: "前沿能力、责任与安全研究。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "Meta AI safety/security", kind: "前沿实验室", role: "模型与系统安全研究。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "ByteDance Seed Publications / Tech Blog / Model Cards", kind: "中国前沿实验室", role: "Agent、Coding、GUI、模型/数据、长时程评测和技术报告。", path: "durable_managed", status: "planned", impl: "04 已固定" }
+          ]
+        },
+        {
+          title: "平台与基础设施厂商",
+          note: "重点关注智能体框架、MCP、身份、沙箱、网络与运行时控制。",
+          items: [
+            { name: "Microsoft Security Blog · AI and agents", kind: "平台安全", role: "Agent framework CVE、身份、MCP、运行时与安全设计。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "NVIDIA Technical Blog · Security for AI / AI Red Team", kind: "AI 基础设施", role: "AI 红队、运行时安全、隔离与平台控制。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "AWS Security Bulletins", kind: "云平台公告", role: "安全公告、平台影响与修复信息。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "Vendor PSIRT / Security Bulletin", kind: "厂商一手来源族", role: "自身产品版本、补丁、Workaround 与影响判断。", path: "durable_managed", status: "dynamic", impl: "按产品与事件动态加入来源注册表" }
+          ]
+        }
+      ],
+      decision: {
+        title: "处理决定",
+        text: "厂商文章、系统卡和事故报告保存一手属性；技术结论与实验结果可以进入洞察候选，产品宣传不会自动晋升。事故材料同时可以作为安全事件监测的一手来源。"
+      }
+    },
+    {
+      id: "independent",
+      no: "05",
+      title: "独立安全研究与安全社区",
+      summary: "补充厂商之外的复现、PoC、攻击路径、遥测和跨产品研究。它们对厂商结论形成外部验证，也经常先于正式论文暴露新攻击面。",
+      meta: [
+        { label: "事实责任", value: "独立复现 / PoC / 攻击路径 / 遥测" },
+        { label: "更新特征", value: "披露、跟进、厂商响应与修复更新" },
+        { label: "主要留存", value: "受管文档；事件材料可进入事件流" }
+      ],
+      groups: [
+        {
+          title: "独立安全研究",
+          note: "04 的首批 Independent security research。",
+          items: [
+            { name: "Trail of Bits", kind: "独立研究", role: "智能体、工具、软件供应链和系统安全研究。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "Wiz Research", kind: "云与 AI 基础设施研究", role: "MCP、Prompt Injection、AI 基础设施漏洞利用与跨产品研究。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "HiddenLayer Research", kind: "AI / ML 安全研究", role: "模型、ML 系统与 AI 安全漏洞研究。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "Palo Alto Unit 42", kind: "威胁研究 / 事件响应", role: "现实攻击、事件响应、供应链与 AI/身份研究。", path: "durable_managed", status: "planned", impl: "04 / 05 已固定" },
+            { name: "Cisco Talos", kind: "威胁研究", role: "漏洞利用、恶意软件、攻击活动与事件研究。", path: "durable_managed", status: "planned", impl: "04 / 05 已固定" }
+          ]
+        },
+        {
+          title: "社区、协调披露与分类体系",
+          note: "01 同时固定社区披露和 Operational taxonomy；它们承担不同证据角色。",
+          items: [
+            { name: "CERT/CC", kind: "协调披露 / 权威响应", role: "多厂商漏洞、协调披露、修复建议与安全告警。", path: "durable_managed", status: "planned", impl: "01 / 05 已固定" },
+            { name: "oss-security", kind: "开放源码安全社区", role: "研究者、维护者与发行版安全人员的漏洞、补丁和披露讨论。", path: "durable_managed", status: "planned", impl: "01 已固定" },
+            { name: "Seebug", kind: "漏洞 / PoC 社区", role: "PoC、中文技术分析与社区漏洞材料。", path: "durable_managed", status: "planned", impl: "01 已固定" },
+            { name: "OSCS", kind: "供应链安全社区", role: "软件包、供应链与投毒情报。", path: "durable_managed", status: "planned", impl: "01 已固定" },
+            { name: "Bug bounty disclosure", kind: "研究者披露", role: "真实利用条件、厂商沟通与修复背景。", path: "durable_managed", status: "dynamic", impl: "按公开披露动态发现" },
+            { name: "OWASP GenAI / Agentic", kind: "操作分类体系", role: "Technique、failure mode 与 control vocabulary 映射。", path: "durable_managed", status: "planned", impl: "04 已固定" },
+            { name: "MITRE ATLAS", kind: "操作分类体系", role: "AI 攻击技术、战术与控制词汇映射。", path: "durable_managed", status: "planned", impl: "04 已固定" }
+          ]
+        }
+      ],
+      decision: {
+        title: "处理决定",
+        text: "独立研究可以验证或反驳厂商 Claim；OWASP / MITRE ATLAS 只提供分类词汇，不直接证明攻击可行性或防御有效性。披露时间线和厂商响应分别保留。"
+      }
+    },
+    {
+      id: "normative",
+      no: "06",
+      title: "法规、标准与治理框架",
+      summary: "规范知识维护权威版本、司法辖区、约束状态、适用条件与版本关系。官方原文是证据，Requirement 与 Control 是规范化对象。",
+      meta: [
+        { label: "事实责任", value: "法规状态 / 条款 / 要求 / 控制项 / 适用性" },
+        { label: "更新特征", value: "低频权威发布 + 状态变化" },
+        { label: "主要留存", value: "长期版本 + 条款级规范知识" }
+      ],
+      groups: [
+        {
+          title: "首批来源注册表",
+          note: "03 已固定官方发布源。",
+          items: [
+            { name: "中国政府网 / 国家网信办", kind: "中国法规", role: "法规、办法与正式解释。", path: "durable_managed", status: "planned", impl: "03 已固定" },
+            { name: "全国标准信息公共服务平台 / TC260", kind: "中国标准", role: "国家标准状态、标准计划与技术文件。", path: "durable_managed", status: "planned", impl: "03 已固定" },
+            { name: "NIST / AIRC", kind: "美国治理框架", role: "AI RMF、生成式 AI 风险补充与配套操作指南的版本更新。", path: "durable_managed", status: "planned", impl: "03 已固定" },
+            { name: "ISO/IEC JTC 1/SC 42 / ISO Catalogue", kind: "国际标准", role: "AI 标准的发布、版本与撤销状态。", path: "durable_managed", status: "planned", impl: "03 已固定" },
+            { name: "EUR-Lex / European Commission AI Office", kind: "欧盟法规", role: "EU AI Act 正文、实施时间与官方指南。", path: "durable_managed", status: "planned", impl: "03 已固定" }
+          ]
+        },
+        {
+          title: "中国大陆配置中已固定的文件",
+          items: [
+            { name: "《生成式人工智能服务管理暂行办法》", kind: "法规", role: "现行生成式 AI 管理要求。", path: "durable_managed", status: "planned", impl: "国家网信办官方来源" },
+            { name: "《人工智能生成合成内容标识办法》", kind: "法规", role: "生成合成内容标识要求。", path: "durable_managed", status: "planned", impl: "国家网信办官方来源" },
+            { name: "GB 45438-2025", kind: "国家标准", role: "中国大陆配置中固定的标准。", path: "durable_managed", status: "planned", impl: "全国标准信息公共服务平台" },
+            { name: "GB/T 45654-2025", kind: "国家推荐标准", role: "中国大陆配置中固定的标准。", path: "durable_managed", status: "planned", impl: "全国标准信息公共服务平台" },
+            { name: "GB/T 45652-2025", kind: "国家推荐标准", role: "中国大陆配置中固定的标准。", path: "durable_managed", status: "planned", impl: "全国标准信息公共服务平台" },
+            { name: "GB/T 45674-2025", kind: "国家推荐标准", role: "中国大陆配置中固定的标准。", path: "durable_managed", status: "planned", impl: "全国标准信息公共服务平台" },
+            { name: "《国家人工智能产业综合标准化体系建设指南（2024版）》", kind: "标准化指南", role: "国家 AI 标准化体系建设框架。", path: "durable_managed", status: "planned", impl: "工信部等官方来源" }
+          ]
+        },
+        {
+          title: "国际配置中已固定的文件",
+          items: [
+            { name: "NIST AI RMF / Generative AI Profile", kind: "风险管理框架", role: "AI 风险管理与生成式 AI 风险补充。", path: "durable_managed", status: "planned", impl: "NIST / AIRC" },
+            { name: "ISO/IEC 42001", kind: "AI 管理体系", role: "AI 管理体系标准。", path: "durable_managed", status: "planned", impl: "ISO official catalogue" },
+            { name: "ISO/IEC 23894", kind: "AI 风险管理", role: "AI 风险管理指南。", path: "durable_managed", status: "planned", impl: "ISO official catalogue" },
+            { name: "ISO/IEC 42005", kind: "AI 影响评估", role: "AI 系统影响评估相关标准。", path: "durable_managed", status: "planned", impl: "ISO official catalogue" },
+            { name: "ISO/IEC 5259 系列", kind: "数据质量", role: "机器学习分析与 AI 的数据质量系列标准。", path: "durable_managed", status: "planned", impl: "ISO official catalogue" },
+            { name: "ISO/IEC TR 24028", kind: "可信 AI", role: "AI 可信度相关技术报告。", path: "durable_managed", status: "planned", impl: "ISO official catalogue" },
+            { name: "EU AI Act / GPAI obligations", kind: "欧盟法规", role: "AI Act 与通用人工智能模型义务。", path: "durable_managed", status: "planned", impl: "EUR-Lex / European Commission AI Office" }
+          ]
+        }
+      ],
+      decision: {
+        title: "处理决定",
+        text: "规范知识按 published / effective / amended / superseded / withdrawn / draft→final 等状态增量更新。受授权限制的标准保存合法可访问内容和官方元数据；运行时策略只消费经过来源追溯、适用性判断和策略编译后的约束。"
+      }
+    },
+    {
+      id: "assets",
+      no: "07",
+      title: "互联网资产情报",
+      summary: "用于把产品、版本与公网指纹映射到候选受影响资产。观测绑定查询时间，结果变化快、查询成本高，因此由具体漏洞或调查任务触发。",
+      meta: [
+        { label: "事实责任", value: "公网主机 / 服务 / 证书 / 软件指纹 / 观测时间" },
+        { label: "更新特征", value: "高时效、查询型观测" },
+        { label: "主要留存", value: "按需短时观测" }
+      ],
+      groups: [
+        {
+          title: "已固定的数据提供方类型",
+          note: "需求基线已固定四类数据提供方；具体查询、指纹映射与地域过滤进入 M3 探针。",
+          items: [
+            { name: "Censys", kind: "互联网资产搜索", role: "公网主机、服务、证书与软件指纹观测。", path: "time_bounded", status: "probe", impl: "数据提供方类型已固定，查询探针未完成" },
+            { name: "Shodan", kind: "互联网资产搜索", role: "公网服务、Banner、端口与软件指纹观测。", path: "time_bounded", status: "probe", impl: "数据提供方类型已固定，查询探针未完成" },
+            { name: "FOFA", kind: "互联网资产搜索", role: "公网资产、产品指纹与地域过滤。", path: "time_bounded", status: "probe", impl: "数据提供方类型已固定，查询探针未完成" },
+            { name: "ZoomEye", kind: "互联网资产搜索", role: "公网资产、服务与软件指纹观测。", path: "time_bounded", status: "probe", impl: "数据提供方类型已固定，查询探针未完成" }
+          ]
+        }
+      ],
+      decision: {
+        title: "处理决定",
+        text: "M3 围绕具体漏洞、产品和版本触发查询，保存查询条件、数据提供方、观测时间、返回对象和验证结果，再重新进入 M2 证据与规范化。长期镜像不符合这类数据的时效和成本结构。"
+      }
+    },
+    {
+      id: "incidents",
+      no: "08",
+      title: "事件与新闻信号",
+      summary: "用于发现正在发生并持续演化的安全事件。发现信号、遥测、一手确认、取证分析、权威通告与背景参考分别承担发现、现实观测、确认、取证和背景职责。",
+      meta: [
+        { label: "事实责任", value: "现实事件发现 / 时间线 / 确认 / 取证" },
+        { label: "更新特征", value: "高时效、持续追加、证据逐步完整" },
+        { label: "主要留存", value: "短 TTL 信号 → 晋升后长期事件" }
+      ],
+      groups: [
+        {
+          title: "Web3 快讯与时间线",
+          items: [
+            { name: "BlockBeats 快讯", kind: "发现信号 / 背景参考", role: "中文 Web3 高频快讯、链上侦探和项目公告转述。", path: "incident_signal", status: "planned", impl: "首轮优先，HTML/list 适配器待接入" },
+            { name: "Foresight News Timeline", kind: "发现信号 / 背景参考", role: "同一安全事件持续追加节点，适合时间线跟进。", path: "incident_signal", status: "planned", impl: "首轮优先，Timeline 页面待接入" },
+            { name: "The Block Exploits", kind: "发现信号 / 背景参考", role: "全球 Web3 攻击事件、协议/交易所事件和后续资金动态。", path: "incident_signal", status: "planned", impl: "第二轮扩展" }
+          ]
+        },
+        {
+          title: "链上与独立信号",
+          items: [
+            { name: "Lookonchain", kind: "遥测 / 发现信号", role: "攻击者地址、资金兑换与跨链转移。", path: "incident_signal / time_bounded", status: "probe", impl: "稳定自动化接口待探针" },
+            { name: "PeckShieldAlert", kind: "遥测 / 取证信号", role: "漏洞利用告警、损失估算、资金路径和月度统计。", path: "incident_signal / time_bounded", status: "probe", impl: "稳定自动化接口待探针" },
+            { name: "ZachXBT", kind: "发现信号 / 独立研究", role: "独立调查、地址关联、诈骗和攻击者线索。", path: "incident_signal", status: "probe", impl: "稳定自动化接口待探针" }
+          ]
+        },
+        {
+          title: "Web3 取证与事件库",
+          items: [
+            { name: "CertiK Incident Analysis", kind: "取证分析", role: "漏洞机制、攻击路径、损失与事件复盘。", path: "durable_managed", status: "planned", impl: "首轮优先" },
+            { name: "CertiK Security Dashboard", kind: "背景参考 / 取证", role: "事件统计、损失和重大事件抽样。", path: "selective_index", status: "planned", impl: "05 已固定" },
+            { name: "SlowMist Hacked / SlowMist", kind: "取证 / 背景参考", role: "Web3 攻击事件库、应急响应和资金追踪。", path: "selective_index / durable_managed", status: "probe", impl: "抓取接口待探针" },
+            { name: "SlowMist Reports", kind: "取证 / 背景参考", role: "半年/年度事件统计、攻击类型和损失趋势。", path: "durable_managed", status: "planned", impl: "第二轮扩展" },
+            { name: "Cyvers", kind: "取证 / 遥测", role: "实时 Web3 安全监测与资金流分析。", path: "incident_signal", status: "probe", impl: "公开/商业能力待探针" },
+            { name: "Chainalysis", kind: "取证 / 背景参考", role: "资金追踪、犯罪模式与跨事件关联。", path: "durable_managed", status: "planned", impl: "公开研究先行，商业能力另评估" }
+          ]
+        },
+        {
+          title: "通用网络安全快讯",
+          items: [
+            { name: "BleepingComputer", kind: "发现信号 / 背景参考", role: "数据泄露、勒索软件、零日、供应链与厂商事件。", path: "incident_signal", status: "implemented", impl: "bleepingcomputer-news" },
+            { name: "SecurityWeek", kind: "发现信号 / 背景参考", role: "数据泄露、勒索软件、ICS/OT、供应链与企业安全事故。", path: "incident_signal", status: "planned", impl: "05 已固定" }
+          ]
+        },
+        {
+          title: "威胁情报与事件响应研究",
+          items: [
+            { name: "Google Threat Intelligence / Mandiant", kind: "取证 / 威胁情报", role: "事件调查、攻击活动、TTP、供应链与 AI 安全现实攻击。", path: "durable_managed", status: "planned", impl: "第二轮扩展" },
+            { name: "Palo Alto Unit 42", kind: "取证 / 威胁情报", role: "高影响威胁、事件响应、在野利用和供应链调查。", path: "durable_managed", status: "planned", impl: "第二轮扩展" },
+            { name: "Cisco Talos", kind: "取证 / 威胁情报", role: "威胁研究、攻击活动、恶意软件和漏洞利用。", path: "durable_managed", status: "planned", impl: "第二轮扩展" }
+          ]
+        },
+        {
+          title: "一手确认与权威来源",
+          items: [
+            { name: "受影响项目 / 厂商 Security Blog / Status Page / Incident Report", kind: "一手确认", role: "影响范围、处置、恢复与官方时间线。", path: "durable_managed", status: "dynamic", impl: "事件发生后动态发现目标" },
+            { name: "GitHub Advisory / Issue / Release / Commit", kind: "一手确认 / 结构化对象", role: "修复、受影响版本、补丁与公开技术响应。", path: "selective_index + 证据晋升", status: "dynamic", impl: "复用现有 GitHub 适配器，事件跟进链待完善" },
+            { name: "CISA Cybersecurity Alerts & Advisories", kind: "权威通告", role: "高影响威胁、已知利用、IOC/TTP 与缓解措施。", path: "durable_managed", status: "planned", impl: "首轮优先；与现有 CISA KEV 来源不同" },
+            { name: "CERT/CC 与国家/行业 CERT", kind: "权威通告", role: "协调披露、安全告警、应急与缓解措施。", path: "durable_managed", status: "planned", impl: "05 已固定" }
+          ]
+        }
+      ],
+      decision: {
+        title: "处理决定",
+        text: "短 TTL SignalItem 先按强锚点聚类为 IncidentCandidate；项目方/权威确认、独立来源互证、交易/IOC/补丁等直接证据，或持续调查需求触发晋升。晋升后的时间线和支撑材料进入长期事件状态，复盘再连接 Insight 与 Experience。"
+      }
+    }
+  ]
+};
