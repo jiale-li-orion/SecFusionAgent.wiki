@@ -13,11 +13,9 @@
 <header class="topbar">
   <a class="name" href="index.en.html">SecFusionAgent</a>
   <nav aria-label="Primary navigation">
-    <a href="index.en.html" aria-current="page">Home</a>
     <a href="tech-design.en.html">Technical Design</a>
     <a href="requirements.en.html">Requirements</a>
     <a href="lifecycle.en.html">Data Samples</a>
-    <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki/Home.en">Wiki</a>
   </nav>
   <span class="spacer"></span>
   <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="index.html">中文</a>
@@ -29,10 +27,9 @@
       <div class="hero-status">M1–M3 Data Plane · Integration Validation</div>
       <h1><span class="hero-brand">SecFusionAgent</span> Project Overview</h1>
       <p class="lead">SecFusionAgent covers continuous monitoring and investigation of AI security vulnerabilities, research content and security incidents. The current implementation focuses on the M1-M3 data plane: external acquisition, source-revision fixation, durable state, and inputs for later retrieval, investigation and Agent reasoning.</p>
-      <div class="actions">
-        <a class="action ui-button ui-button--primary" href="tech-design.en.html">Technical Design</a>
-        <a class="action ui-button ui-button--outline" href="lifecycle.en.html">Data Flow Samples</a>
-        <a class="action ui-button ui-button--ghost" href="https://github.com/jiale-li-orion/SecFusionAgent">Code Repository</a>
+      <div class="actions external-actions" aria-label="External project links">
+        <a class="action ui-button ui-button--primary" href="https://github.com/jiale-li-orion/SecFusionAgent">Code Repository</a>
+        <a class="action ui-button ui-button--outline" href="https://github.com/jiale-li-orion/SecFusionAgent/wiki/Home.en">Project Wiki</a>
       </div>
     </div>
     <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="Current status">
@@ -44,24 +41,30 @@
     </aside>
   </section>
 
-  <section class="section">
+  <section class="section product-flow-section">
     <div class="section-head">
-      <h2>Data Processing Path</h2>
-      <p class="section-intro">The current data plane separates provider protocols, acquisition runtime, retention policy, evidence fixation and durable state. The path below corresponds to the M1-M3 processing spine in Technical Design.</p>
+      <h2>System Processing Spine</h2>
+      <p class="section-intro">This is the complete product flow defined by the requirements baseline, not a claim that every stage is implemented. M1–M3 are in code and real-infrastructure validation. M4–M6 have defined requirements and design boundaries but have not entered implementation. Detailed source, evidence, normative-knowledge, model/Agent-risk and incident semantics are constrained by design documents 01–05.</p>
     </div>
-    <div class="pipeline">
-      <a class="pipeline-step" href="lifecycle.en.html#example=vllm-cve&stage=discover"><span class="pipeline-index">01</span><h3>Sources</h3><p>Vulnerability feeds, repositories, research papers, advisories and incident sources.</p></a>
-      <a class="pipeline-step" href="lifecycle.en.html#example=vllm-cve&stage=acquisition"><span class="pipeline-index">02</span><h3>Acquisition</h3><p>Record <code>AcquisitionRun</code>, query parameters, cursor, retry and failure state.</p></a>
-      <a class="pipeline-step" href="lifecycle.en.html#example=vllm-cve&stage=hot"><span class="pipeline-index">03</span><h3>Retention</h3><p><code>retention_mode</code> selects hot data, incident signals, managed content or structured indexing.</p></a>
-      <a class="pipeline-step" href="lifecycle.en.html#example=vllm-cve&stage=evidence"><span class="pipeline-index">04</span><h3>Evidence</h3><p>Persist <code>Observation</code>, raw artifacts and locators to pin the source revision.</p></a>
-      <a class="pipeline-step" href="lifecycle.en.html#example=vllm-cve&stage=knowledge"><span class="pipeline-index">05</span><h3>Durable State</h3><p>Build revisioned knowledge, incident timelines and investigation state.</p></a>
+    <div class="pipeline product-pipeline" role="list" aria-label="M1 to M6 system processing spine">
+      <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M1</span><span class="pipeline-state">Implemented</span><h3>Intelligence Monitoring</h3><p>Discover new or updated intelligence and record source, publication time, acquisition time and source health.</p></div>
+      <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M2</span><span class="pipeline-state">Implemented</span><h3>Evidence & Normalization</h3><p>Preserve source material and revisions, resolve identity, deduplicate records and retain conflicting evidence.</p></div>
+      <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M3</span><span class="pipeline-state">Implemented</span><h3>Enrichment & Relations</h3><p>Add affected versions, fixes, exploitation evidence, research context and cross-source relations with provenance.</p></div>
+      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M4</span><span class="pipeline-state">Designed</span><h3>Investigation Context</h3><p>Maintain confirmed facts, conflicts, unknowns and evidence indexes as shared state for investigation and answers.</p></div>
+      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M5</span><span class="pipeline-state">Designed</span><h3>Agent Investigation</h3><p>Run multi-step investigation and tool use around evidence gaps, then write newly acquired evidence back to context.</p></div>
+      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M6</span><span class="pipeline-state">Designed</span><h3>Judgment & QA</h3><p>Compose conclusions, citations and unresolved items from context; complex questions trigger investigation first.</p></div>
+    </div>
+    <div class="support-band" aria-label="Cross-cutting support modules and constraints">
+      <div class="support-item"><strong>M7 Evaluation</strong><span>Frozen benchmark · regression · fault injection · adversarial tests</span></div>
+      <div class="support-item"><strong>M8 Engineering & Operations</strong><span>Deployment · observability · alerting · recovery · version trace</span></div>
+      <div class="support-item"><strong>C1–C3 Constraints</strong><span>Evidence traceability · untrusted external content · bounded execution</span></div>
     </div>
   </section>
 
   <section class="section">
     <div class="section-head">
       <h2>Current Implementation Scope</h2>
-      <p class="section-intro">The following paths are implemented in the main repository and covered by tests. Full data models, failure semantics and ownership remain in Technical Design.</p>
+      <p class="section-intro">The following M1–M3 paths are implemented in the main repository and covered by tests. Current engineering work is real PostgreSQL, Redis, MinIO and Celery integration validation. Full data models, failure semantics and ownership remain in Technical Design.</p>
     </div>
     <div class="split">
       <div class="panel ui-surface ui-panel-pad-lg">
@@ -77,32 +80,12 @@
     </div>
   </section>
 
-  <section class="section">
-    <div class="section-head">
-      <h2>Documents and Views</h2>
-      <p class="section-intro">Requirements defines product scope and acceptance semantics. Technical Design defines processes, storage, interfaces and data lifecycles. The diagrams are visual projections of those documents.</p>
-    </div>
-    <div class="nav-grid">
-      <a class="nav-card" href="requirements.en.html"><span class="nav-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><h3>Requirements View</h3><p>M1-M8 modules, C1-C3 cross-cutting constraints, module data flow and acceptance criteria.</p><span class="open">Open view →</span></a>
-      <a class="nav-card" href="tech-design.en.html"><span class="nav-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="9" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v3h12V9M12 12v3"/></svg></span><h3>Technical Design View</h3><p>Acquisition runtime, four data lifecycles, the evidence boundary, durable storage and asynchronous processing.</p><span class="open">Open view →</span></a>
-      <a class="nav-card" href="lifecycle.en.html"><span class="nav-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><path d="M7 5h5a3 3 0 0 1 3 3v1M7 19h5a3 3 0 0 0 3-3v-1"/></svg></span><h3>Data Flow Samples</h3><p>Use vulnerability, repository-change, research-paper and security-incident examples to inspect the four retention paths and their enrichment seams.</p><span class="open">Data samples →</span></a>
-    </div>
-  </section>
 
-  <section class="section">
-    <div class="section-head">
-      <h2>Implementation Status</h2>
-      <p class="section-intro">The first M1-M3 implementation pass is in the repository. Current work is on real PostgreSQL, Redis, MinIO and Celery integration. M4-M6 implementation has not started.</p>
-    </div>
-    <div class="stage-list ui-surface ui-status-list">
-      <div class="stage-row ui-status-row"><code>M1-M3</code><span class="stage-state ui-badge">First pass</span><p>Collection, evidence fixation, normalization, enrichment, incident and managed-content paths form testable first-pass flows.</p></div>
-      <div class="stage-row ui-status-row"><code>Infrastructure</code><span class="stage-state ui-badge">Probing</span><p>Real PostgreSQL, Redis, MinIO and Celery migration, replay, outbox and recovery checks.</p></div>
-      <div class="stage-row ui-status-row"><code>M4-M6</code><span class="stage-state ui-badge">Next</span><p>Query construction, hybrid retrieval, evidence assembly, investigation planning and evidence-grounded answers.</p></div>
-    </div>
-  </section>
+
+
 </main>
 
-<footer><div class="footer-row"><span>SecFusionAgent · <span id="build-meta">GitHub Pages</span></span><span><a href="https://github.com/jiale-li-orion/SecFusionAgent">GitHub</a> · <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki/Home.en">Wiki</a></span></div></footer>
+<footer><div class="footer-row"><span>SecFusionAgent · <span id="build-meta">GitHub Pages</span></span></div></footer>
 <script src="assets/site.js"></script>
 <script src="assets/ui.js"></script>
 </body>

@@ -13,11 +13,9 @@
 <header class="topbar">
   <a class="name" href="index.html">SecFusionAgent</a>
   <nav aria-label="主导航">
-    <a href="index.html" aria-current="page">首页</a>
     <a href="tech-design.html">技术设计</a>
     <a href="requirements.html">需求视图</a>
     <a href="lifecycle.html">数据流样例</a>
-    <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki">Wiki</a>
   </nav>
   <span class="spacer"></span>
   <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="index.en.html">English</a>
@@ -29,10 +27,9 @@
       <div class="hero-status">M1–M3 数据平面 · 集成验证</div>
       <h1><span class="hero-brand">SecFusionAgent</span> 项目概览</h1>
       <p class="lead">SecFusionAgent 当前围绕 AI 安全漏洞、研究内容与安全事件建立持续情报处理链。M1–M3 数据平面负责外部来源接入、采集状态、留存分流、证据固定、规范化与富化；M4–M6 的检索、调查与回答尚未进入实现。</p>
-      <div class="actions">
-        <a class="action ui-button ui-button--primary" href="tech-design.html">技术设计</a>
-        <a class="action ui-button ui-button--outline" href="lifecycle.html">数据流样例</a>
-        <a class="action ui-button ui-button--ghost" href="https://github.com/jiale-li-orion/SecFusionAgent">代码仓库</a>
+      <div class="actions external-actions" aria-label="项目外部入口">
+        <a class="action ui-button ui-button--primary" href="https://github.com/jiale-li-orion/SecFusionAgent">代码仓库</a>
+        <a class="action ui-button ui-button--outline" href="https://github.com/jiale-li-orion/SecFusionAgent/wiki">项目 Wiki</a>
       </div>
     </div>
     <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="当前状态">
@@ -44,24 +41,30 @@
     </aside>
   </section>
 
-  <section class="section">
+  <section class="section product-flow-section">
     <div class="section-head">
-      <h2>数据处理路径</h2>
-      <p class="section-intro">当前数据平面将来源协议、采集运行、留存策略、证据固定和长期状态分开处理。下列五个阶段概括主路径；四类数据路径、失败恢复与重放语义见技术设计。</p>
+      <h2>系统处理主链</h2>
+      <p class="section-intro">这里展示需求基线中的完整产品主链，不等同于当前实现进度。M1–M3 已进入代码与真实集成验证；M4–M6 已完成需求边界与设计拆解，尚未进入实现。来源、证据、规范知识、模型与 Agent 风险、事件情报的细化语义由 01–05 设计文档共同约束。</p>
     </div>
-    <div class="pipeline">
-      <a class="pipeline-step" href="lifecycle.html#example=vllm-cve&stage=discover"><span class="pipeline-index">01</span><h3>数据来源</h3><p>漏洞库、代码仓库、研究论文、安全公告与事件信息源。</p></a>
-      <a class="pipeline-step" href="lifecycle.html#example=vllm-cve&stage=acquisition"><span class="pipeline-index">02</span><h3>采集</h3><p>记录采集运行、查询参数、游标、重试和失败状态。</p></a>
-      <a class="pipeline-step" href="lifecycle.html#example=vllm-cve&stage=hot"><span class="pipeline-index">03</span><h3>生命周期分流</h3><p>根据数据类型进入热数据、事件信号、受管内容或结构化索引。</p></a>
-      <a class="pipeline-step" href="lifecycle.html#example=vllm-cve&stage=evidence"><span class="pipeline-index">04</span><h3>证据固定</h3><p>保存来源版本、原始数据和定位信息，固定可追溯证据。</p></a>
-      <a class="pipeline-step" href="lifecycle.html#example=vllm-cve&stage=knowledge"><span class="pipeline-index">05</span><h3>长期状态</h3><p>形成带版本的知识、事件时间线和后续调查所需状态。</p></a>
+    <div class="pipeline product-pipeline" role="list" aria-label="M1 至 M6 系统处理主链">
+      <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M1</span><span class="pipeline-state">已实现</span><h3>情报监测</h3><p>发现新增或更新情报，记录来源、发布时间、采集时间与来源健康。</p></div>
+      <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M2</span><span class="pipeline-state">已实现</span><h3>证据与规范化</h3><p>保存原文与来源版本，完成身份归并、去重，并保留冲突材料。</p></div>
+      <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M3</span><span class="pipeline-state">已实现</span><h3>富化与关联</h3><p>补齐影响版本、修复、利用证据、研究与跨来源关系，并挂接证据。</p></div>
+      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M4</span><span class="pipeline-state">设计阶段</span><h3>调查上下文</h3><p>维护已确认事实、来源冲突、未知项与证据索引，作为调查和回答的共享状态。</p></div>
+      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M5</span><span class="pipeline-state">设计阶段</span><h3>Agent 调查</h3><p>围绕证据缺口执行多步调查和工具调用，把新增证据写回上下文。</p></div>
+      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M6</span><span class="pipeline-state">设计阶段</span><h3>研判与问答</h3><p>基于上下文组织结论、引用与未确认项，复杂问题触发调查后再完成回答。</p></div>
+    </div>
+    <div class="support-band" aria-label="横切支撑模块与约束">
+      <div class="support-item"><strong>M7 评测</strong><span>固定评测集 · 回归 · 故障注入 · 对抗测试</span></div>
+      <div class="support-item"><strong>M8 工程与运行</strong><span>部署 · 可观测 · 告警 · 恢复 · 版本追踪</span></div>
+      <div class="support-item"><strong>C1–C3 横切约束</strong><span>证据可追溯 · 外部内容不可信 · 有界执行</span></div>
     </div>
   </section>
 
   <section class="section">
     <div class="section-head">
       <h2>当前实现范围</h2>
-      <p class="section-intro">当前主仓库已经实现以下运行路径，并有对应测试覆盖。完整数据模型、失败语义和模块归属以 Technical Design 为准。</p>
+      <p class="section-intro">当前主仓库已经实现以下 M1–M3 运行路径，并有对应测试覆盖；当前工程重点是真实 PostgreSQL、Redis、MinIO 与 Celery 集成验证。完整数据模型、失败语义和模块归属以技术设计为准。</p>
     </div>
     <div class="split">
       <div class="panel ui-surface ui-panel-pad-lg">
@@ -77,32 +80,12 @@
     </div>
   </section>
 
-  <section class="section">
-    <div class="section-head">
-      <h2>文档与视图</h2>
-      <p class="section-intro">需求规格规定产品范围、模块职责与验收语义；技术设计规定进程、存储、接口和数据生命周期。两张架构图分别对应这两份文档。</p>
-    </div>
-    <div class="nav-grid">
-      <a class="nav-card" href="requirements.html"><span class="nav-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><h3>需求视图</h3><p>M1–M8 模块、C1–C3 横切约束、模块之间的数据流与验收口径。</p><span class="open">需求规格 →</span></a>
-      <a class="nav-card" href="tech-design.html"><span class="nav-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="9" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v3h12V9M12 12v3"/></svg></span><h3>技术设计视图</h3><p>采集运行时、四种数据生命周期、证据边界、长期存储与异步处理。</p><span class="open">技术设计 →</span></a>
-      <a class="nav-card" href="lifecycle.html"><span class="nav-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><path d="M7 5h5a3 3 0 0 1 3 3v1M7 19h5a3 3 0 0 0 3-3v-1"/></svg></span><h3>数据流样例</h3><p>分别使用漏洞、代码变更、研究论文和安全事件样例，对照四类数据路径的来源字段、身份和后续处理关系。</p><span class="open">数据流样例 →</span></a>
-    </div>
-  </section>
 
-  <section class="section">
-    <div class="section-head">
-      <h2>实现状态</h2>
-      <p class="section-intro">M1–M3 第一轮实现已经进入主仓库；当前工作是 PostgreSQL、Redis、MinIO 与 Celery 的真实集成验证。M4–M6 尚未进入实现。</p>
-    </div>
-    <div class="stage-list ui-surface ui-status-list">
-      <div class="stage-row ui-status-row"><code>M1-M3</code><span class="stage-state ui-badge">第一轮实现</span><p>数据采集、证据固定、规范化、富化、事件与受管内容路径已有代码和测试。</p></div>
-      <div class="stage-row ui-status-row"><code>基础设施</code><span class="stage-state ui-badge">验证中</span><p>验证 PostgreSQL、Redis、MinIO、Celery 的迁移、重放、事务性消息投递与恢复语义。</p></div>
-      <div class="stage-row ui-status-row"><code>M4-M6</code><span class="stage-state ui-badge">下一阶段</span><p>查询构造、混合检索、证据组装、调查规划与基于证据的回答。</p></div>
-    </div>
-  </section>
+
+
 </main>
 
-<footer><div class="footer-row"><span>SecFusionAgent · <span id="build-meta">GitHub Pages</span></span><span><a href="https://github.com/jiale-li-orion/SecFusionAgent">GitHub</a> · <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki">Wiki</a></span></div></footer>
+<footer><div class="footer-row"><span>SecFusionAgent · <span id="build-meta">GitHub Pages</span></span></div></footer>
 <script src="assets/site.js"></script>
 <script src="assets/ui.js"></script>
 </body>
