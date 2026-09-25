@@ -29,7 +29,7 @@
       <p class="lead">SecFusionAgent covers continuous monitoring and investigation of AI security vulnerabilities, research content and security incidents. The current implementation focuses on the M1-M3 data plane: external acquisition, source-revision fixation, durable state, and inputs for later retrieval, investigation and Agent reasoning.</p>
       <div class="actions">
         <a class="action ui-button ui-button--primary" href="tech-design.en.html">Technical Design</a>
-        <a class="action ui-button ui-button--outline" href="lifecycle.en.html">Vulnerability Processing Example</a>
+        <a class="action ui-button ui-button--outline" href="lifecycle.en.html">Data Flow Samples</a>
         <a class="action ui-button ui-button--ghost" href="https://github.com/jiale-li-orion/SecFusionAgent">Code Repository</a>
       </div>
     </div>
@@ -48,11 +48,11 @@
       <p class="section-intro">The current data plane separates provider protocols, acquisition runtime, retention policy, evidence fixation and durable state. The path below corresponds to the M1-M3 processing spine in Technical Design.</p>
     </div>
     <div class="pipeline">
-      <a class="pipeline-step" href="lifecycle.en.html#source"><span class="pipeline-index">01</span><h3>Sources</h3><p>Vulnerability feeds, repositories, research papers, advisories and incident sources.</p></a>
-      <a class="pipeline-step" href="lifecycle.en.html#acquisition"><span class="pipeline-index">02</span><h3>Acquisition</h3><p>Record <code>AcquisitionRun</code>, query parameters, cursor, retry and failure state.</p></a>
-      <a class="pipeline-step" href="lifecycle.en.html#hot"><span class="pipeline-index">03</span><h3>Retention</h3><p><code>retention_mode</code> selects hot data, incident signals, managed content or structured indexing.</p></a>
-      <a class="pipeline-step" href="lifecycle.en.html#evidence"><span class="pipeline-index">04</span><h3>Evidence</h3><p>Persist <code>Observation</code>, raw artifacts and locators to pin the source revision.</p></a>
-      <a class="pipeline-step" href="lifecycle.en.html#knowledge"><span class="pipeline-index">05</span><h3>Durable State</h3><p>Build revisioned knowledge, incident timelines and investigation state.</p></a>
+      <a class="pipeline-step" href="lifecycle.en.html#example=vllm-cve&stage=discover"><span class="pipeline-index">01</span><h3>Sources</h3><p>Vulnerability feeds, repositories, research papers, advisories and incident sources.</p></a>
+      <a class="pipeline-step" href="lifecycle.en.html#example=vllm-cve&stage=acquisition"><span class="pipeline-index">02</span><h3>Acquisition</h3><p>Record <code>AcquisitionRun</code>, query parameters, cursor, retry and failure state.</p></a>
+      <a class="pipeline-step" href="lifecycle.en.html#example=vllm-cve&stage=hot"><span class="pipeline-index">03</span><h3>Retention</h3><p><code>retention_mode</code> selects hot data, incident signals, managed content or structured indexing.</p></a>
+      <a class="pipeline-step" href="lifecycle.en.html#example=vllm-cve&stage=evidence"><span class="pipeline-index">04</span><h3>Evidence</h3><p>Persist <code>Observation</code>, raw artifacts and locators to pin the source revision.</p></a>
+      <a class="pipeline-step" href="lifecycle.en.html#example=vllm-cve&stage=knowledge"><span class="pipeline-index">05</span><h3>Durable State</h3><p>Build revisioned knowledge, incident timelines and investigation state.</p></a>
     </div>
   </section>
 

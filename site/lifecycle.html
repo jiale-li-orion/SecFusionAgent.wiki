@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="SecFusionAgent 漏洞情报处理路径示例。">
+<meta name="description" content="SecFusionAgent 四类数据留存路径的真实数据样例与处理阶段。">
 <title>数据流样例 · SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
@@ -47,230 +47,23 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="sample-flow-section">
     <div class="section-head">
-      <h2>漏洞路径详解</h2>
-      <p class="section-intro">下面使用真实漏洞 <code>CVE-2026-48746</code> 继续展开 <code>hot_window</code> 路径。GHSA / OSV / repo 信息来自公开来源；内部 run、promotion reason 与 observation ID 是展示用状态，不代表系统历史执行记录。</p>
+      <h2 id="sample-flow-title">处理阶段</h2>
+      <p class="section-intro" id="sample-flow-intro"></p>
     </div>
-    <div class="pathline" aria-label="本例处理路径">
-      <code>NVD</code><span class="arrow">→</span><code>AcquisitionRun</code><span class="arrow">→</span><code>hot_window</code><span class="arrow">→</span><code>HotBugRecord</code><span class="arrow">→</span><code>Promotion</code><span class="arrow">→</span><code>Observation</code><span class="arrow">→</span><code>Object / Claim / Relation</code><span class="arrow">→</span><code>Enrichment</code><span class="arrow">→</span><code>current_vulnerability_view</code>
-    </div>
-    <table class="reference-table ui-table">
-      <tbody>
-        <tr><th><code>hot_window</code></th><td>高频漏洞更新先进入 Redis 有界工作集；满足调查、引用、冲突或长期关系等条件后再晋升。</td></tr>
-        <tr><th><code>incident_signal</code></th><td>新闻和事件信号先进入短 TTL staging，完成强锚点关联和独立来源判断后形成长期事件。</td></tr>
-        <tr><th><code>durable_managed</code></th><td>论文、报告等受管内容直接保存原始版本、文档投影与切块，进入长期证据路径。</td></tr>
-        <tr><th><code>selective_index</code></th><td>重点仓库和结构化对象按选择性索引策略形成可追溯的对象、claim 与 relation。</td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section class="section">
-    <div class="section-head">
-      <h2>阶段说明</h2>
-      <p class="section-intro">各阶段按当前代码的模块归属排列。左侧选择阶段，右侧给出职责、状态位置、主要对象和示例数据。</p>
-    </div>
+    <div class="pathline example-flow" id="sample-path" aria-label="所选样例处理路径"></div>
     <div class="explorer-layout">
-      <div class="step-list ui-tabs ui-tabs--vertical" role="tablist" aria-label="处理阶段">
-        <button class="step-button ui-tab" data-step="source"><span class="step-no">01</span><span>外部来源</span></button>
-        <button class="step-button ui-tab" data-step="acquisition"><span class="step-no">02</span><span>采集记录</span></button>
-        <button class="step-button ui-tab" data-step="hot"><span class="step-no">03</span><span>热工作集</span></button>
-        <button class="step-button ui-tab" data-step="promotion"><span class="step-no">04</span><span>晋升</span></button>
-        <button class="step-button ui-tab" data-step="evidence"><span class="step-no">05</span><span>证据固定</span></button>
-        <button class="step-button ui-tab" data-step="knowledge"><span class="step-no">06</span><span>长期知识</span></button>
-        <button class="step-button ui-tab" data-step="enrichment"><span class="step-no">07</span><span>补充富化</span></button>
-        <button class="step-button ui-tab" data-step="projection"><span class="step-no">08</span><span>当前视图</span></button>
-      </div>
-
-      <div>
-        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="source">
-          <h2>外部来源</h2>
-          <p>NVD 或其他数据源发布一个新的漏洞记录版本。系统此时只记录该来源提供的内容，还没有形成长期知识。</p>
-          <div class="detail-grid ui-data-list">
-            <div class="detail ui-data-row"><label class="ui-data-key">负责模块</label><code class="ui-data-value">packages/sources</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">状态位置</label><code>外部数据源</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">主要对象</label><code>DiscoveredRef</code></div>
-          </div>
-                    <dl class="stage-facts ui-data-list">
-            <div class="fact ui-data-row"><dt class="ui-data-key">输入</dt><dd class="ui-data-value">数据源当前版本及其外部标识。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">处理</dt><dd class="ui-data-value">Source Adapter 负责解释 provider 的 discover / fetch / query 协议，并生成系统内部统一输入。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">输出</dt><dd class="ui-data-value"><code>DiscoveredRef</code>，随后形成 <code>IngestEnvelope</code>。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">失败与重放</dt><dd class="ui-data-value">网络、限流和 provider 错误由采集运行时记录；外部内容不会因为读取成功自动成为长期知识。</dd></div>
-          </dl>
-<pre class="payload">{
-  "external_object_id": "CVE-2026-48746",
-  "published_at": "2026-06-22",
-  "source_id": "nvd-cves-2"
-}</pre>
-          <div class="note">外部内容始终按不可信输入处理；来源的权威范围与系统内部长期状态分开管理。</div>
-        </article>
-
-        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="acquisition" hidden>
-          <h2>采集记录</h2>
-          <p>定时或按需读取先建立 <code>AcquisitionRun</code>，记录数据源、查询参数、游标、父任务以及最终成功或失败状态。</p>
-          <div class="detail-grid ui-data-list">
-            <div class="detail ui-data-row"><label class="ui-data-key">负责模块</label><code class="ui-data-value">packages/monitoring/acquisition</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">状态位置</label><code>PostgreSQL</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">主要对象</label><code>AcquisitionRun · QuerySpec</code></div>
-          </div>
-                    <dl class="stage-facts ui-data-list">
-            <div class="fact ui-data-row"><dt class="ui-data-key">输入</dt><dd class="ui-data-value"><code>SourceDefinition</code>、<code>QuerySpec</code>、trigger、cursor 和可选 parent run。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">处理</dt><dd class="ui-data-value">建立 <code>AcquisitionRun</code>，执行来源调用，记录 checkpoint、处理结果与最终状态。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">输出</dt><dd class="ui-data-value"><code>IngestEnvelope</code>、新的 cursor，以及成功或失败的 run 状态。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">失败与重放</dt><dd class="ui-data-value">checkpoint 覆盖的 item 全部 accepted 后才推进 cursor；部分失败时保留旧 cursor，使下一轮能够安全重放。</dd></div>
-          </dl>
-<pre class="payload">{
-  "trigger": "scheduled",
-  "source_id": "nvd",
-  "cursor_in": {"last_modified": "..."},
-  "status": "running"
-}</pre>
-          <div class="note">后续富化触发的外部查询也重新经过这一层，避免处理器直接发起无法追踪的外部请求。</div>
-        </article>
-
-        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="hot" hidden>
-          <h2>热工作集</h2>
-          <p>高频漏洞更新先进入 Redis 当前工作集。该路径优先保证新鲜度，不把所有输入记录都复制成长期 <code>Object / Claim / Relation</code>。</p>
-          <div class="detail-grid ui-data-list">
-            <div class="detail ui-data-row"><label class="ui-data-key">负责模块</label><code class="ui-data-value">packages/intelligence/hot_cache</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">状态位置</label><code>Redis 热缓存</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">主要对象</label><code>HotBugRecord</code></div>
-          </div>
-                    <dl class="stage-facts ui-data-list">
-            <div class="fact ui-data-row"><dt class="ui-data-key">输入</dt><dd class="ui-data-value">来自 NVD 等高频来源的 <code>IngestEnvelope</code>。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">处理</dt><dd class="ui-data-value">比较字段变化与 change recency，更新 Redis 中的当前 <code>HotBugRecord</code>，并计算 admission / priority。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">输出</dt><dd class="ui-data-value">有界的漏洞当前工作集；本例中的 CVE 在这里等待晋升条件。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">失败与重放</dt><dd class="ui-data-value">Hot state 可以 TTL / LFU / LRU 淘汰；淘汰只影响工作集，不改变 PostgreSQL 中已经形成的长期状态。</dd></div>
-          </dl>
-<pre class="payload">{
-  "cve_id": "CVE-2026-48746",
-  "cvss_v3": 9.1,
-  "retention_mode": "hot_window",
-  "source_id": "nvd-cves-2"
-}</pre>
-          <div class="note">热数据可以被淘汰；淘汰不会修改已经进入长期存储的结论。</div>
-        </article>
-
-        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="promotion" hidden>
-          <h2>晋升</h2>
-          <p>当记录进入调查、需要引用、纳入评测、出现来源冲突或形成长期关系时，系统把它从热工作集晋升到长期路径。</p>
-          <div class="detail-grid ui-data-list">
-            <div class="detail ui-data-row"><label class="ui-data-key">负责模块</label><code class="ui-data-value">packages/intelligence/promotion</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">状态位置</label><code>事务边界</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">主要对象</label><code>晋升决策</code></div>
-          </div>
-                    <dl class="stage-facts ui-data-list">
-            <div class="fact ui-data-row"><dt class="ui-data-key">输入</dt><dd class="ui-data-value"><code>HotBugRecord</code> 与明确的晋升原因，例如调查、引用、benchmark、来源冲突或长期关系。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">处理</dt><dd class="ui-data-value">PromotionService 把热状态重新带回 evidence-backed 写入路径，固定原始来源并写入规范知识。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">输出</dt><dd class="ui-data-value"><code>Observation</code> / <code>EvidenceArtifact</code>、长期对象与 claim / relation，以及后续 outbox 事件。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">失败与重放</dt><dd class="ui-data-value">只有长期写入成功后才认为晋升完成；相同来源版本重复执行必须保持幂等。</dd></div>
-          </dl>
-<pre class="payload">{
-  "reason": "investigation_requested",
-  "cve_id": "CVE-2026-48746",
-  "promote": true
-}</pre>
-          <div class="note">晋升是短期工作集与长期知识之间的写入门；不满足条件的高频记录不会自动长期保存。</div>
-        </article>
-
-        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="evidence" hidden>
-          <h2>证据固定</h2>
-          <p>来源版本被固定为 <code>Observation</code>；需要长期保存的 JSON、HTML 或 PDF 写入 Artifact Store，并保留具体定位信息。</p>
-          <div class="detail-grid ui-data-list">
-            <div class="detail ui-data-row"><label class="ui-data-key">负责模块</label><code class="ui-data-value">packages/intelligence/ingestion</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">状态位置</label><code>PostgreSQL + S3/MinIO</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">主要对象</label><code>Observation · EvidenceArtifact · EvidenceLink</code></div>
-          </div>
-                    <dl class="stage-facts ui-data-list">
-            <div class="fact ui-data-row"><dt class="ui-data-key">输入</dt><dd class="ui-data-value">需要长期保存的 <code>IngestEnvelope</code> 或已经满足晋升条件的外部记录。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">处理</dt><dd class="ui-data-value">保存 source revision、原始 artifact、locator 和 processing run，把后续派生状态与原始证据连接起来。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">输出</dt><dd class="ui-data-value"><code>Observation</code>、<code>EvidenceArtifact</code>、<code>EvidenceLink</code> 及可用于规范化的稳定 evidence reference。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">失败与重放</dt><dd class="ui-data-value">source revision 是重放与幂等边界；长期 claim 不允许绕过 evidence boundary 直接写入。</dd></div>
-          </dl>
-<pre class="payload">{
-  "observation_id": "obs-example",
-  "artifact_id": "artifact-example",
-  "source_id": "nvd",
-  "locator": {"kind": "jsonpath", "path": "$.cve.metrics"}
-}</pre>
-          <div class="note">从这一阶段开始，长期 claim 必须能够回到具体来源版本和定位信息。</div>
-        </article>
-
-        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="knowledge" hidden>
-          <h2>长期知识</h2>
-          <p>系统建立漏洞对象、外部标识以及带来源的 claim / relation，并通过知识版本保存历史变化。</p>
-          <div class="detail-grid ui-data-list">
-            <div class="detail ui-data-row"><label class="ui-data-key">负责模块</label><code class="ui-data-value">packages/intelligence/knowledge</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">状态位置</label><code>PostgreSQL</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">主要对象</label><code>Object · Claim · Relation</code></div>
-          </div>
-                    <dl class="stage-facts ui-data-list">
-            <div class="fact ui-data-row"><dt class="ui-data-key">输入</dt><dd class="ui-data-value">已经固定证据并完成规范化的漏洞对象、字段和关系。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">处理</dt><dd class="ui-data-value">写入 <code>Object / ExternalIdentifier / Claim / Relation</code>；同一来源的新 snapshot supersede 该来源旧 current state。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">输出</dt><dd class="ui-data-value">带 revision 的长期知识，以及 <code>knowledge.changed</code> 等后续处理事件。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">失败与重放</dt><dd class="ui-data-value">跨来源差异不会互相覆盖，而是同时保留；current projection 可以重建，历史 revision 继续存在。</dd></div>
-          </dl>
-<pre class="payload">{
-  "object": "Vulnerability:CVE-2026-48746",
-  "claim": {"predicate": "cvss_score", "value": 9.1},
-  "external_ids": ["CVE-2026-48746", "GHSA-94f4-hr76-p5j6"]
-}</pre>
-          <div class="note">同一来源的新快照会结束该来源旧的当前状态；不同来源的不同值继续保留，交给后续冲突处理。</div>
-        </article>
-
-        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="enrichment" hidden>
-          <h2>补充富化</h2>
-          <p>事务性 outbox 触发 OSV、GitHub Advisory、CISA KEV 等补充查询。每个查询建立子 <code>AcquisitionRun</code>，结果重新经过证据固定。</p>
-          <div class="detail-grid ui-data-list">
-            <div class="detail ui-data-row"><label class="ui-data-key">负责模块</label><code class="ui-data-value">packages/enrichment + apps/worker</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">状态位置</label><code>PostgreSQL + 对象存储</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">主要事件</label><code>enrichment.requested</code></div>
-          </div>
-                    <dl class="stage-facts ui-data-list">
-            <div class="fact ui-data-row"><dt class="ui-data-key">输入</dt><dd class="ui-data-value">canonical knowledge 写入后产生的 <code>enrichment.requested</code>。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">处理</dt><dd class="ui-data-value">worker 调用 OSV、GitHub Advisory、CISA KEV 等 provider；每次外部查询建立 child <code>AcquisitionRun</code>，结果重新进入 EvidenceIngress。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">输出</dt><dd class="ui-data-value">新的 observation、claim / relation 和更新后的 knowledge revision。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">失败与重放</dt><dd class="ui-data-value">outbox 与 canonical transaction 同事务提交；consumer 按 revision 和幂等键重放，provider-backed enrichment 不允许旁路 provenance。</dd></div>
-          </dl>
-<pre class="payload">{
-  "topic": "enrichment.requested",
-  "providers": ["osv", "github-advisory"],
-  "parent_run_id": "processing-..."
-}</pre>
-          <div class="note">补充证据与首次采集使用同一套采集和证据约束，不形成旁路。</div>
-        </article>
-
-        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="projection" hidden>
-          <h2>当前视图</h2>
-          <p>API 和后续 Retrieval 默认读取可重建的当前视图；底层历史 claim、relation 与证据继续保留。</p>
-          <div class="detail-grid ui-data-list">
-            <div class="detail ui-data-row"><label class="ui-data-key">负责模块</label><code class="ui-data-value">packages/intelligence/projections</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">状态位置</label><code>PostgreSQL 派生状态</code></div>
-            <div class="detail ui-data-row"><label class="ui-data-key">主要视图</label><code>current_vulnerability_view</code></div>
-          </div>
-                    <dl class="stage-facts ui-data-list">
-            <div class="fact ui-data-row"><dt class="ui-data-key">输入</dt><dd class="ui-data-value"><code>knowledge.changed</code> / <code>incident.changed</code> 以及对应的长期 revisioned state。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">处理</dt><dd class="ui-data-value">重新选择当前值、来源和冲突备选项，生成面向 API / Retrieval 的 current projection。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">输出</dt><dd class="ui-data-value">例如 <code>current_vulnerability_view</code>，包含 selected current、conflict 与 alternatives。</dd></div>
-            <div class="fact ui-data-row"><dt class="ui-data-key">失败与重放</dt><dd class="ui-data-value">projection 和 retrieval index 都属于可重建派生状态；重建失败不会破坏底层 evidence、claim 或 relation。</dd></div>
-          </dl>
-<pre class="payload">{
-  "cve_id": "CVE-2026-48746",
-  "cvss_score": 9.1,
-  "affected": ">=0.3.0,<0.22.0",
-  "patched": "0.22.0"
-}</pre>
-          <div class="note">当前视图可以暴露冲突和备选值，但不会删除底层多来源事实。</div>
-        </article>
-      </div>
+      <div class="step-list ui-tabs ui-tabs--vertical" id="sample-stage-list" role="tablist" aria-label="所选样例处理阶段"></div>
+      <article class="step-panel ui-surface ui-panel-pad-lg" id="sample-stage-panel" aria-live="polite"></article>
     </div>
   </section>
 </main>
 
 <footer><div class="footer-row"><span>外部事实使用公开来源；内部对象 ID 仅用于说明数据结构。</span><span><a href="tech-design.html">Technical Design →</a></span></div></footer>
 <script src="data/examples.zh.js"></script>
-<script src="assets/examples.js"></script>
-<script src="assets/lifecycle.js"></script>
 <script src="assets/ui.js"></script>
+<script src="assets/lifecycle.js"></script>
+<script src="assets/examples.js"></script>
 </body>
 </html>
