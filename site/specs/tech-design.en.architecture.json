@@ -262,7 +262,7 @@
       "type": "security",
       "label": "Promotion Gate",
       "sublabel": "precedes durable state",
-      "tag": "固定 provider revision",
+      "tag": "pins revision",
       "pos": [
         790,
         330
