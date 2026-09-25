@@ -101,7 +101,7 @@
       "type": "database",
       "label": "M2 证据与规范化",
       "sublabel": "原文留存 · 归并 · 去重",
-      "tag": "raw evidence",
+      "tag": "原始证据",
       "width": 160
     },
     {
@@ -111,7 +111,7 @@
       "type": "backend",
       "label": "M3 富化与关联",
       "sublabel": "维度抽取 · 实体对齐",
-      "tag": "P/R ≥95%",
+      "tag": "精确率/召回率 ≥95%",
       "width": 160
     },
     {
@@ -141,7 +141,7 @@
       "type": "frontend",
       "label": "M6 研判与问答",
       "sublabel": "结论 · 引用 · 未确认项",
-      "tag": "accuracy ≥95%",
+      "tag": "准确率 ≥95%",
       "width": 160
     },
     {
@@ -150,8 +150,8 @@
       "col": 5,
       "type": "security",
       "label": "M7 评测",
-      "sublabel": "benchmark · 回归 · 对抗测试",
-      "tag": "fixed benchmark",
+      "sublabel": "评测集 · 回归 · 对抗测试",
+      "tag": "固定评测集",
       "width": 160
     },
     {
@@ -193,7 +193,7 @@
     {
       "from": "m5",
       "to": "m6",
-      "label": "新增 evidence",
+      "label": "新增证据",
       "role": "main"
     },
     {
@@ -205,7 +205,7 @@
     {
       "from": "m7",
       "to": "m5",
-      "label": "regression 回灌",
+      "label": "回归结果回灌",
       "role": "return",
       "variant": "dashed"
     },
@@ -231,8 +231,8 @@
       "title": "验收口径",
       "items": [
         "来源覆盖 ≥7 类；监测延迟 ≤6h",
-        "富化 precision 与 recall 均 ≥95%",
-        "QA accuracy ≥95%，含多跳推理；交互 ≤5s"
+        "富化 精确率与召回率 均 ≥95%",
+        "问答准确率 ≥95%，含多跳推理；交互 ≤5s"
       ]
     },
     {

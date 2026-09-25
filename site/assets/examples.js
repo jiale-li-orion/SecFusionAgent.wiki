@@ -4,7 +4,6 @@
   var panel = document.getElementById('example-panel');
   var flowTitle = document.getElementById('sample-flow-title');
   var flowIntro = document.getElementById('sample-flow-intro');
-  var flowPath = document.getElementById('sample-path');
   var stageList = document.getElementById('sample-stage-list');
   var stagePanel = document.getElementById('sample-stage-panel');
   if (!nav || !panel || !stageList || !stagePanel || !data.length || !window.SecFusionLifecycle) return;
@@ -55,9 +54,6 @@
     var identities = item.identity.map(function (value) {
       return '<span class="ui-badge ui-badge--soft"><code>' + escapeHtml(value) + '</code></span>';
     }).join('');
-    var flow = item.flow.map(function (value) {
-      return '<span class="ui-badge"><code>' + escapeHtml(value) + '</code></span>';
-    }).join('<span class="arrow">→</span>');
     var checks = item.checks.map(function (value) { return '<li>' + escapeHtml(value) + '</li>'; }).join('');
     var links = item.links.map(function (link) {
       return '<a class="ui-link-chip" href="' + escapeHtml(link[1]) + '" target="_blank" rel="noreferrer">' + escapeHtml(link[0]) +
@@ -65,11 +61,11 @@
     }).join('');
 
     panel.innerHTML =
-      '<div class="example-path"><span class="ui-badge ui-badge--primary">' + escapeHtml(item.path) + '</span><span class="ui-badge ui-badge-dot">' + escapeHtml(item.status) + '</span></div>' +
+      '<div class="example-path"><span class="ui-badge ui-badge--primary">' + escapeHtml(item.pathLabel || item.path) + '</span><span class="ui-badge ui-badge--soft"><code>' + escapeHtml(item.path) + '</code></span><span class="ui-badge ui-badge-dot">' + escapeHtml(item.status) + '</span></div>' +
       '<h3>' + escapeHtml(item.title) + '</h3>' +
       '<p>' + escapeHtml(item.summary) + '</p>' +
       '<div class="example-identities">' + identities + '</div>' +
-      '<div class="pathline example-flow">' + flow + '</div>' +
+      '<p class="example-route-summary">' + escapeHtml(item.flowSummary || '') + '</p>' +
       '<table class="reference-table ui-table"><tbody>' + facts + '</tbody></table>' +
       '<h4>' + (document.documentElement.lang === 'en' ? 'Checks exposed by this sample' : '这个样例暴露的问题') + '</h4>' +
       '<ul class="example-checks">' + checks + '</ul>' +
@@ -79,18 +75,11 @@
   function renderFlowHeader(item) {
     if (flowTitle) {
       flowTitle.textContent = document.documentElement.lang === 'en'
-        ? item.path + ' processing stages'
-        : item.path + ' 处理阶段';
+        ? (item.pathLabel || 'Processing') + ' stages'
+        : (item.pathLabel || '数据') + '处理阶段';
     }
     if (flowIntro) {
-      flowIntro.textContent = document.documentElement.lang === 'en'
-        ? item.title + ' is expanded below using the current implementation boundary. Implemented and pending stages are kept explicit.'
-        : item.title + ' 按当前实现边界展开如下；已实现路径和待接入/待扩展阶段会明确区分。';
-    }
-    if (flowPath) {
-      flowPath.innerHTML = item.flow.map(function (value) {
-        return '<span class="ui-badge"><code>' + escapeHtml(value) + '</code></span>';
-      }).join('<span class="arrow">→</span>');
+      flowIntro.textContent = item.flowSummary || '';
     }
   }
 
@@ -116,7 +105,7 @@
 
   nav.innerHTML = data.map(function (item, index) {
     return '<button class="example-button ui-tab" role="tab" data-example="' + escapeHtml(item.id) + '"' + (index === 0 ? ' aria-current="true" aria-selected="true"' : ' aria-selected="false"') + '>' +
-      '<code>' + escapeHtml(item.path) + '</code><span>' + escapeHtml(item.title) + '</span></button>';
+      '<span class="example-kind">' + escapeHtml(item.pathLabel || item.path) + '</span><span class="example-title">' + escapeHtml(item.title) + '</span></button>';
   }).join('');
 
   var buttons = Array.from(nav.querySelectorAll('button'));

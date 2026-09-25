@@ -488,16 +488,6 @@ button:focus-visible {
   footer { width: min(100% - 1.5rem, 1120px); }
 }
 
-.pathline {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .45rem .7rem;
-  margin: 0 0 2.5rem;
-  color: var(--muted);
-}
-.pathline code { color: var(--fg); font-size: .86rem; }
-.pathline .arrow { color: var(--faint); }
 .reference-table {
   width: 100%;
   border-collapse: collapse;
@@ -614,7 +604,6 @@ button:focus-visible {
   margin: 1.4rem 0;
 }
 .example-identities code { font-size: .82rem; }
-.example-flow { margin: 1.4rem 0 1.8rem; }
 .example-panel h4 {
   margin: 2rem 0 .7rem;
   font-size: 1rem;
@@ -669,9 +658,7 @@ body.page-dense .reference-table td { line-height: 1.68; }
 .example-panel.ui-surface { border-top-color: var(--ui-border); }
 .example-path { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
 .example-identities { gap: .45rem; }
-.example-identities .ui-badge code,
-.example-flow .ui-badge code { font-size: inherit; color: inherit; }
-.example-flow { align-items: center; gap: .45rem; }
+.example-identities .ui-badge code { font-size: inherit; color: inherit; }
 .source-links.ui-link-row { margin-top: 1.35rem; }
 .step-list.ui-tabs { position: sticky; top: 84px; }
 .step-list.ui-tabs .step-button {
@@ -696,4 +683,25 @@ body.page-dense .reference-table td { line-height: 1.68; }
 
 @media (max-width: 768px) {
   .step-list.ui-tabs { position: static; }
+}
+
+/* Human-facing data sample refinements */
+.example-route-summary {
+  margin: 1rem 0 1.35rem;
+  max-width: 820px;
+  color: var(--muted);
+  line-height: 1.72;
+}
+.example-button .example-kind {
+  display: block;
+  margin-bottom: .25rem;
+  color: var(--accent);
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+.example-button .example-title {
+  display: block;
+  color: inherit;
+  line-height: 1.45;
 }

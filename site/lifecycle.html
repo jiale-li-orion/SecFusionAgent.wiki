@@ -26,12 +26,12 @@
   <section class="intro">
     <div>
       <h1>数据流样例</h1>
-      <p class="lead">本页选取当前四种 retention path 的真实公开样例，用于检查来源字段、稳定身份、强锚点、版本语义和后续富化关系。外部事实来自公开来源；页面中的内部 run / observation ID 仅用于说明数据结构。</p>
+      <p class="lead">本页选取四类真实公开数据，分别检查高频漏洞、重点仓库、研究论文和安全事件在进入系统后的字段、身份、版本和后续处理。外部事实来自公开来源；页面中的内部标识仅用于说明数据结构。</p>
     </div>
     <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="示例说明">
       <div class="summary-title">范围</div>
       <div class="summary-row"><span>样例</span><strong>4</strong></div>
-      <div class="summary-row"><span>路径</span><strong>4 retention modes</strong></div>
+      <div class="summary-row"><span>路径</span><strong>4 类数据路径</strong></div>
       <div class="summary-row"><span>外部数据</span><strong>真实公开来源</strong></div>
     </aside>
   </section>
@@ -39,7 +39,7 @@
   <section class="section">
     <div class="section-head">
       <h2>真实数据样例</h2>
-      <p class="section-intro">四个样例分别覆盖 <code>hot_window</code>、<code>selective_index</code>、<code>durable_managed</code> 和 <code>incident_signal</code>。这里同时记录当前代码是否已经支持该路径，以及样例对后续数据设计暴露出的具体问题。</p>
+      <p class="section-intro">四个样例分别覆盖高频漏洞更新、重点仓库索引、研究内容归档和安全事件信号。这里同时记录当前实现边界，以及真实数据对后续设计暴露出的具体问题。</p>
     </div>
     <div class="examples-layout">
       <div class="example-list ui-tabs ui-tabs--vertical" id="example-list" aria-label="数据流样例"></div>
@@ -52,7 +52,6 @@
       <h2 id="sample-flow-title">处理阶段</h2>
       <p class="section-intro" id="sample-flow-intro"></p>
     </div>
-    <div class="pathline example-flow" id="sample-path" aria-label="所选样例处理路径"></div>
     <div class="explorer-layout">
       <div class="step-list ui-tabs ui-tabs--vertical" id="sample-stage-list" role="tablist" aria-label="所选样例处理阶段"></div>
       <article class="step-panel ui-surface ui-panel-pad-lg" id="sample-stage-panel" aria-live="polite"></article>
@@ -60,7 +59,7 @@
   </section>
 </main>
 
-<footer><div class="footer-row"><span>外部事实使用公开来源；内部对象 ID 仅用于说明数据结构。</span><span><a href="tech-design.html">Technical Design →</a></span></div></footer>
+<footer><div class="footer-row"><span>外部事实使用公开来源；内部标识仅用于说明数据结构。</span><span><a href="tech-design.html">技术设计 →</a></span></div></footer>
 <script src="data/examples.zh.js"></script>
 <script src="assets/ui.js"></script>
 <script src="assets/lifecycle.js"></script>

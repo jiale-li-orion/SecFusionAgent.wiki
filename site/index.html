@@ -28,7 +28,7 @@
       <h1>SecFusionAgent 项目概览</h1>
       <p class="lead">SecFusionAgent 当前围绕 AI 安全漏洞、研究内容与安全事件建立持续情报处理链。M1–M3 数据平面负责外部来源接入、采集状态、留存分流、证据固定、规范化与富化；M4–M6 的检索、调查与回答尚未进入实现。</p>
       <div class="actions">
-        <a class="action ui-button ui-button--primary" href="tech-design.html">Technical Design</a>
+        <a class="action ui-button ui-button--primary" href="tech-design.html">技术设计</a>
         <a class="action ui-button ui-button--outline" href="lifecycle.html">数据流样例</a>
         <a class="action ui-button ui-button--ghost" href="https://github.com/jiale-li-orion/SecFusionAgent">代码仓库</a>
       </div>
@@ -45,13 +45,13 @@
   <section class="section">
     <div class="section-head">
       <h2>数据处理路径</h2>
-      <p class="section-intro">当前数据平面将来源协议、采集运行时、留存策略、证据固定和长期状态分开处理。下列五个阶段只概括主路径；四种留存路径、失败恢复与重放语义见 Technical Design。</p>
+      <p class="section-intro">当前数据平面将来源协议、采集运行、留存策略、证据固定和长期状态分开处理。下列五个阶段概括主路径；四类数据路径、失败恢复与重放语义见技术设计。</p>
     </div>
     <div class="pipeline">
       <a class="pipeline-step" href="lifecycle.html#example=vllm-cve&stage=discover"><span class="pipeline-index">01</span><h3>数据来源</h3><p>漏洞库、代码仓库、研究论文、安全公告与事件信息源。</p></a>
-      <a class="pipeline-step" href="lifecycle.html#example=vllm-cve&stage=acquisition"><span class="pipeline-index">02</span><h3>采集</h3><p>记录 <code>AcquisitionRun</code>、查询参数、游标、重试和失败状态。</p></a>
-      <a class="pipeline-step" href="lifecycle.html#example=vllm-cve&stage=hot"><span class="pipeline-index">03</span><h3>生命周期分流</h3><p>根据 <code>retention_mode</code> 进入热数据、事件信号、受管内容或结构化索引。</p></a>
-      <a class="pipeline-step" href="lifecycle.html#example=vllm-cve&stage=evidence"><span class="pipeline-index">04</span><h3>证据固定</h3><p>保存 <code>Observation</code>、原始产物和定位信息，固定来源版本。</p></a>
+      <a class="pipeline-step" href="lifecycle.html#example=vllm-cve&stage=acquisition"><span class="pipeline-index">02</span><h3>采集</h3><p>记录采集运行、查询参数、游标、重试和失败状态。</p></a>
+      <a class="pipeline-step" href="lifecycle.html#example=vllm-cve&stage=hot"><span class="pipeline-index">03</span><h3>生命周期分流</h3><p>根据数据类型进入热数据、事件信号、受管内容或结构化索引。</p></a>
+      <a class="pipeline-step" href="lifecycle.html#example=vllm-cve&stage=evidence"><span class="pipeline-index">04</span><h3>证据固定</h3><p>保存来源版本、原始数据和定位信息，固定可追溯证据。</p></a>
       <a class="pipeline-step" href="lifecycle.html#example=vllm-cve&stage=knowledge"><span class="pipeline-index">05</span><h3>长期状态</h3><p>形成带版本的知识、事件时间线和后续调查所需状态。</p></a>
     </div>
   </section>
@@ -69,7 +69,7 @@
       </div>
       <div class="panel ui-surface ui-panel-pad-lg">
         <h3>事件与受管内容</h3>
-        <p>安全事件信号聚类与晋升、事件时间线、arXiv 文档版本与切块，以及 <code>Case / Trajectory / Experience</code> 的存储边界。</p>
+        <p>安全事件信号聚类与长期保存、事件时间线、arXiv 文档版本与切块，以及调查案例、执行轨迹和经验记录的存储边界。</p>
         <div class="meta"><span class="tag ui-badge ui-badge--soft">incident_signal</span><span class="tag ui-badge ui-badge--soft">durable_managed</span></div>
       </div>
     </div>
@@ -78,12 +78,12 @@
   <section class="section">
     <div class="section-head">
       <h2>文档与视图</h2>
-      <p class="section-intro">Requirements-SPEC 规定产品范围、模块职责与验收语义；Technical Design 规定进程、存储、接口和数据生命周期。两张架构图分别是对应文档的可视化视图，不单独定义系统语义。</p>
+      <p class="section-intro">需求规格规定产品范围、模块职责与验收语义；技术设计规定进程、存储、接口和数据生命周期。两张架构图分别对应这两份文档。</p>
     </div>
     <div class="nav-grid">
-      <a class="nav-card" href="requirements.html"><h3>需求视图</h3><p>M1–M8 模块、C1–C3 横切约束、模块之间的数据流与验收口径。</p><span class="open">Requirements →</span></a>
-      <a class="nav-card" href="tech-design.html"><h3>技术设计视图</h3><p>采集运行时、四种数据生命周期、证据边界、长期存储与异步处理。</p><span class="open">Technical Design →</span></a>
-      <a class="nav-card" href="lifecycle.html"><h3>数据流样例</h3><p>分别使用漏洞、代码变更、研究论文和安全事件样例，对照四种 retention path 的来源字段、身份和富化关系。</p><span class="open">数据流样例 →</span></a>
+      <a class="nav-card" href="requirements.html"><h3>需求视图</h3><p>M1–M8 模块、C1–C3 横切约束、模块之间的数据流与验收口径。</p><span class="open">需求规格 →</span></a>
+      <a class="nav-card" href="tech-design.html"><h3>技术设计视图</h3><p>采集运行时、四种数据生命周期、证据边界、长期存储与异步处理。</p><span class="open">技术设计 →</span></a>
+      <a class="nav-card" href="lifecycle.html"><h3>数据流样例</h3><p>分别使用漏洞、代码变更、研究论文和安全事件样例，对照四类数据路径的来源字段、身份和后续处理关系。</p><span class="open">数据流样例 →</span></a>
     </div>
   </section>
 
@@ -94,7 +94,7 @@
     </div>
     <div class="stage-list ui-surface ui-status-list">
       <div class="stage-row ui-status-row"><code>M1-M3</code><span class="stage-state ui-badge">第一轮实现</span><p>数据采集、证据固定、规范化、富化、事件与受管内容路径已有代码和测试。</p></div>
-      <div class="stage-row ui-status-row"><code>基础设施</code><span class="stage-state ui-badge">验证中</span><p>验证 PostgreSQL、Redis、MinIO、Celery 的迁移、重放、事务性 outbox 与恢复语义。</p></div>
+      <div class="stage-row ui-status-row"><code>基础设施</code><span class="stage-state ui-badge">验证中</span><p>验证 PostgreSQL、Redis、MinIO、Celery 的迁移、重放、事务性消息投递与恢复语义。</p></div>
       <div class="stage-row ui-status-row"><code>M4-M6</code><span class="stage-state ui-badge">下一阶段</span><p>查询构造、混合检索、证据组装、调查规划与基于证据的回答。</p></div>
     </div>
   </section>

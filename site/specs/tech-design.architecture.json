@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "SecFusionAgent 技术设计：Data Plane",
+    "title": "SecFusionAgent 技术设计：数据平面",
     "locale": "zh-CN",
     "output": "site/diagrams/tech-design.zh.html",
     "quality_profile": "showcase",
@@ -20,11 +20,11 @@
           "adapters",
           "router"
         ],
-        "note": "所有 scheduled / on-demand 外部读取先建立 AcquisitionRun，再由 adapter 解释 provider protocol。"
+        "note": "所有定时或按需的外部读取先建立采集运行记录，再由来源适配器解释各数据源协议。"
       },
       {
         "id": "retention-paths",
-        "label": "四种 retention path",
+        "label": "四类数据路径",
         "focus": [
           "router",
           "hot",
@@ -32,11 +32,11 @@
           "managed",
           "structured"
         ],
-        "note": "retention_mode 决定数据先进入 working set、事件 staging、managed corpus 或 structured index。"
+        "note": "数据类型决定记录先进入漏洞热工作集、事件信号暂存、研究内容归档或重点仓库索引。"
       },
       {
         "id": "durable-state",
-        "label": "Evidence 与长期状态",
+        "label": "证据与长期状态",
         "focus": [
           "hot",
           "incident",
@@ -46,7 +46,7 @@
           "artifact",
           "canonical"
         ],
-        "note": "进入长期状态前固定 source revision；raw artifact 与 canonical state 分开保存。"
+        "note": "进入长期状态前先固定具体来源版本；原始文件与规范化长期状态分开保存。"
       },
       {
         "id": "async-loop",
@@ -57,7 +57,7 @@
           "acquisition",
           "evidence"
         ],
-        "note": "transactional outbox 驱动 enrichment/projection/indexing；新的 provider read 重新进入 Acquisition 与 Evidence boundary。"
+        "note": "事务性消息驱动富化、当前视图和索引更新；新的外部查询仍重新经过采集与证据边界。"
       }
     ]
   },
@@ -67,7 +67,7 @@
       "type": "external",
       "label": "外部情报来源",
       "sublabel": "漏洞 · 仓库 · 论文 · 事件",
-      "tag": "外部 authority",
+      "tag": "外部权威来源",
       "pos": [
         25,
         245
@@ -80,9 +80,9 @@
     {
       "id": "acquisition",
       "type": "backend",
-      "label": "Acquisition Runtime",
-      "sublabel": "Scheduler · run state",
-      "tag": "scheduled + on-demand",
+      "label": "采集运行时",
+      "sublabel": "定时任务 · 运行状态",
+      "tag": "定时 + 按需",
       "pos": [
         200,
         245
@@ -95,9 +95,9 @@
     {
       "id": "adapters",
       "type": "backend",
-      "label": "Source Adapters",
-      "sublabel": "discover · fetch · query",
-      "tag": "provider protocol",
+      "label": "来源适配器",
+      "sublabel": "发现 · 抓取 · 查询",
+      "tag": "数据源协议",
       "pos": [
         380,
         245
@@ -110,9 +110,9 @@
     {
       "id": "router",
       "type": "backend",
-      "label": "Retention Router",
-      "sublabel": "retention_mode",
-      "tag": "四路生命周期",
+      "label": "留存路由",
+      "sublabel": "按数据类型分流",
+      "tag": "四类留存策略",
       "pos": [
         560,
         245
@@ -125,9 +125,9 @@
     {
       "id": "hot",
       "type": "database",
-      "label": "Hot Bug Working Set",
-      "sublabel": "Redis · current bugs",
-      "tag": "hot_window",
+      "label": "漏洞热工作集",
+      "sublabel": "Redis · 当前漏洞",
+      "tag": "高频更新",
       "pos": [
         750,
         60
@@ -140,9 +140,9 @@
     {
       "id": "incident",
       "type": "database",
-      "label": "Incident Staging",
-      "sublabel": "Redis · signal / candidate",
-      "tag": "incident_signal",
+      "label": "事件信号暂存",
+      "sublabel": "Redis · 信号 / 候选",
+      "tag": "事件信号",
       "pos": [
         750,
         165
@@ -155,9 +155,9 @@
     {
       "id": "managed",
       "type": "backend",
-      "label": "Managed Content",
-      "sublabel": "revision · chunk",
-      "tag": "durable_managed",
+      "label": "研究内容归档",
+      "sublabel": "版本 · 正文切块",
+      "tag": "长期归档",
       "pos": [
         750,
         270
@@ -170,9 +170,9 @@
     {
       "id": "structured",
       "type": "backend",
-      "label": "Structured Index",
-      "sublabel": "Repo · Object · Claim",
-      "tag": "selective_index",
+      "label": "重点仓库索引",
+      "sublabel": "仓库 · 对象 · 字段",
+      "tag": "选择性索引",
       "pos": [
         750,
         375
@@ -185,9 +185,9 @@
     {
       "id": "evidence",
       "type": "security",
-      "label": "Evidence Boundary",
-      "sublabel": "Observation · EvidenceLink",
-      "tag": "固定 source revision",
+      "label": "证据边界",
+      "sublabel": "来源观察 · 证据链接",
+      "tag": "固定来源版本",
       "pos": [
         930,
         245
@@ -200,9 +200,9 @@
     {
       "id": "artifact",
       "type": "cloud",
-      "label": "Artifact Store",
+      "label": "原始文件存储",
       "sublabel": "S3 / MinIO",
-      "tag": "raw artifact",
+      "tag": "原始数据",
       "pos": [
         1120,
         85
@@ -215,9 +215,9 @@
     {
       "id": "canonical",
       "type": "database",
-      "label": "Canonical State",
+      "label": "长期规范状态",
       "sublabel": "PostgreSQL",
-      "tag": "knowledge · incident · outbox",
+      "tag": "知识 · 事件 · 事务消息",
       "pos": [
         1120,
         245
@@ -230,9 +230,9 @@
     {
       "id": "async",
       "type": "messagebus",
-      "label": "Async Consumers",
-      "sublabel": "Celery · consumers",
-      "tag": "enrich · project · index",
+      "label": "异步处理",
+      "sublabel": "Celery · 消费任务",
+      "tag": "富化 · 投影 · 索引",
       "pos": [
         1120,
         405
@@ -254,7 +254,7 @@
     },
     {
       "kind": "region",
-      "label": "SecFusionAgent Data Plane",
+      "label": "SecFusionAgent 数据平面",
       "wraps": [
         "acquisition",
         "adapters",
@@ -360,29 +360,29 @@
   "cards": [
     {
       "dot": "cyan",
-      "title": "Authority 与存储语义",
+      "title": "权威来源与存储语义",
       "items": [
-        "外部 provider 持有当前外部记录；PostgreSQL 持有 SecFusionAgent 的长期状态",
-        "Redis 只承担 hot/staging working set，淘汰不会改变 durable conclusion",
-        "current projection 与 retrieval index 是可重建 derived state"
+        "外部数据源负责当前外部记录；PostgreSQL 负责 SecFusionAgent 的长期状态",
+        "Redis 只承担热工作集和事件暂存；缓存淘汰不会改变长期结论",
+        "当前视图与检索索引属于可重建的派生状态"
       ]
     },
     {
       "dot": "emerald",
-      "title": "四种 retention path",
+      "title": "四类数据路径",
       "items": [
-        "hot_window：高频漏洞先进入有界 working set，满足条件后再 promotion",
-        "incident_signal：短 TTL signal/candidate 聚类，独立证据达到条件后 durable",
-        "durable_managed / selective_index：正文 revision 与结构化对象直接进入 evidence-backed path"
+        "高频漏洞先进入有界工作集，满足长期保存条件后再固定证据",
+        "事件信号短期聚类，官方确认、直接证据或独立互证满足条件后长期保存",
+        "研究正文和重点仓库快照直接固定来源版本，再进入长期处理"
       ]
     },
     {
       "dot": "amber",
       "title": "失败、重放与异步闭环",
       "items": [
-        "checkpoint 覆盖的 item 全部 accepted 后才推进 cursor；失败会 replay",
-        "canonical transaction 与 outbox 同事务提交，consumer 按 revision/idempotency 重放",
-        "provider-backed enrichment 重新进入 Acquisition → Evidence，不旁路 provenance"
+        "当前批次完整处理后才推进游标；失败记录保留原位置并支持重放",
+        "长期状态与事务性消息一并提交，异步任务按版本和幂等键重放",
+        "外部富化查询重新进入采集和证据边界，不建立来源追溯旁路"
       ]
     }
   ]
