@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SecFusionAgent · 数据源与处理</title>
-<meta name="description" content="SecFusionAgent 的赛事来源覆盖、内部来源分类、数据平面处理路径与当前实现状态。">
+<meta name="description" content="SecFusionAgent 数据源分类、来源权威、接入方式、留存路径与证据处理。">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
 <link rel="stylesheet" href="assets/experience.css">
@@ -25,153 +25,240 @@
 <main class="page">
   <section class="intro source-hero">
     <div class="intro-main">
-      <div class="hero-status">M1 来源覆盖 · M2–M3 数据处理</div>
+      <div class="hero-status">M1–M3 数据平面 → M4 调查上下文</div>
       <h1>数据源与处理</h1>
-      <p class="lead">赛事验收按来源类别覆盖计数；系统内部按来源形态、接入方式和数据生命周期处理。赛事覆盖口径用于 M1 coverage 统计，内部分类用于统一来源注册、证据和运行路径。</p>
+      <p class="lead">M1–M3 共享同一数据基线。来源分类由外部对象、事实权威、更新语义和本地保存责任共同决定；同一安全问题可以同时出现在漏洞库、开发平台、厂商材料、论文与事件信号中，系统保留各自来源链，并在规范化阶段对齐身份、关系与冲突。</p>
     </div>
-    <aside class="summary ui-surface" aria-label="数据源口径摘要">
-      <div class="summary-title">口径摘要</div>
-      <div class="summary-row"><span>赛事展示类别</span><strong>8</strong></div>
-      <div class="summary-row"><span>优秀档要求</span><strong>≥7</strong></div>
-      <div class="summary-row"><span>内部来源形态</span><strong>6 + 1 专项流</strong></div>
-      <div class="summary-row"><span>当前接入实例</span><strong id="metric-sources">7</strong></div>
+    <aside class="summary ui-surface" aria-label="数据源摘要">
+      <div class="summary-title">数据源摘要</div>
+      <div class="summary-row"><span>来源类别</span><strong>8</strong></div>
+      <div class="summary-row"><span>接入模式</span><strong>4</strong></div>
+      <div class="summary-row"><span>主处理路径</span><strong>4</strong></div>
+      <div class="summary-row"><span>当前来源定义</span><strong id="metric-sources">7</strong></div>
     </aside>
   </section>
 
-  <section class="section source-coverage-section">
+  <section class="section classification-basis-section">
     <div class="section-head">
-      <h2>赛事来源覆盖</h2>
-      <p class="section-intro">赛题没有规定固定七类目录，只要求多源采集覆盖达到优秀档。这里按 01、03、04、05 已确定的数据范围展开为 8 类，作为 M1 覆盖统计口径。</p>
+      <h2>分类标准</h2>
+      <p class="section-intro">分类首先确定一条来源对哪些事实负责，再确定它怎样变化、怎样进入系统、哪些内容需要长期固定。来源网站和适配器属于实现对象，分类依据落在数据语义本身。</p>
+    </div>
+    <div class="classification-basis-grid">
+      <article><span>01</span><h3>外部对象</h3><p>区分漏洞记录、repo/PR/commit、长文档、规范文件、互联网资产观测和事件信号。对象结构决定身份、去重和关联方式。</p></article>
+      <article><span>02</span><h3>事实权威</h3><p>记录来源对哪些事实具有直接权威。Vendor PSIRT 负责自身产品版本与补丁；独立研究负责复现与外部验证；法规标准负责要求、适用范围和约束状态。</p></article>
+      <article><span>03</span><h3>更新语义</h3><p>区分可修改记录、增量发布、文档修订、事件追加和时效观测。调度频率、版本判断和陈旧状态都由更新语义驱动。</p></article>
+      <article><span>04</span><h3>本地责任</h3><p>根据外部能力决定保存指针、结构化索引、原文快照或按需查询结果。被调查、回答或评测实际使用的材料进入可复核证据链。</p></article>
     </div>
 
-    <div class="coverage-category-grid" role="list" aria-label="赛事来源覆盖八类">
-      <article class="coverage-category" role="listitem"><span>01</span><h3>漏洞数据库</h3><p>CVE/NVD、OSV、CISA KEV、CNVD/CNNVD 等漏洞身份、版本、评分和利用状态来源。</p><small>映射：canonical vulnerability database</small></article>
-      <article class="coverage-category" role="listitem"><span>02</span><h3>代码与开发平台</h3><p>GitHub、包仓库、模型仓库及 repo / advisory / issue / PR / commit / release 等开发对象。</p><small>映射：structured development platform</small></article>
-      <article class="coverage-category" role="listitem"><span>03</span><h3>厂商与项目一手材料</h3><p>Vendor PSIRT、项目公告、security/status page、系统/模型卡、修复说明和 incident report。</p><small>映射：vendor disclosure / research insight</small></article>
-      <article class="coverage-category" role="listitem"><span>04</span><h3>安全社区与独立研究</h3><p>CERT、oss-security、安全社区、独立安全团队、漏洞研究博客与事件响应研究。</p><small>映射：vendor/community disclosure / research insight</small></article>
-      <article class="coverage-category" role="listitem"><span>05</span><h3>学术研究</h3><p>arXiv、OpenReview、USENIX Security、S&amp;P、CCS、NDSS、ACL 等论文与 proceedings。</p><small>映射：research / insight source</small></article>
-      <article class="coverage-category" role="listitem"><span>06</span><h3>标准与政策</h3><p>网信办、TC260、国家标准、NIST、ISO、EUR-Lex 等法规、标准、要求与治理框架。</p><small>映射：normative / policy source</small></article>
-      <article class="coverage-category" role="listitem"><span>07</span><h3>互联网资产情报</h3><p>Censys、Shodan、FOFA、ZoomEye 等公网主机、服务、证书、软件指纹和观测时间。</p><small>映射：Internet asset intelligence</small></article>
-      <article class="coverage-category" role="listitem"><span>08</span><h3>事件与新闻信号</h3><p>安全快讯、新闻、链上 telemetry、研究员披露和其他用于发现现实事件的高时效信号。</p><small>映射：Incident / News Watch</small></article>
-    </div>
-
-    <div class="coverage-note ui-callout note">
-      <strong>计数规则</strong>
-      <span>类别按来源承担的主要信息责任计数，不按网站数量、Provider 品牌或 Adapter 数量计数。同一 Provider 可以贡献多个来源流，但同一条来源流只进入一个主要赛事类别。M7 覆盖统计沿用同一映射，不在评测阶段重新拆分类。</span>
+    <div class="cross-source-example ui-surface">
+      <div class="cross-source-example-title">同一漏洞的多源事实</div>
+      <div class="cross-source-facts">
+        <div><strong>CVE</strong><span>统一漏洞身份</span></div>
+        <div><strong>NVD</strong><span>CVSS、CWE、CPE 与引用</span></div>
+        <div><strong>OSV</strong><span>软件包 / 版本 / 提交边界</span></div>
+        <div><strong>CISA KEV</strong><span>已知现实利用状态</span></div>
+        <div><strong>GHSA / Issue / PR / fix commit</strong><span>开发上下文、受影响版本与实际修复边界</span></div>
+        <div><strong>Vendor PSIRT</strong><span>自身产品影响判断、补丁与缓解措施</span></div>
+      </div>
+      <p>这些观测在 M2 建立同一性和更具体的关系。评分、受影响版本与修复状态可以保留多个来源值；后续更新形成新的观测，并触发相关规范化事实、关系和检索索引重算。</p>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section source-classification-section">
     <div class="section-head">
-      <h2>内部来源分类</h2>
-      <p class="section-intro">赛事的 8 类覆盖在系统内部收敛为 6 类通用来源形态；Incident / News Watch 作为专项事件流独立管理。内部分类用于统一 source registry、证据和处理契约，不用于赛事计数。</p>
+      <h2>来源分类与处理</h2>
+      <p class="section-intro">八类来源覆盖漏洞、开发对象、研究证据、规范知识、现实资产和事件变化。每一类的差异直接落到接入模式、证据版本和留存路径。</p>
     </div>
 
-    <div class="internal-source-map">
-      <div class="internal-source-item"><strong>canonical vulnerability database</strong><span>漏洞数据库</span></div>
-      <div class="internal-source-item"><strong>structured development platform</strong><span>代码与开发平台</span></div>
-      <div class="internal-source-item"><strong>vendor / community disclosure</strong><span>厂商与项目一手材料 · 安全社区</span></div>
-      <div class="internal-source-item"><strong>research / insight source</strong><span>厂商技术材料 · 独立研究 · 学术研究</span></div>
-      <div class="internal-source-item"><strong>normative / policy source</strong><span>标准与政策</span></div>
-      <div class="internal-source-item"><strong>Internet asset intelligence</strong><span>互联网资产情报</span></div>
-      <div class="internal-source-item internal-source-item--incident"><strong>Incident / News Watch</strong><span>事件与新闻信号专项生命周期</span></div>
+    <div class="source-classification-table ui-table-wrap">
+      <table class="ui-table">
+        <thead><tr><th>来源类别</th><th>主要对象与事实</th><th>单列原因</th><th>接入方式</th><th>主处理路径</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>漏洞数据库</strong><small>CVE · NVD · OSV · KEV · CNVD/CNNVD</small></td>
+            <td>漏洞身份、评分、弱点、受影响软件包/版本、已利用状态</td>
+            <td>外部已有稳定记录和对象 ID，字段会持续修订；查询时需要保留当次消费版本</td>
+            <td><span class="design-mode">外部查询</span></td>
+            <td><code>hot_window</code><br><code>time_bounded</code></td>
+            <td><span class="source-state source-state--live">部分实现</span></td>
+          </tr>
+          <tr>
+            <td><strong>代码与开发平台</strong><small>GitHub · package registry · model hub</small></td>
+            <td>仓库、Advisory、Issue、PR、提交、发布、软件包与版本关系</td>
+            <td>对象身份和关系稳定，开发历史能够给出漏洞描述之外的真实修改边界</td>
+            <td><span class="design-mode">结构化索引</span></td>
+            <td><code>selective_index</code></td>
+            <td><span class="source-state source-state--live">部分实现</span></td>
+          </tr>
+          <tr>
+            <td><strong>学术研究</strong><small>arXiv · OpenReview · proceedings</small></td>
+            <td>攻击、防御、评测方法、实验结果、survey 与论文版本</td>
+            <td>预印本、正式发表与同行评审结果具有不同证据成熟度；同一研究工作需要跟踪版本和发表状态</td>
+            <td><span class="design-mode">受管内容</span></td>
+            <td><code>durable_managed</code></td>
+            <td><span class="source-state source-state--live">部分实现</span></td>
+          </tr>
+          <tr>
+            <td><strong>厂商技术材料与项目公告</strong><small>PSIRT · security blog · system/model card · incident report</small></td>
+            <td>产品影响判断、补丁、缓解措施、生产故障、系统设计、安全评测与能力边界</td>
+            <td>一手材料对该厂商观察到的现象、受影响版本和修复措施具有直接权威；跨产品有效性由外部复现补充</td>
+            <td><span class="design-mode">受管内容</span></td>
+            <td><code>durable_managed</code><br>事件材料可进入晋升链</td>
+            <td><span class="source-state source-state--design">待实现</span></td>
+          </tr>
+          <tr>
+            <td><strong>独立安全研究与安全社区</strong><small>CERT · oss-security · Trail of Bits · Wiz · Mandiant · Unit 42 · Talos</small></td>
+            <td>独立复现、PoC、IOC/TTP、攻击路径、事件响应、跨产品观察和厂商响应</td>
+            <td>承担厂商外部验证与跨产品复现；披露时间线和厂商响应分别保存</td>
+            <td><span class="design-mode">受管内容</span><br><span class="design-mode">事件信号</span></td>
+            <td><code>durable_managed</code><br><code>incident_signal</code></td>
+            <td><span class="source-state source-state--design">待实现</span></td>
+          </tr>
+          <tr>
+            <td><strong>法规、标准与治理框架</strong><small>网信办 · TC260 · GB/GB/T · NIST · ISO · EUR-Lex</small></td>
+            <td>法规状态、标准条款、要求、控制项、司法辖区、适用性和版本关系</td>
+            <td>约束状态、地域和适用条件共同决定约束性质；法规、强制标准、推荐标准和治理框架分别建模</td>
+            <td><span class="design-mode">受管内容</span></td>
+            <td><code>durable_managed</code><br>规范知识抽取</td>
+            <td><span class="source-state source-state--design">待实现</span></td>
+          </tr>
+          <tr>
+            <td><strong>互联网资产情报</strong><small>Censys · Shodan · FOFA · ZoomEye</small></td>
+            <td>公网主机/服务、端口、Banner、证书、软件指纹与观测时间</td>
+            <td>观测高时效、查询成本高，产品和版本需要在具体调查时映射到候选受影响资产</td>
+            <td><span class="design-mode">按需富化</span></td>
+            <td><code>time_bounded</code></td>
+            <td><span class="source-state source-state--design">待实现</span></td>
+          </tr>
+          <tr>
+            <td><strong>事件与新闻信号</strong><small>breaking news · telemetry · primary · forensic · authority</small></td>
+            <td>突然出现并持续变化的攻击、泄露、供应链事故、在野利用、资金转移和后续响应</td>
+            <td>发现速度高于证据完整度；信号、遥测、一手确认、取证分析与权威通告在事件生命周期中承担不同作用</td>
+            <td><span class="design-mode">事件监测</span></td>
+            <td><code>incident_signal</code><br>晋升后进入长期事件</td>
+            <td><span class="source-state source-state--live">部分实现</span></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <section class="section data-plane-section">
+  <section class="section access-and-plane-section">
     <div class="section-head">
-      <h2>数据平面主链</h2>
-      <p class="section-intro">运行路径复用 Technical Design 的同一组边界：来源进入采集运行时，经适配器规范为统一输入，在 M2 入口按留存策略分流；需要进入长期状态的材料统一经过证据边界。</p>
+      <h2>接入与留存</h2>
+      <p class="section-intro">接入模式描述系统怎样获得外部数据，留存路由描述数据进入 M2 后怎样保存。两层共同决定来源的本地责任。</p>
+    </div>
+
+    <div class="access-mode-map">
+      <article class="access-mode-card"><span class="mode-index">01</span><h3>外部查询</h3><code>External query</code><p>适用于已有稳定外部数据库的记录。本地维护外部 ID、关键索引、更新时间和必要关系；记录参与富化、调查、回答或评测后固定当次证据版本。</p><div class="mode-fit"><span>漏洞数据库</span></div></article>
+      <article class="access-mode-card"><span class="mode-index">02</span><h3>结构化索引</h3><code>Structured index</code><p>适用于具有稳定对象身份和关系的平台。系统跟踪 repo、issue、PR、commit、release、package 等对象的 ID、版本和关系。</p><div class="mode-fit"><span>代码与开发平台</span></div></article>
+      <article class="access-mode-card"><span class="mode-index">03</span><h3>受管内容</h3><code>Managed content</code><p>适用于公告、博客、论文、研究报告和标准。保存原文或可复核快照、元信息、content hash 和解析结果，正文变化形成新观测。</p><div class="mode-fit"><span>学术研究</span><span>厂商材料</span><span>独立研究</span><span>规范知识</span></div></article>
+      <article class="access-mode-card"><span class="mode-index">04</span><h3>按需富化</h3><code>On-demand enrichment</code><p>适用于高成本、高时效或商业查询源。具体漏洞或调查任务触发查询，并保存查询条件、数据提供方、时间、过滤条件、返回对象和验证结果。</p><div class="mode-fit"><span>互联网资产情报</span><span>部分商业情报</span></div></article>
     </div>
 
     <div class="data-plane-map" aria-label="SecFusionAgent 数据平面主链">
-      <article class="plane-node plane-node--external"><span class="plane-kicker">External</span><h3>外部情报来源</h3><p>8 类赛事覆盖 → 6 类通用来源形态 + Incident Watch。</p></article>
-      <div class="plane-arrow" aria-hidden="true">→</div>
-      <article class="plane-node"><span class="plane-kicker">M1</span><h3>采集运行时</h3><p>调度、按需查询、AcquisitionRun、游标、重试和来源健康。</p></article>
-      <div class="plane-arrow" aria-hidden="true">→</div>
-      <article class="plane-node"><span class="plane-kicker">Provider</span><h3>来源适配器</h3><p><code>discover / fetch / query</code>；外部协议和供应商字段结构停留在适配器内。</p></article>
-      <div class="plane-arrow" aria-hidden="true">→</div>
-      <article class="plane-node plane-node--router"><span class="plane-kicker">M2</span><h3>留存路由</h3><p>按 <code>retention_mode</code> 和数据生命周期分流。</p></article>
-      <div class="plane-arrow" aria-hidden="true">→</div>
-      <div class="plane-branches" aria-label="四类主路径">
-        <article><code>hot_window</code><strong>漏洞热工作集</strong><span>Redis · 当前漏洞 · 有界工作集</span></article>
-        <article><code>incident_signal</code><strong>事件信号暂存</strong><span>Redis · SignalItem / IncidentCandidate</span></article>
-        <article><code>durable_managed</code><strong>受管内容</strong><span>原文版本 · 投影 · 正文切块</span></article>
-        <article><code>selective_index</code><strong>结构化索引</strong><span>稳定对象 · 字段 · 关系</span></article>
+      <div class="plane-ingress">
+        <article class="plane-node plane-node--external"><span class="plane-kicker">External</span><h3>外部情报来源</h3><p>来源注册记录身份、事实权威、访问方式、更新语义、外部格式版本、限流和健康状态。</p></article>
+        <div class="plane-arrow" aria-hidden="true">→</div>
+        <article class="plane-node"><span class="plane-kicker">M1</span><h3>采集运行时</h3><p>定时发现、按需查询、<code>AcquisitionRun</code>、游标、重试和来源健康。</p></article>
+        <div class="plane-arrow" aria-hidden="true">→</div>
+        <article class="plane-node"><span class="plane-kicker">Provider</span><h3>来源适配器</h3><p><code>discover / fetch / query</code>；外部协议和供应商字段结构停留在适配器内。</p></article>
+        <div class="plane-arrow" aria-hidden="true">→</div>
+        <article class="plane-node plane-node--router"><span class="plane-kicker">M2</span><h3>留存路由</h3><p>按 <code>retention_mode</code>、更新语义和生命周期分流。</p></article>
       </div>
-      <div class="plane-arrow" aria-hidden="true">→</div>
-      <article class="plane-node plane-node--evidence"><span class="plane-kicker">C1</span><h3>证据边界</h3><p>长期 claim / relation / timeline event 必须定位到具体来源版本和处理链路。</p></article>
-      <div class="plane-arrow" aria-hidden="true">→</div>
-      <div class="plane-sinks">
-        <article><strong>原始文件存储</strong><span>S3 / MinIO · JSON / HTML / PDF</span></article>
-        <article><strong>长期规范状态</strong><span>PostgreSQL · Knowledge / Incident / Current View</span></article>
-        <article><strong>异步处理</strong><span>outbox → Celery · 富化 / 索引 / 投影重建</span></article>
+      <div class="plane-turn" aria-hidden="true"><span>↓</span><small>M2 处理路径</small></div>
+      <div class="plane-processing">
+        <div class="plane-branches" aria-label="四类主处理路径">
+          <article><code>hot_window</code><strong>漏洞热工作集</strong><span>Redis · 当前漏洞 · 有界工作集</span></article>
+          <article><code>incident_signal</code><strong>事件信号暂存</strong><span>SignalItem · IncidentCandidate · 短 TTL</span></article>
+          <article><code>durable_managed</code><strong>受管内容</strong><span>原文版本 · 文档投影 · 正文切块</span></article>
+          <article><code>selective_index</code><strong>结构化索引</strong><span>稳定对象 · 字段 · 关系</span></article>
+        </div>
+        <div class="plane-arrow" aria-hidden="true">→</div>
+        <article class="plane-node plane-node--evidence"><span class="plane-kicker">C1</span><h3>证据边界</h3><p>长期 Claim、Relation 和时间线事件定位到具体来源版本与处理链路。</p></article>
+        <div class="plane-arrow" aria-hidden="true">→</div>
+        <div class="plane-sinks">
+          <article><strong>原始文件存储</strong><span>S3 / MinIO · JSON / HTML / PDF</span></article>
+          <article><strong>长期规范状态</strong><span>PostgreSQL · Knowledge / Incident / Current View</span></article>
+          <article><strong>异步处理</strong><span>outbox → Celery · 富化 / 索引 / 投影重建</span></article>
+        </div>
+        <div class="plane-arrow" aria-hidden="true">→</div>
+        <article class="plane-node plane-node--m4"><span class="plane-kicker">M4</span><h3>调查上下文</h3><p>当前事实、来源冲突、未知项和证据索引汇合为可读写的调查状态。</p></article>
       </div>
     </div>
-
-    <p class="plane-query-note"><code>time_bounded</code> 用于高成本或强时效的按需观测。它不绕过主链：按需查询创建子 <code>AcquisitionRun</code>，结果重新进入来源适配和 M2 处理后再用于 M3 富化。</p>
-  </section>
-
-  <section class="section">
-    <div class="section-head">
-      <h2>接入模式</h2>
-      <p class="section-intro">01 定义四种基础接入模式。接入模式决定本地对外部数据承担什么责任；Technical Design 再把具体 source definition 映射到运行时留存路径。</p>
-    </div>
-    <div class="access-mode-map">
-      <article class="access-mode-card"><span class="mode-index">01</span><h3>外部查询</h3><code>External query</code><p>稳定外部数据库继续持有完整 canonical record；本地保留外部 ID、必要索引和被系统实际消费的证据版本。</p><div class="mode-fit"><span>漏洞数据库</span></div></article>
-      <article class="access-mode-card"><span class="mode-index">02</span><h3>结构化索引</h3><code>Structured index</code><p>对具有稳定对象身份和关系的平台维护对象、版本和关系；正文与高成本对象按需要抓取。</p><div class="mode-fit"><span>代码与开发平台</span></div></article>
-      <article class="access-mode-card"><span class="mode-index">03</span><h3>受管内容</h3><code>Managed content</code><p>对公告、博客、论文、技术报告和标准保存原文或可复核快照、元信息、内容摘要和解析结果。</p><div class="mode-fit"><span>一手材料</span><span>安全研究</span><span>学术研究</span><span>标准与政策</span></div></article>
-      <article class="access-mode-card"><span class="mode-index">04</span><h3>按需富化</h3><code>On-demand enrichment</code><p>对高成本、高时效或商业数据源按具体漏洞或调查触发查询，保存查询条件、时间、返回对象和验证结果。</p><div class="mode-fit"><span>互联网资产情报</span><span>部分商业情报</span></div></article>
-    </div>
+    <p class="plane-query-note"><code>time_bounded</code> 承载高成本或强时效的按需观测。按需查询创建子 <code>AcquisitionRun</code>，结果重新进入来源适配、证据固定和 M2 规范化，再供 M3 富化使用。</p>
   </section>
 
   <section class="section incident-design-section">
     <div class="section-head">
-      <h2>事件监测专项生命周期</h2>
-      <p class="section-intro">05 固定 Incident / News Watch 的来源角色与晋升规则。它复用 source、证据和对象关系契约，但不并入六类通用 source form。</p>
+      <h2>事件信号的晋升条件</h2>
+      <p class="section-intro">事件流的发现、确认和技术复盘分开处理。来源角色用于区分“可能发生了什么”“现实状态是否变化”“受影响方确认了什么”“攻击怎样发生”。</p>
     </div>
     <div class="incident-design-grid">
       <div class="incident-role-panel">
         <h3>来源角色</h3>
         <div class="incident-role-list">
           <div><code>signal</code><span>快讯、新闻、研究员披露；触发发现</span></div>
-          <div><code>telemetry</code><span>交易、地址、IOC、状态观测；描述现实变化</span></div>
-          <div><code>primary</code><span>受影响项目或厂商的一手确认</span></div>
-          <div><code>forensic</code><span>事件响应、链上/链下分析、技术复盘</span></div>
-          <div><code>authority</code><span>CISA、CERT 等权威告警和处置材料</span></div>
-          <div><code>reference</code><span>背景、趋势和二次整理</span></div>
+          <div><code>telemetry</code><span>交易、地址、IOC、状态观测；记录现实变化</span></div>
+          <div><code>primary</code><span>项目/厂商公告、安全状态页；确认影响与处置</span></div>
+          <div><code>forensic</code><span>事件响应、链上/链下分析、技术复盘；解释根因与攻击路径</span></div>
+          <div><code>authority</code><span>CISA、CERT/CC 等；支撑威胁、缓解措施与已知利用状态</span></div>
+          <div><code>reference</code><span>行业媒体、月报、专题；提供背景与趋势</span></div>
         </div>
       </div>
       <div class="incident-flow-panel">
         <h3>晋升路径</h3>
         <div class="incident-flow-rail"><span>SignalItem</span><i></i><span>强锚点关联</span><i></i><span>IncidentCandidate</span><i></i><span>来源跟进</span><i></i><span>晋升判断</span><i></i><span>SecurityIncident + Timeline</span></div>
-        <p>转载数量不计为独立证据数量。晋升依据一手确认、同一强锚点上的独立互证、直接证据，或持续调查需求。</p>
+        <p>晋升由一手确认、同一可验证强锚点上的独立互证、交易 / IOC / Advisory / 补丁等直接证据，或持续调查需求触发。<code>upstream_source</code> 用于识别转载依赖，避免同一上游信号被重复计数。</p>
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section m4-handoff-section">
     <div class="section-head">
-      <h2>当前实现映射</h2>
-      <p class="section-intro">当前主仓库有 7 条可运行的 source definition。7 是接入实例数，不是来源类别数；实现状态只标记设计覆盖度。</p>
+      <h2>进入 M4 调查上下文</h2>
+      <p class="section-intro">M1–M3 在这里交付可验证的当前状态。M4 以漏洞或安全事件为目标对象，把事实、冲突、未知项与证据索引组织成后续调查和问答共用的上下文。</p>
     </div>
-    <div class="implementation-map ui-table-wrap">
-      <table class="ui-table">
-        <thead><tr><th>设计路径</th><th>当前状态</th><th>运行时留存</th><th>网站样例</th></tr></thead>
-        <tbody>
-          <tr><td>漏洞数据库 → 外部查询</td><td><span class="source-state source-state--live">部分实现</span></td><td><code>hot_window</code> · <code>time_bounded</code></td><td><a href="lifecycle.html#example=vllm-cve">CVE 高频漏洞</a></td></tr>
-          <tr><td>代码与开发平台 → 结构化索引</td><td><span class="source-state source-state--live">部分实现</span></td><td><code>selective_index</code></td><td><a href="lifecycle.html#example=vllm-pr">重点仓库 PR</a></td></tr>
-          <tr><td>研究 / 洞察 → 受管内容</td><td><span class="source-state source-state--live">部分实现</span></td><td><code>durable_managed</code></td><td><a href="lifecycle.html#example=skillsecurer">研究论文</a></td></tr>
-          <tr><td>Incident / News Watch</td><td><span class="source-state source-state--live">部分实现</span></td><td><code>incident_signal</code>；晋升后进入长期事件状态</td><td><a href="lifecycle.html#example=bitget-incident">安全事件</a></td></tr>
-          <tr><td>厂商 / 社区披露</td><td><span class="source-state source-state--design">待实现</span></td><td>设计为受管内容</td><td>—</td></tr>
-          <tr><td>规范 / 政策来源</td><td><span class="source-state source-state--design">待实现</span></td><td>设计为受管内容 + 规范知识抽取</td><td>—</td></tr>
-          <tr><td>互联网资产情报</td><td><span class="source-state source-state--design">待实现</span></td><td><code>time_bounded</code></td><td>—</td></tr>
-        </tbody>
-      </table>
+
+    <div class="m4-handoff-flow" aria-label="M1-M3 到 M4 的交付关系">
+      <div class="m4-input-stack">
+        <article><strong>调查目标状态</strong><span>漏洞或安全事件作为目标；产品、版本、仓库、论文和规范要求作为关联对象进入当前状态</span></article>
+        <article><strong>证据索引</strong><span>Observation、EvidenceArtifact、来源版本、时间和处理链路</span></article>
+        <article><strong>关系与时间线</strong><span>same-as、affected-by、fixed-by、references、事件时间线和修订关系</span></article>
+        <article><strong>冲突与缺口</strong><span>多来源字段冲突、未知值、未解决适用性和 unresolved questions</span></article>
+      </div>
+
+      <div class="m4-handoff-arrow" aria-hidden="true">→</div>
+
+      <article class="m4-context-card">
+        <span class="m4-context-kicker">M4 · Investigation Context</span>
+        <h3>调查上下文</h3>
+        <div class="m4-context-states">
+          <div><code>confirmed</code><span>已有证据支持、对象与版本已经对齐的事实</span></div>
+          <div><code>conflict</code><span>来源之间仍存在可定位的分歧</span></div>
+          <div><code>unknown</code><span>当前材料无法确定、需要继续补证据的事项</span></div>
+          <div><code>evidence index</code><span>每项状态对应的来源、版本、时间和证据引用</span></div>
+        </div>
+      </article>
+
+      <div class="m4-handoff-arrow" aria-hidden="true">→</div>
+
+      <div class="m4-consumers">
+        <article><span>M5</span><strong>Agent 调查</strong><p>从未知项和冲突出发选择来源与工具；新增材料进入证据链后更新上下文。</p></article>
+        <article><span>M6</span><strong>研判与问答</strong><p>从已确认事实、关系和证据形成结论，并显式保留未确认项。</p></article>
+      </div>
+    </div>
+
+    <div class="m4-contract-grid">
+      <article><strong>漏洞上下文</strong><p><code>current_vulnerability_view</code> 提供当前选定值和冲突候选；受影响版本、修复、利用证据和研究关系继续保留来源引用。</p></article>
+      <article><strong>事件上下文</strong><p><code>current_incident_view</code> 提供事件当前状态、时间线和来源多样性；IncidentCandidate 中的未解决问题进入调查待办。</p></article>
+      <article><strong>规范上下文</strong><p>当前适用 requirement、control、司法辖区和适用条件进入上下文；适用性尚未确定的部分保持 unresolved。</p></article>
+      <article><strong>证据边界</strong><p>检索索引承担发现和排序，事实状态继续引用 M2 固定的来源版本；M4 的写入保留来源与时间。</p></article>
     </div>
   </section>
 </main>
-<footer><div class="footer-row"><span>Requirements 定义验收 · 01–05 定义数据语义 · Technical Design 定义运行架构 · 主仓库记录实现状态</span></div></footer>
+
+<footer><div class="footer-row"><span>M1 来源发现 · M2 证据与规范化 · M3 富化与关联 · M4 调查上下文</span></div></footer>
 <script src="assets/site.js"></script>
 <script src="assets/ui.js"></script>
 </body>

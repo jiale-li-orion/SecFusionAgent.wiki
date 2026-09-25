@@ -1807,3 +1807,231 @@ footer::before {
   .internal-source-map { grid-template-columns: 1fr; }
   .internal-source-item--incident { grid-column: auto; }
 }
+
+/* M1-M3 -> M4 handoff. Storage is a carrier; investigation context is the next semantic boundary. */
+.data-plane-map {
+  grid-template-columns: minmax(150px,.9fr) auto minmax(150px,.9fr) auto minmax(150px,.9fr) auto minmax(150px,.9fr) auto minmax(230px,1.25fr) auto minmax(160px,.95fr) auto minmax(210px,1.1fr) auto minmax(185px,1fr);
+}
+.plane-node--m4 {
+  border-color: color-mix(in srgb, var(--violet) 28%, var(--line));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--violet) 8%, var(--panel)), var(--panel) 64%);
+}
+.plane-node--m4 .plane-kicker { color: var(--violet); }
+
+.m4-handoff-section {
+  position: relative;
+}
+.m4-handoff-flow {
+  display: grid;
+  grid-template-columns: minmax(0,1.15fr) 34px minmax(280px,.95fr) 34px minmax(230px,.8fr);
+  align-items: stretch;
+  gap: .65rem;
+}
+.m4-input-stack,
+.m4-consumers {
+  display: grid;
+  gap: .55rem;
+}
+.m4-input-stack article,
+.m4-consumers article,
+.m4-context-card,
+.m4-contract-grid article {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--panel) 96%, transparent);
+}
+.m4-input-stack article {
+  display: grid;
+  grid-template-columns: 110px minmax(0,1fr);
+  gap: .7rem;
+  padding: .72rem .85rem;
+  align-items: baseline;
+}
+.m4-input-stack strong {
+  color: var(--fg);
+  font-size: .76rem;
+  font-weight: 720;
+}
+.m4-input-stack span {
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.52;
+}
+.m4-handoff-arrow {
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--violet) 58%, var(--faint));
+  font-size: 1.25rem;
+}
+.m4-context-card {
+  padding: 1.15rem 1.15rem 1.05rem;
+  border-color: color-mix(in srgb, var(--violet) 30%, var(--line));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--violet) 7%, var(--panel)), var(--panel) 58%);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--violet) 9%, transparent);
+}
+.m4-context-kicker {
+  display: block;
+  margin-bottom: .62rem;
+  color: var(--violet);
+  font: 720 .68rem/1 var(--mono);
+}
+.m4-context-card h3 {
+  margin-bottom: .85rem;
+  color: var(--fg);
+  font-size: 1.08rem;
+  font-weight: 760;
+}
+.m4-context-states {
+  display: grid;
+  gap: .55rem;
+}
+.m4-context-states > div {
+  display: grid;
+  grid-template-columns: 86px minmax(0,1fr);
+  gap: .6rem;
+  padding-top: .55rem;
+  border-top: 1px solid color-mix(in srgb, var(--violet) 13%, var(--line));
+}
+.m4-context-states > div:first-child { padding-top: 0; border-top: 0; }
+.m4-context-states code {
+  color: color-mix(in srgb, var(--violet) 78%, var(--fg));
+  font-size: .68rem;
+  font-weight: 700;
+}
+.m4-context-states span {
+  color: var(--muted);
+  font-size: .73rem;
+  line-height: 1.5;
+}
+.m4-consumers article {
+  padding: 1rem .95rem;
+}
+.m4-consumers article > span {
+  display: block;
+  margin-bottom: .45rem;
+  color: var(--signal);
+  font: 720 .67rem/1 var(--mono);
+}
+.m4-consumers strong {
+  display: block;
+  margin-bottom: .4rem;
+  color: var(--fg);
+  font-size: .88rem;
+}
+.m4-consumers p {
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.56;
+}
+.m4-contract-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: .7rem;
+  margin-top: .9rem;
+}
+.m4-contract-grid article {
+  padding: .9rem .95rem;
+}
+.m4-contract-grid strong {
+  display: block;
+  margin-bottom: .38rem;
+  color: var(--fg);
+  font-size: .78rem;
+  font-weight: 720;
+}
+.m4-contract-grid p {
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.55;
+}
+@media (max-width: 1100px) {
+  .data-plane-map {
+    grid-template-columns: 180px 28px 180px 28px 180px 28px 180px 28px 260px 28px 190px 28px 230px 28px 210px;
+  }
+  .m4-handoff-flow {
+    grid-template-columns: 1fr;
+  }
+  .m4-handoff-arrow { transform: rotate(90deg); min-height: 26px; }
+  .m4-contract-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .m4-input-stack article { grid-template-columns: 1fr; gap: .25rem; }
+  .m4-contract-grid { grid-template-columns: 1fr; }
+}
+
+/* Two-stage data-plane rail keeps the M3 -> M4 seam visible without horizontal panning. */
+.data-plane-map {
+  display: block;
+  overflow: visible;
+  padding: .15rem 0 .35rem;
+}
+.plane-ingress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr) 34px) minmax(0,1fr);
+  align-items: stretch;
+  gap: .5rem;
+}
+.plane-turn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .55rem;
+  min-height: 54px;
+  padding-right: 7.5%;
+  color: color-mix(in srgb, var(--violet) 62%, var(--faint));
+}
+.plane-turn span { font-size: 1.15rem; }
+.plane-turn small {
+  color: var(--faint);
+  font: 650 .66rem/1 var(--mono);
+}
+.plane-processing {
+  display: grid;
+  grid-template-columns: minmax(310px,1.35fr) 34px minmax(160px,.72fr) 34px minmax(220px,.95fr) 34px minmax(190px,.78fr);
+  align-items: stretch;
+  gap: .5rem;
+}
+@media (max-width: 1100px) {
+  .plane-ingress {
+    grid-template-columns: minmax(170px,1fr) 26px minmax(170px,1fr) 26px minmax(170px,1fr) 26px minmax(170px,1fr);
+    overflow-x: auto;
+    padding-bottom: .35rem;
+  }
+  .plane-processing {
+    grid-template-columns: 300px 26px 180px 26px 230px 26px 200px;
+    overflow-x: auto;
+    padding-bottom: .35rem;
+  }
+  .plane-turn { justify-content: center; padding-right: 0; }
+}
+@media (max-width: 600px) {
+  .plane-ingress,
+  .plane-processing {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+  .plane-ingress .plane-arrow,
+  .plane-processing .plane-arrow {
+    min-height: 24px;
+    transform: rotate(90deg);
+  }
+  .plane-turn { min-height: 38px; }
+  .plane-branches { grid-template-columns: 1fr; }
+}
+
+/* Dense source taxonomy stays inside its section on tablet/mobile. */
+.source-classification-table {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.source-classification-table .ui-table {
+  width: 1120px;
+  max-width: none;
+}
