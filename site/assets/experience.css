@@ -585,3 +585,195 @@ body:not(.page-diagram) .section:nth-of-type(4) > * { animation-delay: .09s; }
   .diagram-shell { padding: 0; height: calc(100vh - 110px); }
   .diagram-shell iframe { border: 0; border-radius: 0; box-shadow: none; }
 }
+
+/* Experience layer v2 — stronger identity and interaction feedback. */
+.page { isolation: isolate; }
+
+.scroll-progress {
+  position: fixed;
+  z-index: 100;
+  inset: 0 0 auto;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--signal), var(--signal-2), var(--violet));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--signal) 35%, transparent);
+  pointer-events: none;
+}
+
+.hero-brand {
+  background: linear-gradient(120deg, var(--signal) 5%, color-mix(in srgb, var(--signal-2) 86%, var(--signal)) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Alternating full-bleed section atmosphere without wrapping content in cards. */
+.section:nth-of-type(odd)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: .75rem;
+  bottom: .75rem;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(90deg,
+      transparent 0,
+      color-mix(in srgb, var(--signal) 2.8%, var(--panel)) 17%,
+      color-mix(in srgb, var(--signal-2) 2.2%, var(--panel)) 83%,
+      transparent 100%);
+  box-shadow:
+    inset 0 1px color-mix(in srgb, var(--line) 48%, transparent),
+    inset 0 -1px color-mix(in srgb, var(--line) 42%, transparent);
+  pointer-events: none;
+}
+body.page-lifecycle .section:nth-of-type(odd)::after {
+  background:
+    linear-gradient(90deg,
+      transparent 0,
+      color-mix(in srgb, var(--sample-accent) 3.6%, var(--panel)) 17%,
+      color-mix(in srgb, var(--sample-accent) 1.5%, var(--panel)) 83%,
+      transparent 100%);
+}
+
+body.page-lifecycle {
+  background:
+    radial-gradient(circle at 82% -8%, color-mix(in srgb, var(--sample-accent) 11%, transparent), transparent 35rem),
+    var(--canvas);
+  transition: background .28s ease;
+}
+
+/* Animated signal beam: communicates direction rather than decoration. */
+.pipeline::before {
+  background-image: linear-gradient(90deg,
+    color-mix(in srgb, var(--signal) 35%, var(--line)),
+    var(--signal),
+    var(--signal-2),
+    color-mix(in srgb, var(--signal-2) 35%, var(--line)));
+  background-size: 220% 100%;
+  animation: sf-signal-flow 4.8s linear infinite;
+}
+@keyframes sf-signal-flow {
+  from { background-position: 100% 0; }
+  to { background-position: -120% 0; }
+}
+
+/* Interactive spotlight: very subtle, follows the pointer on meaningful surfaces. */
+.spotlight-surface { position: relative; }
+.spotlight-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--spot-opacity, 0);
+  background: radial-gradient(
+    280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, var(--sample-accent, var(--signal)) 10%, transparent),
+    transparent 68%
+  );
+  transition: opacity .22s ease;
+}
+.spotlight-surface:hover { --spot-opacity: 1; }
+
+/* Navigation cards now carry real visual symbols, not only text. */
+.nav-card-icon {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  margin-bottom: 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--signal) 18%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--signal) 6%, var(--panel));
+  color: var(--signal);
+  box-shadow: inset 0 1px rgba(255,255,255,.45);
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.nav-card:nth-child(2) .nav-card-icon {
+  border-color: color-mix(in srgb, var(--violet) 22%, var(--line));
+  background: color-mix(in srgb, var(--violet) 6%, var(--panel));
+  color: var(--violet);
+}
+.nav-card:nth-child(3) .nav-card-icon {
+  border-color: color-mix(in srgb, var(--signal-2) 22%, var(--line));
+  background: color-mix(in srgb, var(--signal-2) 6%, var(--panel));
+  color: var(--signal-2);
+}
+.nav-card-icon svg { width: 1.15rem; height: 1.15rem; }
+.nav-card:hover .nav-card-icon {
+  transform: translateY(-2px) rotate(-2deg);
+  box-shadow: 0 8px 20px color-mix(in srgb, currentColor 12%, transparent), inset 0 1px rgba(255,255,255,.5);
+}
+
+/* Make status rows feel like a live system timeline. */
+.stage-row { transition: background .16s ease, transform .16s ease; }
+.stage-row:hover {
+  background: color-mix(in srgb, var(--signal) 2.7%, transparent);
+  transform: translateX(2px);
+}
+.stage-row .stage-state { transition: border-color .16s ease, background .16s ease, color .16s ease; }
+.stage-row:hover .stage-state {
+  border-color: color-mix(in srgb, var(--signal) 28%, var(--line));
+  background: color-mix(in srgb, var(--signal) 5%, var(--panel));
+}
+
+/* Footer closes the page with the same visual system as the header. */
+footer {
+  position: relative;
+  margin-top: 2rem;
+  border-top: 0;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--signal) 3%, var(--panel)) 45%);
+}
+footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--signal) 42%, var(--line)), color-mix(in srgb, var(--signal-2) 34%, var(--line)), transparent);
+}
+.footer-row { min-height: 90px; align-items: center; }
+.footer-row a {
+  font-weight: 620;
+  text-decoration: none;
+}
+.footer-row a:hover { text-decoration: underline; }
+#build-meta {
+  display: inline-flex;
+  padding: .16rem .42rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+  color: var(--faint);
+  font: 600 .72rem/1.2 var(--mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pipeline::before { animation: none !important; }
+  .spotlight-surface::after { transition: none !important; }
+}
+
+@media (max-width: 768px) {
+  .section:nth-of-type(odd)::after {
+    top: .5rem;
+    bottom: .5rem;
+    background: color-mix(in srgb, var(--signal) 2.1%, var(--panel));
+  }
+  body.page-lifecycle .section:nth-of-type(odd)::after {
+    background: color-mix(in srgb, var(--sample-accent) 2.8%, var(--panel));
+  }
+  .nav-card-icon { width: 2.2rem; height: 2.2rem; margin-bottom: .85rem; }
+}
+
+.topbar.is-scrolled {
+  background: color-mix(in srgb, var(--panel) 91%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--signal) 12%, var(--line));
+  box-shadow: 0 8px 28px rgba(24, 39, 75, .07), 0 1px 0 rgba(255,255,255,.4);
+}
+@media (prefers-color-scheme: dark) {
+  .topbar.is-scrolled {
+    box-shadow: 0 10px 30px rgba(0,0,0,.28), 0 1px 0 rgba(255,255,255,.025);
+  }
+}

@@ -48,7 +48,10 @@
         '</div>' +
         '<pre class="payload">' + escapeHtml(JSON.stringify(stage.payload, null, 2)) + '</pre>' +
         '<div class="note">' + escapeHtml(stage.note) + '</div>';
-      if (window.SecFusionUI) window.SecFusionUI.enhance(panel);
+      if (window.SecFusionUI) {
+        window.SecFusionUI.enhance(panel);
+        window.SecFusionUI.reveal(panel);
+      }
     }
 
     function bindButtons() {

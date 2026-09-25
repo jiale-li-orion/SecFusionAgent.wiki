@@ -99,7 +99,10 @@
     renderSamplePanel(item);
     renderFlowHeader(item);
     lifecycle.setStages(item.stages, requestedStage);
-    if (window.SecFusionUI) window.SecFusionUI.enhance(panel);
+    if (window.SecFusionUI) {
+      window.SecFusionUI.enhance(panel);
+      window.SecFusionUI.reveal(panel);
+    }
 
     if (options.updateHash !== false) updateHash(item.id, lifecycle.activeId());
   }

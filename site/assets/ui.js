@@ -38,8 +38,57 @@
       icon.innerHTML = infoIcon;
       note.insertBefore(icon, note.firstChild);
     });
+    bindSpotlight(root);
   }
 
-  window.SecFusionUI = { enhance: enhance };
+  function reveal(element) {
+    if (!element || !element.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    element.animate([
+      { opacity: .55, transform: 'translateY(7px)' },
+      { opacity: 1, transform: 'translateY(0)' }
+    ], { duration: 230, easing: 'cubic-bezier(.22,.8,.24,1)' });
+  }
+
+  function bindSpotlight(root) {
+    root = root || document;
+    root.querySelectorAll('.summary.ui-surface, .panel.ui-surface, .nav-card, .example-panel.ui-surface, .step-panel.ui-surface').forEach(function (node) {
+      node.classList.add('spotlight-surface');
+      if (node.dataset.spotlightBound === 'true') return;
+      node.dataset.spotlightBound = 'true';
+      node.addEventListener('pointermove', function (event) {
+        var rect = node.getBoundingClientRect();
+        node.style.setProperty('--spot-x', (event.clientX - rect.left) + 'px');
+        node.style.setProperty('--spot-y', (event.clientY - rect.top) + 'px');
+      });
+    });
+  }
+
+  function bindScrollProgress() {
+    if (document.querySelector('.scroll-progress')) return;
+    var bar = document.createElement('div');
+    bar.className = 'scroll-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    var ticking = false;
+    function update() {
+      var max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      var progress = Math.min(1, Math.max(0, scrollY / max));
+      bar.style.transform = 'scaleX(' + progress + ')';
+      var topbar = document.querySelector('.topbar');
+      if (topbar) topbar.classList.toggle('is-scrolled', scrollY > 10);
+      ticking = false;
+    }
+    addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+    addEventListener('resize', update, { passive: true });
+    update();
+  }
+
+  window.SecFusionUI = { enhance: enhance, reveal: reveal, bindSpotlight: bindSpotlight };
   enhance(document);
+  bindSpotlight(document);
+  bindScrollProgress();
 })();
