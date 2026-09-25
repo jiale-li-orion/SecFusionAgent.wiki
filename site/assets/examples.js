@@ -87,6 +87,7 @@
     options = options || {};
     var item = findExample(id);
     activeExampleId = item.id;
+    document.body.dataset.sample = item.id;
 
     nav.querySelectorAll('button').forEach(function (button) {
       var active = button.dataset.example === item.id;

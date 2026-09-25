@@ -724,14 +724,6 @@ body.page-dense .reference-table td { line-height: 1.68; }
 .note.ui-callout span:first-child { display: flex; }
 .reference-table.ui-table { margin-top: 1rem; }
 
-@media (max-width: 768px) {
-
-
-
-
-
-
-
 /* Unified component language */
 .summary.ui-surface,
 .panel.ui-surface,
