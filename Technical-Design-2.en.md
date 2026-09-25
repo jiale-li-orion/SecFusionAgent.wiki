@@ -1,12 +1,12 @@
-# SecFusionAgent Technical Design (Part II)
+# SecFusionAgent Technical Design 2
 
-English (Part II) | [中文（下）](Technical-Design-下.md) | [Part I](Technical-Design.en)
+English · 2 | [中文 · 2](Technical-Design-2.md) | [Technical Design 1](Technical-Design-1.en)
 
 > Interactive architecture: **M4–M6 Investigation and Execution Plane** — [中文](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.zh.html) · [English](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.en.html)
 
-This document continues the M1–M3 Data Plane and the validated M3→M4 handoff defined in Technical Design (Part I), and defines the M4–M6 investigation, retrieval, perception, Agent execution, and decision runtime. Requirements owns module responsibilities and acceptance criteria; documents 01–05 own the semantics of sources, evidence, objects, relations, normative knowledge, AI Security, and Incident intelligence. This document decides how those objects are routed, read, organized, verified, executed, and exposed once they enter an investigation task.
+This document continues the M1–M3 Data Plane and the validated M3→M4 handoff defined in Technical Design 1, and defines the M4–M6 investigation, retrieval, perception, Agent execution, and decision runtime. Requirements owns module responsibilities and acceptance criteria; documents 01–05 own the semantics of sources, evidence, objects, relations, normative knowledge, AI Security, and Incident intelligence. This document decides how those objects are routed, read, organized, verified, executed, and exposed once they enter an investigation task.
 
-`本地wiki/tech design cache02.md` and `本地wiki/bench与ICML的可能.md` preserve the design process and research inspiration and are not runtime contracts. This document adopts the parts already aligned with Requirements and 01–05: separation of `Evidence World / Percept / Investigation State`, progressive perception, ephemeral observation, replayable snapshots, separation of Skill and Experience, bounded capability execution, and task-aware routing. Research hypotheses are evaluated later by M7 and do not change the product responsibility boundaries in this document.
+`本地wiki`preserve the design process and research inspiration and are not runtime contracts. This document adopts the parts already aligned with Requirements and 01–05: separation of `Evidence World / Percept / Investigation State`, progressive perception, ephemeral observation, replayable snapshots, separation of Skill and Experience, bounded capability execution, and task-aware routing. Research hypotheses are evaluated later by M7 and do not change the product responsibility boundaries in this document.
 
 ## Architecture
 

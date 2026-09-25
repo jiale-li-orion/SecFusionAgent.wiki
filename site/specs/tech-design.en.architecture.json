@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "SecFusionAgent Technical Design: Data Plane",
+    "title": "SecFusionAgent Technical Design 1: Data Plane",
     "locale": "en",
     "output": "site/diagrams/tech-design.en.html",
     "quality_profile": "showcase",

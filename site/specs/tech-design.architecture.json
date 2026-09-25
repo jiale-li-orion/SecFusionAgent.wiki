@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "SecFusionAgent 技术设计：数据平面",
+    "title": "SecFusionAgent Technical Design 1: Data Plane",
     "locale": "zh-CN",
     "output": "site/diagrams/tech-design.zh.html",
     "quality_profile": "showcase",

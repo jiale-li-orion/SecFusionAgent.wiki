@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "SecFusionAgent Technical Design: Investigation and Execution Plane",
+    "title": "SecFusionAgent Technical Design 2: Investigation and Execution Plane",
     "locale": "en",
     "output": "site/diagrams/tech-design-lower.en.html",
     "quality_profile": "showcase",

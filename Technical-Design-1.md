@@ -1,14 +1,14 @@
-# SecFusionAgent Technical Design（上）
+# SecFusionAgent Technical Design 1
 
-[English](Technical-Design.en.md) | 中文（上） | [下篇](Technical-Design-下)
+[English](Technical-Design-1.en.md) | 中文 · 1 | [Technical Design 2](Technical-Design-2)
 
 > 交互视图：**Technical Design 视图（运行时与存储架构）** — [中文](https://jiale-li-orion.github.io/SecFusionAgent/tech-design.html) · [English](https://jiale-li-orion.github.io/SecFusionAgent/tech-design.html?lang=en)
 
-改动 M1–M3 的运行架构、数据存储、接口或技术选型之前先读本文。本文把冻结的 [Requirements-SPEC](Requirements-SPEC) 与 01–05 的信息语义落成可实现的后端架构，当前覆盖 System Architecture、Data Lifecycle、Technology Baseline、Data Model，以及 M1 情报监测、M2 证据留存与规范化、M3 情报富化与关联；同时固定 M4/M5/M7 将使用的 Case–Trajectory–Experience 演化接缝（seam）。M4–M6 运行时由 [Technical Design（下）](Technical-Design-下) 承接。
+改动 M1–M3 的运行架构、数据存储、接口或技术选型之前先读本文。本文把冻结的 [Requirements-SPEC](Requirements-SPEC) 与 01–05 的信息语义落成可实现的后端架构，当前覆盖 System Architecture、Data Lifecycle、Technology Baseline、Data Model，以及 M1 情报监测、M2 证据留存与规范化、M3 情报富化与关联；同时固定 M4/M5/M7 将使用的 Case–Trajectory–Experience 演化接缝（seam）。M4–M6 运行时由 [Technical Design 2](Technical-Design-2) 承接。
 
 Requirements 持有“系统需要做什么”；[01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 持有 source、证据、object/relation、retrieval 与数据生命周期；[02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 持有 CTI 复用边界；[03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy) 和 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security) 持有专项语义；[05-Incident-News-Intelligence](05-Incident-News-Intelligence) 持有 Incident / News Watch 的 source role、监测源与事件型数据生命周期。本文决定这些对象由哪些进程处理、写入什么存储、通过什么接口连接，以及第一版代码采用什么技术栈。
 
-本文为 Technical Design（上），范围止于 M1–M3 Data Plane、M3→M4 handoff 与 Case / Trajectory / Experience 存储接缝。M4–M6 的 Task Routing、Perception、Investigation State、Agent Runtime、Execution Control Plane 与 Decision/QA 由 [Technical Design（下）](Technical-Design-下) 继续定义。
+本文为 Technical Design 1，范围止于 M1–M3 Data Plane、M3→M4 handoff 与 Case / Trajectory / Experience 存储接缝。M4–M6 的 Task Routing、Perception、Investigation State、Agent Runtime、Execution Control Plane 与 Decision/QA 由 [Technical Design 2](Technical-Design-2) 继续定义。
 
 ### 实现状态 — 2026-09-26
 
@@ -588,7 +588,7 @@ GitHub `selective_index` 已从 target repo 稳定身份与 metadata/current cla
 
 ### 论文 / 厂商 / 研究洞察
 
-Managed Content 已覆盖 HTML/PDF/plain executable path：外部内容固定 source revision 后进入 `Document/DocumentRevision` 与 `DocumentChunk`，切块保留回原版本的 locator；PostgreSQL FTS 提供 lexical index，pgvector 列保存 provider-neutral dense state，semantic processor 要求 proposal 携带可在 chunk 中定位的 verbatim quote，否则拒绝写入。OpenAI-compatible model/embedding adapter 已接入 indexing worker；当前环境没有模型端点/凭据，因此 live semantic+dense provider E2E 仍待执行。OpenReview、正式 proceedings 与更多 vendor/security research source 继续按 source onboarding 扩展；hybrid query planning、fusion/rerank 由 Technical Design（下）与 M7 probe 决定。
+Managed Content 已覆盖 HTML/PDF/plain executable path：外部内容固定 source revision 后进入 `Document/DocumentRevision` 与 `DocumentChunk`，切块保留回原版本的 locator；PostgreSQL FTS 提供 lexical index，pgvector 列保存 provider-neutral dense state，semantic processor 要求 proposal 携带可在 chunk 中定位的 verbatim quote，否则拒绝写入。OpenAI-compatible model/embedding adapter 已接入 indexing worker；当前环境没有模型端点/凭据，因此 live semantic+dense provider E2E 仍待执行。OpenReview、正式 proceedings 与更多 vendor/security research source 继续按 source onboarding 扩展；hybrid query planning、fusion/rerank 由 Technical Design 2与 M7 probe 决定。
 
 ### 安全事件 / 新闻监测
 

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "SecFusionAgent 技术设计：调查与执行平面",
+    "title": "SecFusionAgent Technical Design 2：调查与执行平面",
     "locale": "zh-CN",
     "output": "site/diagrams/tech-design-lower.zh.html",
     "quality_profile": "showcase",
