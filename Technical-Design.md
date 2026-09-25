@@ -1,6 +1,6 @@
 # SecFusionAgent Technical Design（上）
 
-[English Part I](Technical-Design.en.md) | 中文（上） | [下篇](Technical-Design-下)
+[English](Technical-Design.en.md) | 中文（上） | [下篇](Technical-Design-下)
 
 > 交互视图：**Technical Design 视图（运行时与存储架构）** — [中文](https://jiale-li-orion.github.io/SecFusionAgent/tech-design.html) · [English](https://jiale-li-orion.github.io/SecFusionAgent/tech-design.html?lang=en)
 
@@ -268,7 +268,7 @@ C1 的失败表现为候选缺失有效证据 locator；C2 的失败表现为外
 | 热工作集 | dedicated Redis Cache | bug 工作集 + incident 信号/聚类；业务层持有准入/晋升/watch，TTL/LFU/LRU 负责容量保护 |
 | Scheduling | 单实例调度器 + source-level `next_due_at` | source cadence 由 registry 决定，避免为每个来源硬编码 cron |
 | HTTP client | `httpx` | async request、超时、redirect、streaming 和适配器 test 易控制 |
-| Content parsing | source mapper + HTML/PDF parser 适配器；当前 PDF first pass 使用 `pypdf`，HTML extractor 在 Managed Content 下一轮实现 | parsing 与业务语义分开，原始产物始终可重新处理 |
+| Content parsing | source mapper + HTML/PDF/plain parser 适配器；当前 PDF 使用 `pypdf`，HTML/plain 已进入 Managed Content executable path | parsing 与业务语义分开，原始产物始终可重新处理 |
 | LLM integration | 自有 `ModelProvider` interface + provider 适配器；Pydantic/JSON Schema structured output | M3 模型调用是 semantic processor，prompt/model/来源链路保持显式 |
 | CTI interoperability | STIX 2.1 / TAXII 2.1 适配器，外接 OpenCTI/MISP | 复用标准和成熟生态，同时保留 AI-specific data model |
 | Deployment | Docker Compose 作为开发、CI 和比赛部署基线 | API、工作进程、调度器、PostgreSQL、Redis Broker、Redis Hot Cache、MinIO 可一键复现 |
@@ -584,11 +584,11 @@ CVE/GHSA/NVD/OSV/KEV 的 delta 首先更新 Redis 热工作集。新发布记录
 
 ### 目标仓库 / 供应链
 
-GitHub `selective_index` 的 first pass 当前只持续索引 Core/Extended target repo 的稳定身份与 repo 元数据/current claim，验证 `repo full name → Observation → Repo Object/Claim → revision replay` 这条路径。issue/PR/commit/release、package/container/dependency relation 属于 Source Expansion 的下一轮；M3 graph 处理器后续沿这些对象补全 affected/fixed path，并使用 OSV、SBOM、registry 或 scanner 结果验证产物是否真实包含受影响版本。长 issue、vendor PSIRT 或 patch explanation 按 managed content 保存并交给语义处理器抽取隐式条件。
+GitHub `selective_index` 已从 target repo 稳定身份与 metadata/current claim 扩展到 `Repo / Issue / PullRequest / Commit / Release` 一等对象和显式 reference graph。M3 graph 处理器维护 issue→PR→commit→release 等确定关系，并为 deterministic fix-boundary verification 提供结构化路径；package/container/dependency relation 继续按 source coverage 扩展，OSV、SBOM、registry 或 scanner 结果用于验证产物是否真实包含受影响版本。长 issue、vendor PSIRT 或 patch explanation 按 managed content 保存并交给语义处理器抽取隐式条件。
 
 ### 论文 / 厂商 / 研究洞察
 
-Managed Content first pass 已接 arXiv：Atom discovery 固定 base paper ID + versioned 版本，PDF 作为 binary `IngestEnvelope` 进入原始产物，M2 创建 `ResearchWork`、`Document/DocumentRevision` 与 page-oriented `DocumentChunk`，切块保留回原版本的 locator，同时生成 `InsightCandidate(new_document/new_revision)`。OpenReview、正式 proceedings、vendor/security research HTML 仍待适配器/parser 探针；semantic mapping、embedding 与 Hybrid Retrieval 进入下一阶段 Index/Retrieval 实现。
+Managed Content 已覆盖 HTML/PDF/plain executable path：外部内容固定 source revision 后进入 `Document/DocumentRevision` 与 `DocumentChunk`，切块保留回原版本的 locator；PostgreSQL FTS 提供 lexical index，pgvector 列保存 provider-neutral dense state，semantic processor 要求 proposal 携带可在 chunk 中定位的 verbatim quote，否则拒绝写入。OpenAI-compatible model/embedding adapter 已接入 indexing worker；当前环境没有模型端点/凭据，因此 live semantic+dense provider E2E 仍待执行。OpenReview、正式 proceedings 与更多 vendor/security research source 继续按 source onboarding 扩展；hybrid query planning、fusion/rerank 由 Technical Design（下）与 M7 probe 决定。
 
 ### 安全事件 / 新闻监测
 

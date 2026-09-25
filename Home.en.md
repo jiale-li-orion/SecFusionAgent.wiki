@@ -16,10 +16,10 @@ The current `make verify-m3` result is: fast gate **52 passed + 6 infrastructure
 
 The remaining Data Plane items do not block M4–M6 Technical Review. MinIO-specific local deployment still needs review, while the S3-compatible storage contract has been validated; the current environment has no model endpoint/credential, so live semantic+dense provider E2E has not been run; the current target-package probe did not find an OSV `GIT fixed` live sample for deterministic fix-boundary E2E; Incident primary/forensic follow-up and on-chain telemetry can continue to expand. Query construction, exact/structured/lexical/dense/graph/external routing, Perception, Investigation State, Skill, Capability/Budget/Sandbox Runtime and Decision/QA are defined in Technical Design Part II. Fusion/reranking, concrete models, numeric budgets, sandbox providers and any Multi-Agent benefit remain benchmark/probe decisions.
 
-Technical Design is split into two parts. [Part I](Technical-Design.en) freezes the M1–M3 Data Plane, M3→M4 handoff and the Case/Trajectory/Experience storage seam. [Part II (Chinese)](Technical-Design-下) defines M4–M6 Task Routing, L0–L3 Query Construction, Perception, event-sourced Investigation State, Skill / Experience, Capability / Budget / Sandbox Runtime, Decision / QA, and the M7 replay / M8 telemetry seams.
+Technical Design is split into two parts. [Part I](Technical-Design.en) freezes the M1–M3 Data Plane, M3→M4 handoff and the Case/Trajectory/Experience storage seam. [Part II](Technical-Design-下.en) defines M4–M6 Task Routing, L0–L3 Query Construction, Perception, event-sourced Investigation State, Skill / Experience, Capability / Budget / Sandbox Runtime, Decision / QA, and the M7 replay / M8 telemetry seams.
 Website: [jiale-li-orion.github.io/SecFusionAgent](https://jiale-li-orion.github.io/SecFusionAgent/)
 
-Architecture: [M1–M3 Data Plane](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design.en.html) · [M4–M6 Investigation Runtime (Chinese)](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.zh.html)
+Architecture: [M1–M3 Data Plane](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design.en.html) · [M4–M6 Investigation Runtime](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.en.html)
 
 ## File Index
 
@@ -32,5 +32,5 @@ Architecture: [M1–M3 Data Plane](https://jiale-li-orion.github.io/SecFusionAge
 | [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security.en) | Model, data and Agent application security: risk taxonomy, traceable literature and vendor cases, frontier security intelligence monitoring, preparatory design of the Agent security control plane |
 | [05-Incident-News-Intelligence](05-Incident-News-Intelligence.en) | Incident / News Watch: breaking signal, primary/forensic source, event clustering, timeline, promotion and subsequent enrichment data sources |
 | [Technical Design — Part I](Technical-Design.en) | M1–M3 Data Plane, M3→M4 handoff, storage/runtime architecture and the Case/Trajectory/Experience seam |
-| [Technical Design — Part II (Chinese)](Technical-Design-下) | M4–M6 Task Routing, Query Construction, Perception, Investigation State, Agent Runtime, Execution Control Plane and Decision/QA |
+| [Technical Design — Part II](Technical-Design-下.en) | M4–M6 Task Routing, Query Construction, Perception, Investigation State, Agent Runtime, Execution Control Plane and Decision/QA |
 | [Topic 9 original text](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现) | Plain-text transcript of the competition topic PDF, with chapter numbering and scoring items following the original |

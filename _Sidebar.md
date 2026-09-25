@@ -4,8 +4,9 @@
 
 * [需求基线](Requirements-SPEC) · [EN](Requirements-SPEC.en)
 * [技术设计（上）· Data Plane](Technical-Design) · [EN Part I](Technical-Design.en)
-* [技术设计（下）· Investigation Runtime](Technical-Design-下)
-* 架构图：[数据平面](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design.zh.html) · [调查与执行平面](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.zh.html)
+* [技术设计（下）· Investigation Runtime](Technical-Design-下) · [EN Part II](Technical-Design-下.en)
+* 架构图（上）：[中文](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design.zh.html) · [EN](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design.en.html)
+* 架构图（下）：[中文](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.zh.html) · [EN](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.en.html)
 * [项目网站](https://jiale-li-orion.github.io/SecFusionAgent/)
 
 **专题**

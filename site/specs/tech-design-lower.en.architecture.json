@@ -1,0 +1,313 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "SecFusionAgent Technical Design: Investigation and Execution Plane",
+    "locale": "en",
+    "output": "site/diagrams/tech-design-lower.en.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1380,
+      720
+    ],
+    "views": [
+      {
+        "id": "fast-path",
+        "label": "Fast query path",
+        "focus": [
+          "entry",
+          "routing",
+          "perception",
+          "state",
+          "decision"
+        ],
+        "note": "DIRECT / RETRIEVE reaches lightweight state and decision without starting a multi-turn Agent investigation."
+      },
+      {
+        "id": "investigation-loop",
+        "label": "Bounded investigation loop",
+        "focus": [
+          "routing",
+          "investigation",
+          "perception",
+          "state",
+          "skills"
+        ],
+        "note": "VERIFY / INVESTIGATE / WATCH iterates state through EvidenceNeed, Skill, and PerceptionRequest."
+      },
+      {
+        "id": "evidence-perception",
+        "label": "Evidence to perception",
+        "focus": [
+          "evidence",
+          "perception",
+          "state"
+        ],
+        "note": "Evidence World holds facts and source revisions; Percept is the slice exposed to the Agent in the current runtime step."
+      },
+      {
+        "id": "control-plane",
+        "label": "Execution control plane",
+        "focus": [
+          "perception",
+          "investigation",
+          "control"
+        ],
+        "note": "Capability, Policy, Identity, Budget, Network, Sandbox, and Side-effect Gate constrain actual execution."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "entry",
+      "type": "external",
+      "label": "Task Entry",
+      "sublabel": "User · Event · Watch",
+      "tag": "Request / Wake",
+      "pos": [
+        30,
+        280
+      ],
+      "size": [
+        140,
+        72
+      ]
+    },
+    {
+      "id": "routing",
+      "type": "backend",
+      "label": "Task & Query Routing",
+      "sublabel": "TaskSpec · Profile · Query",
+      "tag": "DIRECT → WATCH",
+      "pos": [
+        220,
+        280
+      ],
+      "size": [
+        175,
+        72
+      ]
+    },
+    {
+      "id": "perception",
+      "type": "backend",
+      "label": "Perception Runtime",
+      "sublabel": "Retrieve · Trace · Observe",
+      "tag": "Request → Percept",
+      "pos": [
+        460,
+        280
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "state",
+      "type": "database",
+      "label": "M4 Investigation State",
+      "sublabel": "confirmed · conflict · unknown",
+      "tag": "Event + Materialized View",
+      "pos": [
+        790,
+        280
+      ],
+      "size": [
+        200,
+        76
+      ]
+    },
+    {
+      "id": "decision",
+      "type": "backend",
+      "label": "M6 Decision Output",
+      "sublabel": "Decision · Citation · Unknown",
+      "tag": "Answer / Decision",
+      "pos": [
+        1050,
+        280
+      ],
+      "size": [
+        190,
+        76
+      ]
+    },
+    {
+      "id": "evidence",
+      "type": "database",
+      "label": "M1–M3 Evidence World",
+      "sublabel": "Knowledge · Incident · Docs",
+      "tag": "Facts + Source Revisions",
+      "pos": [
+        460,
+        500
+      ],
+      "size": [
+        190,
+        76
+      ]
+    },
+    {
+      "id": "investigation",
+      "type": "backend",
+      "label": "M5 Investigation Runtime",
+      "sublabel": "Need · Planner · Bounded Loop",
+      "tag": "Agent escalation",
+      "pos": [
+        790,
+        70
+      ],
+      "size": [
+        200,
+        76
+      ]
+    },
+    {
+      "id": "skills",
+      "type": "backend",
+      "label": "Skill / Experience",
+      "sublabel": "Procedure · Failure · Fallback",
+      "tag": "Procedural experience",
+      "pos": [
+        1050,
+        70
+      ],
+      "size": [
+        190,
+        76
+      ]
+    },
+    {
+      "id": "control",
+      "type": "security",
+      "label": "Execution Control Plane",
+      "sublabel": "Capability · Budget · Policy",
+      "tag": "Identity · Network · Sandbox · Audit",
+      "pos": [
+        790,
+        500
+      ],
+      "size": [
+        220,
+        76
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "M4–M6 Investigation / Perception / Decision Runtime",
+      "wraps": [
+        "routing",
+        "perception",
+        "state",
+        "decision",
+        "investigation",
+        "skills",
+        "control"
+      ],
+      "pad": 18
+    },
+    {
+      "kind": "security-group",
+      "label": "Controlled Execution Boundary",
+      "wraps": [
+        "perception",
+        "investigation",
+        "control"
+      ],
+      "pad": 14
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry-routing",
+      "from": "entry",
+      "to": "routing",
+      "variant": "emphasis"
+    },
+    {
+      "id": "routing-perception",
+      "from": "routing",
+      "to": "perception",
+      "variant": "emphasis"
+    },
+    {
+      "id": "perception-state",
+      "from": "perception",
+      "to": "state",
+      "variant": "emphasis"
+    },
+    {
+      "id": "state-decision",
+      "from": "state",
+      "to": "decision",
+      "variant": "emphasis"
+    },
+    {
+      "id": "evidence-perception",
+      "from": "evidence",
+      "to": "perception",
+      "variant": "default",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "routing-investigation",
+      "from": "routing",
+      "to": "investigation",
+      "variant": "dashed"
+    },
+    {
+      "id": "state-investigation",
+      "from": "state",
+      "to": "investigation",
+      "variant": "dashed"
+    },
+    {
+      "id": "investigation-perception",
+      "from": "investigation",
+      "to": "perception",
+      "variant": "emphasis"
+    },
+    {
+      "id": "skills-investigation",
+      "from": "skills",
+      "to": "investigation",
+      "variant": "default"
+    },
+    {
+      "id": "control-perception",
+      "from": "control",
+      "to": "perception",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Fast path and Agent escalation",
+      "items": [
+        "DIRECT / RETRIEVE reaches M6 without a multi-turn Agent loop",
+        "Only VERIFY / INVESTIGATE / WATCH lets M5 continue perception within budget and stop conditions"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Evidence World, Percept, and State are separate",
+      "items": [
+        "M1–M3 stores facts, relations, source revisions, and raw evidence",
+        "External tool output first remains an observation; it must become an EvidenceRef before supporting confirmed state"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Execution Control Plane",
+      "items": [
+        "The Agent can use only currently Eligible Capabilities and cannot directly access database credentials or arbitrary network endpoints",
+        "Absolute deadlines, hierarchical budgets, policy, identity, network, sandbox, and the side-effect gate constrain execution"
+      ]
+    }
+  ]
+}

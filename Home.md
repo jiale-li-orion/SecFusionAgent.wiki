@@ -32,6 +32,6 @@ Website：[jiale-li-orion.github.io/SecFusionAgent](https://jiale-li-orion.githu
 | [03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy) | 技术标准与政策法规：规范知识、适用性、控制项映射、运行时策略与官方来源监测 |
 | [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security) | 模型、数据与 Agent 应用安全：风险分类体系、可追溯文献与厂商案例、前沿安全情报监测、Agent 安全控制面预备设计 |
 | [05-Incident-News-Intelligence](05-Incident-News-Intelligence) | Incident / News Watch：突发信号、primary / forensic 来源、事件聚类、时间线、晋升与后续富化数据源 |
-| [Technical-Design（上）](Technical-Design) | 技术设计上篇：Bug Stream / Incident Watch / Insight Corpus 的热 / 温 / 持久生命周期、技术栈、M1/M2/M3 处理路径、M3→M4 handoff，以及 Case / Trajectory / Experience 调查经验演化接缝 |
-| [Technical-Design（下）](Technical-Design-下) | 技术设计下篇：M4–M6 Task Routing、Query Construction、Perception、Investigation State、Skill、Capability / Budget / Sandbox Runtime、Decision / QA，以及 M7/M8 的 replay 与 telemetry 接缝 |
+| [Technical-Design（上）](Technical-Design) · [EN](Technical-Design.en) | 技术设计上篇：Bug Stream / Incident Watch / Insight Corpus 的热 / 温 / 持久生命周期、技术栈、M1/M2/M3 处理路径、M3→M4 handoff，以及 Case / Trajectory / Experience 调查经验演化接缝 |
+| [Technical-Design（下）](Technical-Design-下) · [EN](Technical-Design-下.en) | 技术设计下篇：M4–M6 Task Routing、Query Construction、Perception、Investigation State、Skill、Capability / Budget / Sandbox Runtime、Decision / QA，以及 M7/M8 的 replay 与 telemetry 接缝 |
 | [赛题九原文](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现) | 赛题 PDF 的文字整理稿，章节编号与评分项照原文 |

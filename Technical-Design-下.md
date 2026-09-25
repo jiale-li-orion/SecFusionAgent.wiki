@@ -1,8 +1,8 @@
 # SecFusionAgent Technical Design（下）
 
-[Technical Design（上）](Technical-Design) | [Requirements-SPEC](Requirements-SPEC) | [Home](Home)
+[English](Technical-Design-下.en.md) | 中文（下） | [上篇](Technical-Design) | [Requirements-SPEC](Requirements-SPEC) | [Home](Home)
 
-> 交互架构图：**M4–M6 调查与执行平面** — [Archify 视图](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.zh.html)
+> 交互视图：**M4–M6 调查与执行平面** — [中文](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.zh.html) · [English](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.en.html)
 
 本文承接 Technical Design（上）的 M1–M3 Data Plane 与已经验证的 M3→M4 handoff，定义 M4–M6 调查、检索、感知、Agent 执行与研判运行时。Requirements 持有模块职责和验收口径；01–05 持有 source、证据、对象、关系、规范知识、AI Security 与 Incident 语义；本文决定这些对象进入调查任务以后如何被路由、读取、组织、验证、执行和输出。
 

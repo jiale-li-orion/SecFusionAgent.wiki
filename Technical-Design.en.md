@@ -1,18 +1,22 @@
 # SecFusionAgent Technical Design (Part I)
 
-English (Part I) | [中文（上）](Technical-Design.md) | [Part II 中文](Technical-Design-下)
+English (Part I) | [中文（上）](Technical-Design.md) | [Part II](Technical-Design-下.en)
 
 > Interactive view: **Technical Design view (runtime and storage architecture)** — [中文](https://jiale-li-orion.github.io/SecFusionAgent/tech-design.html) · [English](https://jiale-li-orion.github.io/SecFusionAgent/tech-design.html?lang=en)
 
-Read this document before changing the runtime architecture, data storage, interfaces, or technology choices of M1–M3. It turns the frozen [Requirements-SPEC](Requirements-SPEC.en) and the information semantics of 01–05 into an implementable backend architecture. It currently covers System Architecture, Data Lifecycle, Technology Baseline, and Data Model, together with M1 intelligence monitoring, M2 evidence retention and normalization, and M3 intelligence enrichment and association; it also fixes the Case–Trajectory–Experience evolution seam that M4/M5/M7 use. The remaining M4–M8 details are expanded in later sections.
+Read this document before changing the runtime architecture, data storage, interfaces, or technology choices of M1–M3. It turns the frozen [Requirements-SPEC](Requirements-SPEC.en) and the information semantics of 01–05 into an implementable backend architecture. It covers System Architecture, Data Lifecycle, Technology Baseline, and Data Model, together with M1 intelligence monitoring, M2 evidence retention and normalization, and M3 intelligence enrichment and association; it also fixes the Case–Trajectory–Experience evolution seam used by M4/M5/M7. The M4–M6 runtime continues in [Technical Design (Part II)](Technical-Design-下.en).
 
-Requirements holds what the system needs to do; [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing.en) holds source, evidence, object/relation, retrieval, and the data lifecycle; [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership.en) holds the CTI reuse boundary; [03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy.en) and [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security.en) hold domain-specific semantics; [05-Incident-News-Intelligence](05-Incident-News-Intelligence.en) holds the source roles, monitoring sources, and event-shaped data lifecycle of Incident / News Watch. This document decides which processes handle these objects, which stores they write, which interfaces connect them, and which technology stack the first version of the code uses.
+Requirements owns what the system needs to do; [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing.en) owns source, evidence, object/relation, retrieval, and data-lifecycle semantics; [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership.en) owns the CTI reuse boundary; [03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy.en) and [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security.en) own specialized semantics; [05-Incident-News-Intelligence](05-Incident-News-Intelligence.en) owns Incident / News Watch source roles, monitored sources, and event-shaped lifecycle. This document decides which processes handle these objects, which stores they write, which interfaces connect them, and which technology stack the first code version uses.
 
-### Implementation status — 2026-09-25
+This is Technical Design (Part I). Its scope ends at the M1–M3 Data Plane, M3→M4 handoff, and the Case / Trajectory / Experience storage seam. Task Routing, Perception, Investigation State, Agent Runtime, Execution Control Plane, and Decision/QA for M4–M6 are defined in [Technical Design (Part II)](Technical-Design-下.en).
 
-The M1–M3 Data Plane has entered its first implementation round and is no longer in a purely designed state. The current code covers four retention paths: `hot_window` is carried by the NVD adapter plus the Redis Hot Bug working set; `durable_managed` is carried by the arXiv adapter plus durable evidence plus document revision/chunk; `selective_index` is carried by GitHub target repo metadata plus canonical knowledge; `incident_signal` is carried by the RSS breaking source plus Redis `SignalItem/IncidentCandidate` plus durable Incident promotion. After Hot Bug promotion, the same canonical transaction writes the `knowledge.changed` and `enrichment.requested` outbox events, and the latter asynchronously triggers OSV, GitHub Global Advisory, and CISA KEV enrichment; a provider query creates an independent child `AcquisitionRun`, and the response passes through `EvidenceIngress` before it can write a claim/relation.
+### Implementation status — 2026-09-26
 
-The current implementation also includes rebuildable projections for `current_vulnerability_view/current_incident_view`, the Case/append-only Trajectory/Experience candidate-version-support lifecycle, and a package dependency architecture test. fixture/SQLite fast tests cover domain/replay/state-transition checks; real integration probes for PostgreSQL, Redis, MinIO, and Celery remain open at this stage, and SQLite tests do not replace the runtime database contract. The current local gate is `ruff + mypy + pytest`, and 29 tests pass in this round.
+The M1–M3 Data Plane has entered **M3→M4 closure and real-infrastructure validation**. All four retention paths have executable paths: `hot_window` is carried by NVD + the Redis Hot Bug working set; `durable_managed` by managed document revision/chunk, PostgreSQL FTS, provider-neutral dense embedding state, and evidence-gated semantic extraction; `selective_index` has expanded from GitHub repo metadata to first-class Issue / PullRequest / Commit / Release objects and an explicit reference graph; `incident_signal` has SignalItem / IncidentCandidate / durable Incident timeline. Hot Bug promotion and provider enrichment continue through `AcquisitionRun → EvidenceIngress → evidence-backed knowledge writer`.
+
+The M3→M4 read boundary has also landed: knowledge reads return `EvidenceRef` for claims/relations; Current Projection includes `current_vulnerability_view`, `current_affected_versions`, `current_fix_status`, `current_repo_security_state`, and `current_incident_view`. The document semantic processor requires each model proposal to carry a verbatim quote locatable in the source chunk and rejects writes when the quote cannot be resolved; dense vectors are stored in pgvector columns, while concrete embedding providers, ANN indexes, Query Planner, hybrid fusion, and reranking remain later-stage decisions.
+
+The current fast gate is `ruff + mypy + pytest`: **52 passed, with 6 infrastructure tests skipped by default**. `make integration-core` passes **5/5** on real PostgreSQL 16 + pgvector 0.8.6 + PostgreSQL FTS, separated Redis Broker/Hot Cache, `outbox → Redis broker → Celery → current projection`, duplicate-delivery crash-window handling, and the M3 handoff. `make integration-object-store` passes **1/1** against pinned LocalStack Community 4.14.0 for real S3-compatible `ArtifactStore` put/get/content-addressing. `make probe-live-sources` currently reports **9 OK / 2 provider-blocked / 1 auth-required**: BlockBeats, Trail of Bits, NIST AI RMF, and AWS Security Bulletins have real HTML discover/fetch coverage; BleepingComputer returns 403 and the arXiv API returns 406; the Shodan adapter / time-bounded AssetObservation is implemented but the current environment has no API key. The OpenAI-compatible model/embedding provider and worker wiring are implemented; live semantic+dense provider E2E remains pending because the current environment has no compatible endpoint/credential.
 
 ## Architecture
 
@@ -264,7 +268,7 @@ The current DESIGN states the first implementation baseline directly. Probes ver
 | Hot working set | dedicated Redis Cache | bug working set + incident signal/cluster; the business layer holds admission/promotion/watch, and TTL/LFU/LRU handles capacity protection |
 | Scheduling | single-instance scheduler + source-level `next_due_at` | source cadence comes from the registry, avoiding hard-coded cron per source |
 | HTTP client | `httpx` | async requests, timeouts, redirects, streaming, and adapter tests are easy to control |
-| Content parsing | source mapper + HTML/PDF parser adapters; the current PDF first pass uses `pypdf`, and the HTML extractor is implemented in the next Managed Content round | parsing is separated from business semantics and raw artifacts can always be reprocessed |
+| Content parsing | source mapper + HTML/PDF/plain parser adapters; PDF currently uses `pypdf`, and HTML/plain are part of the executable Managed Content path | parsing is separated from business semantics and raw artifacts can always be reprocessed |
 | LLM integration | own `ModelProvider` interface + provider adapter; Pydantic/JSON Schema structured output | the M3 model call is a semantic processor, and prompt/model/provenance stay explicit |
 | CTI interoperability | STIX 2.1 / TAXII 2.1 adapters, with OpenCTI/MISP attached | reuses standards and a mature ecosystem while keeping the AI-specific data model |
 | Deployment | Docker Compose as the development, CI, and competition deployment baseline | API, worker, scheduler, PostgreSQL, Redis Broker, Redis Hot Cache, and MinIO reproduce in one command |
@@ -580,11 +584,11 @@ When a vulnerability enters the target repo graph, an M4/M5 investigation, an M6
 
 ### Target repo / supply chain
 
-The GitHub `selective_index` first pass currently indexes only the stable identity and repo metadata/current claim of Core/Extended target repos, verifying the path `repo full name → Observation → Repo Object/Claim → revision replay`. Issues/PRs/commits/releases and package/container/dependency relations belong to the next round of Source Expansion; the M3 graph processor later completes the affected/fixed path along these objects and uses OSV, SBOM, registry, or scanner results to verify whether an artifact really contains an affected version. A long issue, vendor PSIRT, or patch explanation is stored as managed content and handed to the semantic processor to extract implicit conditions.
+The GitHub `selective_index` has expanded from stable target-repo identity and metadata/current claims to first-class `Repo / Issue / PullRequest / Commit / Release` objects and an explicit reference graph. The M3 graph processor maintains deterministic relations such as issue→PR→commit→release and provides a structured path for deterministic fix-boundary verification; package/container/dependency relations continue to expand with source coverage, while OSV, SBOM, registry, or scanner results verify whether an artifact actually contains an affected version. Long issues, vendor PSIRT material, and patch explanations are stored as managed content and passed to the semantic processor for implicit-condition extraction.
 
 ### Paper / vendor / research insight
 
-The Managed Content first pass already connects arXiv: Atom discovery fixes the base paper ID plus versioned revision, the PDF enters the raw artifact as a binary `IngestEnvelope`, and M2 creates `ResearchWork`, `Document/DocumentRevision`, and page-oriented `DocumentChunk`; a chunk keeps a locator back to the original revision and also produces an `InsightCandidate(new_document/new_revision)`. OpenReview, formal proceedings, and vendor/security research HTML still await adapter/parser probes; semantic mapping, embeddings, and Hybrid Retrieval are implemented in the next Index/Retrieval stage.
+Managed Content now has executable HTML/PDF/plain paths: external content is fixed to a source revision before entering `Document/DocumentRevision` and `DocumentChunk`, and each chunk keeps a locator back to the original revision. PostgreSQL FTS provides the lexical index, pgvector columns hold provider-neutral dense state, and the semantic processor requires each proposal to carry a verbatim quote locatable in the chunk or rejects the write. The OpenAI-compatible model/embedding adapter is wired into the indexing worker; live semantic+dense provider E2E is still pending because the current environment has no model endpoint/credential. OpenReview, formal proceedings, and additional vendor/security-research sources continue through source onboarding; hybrid query planning, fusion, and reranking are decided by Technical Design (Part II) and M7 probes.
 
 ### Security incident / news watch
 
@@ -731,15 +735,19 @@ packages/
 │   ├── structured/          # structured source normalizer, e.g. GitHub Repo
 │   ├── documents/           # managed document parser/chunker/revision
 │   ├── projections/         # rebuildable current views
-│   ├── storage/             # PostgreSQL models + ArtifactStore provider
-│   └── retrieval/           # 下一阶段 PostgreSQL/pgvector RetrievalPort
+│   ├── storage/             # PostgreSQL models + S3-compatible ArtifactStore provider
+│   └── retrieval/           # lexical/dense index state + provider contracts; query planning belongs to M4
 ├── enrichment/
-│   └── processors/          # provider-backed enrichment + deterministic planner/service
+│   ├── processors/          # provider-backed vulnerability enrichment
+│   ├── graph/               # GitHub reference graph + deterministic fix boundary
+│   ├── semantic/            # evidence-gated managed-document semantic extraction
+│   ├── providers/           # OpenAI-compatible model/embedding adapter
+│   └── assets/              # time-bounded Internet asset observation orchestration
 ├── investigation/
 │   ├── cases/               # InvestigationCase / context handoff
 │   ├── trajectory/          # append-only investigation trajectory
 │   └── experience/          # Experience Store / evolution lifecycle
-└── shared/                  # config/logging/clock 等业务无关基础能力
+└── shared/                  # business-agnostic config/logging/clock foundations
 ```
 
 Database migrations belong to the package that owns the semantics of the corresponding tables, but are all released through the Alembic migration history. A source adapter does not depend on monitoring/intelligence; monitoring composes source adapters with M2 ingestion; intelligence/knowledge holds the canonical write contract; enrichment depends on intelligence/knowledge and monitoring/acquisition. This dependency graph stays one-directional, M1/M2/M3 cooperate through contracts, and an architecture test prevents reverse imports.
@@ -760,7 +768,7 @@ The first implementation round proceeds in independently acceptable vertical sli
 
 Every slice runs from a real external source to a locally queryable state; the next slice reuses the previous slice's contracts.
 
-As of 2026-09-25, Foundation, Hot Bug, Promotion/Canonical Knowledge, provider-backed Enrichment, the Incident domain, the Managed Content first pass, Current Projection, the GitHub selective index, and the Experience storage seam have code and fixture tests. The unfinished probes concentrate on real PostgreSQL/Redis/MinIO/Celery operation, HTML managed content, real Incident primary/forensic sources, the GitHub issue/PR/commit/release graph, Hybrid Retrieval/embedding, Internet asset providers, and the M7 activation benchmark. The Docker registry mirror is a local machine configuration and did not change the runtime baseline in this round.
+As of 2026-09-26, the M3→M4 handoff has an executable gate. Foundation, Hot Bug, Promotion/Canonical Knowledge, provider-backed Enrichment, the Incident domain, HTML/PDF/plain Managed Content, Current Projection, the GitHub development graph, lexical/dense indexing, the semantic evidence gate, time-bounded Internet asset observation, S3-compatible ArtifactStore, outbox/Celery replay/idempotency, and the Experience storage seam all have code/tests; real PostgreSQL/pgvector/FTS, Redis, Celery, and S3-compatible integration have passed. Remaining gaps are external-condition or next-stage items: MinIO-specific local deployment still needs review; BleepingComputer/arXiv/CISA HTML have access blockers; Shodan needs an API key; real model semantic+dense E2E requires a compatible endpoint/credential; the current target-package probe did not find an OSV `GIT fixed` sample for deterministic fix-boundary live E2E; Incident primary/forensic follow-up and on-chain telemetry continue to expand. Query construction, hybrid retrieval, fusion/reranking, and EvidenceBundle are owned by M4 / Technical Design (Part II).
 
 ## Design references
 
