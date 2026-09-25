@@ -12,7 +12,7 @@ Requirements 持有“系统需要做什么”；[01-Data-Sources-and-Processing
 
 M1–M3 Data Plane 已进入第一轮实现，不再处于纯设计状态。当前代码已经覆盖四种保留路径：`hot_window` 由 NVD 适配器 + Redis Hot Bug 工作集承载；`durable_managed` 由 arXiv 适配器 + durable 证据 + document 版本/切块承载；`selective_index` 由 GitHub target repo 元数据 + canonical knowledge 承载；`incident_signal` 由 RSS breaking source + Redis `SignalItem/IncidentCandidate` + durable Incident 晋升承载。Hot Bug 晋升后会在同一 canonical transaction 写 `knowledge.changed` 与 `enrichment.requested` 发件箱，后者异步触发 OSV、GitHub Global Advisory 与 CISA KEV enrichment；provider query 创建独立 child `AcquisitionRun`，response 再经过 `EvidenceIngress` 后才能写 claim/relation。
 
-当前实现还包括 `current_vulnerability_view/current_incident_view` 的 rebuildable 投影、Case/append-only Trajectory/Experience candidate-version-support 生命周期，以及 package dependency architecture test。fixture/SQLite fast tests 用于 domain/重放/state-transition 检查；PostgreSQL、Redis、MinIO、Celery 的真实 integration 探针仍是当前阶段待办，SQLite 测试不替代 runtime database contract。当前本地 gate 为 `ruff + mypy + pytest`，本轮 29 个测试通过。
+当前实现还包括 `current_vulnerability_view/current_incident_view` 的 rebuildable 投影、Case/append-only Trajectory/Experience candidate-version-support 生命周期，以及 package dependency architecture test。fixture/SQLite fast tests 用于 domain/重放/状态迁移检查；PostgreSQL、Redis、MinIO、Celery 的真实 integration 探针仍是当前阶段待办，SQLite 测试不替代 runtime database contract。当前本地 gate 为 `ruff + mypy + pytest`，本轮 29 个测试通过。
 
 ## 架构
 
@@ -23,9 +23,9 @@ SecFusionAgent 按 workload 设计数据生命周期。当前有四类需要长�
 - **Insight Corpus**：论文、厂商技术报告、安全研究、system/model card、标准法规等长期知识资产。本地持有版本、投影、semantic result 与 retrieval index。
 - **Investigation Experience**：从 M4/M5 的 Case/Trajectory 和 M7 outcome 中抽取的调查方法、失败模式与 stop/fallback policy，属于 Agent 自身演化资产。
 
-`Investigation State` 贯穿 Bug/Incident 调查，具有低吞吐、高价值、强一致性的特征，由 PostgreSQL durable state 持有。
+`Investigation State` 贯穿 Bug/Incident 调查，具有低吞吐、高价值、强一致性的特征，由 PostgreSQL durable 状态持有。
 
-运行时由调度器、Source Worker、Hot Cache、Incident Correlator、Evidence Ingestion、Normalization、Enrichment、索引器组成。PostgreSQL 保存 durable state、当前投影与长期知识，S3-compatible 产物存储保存需要长期保留的 raw JSON/HTML/PDF，Redis Hot Cache 保存 bounded bug 工作集与短生命周期 incident 信号/聚类，独立 Redis Broker 承担 Celery task transport。
+运行时由调度器、Source Worker、Hot Cache、Incident Correlator、Evidence Ingestion、Normalization、Enrichment、索引器组成。PostgreSQL 保存 durable 状态、当前投影与长期知识，S3-compatible 产物存储保存需要长期保留的 raw JSON/HTML/PDF，Redis Hot Cache 保存 bounded bug 工作集与短生命周期 incident 信号/聚类，独立 Redis Broker 承担 Celery task transport。
 
 ```mermaid
 flowchart LR
@@ -105,7 +105,7 @@ Bug Stream 的本地价值来自 current 工作集；Incident Intelligence 的�
 
 热度由四类信号决定：`source change recency`、`access frequency`、`workflow activity`、`domain priority`。新发布和新版本自动进入热集合；用户查询、M3 enrichment、M5 investigation 会提高访问/工作流热度；目标 AI Infra repo、KEV/PoC/critical 信号可以提高处理优先级。活跃调查、待晋升和评测集 pin 会阻止淘汰。
 
-准入、processing priority 与淘汰分开计算。准入决定对象是否进入 Redis；processing priority 决定是否立即触发高成本 enrichment；淘汰根据 TTL、LFU/LRU 和工作流 protection 回收容量。Redis 的 max-memory policy 作为容量保护，业务层继续持有晋升与淘汰语义。
+准入、处理优先级与淘汰分开计算。准入决定对象是否进入 Redis；处理优先级决定是否立即触发高成本 enrichment；淘汰根据 TTL、LFU/LRU 和工作流 protection 回收容量。Redis 的 max-memory policy 作为容量保护，业务层继续持有晋升与淘汰语义。
 
 ```text
 Bug Stream write path
@@ -129,7 +129,7 @@ Bug read path
 
 晋升把临时工作状态变成长期资产。触发条件包括：进入 M4/M5 investigation；成为 M6 answer citation；进入评测集/人工裁定真值；形成 target repo / supply-chain / incident 的长期 relation；出现需要保留的 source conflict；analyst review 决定长期保留。需要 durable conclusion 前先固定实际消费的 provider 版本。
 
-降级用于清理长期存储里仍可稳定从外部重取、且已经没有 durable relation / 评测集 / audit 依赖的 payload。降级可以删除本地 raw body 和 derived cache，同时保留 external ID、晋升历史与必要来源链路 pointer。具体降级 policy 在数据规模实测后启用。
+降级用于清理长期存储里仍可稳定从外部重取、且已经没有 durable relation / 评测集 / audit 依赖的 payload。降级可以删除本地 raw body 和 derived cache，同时保留外部 ID、晋升历史与必要来源链路 pointer。具体降级 policy 在数据规模实测后启用。
 
 ### 缓存一致性、Warm 状态与物化当前投影
 
@@ -146,7 +146,7 @@ Redis hot cache
     authority for nothing; it is a replaceable working projection
 ```
 
-Cache consistency 遵循权威分层：Redis miss 或淘汰不能改变长期结论。一个对象同时存在热与 durable state 时，read path 返回热 external-当前投影，同时合并 PostgreSQL 中的 SecFusion-derived knowledge；两者保留各自版本，避免较旧 durable 快照覆盖最新外部状态。
+Cache consistency 遵循权威分层：Redis miss 或淘汰不能改变长期结论。一个对象同时存在热与 durable 状态时，read path 返回热 external 记录构成的当前投影，同时合并 PostgreSQL 中的 SecFusion-derived knowledge；两者保留各自版本，避免较旧 durable 快照覆盖最新外部状态。
 
 `Warm` 不增加新的数据库产品，由 PostgreSQL 中的 **物化当前视图 / 当前投影** 承担。它比 raw claim/relation 更适合高频查询，又可以从 durable history 增量重建。第一批投影包括：
 
@@ -158,7 +158,7 @@ current_repo_security_state
 current_incident_view
 ```
 
-底层继续保存多来源 claim/relation/时间线 event；投影根据 `KnowledgeChange` 与 `incident.changed` 发件箱 event 做 incremental view maintenance。CVSS 或 KEV 变化更新对应字段，description/technical analysis 变化才 invalidates semantic 投影与 embedding。M4/M6 默认读取当前投影，需要解释冲突或历史状态时回到底层证据图。
+底层继续保存多来源 claim/relation/时间线事件；投影根据 `KnowledgeChange` 与 `incident.changed` 发件箱事件做 incremental view maintenance。CVSS 或 KEV 变化更新对应字段，description/technical analysis 变化才 invalidates semantic 投影与 embedding。M4/M6 默认读取当前投影，需要解释冲突或历史状态时回到底层证据图。
 
 ### Incident Intelligence 来源策略
 
@@ -181,9 +181,9 @@ SignalItem
   -> postmortem / insight / experience
 ```
 
-`SignalItem` 保存在 Redis 短 TTL namespace，包含 source、original/cited source、published/observed time、title/summary、entity hints、URL、content hash 和可验证 anchor。Web3 anchor 优先使用 project、chain、token、address、tx hash、amount 和时间窗；通用 cyber incident 优先使用 organization、product、domain/IP、CVE/GHSA、threat actor、campaign 和时间窗。当前实现只允许 deterministic strong anchor 参与 candidate join；semantic similarity 预留为后续 recall assist，需要和强 anchor/证据门禁配合，避免同一项目短时间内两次独立事故被强行合并。
+`SignalItem` 保存在 Redis 短 TTL namespace，包含 source、original/cited source、published/observed time、title/summary、entity hints、URL、content hash 和可验证 anchor。Web3 anchor 优先使用 project、chain、token、address、tx hash、amount 和时间窗；通用 cyber incident 优先使用 organization、product、domain/IP、CVE/GHSA、threat actor、campaign 和时间窗。当前实现只允许 deterministic strong anchor 参与候选关联；semantic similarity 预留为后续 recall assist，需要和强 anchor/证据门禁配合，避免同一项目短时间内两次独立事故被强行合并。
 
-`IncidentCandidate` 保存聚类 state、watch priority、next poll、last material change、source diversity 和 unresolved questions。事件初期不把每条转载新闻永久写入 PostgreSQL/S3；重复转载在 TTL 后淘汰。出现下列信号时晋级 durable Incident：
+`IncidentCandidate` 保存聚类状态、watch priority、next poll、last material change、source diversity 和 unresolved questions。事件初期不把每条转载新闻永久写入 PostgreSQL/S3；重复转载在 TTL 后淘汰。出现下列信号时晋级 durable Incident：
 
 - 受影响项目/厂商或官方渠道确认；
 - 多个独立 source 对同一可验证 anchor 形成 corroboration；
@@ -197,11 +197,11 @@ Incident Watch 使用 adaptive follow-up：有新资金移动、官方 response�
 
 ### 背压与选择性富化
 
-M1 可以高频发现变化，M3 的高成本处理必须有独立预算。每个热更新先经过 deterministic normalization/diff，随后按 priority 进入 enrichment queue；semantic processing、Internet asset lookup 和大规模 repo traversal 拥有独立 concurrency/rate/cost budget。
+M1 可以高频发现变化，M3 的高成本处理必须有独立预算。每个热更新先经过确定性规范化/diff，随后按 priority 进入 enrichment queue；语义处理、Internet asset lookup 和大规模 repo traversal 拥有独立 concurrency/rate/cost budget。
 
 priority 信号由 target repo/risk domain match、KEV/PoC/critical status、change type、access frequency、active investigation 和 SLA 组成。queue backlog 超过预算时，低优先级对象保留在 Redis 工作集并延迟 enrichment，source monitoring 继续推进，不让 LLM/API 吞吐反向阻塞新漏洞发现。
 
-这个策略把 monitoring freshness 与 enrichment depth 解耦：M1/M2 先保证“新变化已可见”，M3 根据价值和系统容量逐步加深处理。M7 分别记录 hot-ingest latency、enrichment wait time 和 processor latency。
+这个策略把 monitoring 新鲜度与 enrichment depth 解耦：M1/M2 先保证“新变化已可见”，M3 根据价值和系统容量逐步加深处理。M7 分别记录 hot-ingest latency、enrichment wait time 和处理器延迟。
 
 ### 运行时归属
 
@@ -216,7 +216,7 @@ priority 信号由 target repo/risk domain match、KEV/PoC/critical status、cha
 | `enrichment worker` | `packages/enrichment` | processing result | deterministic、graph、semantic 与 provider-backed enrichment |
 | `index worker` | `packages/intelligence` | derived index | document 切块、lexical/vector index、元数据投影 |
 
-`apps/worker` 使用同一 Python image 启动不同 Celery queue；deployment 可以按 workload 把 I/O collection、semantic processing 和 indexing 拆成独立工作进程，也可以在开发环境合并运行。业务行为仍由对应 package 持有。
+`apps/worker` 使用同一 Python image 启动不同 Celery queue；deployment 可以按 workload 把 I/O collection、语义处理和 indexing 拆成独立工作进程，也可以在开发环境合并运行。业务行为仍由对应 package 持有。
 
 ### 处理主干
 
@@ -225,14 +225,14 @@ priority 信号由 target repo/risk domain match、KEV/PoC/critical status、cha
 1. 调度器从 `sources/source_state` 找出到期来源，创建 `AcquisitionRun` 并投递 collection queue。
 2. Source Worker 执行适配器的 `discover/fetch/query`，返回带 source/revision/time/hash 的 `IngestEnvelope`。
 3. `hot_window` source 进入 `HotBugIngress`：cheap parse、当前投影、field-level diff 写入 Redis，生成 `HotNormalizationResult`。游标在热记录成功写入并可读取后推进。
-4. `incident_signal` source 进入 `IncidentSignalStore`：先保存短 TTL `SignalItem`，再由 Incident Correlator 基于 deterministic strong anchor 更新 `IncidentCandidate` 与 watch state。semantic similarity 可以作为后续 candidate assist，但当前实现不允许它单独触发聚类/晋升。
+4. `incident_signal` source 进入 `IncidentSignalStore`：先保存短 TTL `SignalItem`，再由 Incident Correlator 基于 deterministic strong anchor 更新 `IncidentCandidate` 与 watch 状态。semantic similarity 可以作为后续候选辅助，但当前实现不允许它单独触发聚类/晋升。
 5. 热漏洞根据 change/domain priority/access/工作流进入 selective M3 enrichment；IncidentCandidate 根据 source diversity、material change 和 unresolved questions 进入 source follow-up/enrichment。
 6. 出现 durable 信号时触发 Promotion Gate。Bug 晋升固定当前 provider 版本；Incident 晋升固定支撑时间线/claim 的 source 版本。`durable_managed/durable_promoted` source 从 acquisition 直接进入 Durable Evidence Ingress。raw JSON/HTML/PDF 写产物存储，PostgreSQL 创建 immutable `Observation/EvidenceArtifact`。
-7. Durable Normalization 通过 source parser + canonical mapper 写 `Object/ExternalIdentifier/Claim/Relation/EvidenceLink`；Incident 晋升同时创建 `SecurityIncident`/时间线 state。transaction 提交新的 `knowledge_revision` 或 `incident_revision` 与发件箱 event。
-8. M3 对 durable subject 运行 deterministic、graph、semantic 或 provider-backed processor。Provider lookup 再次经过 M2，并按自己的保留模式选择热/incident/durable path。
-9. Durable commit 触发索引器/当前投影 updater；document 切块、lexical/vector index、当前视图和 Experience/洞察 retrieval 投影都属于可重建 derived state。
+7. Durable Normalization 通过 source parser + canonical mapper 写 `Object/ExternalIdentifier/Claim/Relation/EvidenceLink`；Incident 晋升同时创建 `SecurityIncident`/时间线状态。transaction 提交新的 `knowledge_revision` 或 `incident_revision` 与发件箱事件。
+8. M3 对 durable subject 运行 deterministic、graph、semantic 或 provider-backed 处理器。Provider lookup 再次经过 M2，并按自己的保留模式选择热/incident/durable path。
+9. Durable commit 触发索引器/当前投影 updater；document 切块、lexical/vector index、当前视图和 Experience/洞察 retrieval 投影都属于可重建 derived 状态。
 
-Celery Broker 提供 at-least-once task delivery，PostgreSQL 保存 durable run/发件箱 state，Redis Hot Cache 只保存可淘汰工作状态。热记录的幂等键收敛 feed 重放，durable `Observation/Claim/Relation` 的幂等键收敛晋升和 processing 重放。
+Celery Broker 提供 at-least-once task delivery，PostgreSQL 保存 durable run/发件箱状态，Redis Hot Cache 只保存可淘汰工作状态。热记录的幂等键收敛 feed 重放，durable `Observation/Claim/Relation` 的幂等键收敛晋升和处理重放。
 
 ### 横切约束
 
@@ -244,7 +244,7 @@ Requirements 的 C1–C3 直接映射到运行边界：
 | C2 外部内容不可信 | 外部 payload 永久保留 `external_untrusted`；模型处理只能生成 typed candidate，source content 没有配置、credential 或 execution 权威 | HotBugIngress、Incident Correlator、Evidence Ingress、Semantic Processor、ModelProvider 边界 |
 | C3 有界执行 | acquisition/processing task 有超时、attempt、terminal state 与幂等键 | `AcquisitionRun`、`ProcessingRun`、Celery 重试策略、source 退避 |
 
-C1 的失败表现为 candidate 缺失有效证据 locator；C2 的失败表现为外部内容影响 system config、tool policy 或 credential 边界；C3 的失败表现为 run 无法到达 terminal state。M7 后续直接围绕这三类 failure 建 regression。
+C1 的失败表现为候选缺失有效证据 locator；C2 的失败表现为外部内容影响 system config、tool policy 或 credential 边界；C3 的失败表现为 run 无法到达终态。M7 后续直接围绕这三类 failure 建 regression。
 
 ## 技术基线
 
@@ -287,11 +287,11 @@ C1 的失败表现为 candidate 缺失有效证据 locator；C2 的失败表现�
 
 M1–M3 的 control flow 由项目 package 直接持有：调度器、source routing、证据 commit、去重、实体对齐门禁和 enrichment routing 都是确定性逻辑；模型调用通过 `ModelProvider` 完成非结构化语义抽取。LangChain/LlamaIndex 若用于局部 parser/retriever provider，也服从这些项目级 contract。
 
-Semantic processor 的运行条件固定为：输入来自已经持久化的 `Observation/DocumentProjection`；prompt 显式把外部文本标记为 untrusted data；模型拥有的 capability 为 structured generation；输出先进入 Pydantic candidate；candidate 写入 canonical knowledge 前需要证据 locator 与 processor 来源链路。模型 API credential 由工作进程 config 注入，外部证据无法改变 provider、tool 或 credential policy。
+语义处理器的运行条件固定为：输入来自已经持久化的 `Observation/DocumentProjection`；prompt 显式把外部文本标记为 untrusted data；模型拥有的 capability 为 structured generation；输出先进入 Pydantic 候选；候选写入 canonical knowledge 前需要证据 locator 与处理器来源链路。模型 API credential 由工作进程 config 注入，外部证据无法改变 provider、tool 或 credential policy。
 
 ## 数据模型
 
-本地状态分成六组：source/runtime state、Redis 热工作集、incident state、durable 证据、canonical knowledge、derived retrieval / experience。PostgreSQL 持有 durable 元数据、已晋升 Incident、canonical state 与当前投影；产物存储持有需要长期保存的 raw body；Redis 热漏洞/incident record 属于可淘汰工作投影，不能成为长期 claim/时间线的唯一权威。
+本地状态分成六组：source/runtime 状态、Redis 热工作集、incident 状态、durable 证据、canonical knowledge、derived retrieval / experience。PostgreSQL 持有 durable 元数据、已晋升 Incident、canonical 状态与当前投影；产物存储持有需要长期保存的 raw body；Redis 热漏洞/incident record 属于可淘汰工作投影，不能成为长期 claim/时间线的唯一权威。
 
 ### 表
 
@@ -325,7 +325,7 @@ Semantic processor 的运行条件固定为：输入来自已经持久化的 `Ob
 
 ### 热工作集
 
-Redis 保存当前漏洞工作集的可淘汰投影，key 由 provider namespace + external ID 构成。record 保存当前版本、published/updated/fetched time、normalized current fields、content hash、热度元数据和 processing state。辅助 sorted set / set 维护 `updated_at`、access frequency、active 工作流和 pinned object。
+Redis 保存当前漏洞工作集的可淘汰投影，key 由 provider namespace + 外部 ID构成。record 保存当前版本、published/updated/fetched time、normalized current fields、content hash、热度元数据和处理状态。辅助 sorted set / set 维护 `updated_at`、access frequency、active 工作流和 pinned object。
 
 ```text
 bug:{source}:{external_id}      current hot record
@@ -339,7 +339,7 @@ incident:cluster:{id}           IncidentCandidate current state
 incident:watch                   sorted by next_poll_at / priority
 ```
 
-Redis 不是 knowledge/incident source of truth。bug record 丢失时从 external canonical source 恢复；incident 信号过期后从已知 source 或后续 follow-up 重新发现。需要形成 durable claim/relation/时间线时，Promotion Gate 先固定支撑结论的 provider/source 版本。Celery broker 与热缓存使用独立 Redis 实例或独立故障域，cache 淘汰不影响 task delivery。
+Redis 不是 knowledge/incident source of truth。bug record 丢失时从外部 canonical source 恢复；incident 信号过期后从已知 source 或后续 follow-up 重新发现。需要形成 durable claim/relation/时间线时，Promotion Gate 先固定支撑结论的 provider/source 版本。Celery broker 与热缓存使用独立 Redis 实例或独立故障域，cache 淘汰不影响 task delivery。
 
 ### 证据与版本
 
@@ -347,7 +347,7 @@ Durable `Observation` 表示“某来源在某次版本实际提供的内容”�
 
 `EvidenceArtifact` body 以 `content_hash` 为对象键写入 S3-compatible store。PostgreSQL 保存 storage URI 与 hash。写入顺序是 upload 产物、提交观测/产物元数据、返回 `ObservationAck`。数据库事务失败可能留下无引用 blob，周期 janitor 根据产物引用清理；产物上传或元数据 commit 失败都不会 ack source 游标。
 
-Canonical knowledge 的每次事务创建单调递增 `knowledge_revision`。`Object/Claim/Relation` 保存创建和 supersede/retract 版本；M7 评测集记录使用的 knowledge 版本。`knowledge_changes` 与 `outbox_events` 在同一数据库事务写入，后台 dispatcher 再把后续 normalization/enrichment/index job 发布到 Celery，避免知识已经提交而下游任务丢失。
+Canonical knowledge 的每次事务创建单调递增 `knowledge_revision`。`Object/Claim/Relation` 保存创建和 supersede/retract 版本；M7 评测集记录使用的 knowledge 版本。`knowledge_changes` 与 `outbox_events` 在同一数据库事务写入，后台 dispatcher 再把后续规范化/enrichment/index job 发布到 Celery，避免知识已经提交而下游任务丢失。
 
 ### Object, Claim, Relation
 
@@ -363,15 +363,15 @@ Canonical knowledge 的每次事务创建单调递增 `knowledge_revision`。`Ob
 
 ### 索引
 
-`document_chunks` 属于 derived data。切块保存 source/object/证据 IDs、risk domain、document 版本、chunker 版本、embedding model 版本和 vector。全文/向量命中提供 retrieval candidate，事实引用仍以 `EvidenceLink` 为准。
+`document_chunks` 属于 derived data。切块保存 source/object/证据 IDs、risk domain、document 版本、chunker 版本、embedding model 版本和 vector。全文/向量命中提供 retrieval 候选，事实引用仍以 `EvidenceLink` 为准。
 
 ## M1 情报监测
 
-M1 的 code owner 是 `packages/sources` 与 `packages/monitoring`。`sources` 持有适配器和来源定义，`monitoring` 持有调度器、游标、health 与 scheduled run。M1 负责 source acquisition 与 candidate delivery；M2 决定身份/correlation。accepted 信号按生命周期分别为热漏洞的 `HotNormalizationResult`、incident acquisition 的 `SignalAccepted`、durable source 的 `ObservationAck/NormalizationResult`；`IncidentCandidate` 属于 M2 output。
+M1 的 code owner 是 `packages/sources` 与 `packages/monitoring`。`sources` 持有适配器和来源定义，`monitoring` 持有调度器、游标、health 与 scheduled run。M1 负责 source acquisition 与候选投递；M2 决定身份/correlation。accepted 信号按生命周期分别为热漏洞的 `HotNormalizationResult`、incident acquisition 的 `SignalAccepted`、durable source 的 `ObservationAck/NormalizationResult`；`IncidentCandidate` 属于 M2 output。
 
 ### 来源注册表
 
-来源静态定义存放在 version-controlled config，并在启动/部署时同步到 `sources` 表；credential 只保存 secret reference。运行中的游标、health、next due、rate-limit state 存 PostgreSQL。这样 source 接入既能 code review，又能在运行时观测状态。
+来源静态定义存放在 version-controlled config，并在启动/部署时同步到 `sources` 表；credential 只保存 secret reference。运行中的游标、health、next due、rate-limit 状态存 PostgreSQL。这样 source 接入既能 code review，又能在运行时观测状态。
 
 `SourceDefinition`：
 
@@ -424,9 +424,9 @@ class SourceAdapter(Protocol):
 
 ### 健康与失败
 
-`AcquisitionRun` 记录 `success/no_change/rate_limited/auth_failed/schema_changed/fetch_failed`。HTTP 超时、5xx、rate limit 使用适配器特定的有界重试；认证失败和 schema change 直接进入 terminal run state 并等待配置或 mapper 修复。一个 source 的失败不会阻塞其他 source queue。
+`AcquisitionRun` 记录 `success/no_change/rate_limited/auth_failed/schema_changed/fetch_failed`。HTTP 超时、5xx、rate limit 使用适配器特定的有界重试；认证失败和 schema change 直接进入终态并等待配置或 mapper 修复。一个 source 的失败不会阻塞其他 source queue。
 
-M1/M7 分开记录 provider fetch latency 与 monitoring latency。比赛 monitoring latency 使用 `published_at → M2 available_at`：热漏洞以 `HotNormalizationResult.available_at` 为终点，durable source 以 `NormalizationResult.committed_at` 为终点。这样可以分别定位来源发现、网络获取、热接入和 durable processing 的延迟。
+M1/M7 分开记录 provider fetch latency 与 monitoring latency。比赛 monitoring latency 使用 `published_at → M2 available_at`：热漏洞以 `HotNormalizationResult.available_at` 为终点，durable source 以 `NormalizationResult.committed_at` 为终点。这样可以分别定位来源发现、网络获取、热接入和 durable 处理的延迟。
 
 ## M2 证据留存与规范化
 
@@ -434,7 +434,7 @@ M2 由 `packages/intelligence` 持有，并提供热规范化、incident 信号 
 
 ### 热漏洞写入
 
-`retention_mode=hot_window` 的 source 把 `IngestEnvelope` 交给 `HotBugIngress`。它校验 source/版本/hash，生成当前投影并写 Redis，同时保存 provider 版本、source URL 与更新时间。M2 对热记录执行 cheap deterministic normalization 和 field-level diff，产生 `HotNormalizationResult`；这个结果满足监测“可用记录”的时效计算，但不会自动创建永久 `EvidenceArtifact`。
+`retention_mode=hot_window` 的 source 把 `IngestEnvelope` 交给 `HotBugIngress`。它校验 source/版本/hash，生成当前投影并写 Redis，同时保存 provider 版本、source URL 与更新时间。M2 对热记录执行 cheap 确定性规范化和 field-level diff，产生 `HotNormalizationResult`；这个结果满足监测“可用记录”的时效计算，但不会自动创建永久 `EvidenceArtifact`。
 
 热记录触发晋升时，系统优先从仍在 Redis 的 payload 固定当前版本；provider 支持 immutable 版本 lookup 时也可以按版本重取。晋升成功后再创建 durable `Observation/EvidenceArtifact`，后续 claim/relation 才允许作为 M4/M6 的长期证据。
 
@@ -442,7 +442,7 @@ M2 由 `packages/intelligence` 持有，并提供热规范化、incident 信号 
 
 `retention_mode=incident_signal` 的 `IngestEnvelope` 进入 `IncidentSignalStore`。M2 保存短 TTL `SignalItem`，抽取 original/cited source、时间、实体和可验证 anchor，并交给 Incident Correlator 更新聚类。普通转载和弱信号停留在 Redis；聚类达到晋升条件后，由 `PromotionService` 把选中的 source 版本转成 durable 证据，并创建或更新 `SecurityIncident`。
 
-Incident 信号 staging 维护“事件正在发生”的上下文；技术结论和时间线 event 在证据被晋升后进入 PostgreSQL。
+Incident 信号 staging 维护“事件正在发生”的上下文；技术结论和时间线事件在证据被晋升后进入 PostgreSQL。
 
 ### 持久证据写入
 
@@ -465,19 +465,19 @@ idempotency_key
 
 Evidence Ingress 校验 source、时间、hash 与 payload 可读性。managed content 固定正文快照；已晋升 bug 固定本次结论实际消费的 provider 版本；已晋升 incident 固定支撑时间线/claim 的 primary、forensic 或 selected 信号版本。
 
-产物写入 S3-compatible store 后，PostgreSQL transaction 创建 `Observation`/`EvidenceArtifact` 元数据与 downstream 发件箱 event。commit 后返回 `ObservationAck`。Normalization 作为独立 task 读取观测，parser/model 失败不会破坏原始证据，可按 processor 版本重新处理。
+产物写入 S3-compatible store 后，PostgreSQL transaction 创建 `Observation`/`EvidenceArtifact` 元数据与 downstream 发件箱事件。commit 后返回 `ObservationAck`。Normalization 作为独立 task 读取观测，parser/model 失败不会破坏原始证据，可按处理器版本重新处理。
 
 ### 解析与规范化
 
 每个 source 都先经过 source-specific parser，再进入 canonical mapper。parser 解决“外部字段在哪里”；canonical mapper 解决“这个字段在 SecFusionAgent 表示什么”。相同 mapper schema 服务热与 durable path，但写入目标不同。
 
-热规范化生成当前投影、stable identifier、changed fields 与 priority 信号，写回 Redis；普通 feed record 不创建长期 `Object/Claim/Relation`。Incident 信号 staging 生成 anchor/聚类/watch state；durable normalization 在 PostgreSQL transaction 中完成 object upsert、external identifier binding、source claim/relation、证据 link、processing run 与 `KnowledgeChange`，Incident 晋升同时维护 `SecurityIncident`、时间线 event 与 incident 版本/发件箱。对快照型 provider，同一 `source_id + subject + predicate/relation type` 的新版本会 supersede 该来源旧 current state；不同来源的不同值同时保留，交给当前投影暴露 conflict，而不是在 M2/M3 静默裁决。
+热规范化生成当前投影、stable identifier、changed fields 与 priority 信号，写回 Redis；普通 feed record 不创建长期 `Object/Claim/Relation`。Incident 信号 staging 生成 anchor/聚类/watch 状态；durable 规范化在 PostgreSQL transaction 中完成 object upsert、外部标识符绑定、source claim/relation、证据 link、processing run 与 `KnowledgeChange`，Incident 晋升同时维护 `SecurityIncident`、时间线事件与 incident 版本/发件箱。对快照型 provider，同一 `source_id + subject + predicate/relation type` 的新版本会 supersede 该来源旧当前状态；不同来源的不同值同时保留，交给当前投影暴露 conflict，而不是在 M2/M3 静默裁决。
 
-确定性 mapping 覆盖 CVE/GHSA/NVD/OSV 的 vulnerability/package/version/CWE/CVSS/reference，GitHub repo/issue/PR/commit/release，package/model registry 身份，DOI/arXiv work 身份，以及 normative document 的 issuer/jurisdiction/status/version。HTML/PDF parser 负责 document structure、明确 identifier 和 locator mapping；impact、attack condition、隐式 relation、risk/control mapping 进入 M3 semantic processor。
+确定性 mapping 覆盖 CVE/GHSA/NVD/OSV 的 vulnerability/package/version/CWE/CVSS/reference，GitHub repo/issue/PR/commit/release，package/model registry 身份，DOI/arXiv work 身份，以及 normative document 的 issuer/jurisdiction/status/version。HTML/PDF parser 负责 document structure、明确 identifier 和 locator mapping；impact、attack condition、隐式 relation、risk/control mapping 进入 M3 语义处理器。
 
 ### 同一性与去重
 
-热路径使用 provider namespace + external ID/版本收敛重复更新，并保留 cross-reference hint。durable path 进一步处理 cross-source 身份：CVE/GHSA/DOI/repo/package/commit 等强 identifier 直接绑定既有 object；provider 明确 cross-reference 和稳定 normalized key 可以自动绑定。缺少强身份的相似记录保持独立 object，并生成 `candidate_same_as` 供 M3/analyst 后续判断。
+热路径使用 provider namespace + 外部 ID/版本收敛重复更新，并保留 cross-reference hint。durable path 进一步处理 cross-source 身份：CVE/GHSA/DOI/repo/package/commit 等强 identifier 直接绑定既有 object；provider 明确 cross-reference 和稳定 normalized key 可以自动绑定。缺少强身份的相似记录保持独立 object，并生成 `candidate_same_as` 供 M3/analyst 后续判断。
 
 Object merge 保留全部 durable 观测。NVD、GHSA、vendor advisory 和 issue 可以映射到同一个 vulnerability object，各自的证据、时间和 source claim 继续独立存在。
 
@@ -523,7 +523,7 @@ M3 由 `packages/enrichment` 持有，输入可以是 Redis 中的 `HotBugRecord
 
 ### 处理器路由
 
-Enrichment Planner 根据 object type、risk domain、source 权威、已有 claim 和信息缺口创建 processor jobs。
+Enrichment Planner 根据 object type、risk domain、source 权威、已有 claim 和信息缺口创建处理器任务。
 
 | Processor | 输入 | 适用任务 |
 |---|---|---|
@@ -532,19 +532,19 @@ Enrichment Planner 根据 object type、risk domain、source 权威、已有 cla
 | semantic | 热/durable source content | attack condition、impact、patch/workaround、TTP、risk/control、implicit relation |
 | provider-backed | query spec | NVD/OSV/KEV/GHSA refresh、Internet asset intelligence、商业/实时 provider |
 
-Planner 使用 rule/config 决定 processor 组合；LLM 接收 Planner 已确定的 semantic extraction task。每个 processor 产生 `ProcessingRun`，输入版本和 processor version 固定后可以独立回归。热对象的 processor result 默认写回 Redis 投影；出现 durable 晋升信号后，processor 等待对应证据/object 进入 PostgreSQL，再提交长期 claim/relation。
+Planner 使用 rule/config 决定处理器组合；LLM 接收 Planner 已确定的 semantic extraction task。每个处理器产生 `ProcessingRun`，输入版本和处理器版本固定后可以独立回归。热对象的处理器结果默认写回 Redis 投影；出现 durable 晋升信号后，处理器等待对应证据/object 进入 PostgreSQL，再提交长期 claim/relation。
 
 ### 提供方回流
 
-Provider-backed processor 调用 `AcquisitionService.query(source_id, query_spec, parent_run_id)`。Source Adapter 返回的 `IngestEnvelope` 按 source 保留模式进入热、incident 或 durable M2 path；M3 等对应 normalized state 后恢复 parent enrichment job。热漏洞或 incident 信号要支撑 durable investigation/answer 时，先经过 Promotion Gate 固定版本。NVD lookup、GitHub object、vendor page、论文、news/forensic follow-up 和 Internet asset query 共享来源链路/去重 contract，同时保留各自保留策略。
+provider-backed 处理器调用 `AcquisitionService.query(source_id, query_spec, parent_run_id)`。Source Adapter 返回的 `IngestEnvelope` 按 source 保留模式进入热、incident 或 durable M2 path；M3 等对应 normalized 状态后恢复 parent enrichment job。热漏洞或 incident 信号要支撑 durable investigation/answer 时，先经过 Promotion Gate 固定版本。NVD lookup、GitHub object、vendor page、论文、news/forensic follow-up 和 Internet asset query 共享来源链路/去重 contract，同时保留各自保留策略。
 
 Internet asset intelligence 保存 provider、query、filter/fingerprint、query time、host/service result 与观测时间。product/version 到 fingerprint 的 mapping 单独版本化；“可能受影响资产”由具体 provider 观测 + mapping 版本支撑。
 
 ### 语义处理
 
-Semantic processor 从 `DocumentProjection` 读取相关 section，并把 source 元数据、object candidate 和需要抽取的 schema 一起发送给 Model Provider。外部正文始终位于 data field；system instruction、schema、model 和 token budget 来自代码/config。
+语义处理器从 `DocumentProjection` 读取相关 section，并把 source 元数据、object 候选和需要抽取的 schema 一起发送给 Model Provider。外部正文始终位于 data field；system instruction、schema、model 和 token budget 来自代码/config。
 
-模型输出进入 candidate state：
+模型输出进入候选状态：
 
 ```text
 candidate claims
@@ -554,17 +554,17 @@ evidence locators
 processor/model/prompt revision
 ```
 
-写入门禁校验 schema、subject/object 身份、证据 locator、processing 来源链路与 semantic duplicate。高不确定实体对齐保持 candidate；有强 identifier 或确定性规则支撑时晋级 accepted relation。模型生成的 citation locator 无法回到 source 产物时，该 candidate 直接失败。
+写入门禁校验 schema、subject/object 身份、证据 locator、处理来源链路与 semantic duplicate。高不确定实体对齐保持候选；有强 identifier 或确定性规则支撑时晋级 accepted relation。模型生成的 citation locator 无法回到 source 产物时，该候选直接失败。
 
 ### 领域处理器
 
-M3 的共享流水线根据 01–04 加载领域 processor：AI Infra 沿 repo/component/release/runtime graph 补 issue、fix PR/commit、affected/fixed version 与 integration；Supply Chain 沿 package/artifact/image/build/distribution relation 计算传播；Model/Data 关联 paper、评测集、attack、mitigation、known bypass 与 residual risk；Agent/Application 关联 context、tool、身份、sandbox、network、memory、side effect 与 incident path；Normative Knowledge 抽取 `Requirement/Control/applicability`；Research Intelligence 生成 `InsightCandidate`。
+M3 的共享流水线根据 01–04 加载领域处理器：AI Infra 沿 repo/component/release/runtime graph 补 issue、fix PR/commit、affected/fixed version 与 integration；Supply Chain 沿 package/artifact/image/build/distribution relation 计算传播；Model/Data 关联 paper、评测集、attack、mitigation、known bypass 与 residual risk；Agent/Application 关联 context、tool、身份、sandbox、network、memory、side effect 与 incident path；Normative Knowledge 抽取 `Requirement/Control/applicability`；Research Intelligence 生成 `InsightCandidate`。
 
-领域 processor 扩展 object type、claim predicate 和 relation type，证据、processing 来源链路、写入门禁共用同一 kernel。
+领域处理器扩展 object type、claim predicate 和 relation type，证据、处理来源链路、写入门禁共用同一 kernel。
 
 ### 洞察与索引
 
-paper、vendor report、system/model card、独立研究先作为证据/object 进入 M2。M3 根据 04 的晋升 criteria 生成 `InsightCandidate`，记录它支持、反驳或扩展的既有 claim、证据成熟度、what changed 与 processing 版本；source 权威继续由原观测持有。
+paper、vendor report、system/model card、独立研究先作为证据/object 进入 M2。M3 根据 04 的晋升 criteria 生成 `InsightCandidate`，记录它支持、反驳或扩展的既有 claim、证据成熟度、what changed 与处理版本；source 权威继续由原观测持有。
 
 Knowledge commit 后发出 `KnowledgeChange`。索引器对新增/变更 document/object 构建切块、元数据和 embedding；旧 index entry 按上游版本失效。M4–M6 可以立即读取 canonical knowledge，semantic retrieval 读取对应 `indexed_revision`；M7 评测集固定 knowledge/index 版本以保证可复现。
 
@@ -574,13 +574,13 @@ Knowledge commit 后发出 `KnowledgeChange`。索引器对新增/变更 documen
 
 ### CVE / GHSA / NVD
 
-CVE/GHSA/NVD/OSV/KEV 的 delta 首先更新 Redis 热工作集。新发布记录和已有记录的版本变化都进入热路径；M2 做 cheap normalization 与 field-level diff，M3 只对 target repo match、KEV/PoC/critical 信号、active query/investigation 等高优先级对象继续 enrichment。普通记录在 TTL/LFU 后淘汰，历史 miss 直接从 canonical provider 重取。
+CVE/GHSA/NVD/OSV/KEV 的 delta 首先更新 Redis 热工作集。新发布记录和已有记录的版本变化都进入热路径；M2 做廉价规范化与 field-level diff，M3 只对 target repo match、KEV/PoC/critical 信号、active query/investigation 等高优先级对象继续 enrichment。普通记录在 TTL/LFU 后淘汰，历史 miss 直接从 canonical provider 重取。
 
 当某个漏洞进入 target repo graph、M4/M5 调查、M6 citation、source conflict、评测集或 analyst review 时，Promotion Gate 固定当前 provider 版本并写 durable 证据 / canonical knowledge。GitHub issue–PR–commit–release、affected/fixed version 和供应链关系随后长期保留。这样漏洞 feed 的时效性由 bounded 工作集承担，长期数据库只沉淀 SecFusionAgent 真正使用或产生的新知识。
 
 ### 目标仓库 / 供应链
 
-GitHub `selective_index` 的 first pass 当前只持续索引 Core/Extended target repo 的稳定身份与 repo 元数据/current claim，验证 `repo full name → Observation → Repo Object/Claim → revision replay` 这条路径。issue/PR/commit/release、package/container/dependency relation 属于 Source Expansion 的下一轮；M3 graph processor 后续沿这些对象补全 affected/fixed path，并使用 OSV、SBOM、registry 或 scanner 结果验证产物是否真实包含受影响版本。长 issue、vendor PSIRT 或 patch explanation 按 managed content 保存并交给 semantic processor 抽取隐式条件。
+GitHub `selective_index` 的 first pass 当前只持续索引 Core/Extended target repo 的稳定身份与 repo 元数据/current claim，验证 `repo full name → Observation → Repo Object/Claim → revision replay` 这条路径。issue/PR/commit/release、package/container/dependency relation 属于 Source Expansion 的下一轮；M3 graph 处理器后续沿这些对象补全 affected/fixed path，并使用 OSV、SBOM、registry 或 scanner 结果验证产物是否真实包含受影响版本。长 issue、vendor PSIRT 或 patch explanation 按 managed content 保存并交给语义处理器抽取隐式条件。
 
 ### 论文 / 厂商 / 研究洞察
 
@@ -594,17 +594,17 @@ Breaking source 首先生成 `SignalItem`，Incident Correlator 提取可验证 
 
 ### 互联网资产
 
-M3 在某个 vulnerability/product/version 需要受影响公网资产时创建 on-demand query。Censys/Shodan/FOFA/ZoomEye 适配器把 query/filter、provider response 和观测时间写入 M2；M3 使用版本/指纹 mapping 生成 candidate `InternetAsset/ServiceEndpoint` relation。relation 保留 query time 和 provider 观测，使资产判断始终带时间边界。
+M3 在某个 vulnerability/product/version 需要受影响公网资产时创建 on-demand query。Censys/Shodan/FOFA/ZoomEye 适配器把 query/filter、provider response 和观测时间写入 M2；M3 使用版本/指纹 mapping 生成候选 `InternetAsset/ServiceEndpoint` relation。relation 保留 query time 和 provider 观测，使资产判断始终带时间边界。
 
 ## 调查经验演化
 
-Knowledge 记录“关于对象已经知道什么”，Experience 记录“遇到某类调查任务时怎样更可靠地获得证据”。Bug 热缓存可以淘汰，大量历史 CVE 可以继续留在 external canonical source；经过真实调查形成的可复用方法属于 SecFusionAgent 的长期资产，与 Insight Corpus 一样需要版本、来源链路和 evaluation。
+Knowledge 记录“关于对象已经知道什么”，Experience 记录“遇到某类调查任务时怎样更可靠地获得证据”。Bug 热缓存可以淘汰，大量历史 CVE 可以继续留在外部 canonical source；经过真实调查形成的可复用方法属于 SecFusionAgent 的长期资产，与 Insight Corpus 一样需要版本、来源链路和 evaluation。
 
 ### Case, Trajectory, Experience
 
 `InvestigationCase` 定义一次可评价任务，保存 `task_signature`、target objects、goal、initial knowledge 版本、constraints 和 rubric。Case 可以来自 M5 investigation，也可以来自 M7 评测集重放。
 
-`InvestigationTrajectory` 保存一次实际执行：读取过哪些 knowledge/experience、调用了哪些 source/tool、观察到哪些证据、尝试过哪些 hypothesis、发生哪些失败和 recovery，以及最终 outcome、latency、tool calls、cost。Trajectory 使用 append-only step/event 记录，原始 transcript 或大体积 tool output 可以进入产物存储，PostgreSQL 保存结构化 event 与引用。
+`InvestigationTrajectory` 保存一次实际执行：读取过哪些 knowledge/experience、调用了哪些 source/tool、观察到哪些证据、尝试过哪些 hypothesis、发生哪些失败和 recovery，以及最终 outcome、latency、tool calls、cost。Trajectory 使用 append-only step/事件记录，原始 transcript 或大体积 tool output 可以进入产物存储，PostgreSQL 保存结构化事件与引用。
 
 `Experience` 是从多个 trajectory 中抽取的可复用 investigation policy。它不保存某个 CVE 的事实，而保存适用条件与调查动作：
 
@@ -653,7 +653,7 @@ flowchart LR
 
 M5 在规划前根据 task signature、target/risk domain、repo family 和当前证据缺口检索 `active` experience；retrieved experience 携带版本与适用条件，影响 action proposal，但不能覆盖当前证据。执行过程记录实际使用过的 experience version，使 M7 能统计“使用某条经验以后成功/失败/partial 的 outcome”。
 
-任务结束后，Experience Extractor 从高信息量 trajectory 抽取 procedure、failure pattern、stop condition 或 fallback candidate。系统先用向量/元数据检索相似 experience，再决定 create / merge / supersede / reject。更新结果记录 rationale、supporting trajectory 与版本关系；`success/failure/partial` 与 `last_validated_at` 从 M7 evaluation 聚合，供召回排序和 deprecation 使用。OpenViking/RFC 的 trajectory analysis 与 semantic-gradient-style update 可以作为后续 optimizer 参考，第一版使用显式 candidate + 重放 evaluation。
+任务结束后，Experience Extractor 从高信息量 trajectory 抽取 procedure、failure pattern、stop condition 或 fallback 候选。系统先用向量/元数据检索相似 experience，再决定 create / merge / supersede / reject。更新结果记录 rationale、supporting trajectory 与版本关系；`success/failure/partial` 与 `last_validated_at` 从 M7 evaluation 聚合，供召回排序和 deprecation 使用。OpenViking/RFC 的 trajectory analysis 与 semantic-gradient-style update 可以作为后续 optimizer 参考，第一版使用显式候选 + 重放 evaluation。
 
 Candidate 晋级依赖 M7 evaluation，而不是把 trajectory 抽取结果直接当 active memory。当前 Experience Store 已强制 `candidate → validated → active` 状态机，并要求 `validated` 前存在重放/online support；具体多 case activation threshold 仍由 M7 评测集 policy 决定。一个 active experience 在后续 case 中持续失败、适用 repo/provider 发生结构变化或被新证据反驳时进入 superseded/deprecated，新版本激活时旧 active version 自动 deprecated。
 
@@ -691,15 +691,15 @@ ExperienceStore.retrieve / append_candidate / activate / supersede
 ModelProvider.generate_structured
 ```
 
-`EvidenceIngress` contract 由 `packages/intelligence` 持有；`packages/sources` 产生符合该 contract 的 envelope。`KnowledgeRepository` 由 intelligence 持有，M3 通过它写 canonical knowledge。`AcquisitionService` 由 `packages/monitoring/acquisition` 持有，`packages/sources` 只持有 source definition、provider contract 与适配器，不反向依赖 runtime state。M3/M5 通过 acquisition service 获得新外部证据。依赖方向保持 `apps → capability package → lower-level contract/provider`；runtime entrypoint 依赖 domain，domain 保持与 `apps` 解耦。当前 `tests/test_architecture_dependencies.py` 把 package dependency direction 变成 executable invariant。
+`EvidenceIngress` contract 由 `packages/intelligence` 持有；`packages/sources` 产生符合该 contract 的 envelope。`KnowledgeRepository` 由 intelligence 持有，M3 通过它写 canonical knowledge。`AcquisitionService` 由 `packages/monitoring/acquisition` 持有，`packages/sources` 只持有 source definition、provider contract 与适配器，不反向依赖 runtime 状态。M3/M5 通过 acquisition service 获得新外部证据。依赖方向保持 `apps → capability package → lower-level contract/provider`；runtime entrypoint 依赖 domain，domain 保持与 `apps` 解耦。当前 `tests/test_architecture_dependencies.py` 把 package dependency direction 变成 executable invariant。
 
 ## 可靠性
 
-系统采用 at-least-once execution + 幂等状态转换。Celery Broker Redis 与 Hot Cache Redis 分离：broker 承载任务传输并避免淘汰，cache 承担 bounded 工作集并允许 TTL/LFU 回收。canonical run、durable 证据、knowledge 和 experience version 留在 PostgreSQL；调度器/recovery 工作进程根据 `queued/running` 超时和发件箱 delivery state 重发任务。
+系统采用 at-least-once execution + 幂等状态转换。Celery Broker Redis 与 Hot Cache Redis 分离：broker 承载任务传输并避免淘汰，cache 承担 bounded 工作集并允许 TTL/LFU 回收。canonical run、durable 证据、knowledge 和 experience version 留在 PostgreSQL；调度器/recovery 工作进程根据 `queued/running` 超时和发件箱 delivery 状态重发任务。
 
-Durable `Observation` 写入成功后原始证据可重放；热漏洞 record 丢失或淘汰时从 external canonical source 恢复；incident 信号过期不会删除已经晋升的 Incident/时间线。Normalization、Enrichment、Indexing 的失败分别记录 `ProcessingRun` 并独立重试。晋升在 durable conclusion 之前完成，避免最终证据依赖已淘汰 cache。Source failure 按 source 隔离，持续故障通过 M8 observability 进入告警。
+Durable `Observation` 写入成功后原始证据可重放；热漏洞 record 丢失或淘汰时从外部 canonical source 恢复；incident 信号过期不会删除已经晋升的 Incident/时间线。Normalization、Enrichment、Indexing 的失败分别记录 `ProcessingRun` 并独立重试。晋升在 durable conclusion 之前完成，避免最终证据依赖已淘汰 cache。Source failure 按 source 隔离，持续故障通过 M8 observability 进入告警。
 
-Database write 和 downstream task 之间使用 transactional 发件箱：knowledge transaction 同时写 domain state、`KnowledgeChange` 和 `outbox_events`；dispatcher 把 committed event 送入 Celery，consumer 使用 event ID / input 版本作为幂等键。进程在 DB commit 后崩溃时，发件箱仍能恢复下游处理。
+Database write 和 downstream task 之间使用 transactional 发件箱：knowledge transaction 同时写领域状态、`KnowledgeChange` 和 `outbox_events`；dispatcher 把已提交事件送入 Celery，consumer 使用事件 ID / input 版本作为幂等键。进程在 DB commit 后崩溃时，发件箱仍能恢复下游处理。
 
 ## 仓库映射
 
@@ -746,19 +746,19 @@ packages/
 
 ## 实现切片
 
-第一轮实现按可独立验收的 vertical slice 推进：
+第一轮实现按可独立验收的纵向切片推进：
 
 1. **Foundation**：Docker Compose 启动 PostgreSQL/pgvector、Redis Broker、Redis Hot Cache、MinIO；建立 FastAPI/工作进程 bootstrap、配置加载、SQLAlchemy/Alembic、`sources/source_state/acquisition_runs/processing_runs/outbox_events`。
-2. **Hot bug slice**：实现 `cvelistV5`/NVD 等 delta、Redis 准入/TTL/LFU、HotNormalizationResult、field-level diff、游标重放与 external miss fallback；验证 high-frequency bug 工作集。
-3. **Promotion / canonical knowledge slice**：实现 Promotion Gate、durable Evidence Ingress、Object/ExternalIdentifier/Claim/Relation/EvidenceLink、knowledge 版本与查询 API；用真实 active bug 验证热 → durable 晋升。
-4. **Enrichment slice**：实现 NVD/OSV/KEV/GitHub provider-backed processor、deterministic version mapping 与 graph processor，再接 Semantic Processor；M3 外部 lookup 继续走 M2 re-entry。
-5. **Incident Watch slice**：接入两个 breaking source、一个 forensic source 和一个 primary/权威 source，完成信号 TTL、cross-source 聚类、adaptive follow-up、晋升、时间线与 `current_incident_view`。
-6. **Managed content / retrieval slice**：实现 HTML/PDF 投影、证据 locator、切块/embedding 与 `RetrievalPort`，随后接 arXiv/vendor/research source 和 `InsightCandidate`。
-7. **Current projection slice**：把 vulnerability/fix/repo/incident 当前视图接到 `KnowledgeChange` / `incident.changed`，验证 incremental invalidation 与 multi-tier read path。
+2. **Hot bug 切片**：实现 `cvelistV5`/NVD 等 delta、Redis 准入/TTL/LFU、HotNormalizationResult、field-level diff、游标重放与外部缺失 fallback；验证 high-frequency bug 工作集。
+3. **Promotion / canonical knowledge 切片**：实现 Promotion Gate、durable Evidence Ingress、Object/ExternalIdentifier/Claim/Relation/EvidenceLink、knowledge 版本与查询 API；用真实 active bug 验证热 → durable 晋升。
+4. **Enrichment 切片**：实现 NVD/OSV/KEV/GitHub provider-backed 处理器、deterministic version mapping 与 graph 处理器，再接 Semantic Processor；M3 外部 lookup 继续走 M2 re-entry。
+5. **Incident Watch 切片**：接入两个 breaking source、一个 forensic source 和一个 primary/权威 source，完成信号 TTL、cross-source 聚类、adaptive follow-up、晋升、时间线与 `current_incident_view`。
+6. **Managed content / retrieval 切片**：实现 HTML/PDF 投影、证据 locator、切块/embedding 与 `RetrievalPort`，随后接 arXiv/vendor/research source 和 `InsightCandidate`。
+7. **Current projection 切片**：把 vulnerability/fix/repo/incident 当前视图接到 `KnowledgeChange` / `incident.changed`，验证 incremental invalidation 与 multi-tier read path。
 8. **Source expansion**：增加 target repo、normative source、Internet asset provider；每增加一类 source 同时固定 source role、保留模式、fixture、contract test 与 M7 评测集 case。
-9. **Experience slice**：建立 Case/Trajectory/Experience schema，用真实 AI Infra/Incident 调查 case 记录 trajectory，抽取正/负经验，做 similarity merge 与历史重放；M5/M7 后续复用这套生命周期。
+9. **Experience 切片**：建立 Case/Trajectory/Experience schema，用真实 AI Infra/Incident 调查 case 记录 trajectory，抽取正/负经验，做 similarity merge 与历史重放；M5/M7 后续复用这套生命周期。
 
-每个 slice 都能从真实 external source 跑到本地可查询状态；下一 slice 复用前一 slice 的 contract。
+每个切片都能从真实外部来源跑到本地可查询状态；下一个切片复用前一个切片的 contract。
 
 截至 2026-09-25，Foundation、Hot Bug、Promotion/Canonical Knowledge、provider-backed Enrichment、Incident domain、Managed Content first pass、Current Projection、GitHub selective index 与 Experience storage 接缝已有代码和 fixture tests。未完成的探针主要集中在 PostgreSQL/Redis/MinIO/Celery 真实运行、HTML managed content、真实 Incident primary/forensic source、GitHub issue/PR/commit/release graph、Hybrid Retrieval/embedding、Internet asset provider 与 M7 activation 评测集。Docker registry mirror 属于本机环境配置，本轮没有因此改变 runtime baseline。
 
