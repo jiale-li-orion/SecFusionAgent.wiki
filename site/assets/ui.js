@@ -51,7 +51,7 @@
 
   function bindSpotlight(root) {
     root = root || document;
-    root.querySelectorAll('.summary.ui-surface, .panel.ui-surface, .nav-card, .example-panel.ui-surface, .step-panel.ui-surface, .source-class-card, .processing-mode-grid article').forEach(function (node) {
+    root.querySelectorAll('.summary.ui-surface, .panel.ui-surface, .nav-card, .example-panel.ui-surface, .step-panel.ui-surface, .source-class-card, .processing-mode-grid article, .access-mode-card, .incident-role-panel, .incident-flow-panel').forEach(function (node) {
       node.classList.add('spotlight-surface');
       if (node.dataset.spotlightBound === 'true') return;
       node.dataset.spotlightBound = 'true';
