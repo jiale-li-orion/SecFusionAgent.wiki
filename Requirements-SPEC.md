@@ -9,9 +9,9 @@
 
 命题标准给的是三项能力，它们的模块边界按数据流阶段划分：监测、富化、问答读写同一份安全情报，各自回答一个阶段的问题——材料从哪里来、不同材料说的是不是同一个对象、围绕一个问题还缺什么、已有证据能支持什么结论。一个功能页可以并行暴露多个模块，一个模块也可以被多个页面消费。
 
-性能指标与功能指标一一对应：监测时效性属于监测，富化准确率与召回率属于富化，问答准确率、推理深度与响应速度属于问答。每个模块持有自己的指标、benchmark 与回归，跨模块比较使用分层指标，避免均值掩盖单模块退化。
+性能指标与功能指标一一对应：监测时效性属于监测，富化准确率与召回率属于富化，问答准确率、推理深度与响应速度属于问答。每个模块持有自己的指标、评测集与回归，跨模块比较使用分层指标，避免均值掩盖单模块退化。
 
-命题标准给出指标而未给出统一测试集与 `gold standard`（人工裁定真值），因此评测作为产品模块（M7）与功能模块并行开发：benchmark 固定问题文本与当时可见的 evidence，人工裁定记录依据，官方口径明确前它是唯一的比较基线。
+命题标准给出指标而未给出统一测试集与 `gold standard`（人工裁定真值），因此评测作为产品模块（M7）与功能模块并行开发：评测集固定问题文本与当时可见的证据，人工裁定记录依据，官方口径明确前它是唯一的比较基线。
 
 命题标准的四类风险混合了两个维度：AI 基础设施、AI 应用与 Agent、供应链描述风险发生的对象或生命周期位置，提示词注入、系统提示词泄漏、数据投毒描述攻击方式。情报条目按对象、攻击方式、影响三个字段分别记录，一条事件可以落入多个对象类别；分类服务于研判与覆盖统计。四类全部进入范围，深度按样本可得性与证据可得性分配。
 
@@ -22,37 +22,37 @@
 | 层 | 模块 | 职责 | 主要交付 |
 |---|---|---|---|
 | 情报获取 | **M1 情报监测** | 发现新增情报，记录来源与时间 | 采集记录、来源健康 |
-| 情报获取 | **M2 证据留存与规范化** | 保存原文并统一事件标识 | raw evidence、去重后的情报条目 |
+| 情报获取 | **M2 证据留存与规范化** | 保存原文并统一事件标识 | 原始证据、去重后的情报条目 |
 | 情报加工 | **M3 情报富化与关联** | 补齐支持研判的字段与跨来源关系 | 富化字段及其来源证据 |
 | 情报加工 | **M4 调查上下文** | 维护一个事件或漏洞的已确认事实、冲突与未知项 | 可读写、可追溯的上下文 |
-| 调查交付 | **M5 Agent 调查** | 面向复杂问题执行多步调查与工具调用 | 调查轨迹、新增 evidence |
+| 调查交付 | **M5 Agent 调查** | 面向复杂问题执行多步调查与工具调用 | 调查轨迹、新增证据 |
 | 调查交付 | **M6 研判与问答** | 形成结论并回答，标注未确认项 | 结论、引用、回答 |
-| 支撑 | **M7 评测** | 固定 benchmark、回归与安全测试 | 指标结果、对抗样本集 |
+| 支撑 | **M7 评测** | 固定评测集、回归与安全测试 | 指标结果、对抗样本集 |
 | 支撑 | **M8 工程与运行** | 部署、可观测、异常恢复 | 运行链、告警与恢复记录 |
 
 三条横切约束作用于全部模块，具体实现与验证落在括号中的模块：**C1 证据可追溯**（每项结论可定位来源，M2/M3/M6）、**C2 外部内容不可信**（系统规则、工具权限与允许执行的动作由配置与策略决定，外部材料改变的是系统可见的证据，M2/M5/M7）、**C3 有界执行**（任务有明确终态与重试上限，M5/M8）。
 
-数据流：M1 产生采集记录，M2 产出情报条目与 raw evidence，M3 在其上富化并关联，三者的结果共同构成 M4 的上下文；M5 读写 M4 完成调查，M6 基于 M4 产出结论与回答，M7 对 M1 至 M6 逐模块评测，M8 承载全部模块的运行。
+数据流：M1 产生采集记录，M2 产出情报条目与原始证据，M3 在其上富化并关联，三者的结果共同构成 M4 的上下文；M5 读写 M4 完成调查，M6 基于 M4 产出结论与回答，M7 对 M1 至 M6 逐模块评测，M8 承载全部模块的运行。
 
 ## 风险分类
 
-风险分类是内容的维度，与模块正交：每个模块都处理四类风险，每类风险的样本由 benchmark 按比例抽取。
+风险分类是内容的维度，与模块正交：每个模块都处理四类风险，每类风险的样本由评测集按比例抽取。
 
 ### AI 基础设施 / 推理框架
 
-对象依据公开部署量、历史漏洞密度、公开 PoC、patch、版本信息与社区活跃度选定，这些量决定一个 repo 能否支撑富化与固定 benchmark。真实漏洞按原因分开记录：认证与暴露面、输入处理与代码执行、模型或插件加载、资源与租户隔离、配置、依赖与运行环境，各自的证据来源、影响对象与修复形式不同。目标 repo、L0–L5 功能层与 repo graph 由 [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 持有。
+对象依据公开部署量、历史漏洞密度、公开 PoC、patch、版本信息与社区活跃度选定，这些量决定一个 repo 能否支撑富化与固定评测集。真实漏洞按原因分开记录：认证与暴露面、输入处理与代码执行、模型或插件加载、资源与租户隔离、配置、依赖与运行环境，各自的证据来源、影响对象与修复形式不同。目标 repo、L0–L5 功能层与 repo graph 由 [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 持有。
 
 ### 模型与数据层
 
-模型与数据层按 Training / Fine-tuning Integrity、Model Artifact Integrity、Inference / Alignment Integrity、Confidentiality / Privacy、Retrieval / Embedding Integrity 五组组织；prompt injection 作为跨层 technique 连接模型行为、retrieval content 与 Agent/tool execution。taxonomy、文献证据链、前沿情报监测和 residual risk 表达由 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security) 持有。
+模型与数据层按 Training / Fine-tuning Integrity、Model Artifact Integrity、Inference / Alignment Integrity、Confidentiality / Privacy、Retrieval / Embedding Integrity 五组组织；prompt injection 作为跨层 technique 连接模型行为、retrieval content 与 Agent/tool execution。分类体系、文献证据链、前沿情报监测和 residual risk 表达由 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security) 持有。
 
 ### AI 应用与 Agent
 
-Agent/Application 以 goal/context、tool/action、identity/privilege、execution boundary、memory/state、inter-agent/workflow 六类 trust boundary 组织风险。模型决策与软件执行分别记录原因和控制位置；sandbox、network、credential、memory、MCP/tool 与 side effect 的安全语义由 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security) 持有。
+Agent/Application 以 goal/context、tool/action、身份/privilege、execution 边界、memory/state、inter-agent/工作流六类 trust 边界组织风险。模型决策与软件执行分别记录原因和控制位置；sandbox、network、credential、memory、MCP/tool 与 side effect 的安全语义由 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security) 持有。
 
 ### 供应链
 
-供应链覆盖上游开发引入、中游构建交付与下游运行分发，主要对象包括 dependency、package、artifact、container image、model/data artifact、plugin/skill、build 和 distribution channel。`depends-on`、`contains`、`built-from`、`published-as`、`distributed-as`、`deployed-with` 等影响传播语义由 [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 持有。
+供应链覆盖上游开发引入、中游构建交付与下游运行分发，主要对象包括 dependency、package、产物、container image、model/data 产物、plugin/skill、build 和 distribution channel。`depends-on`、`contains`、`built-from`、`published-as`、`distributed-as`、`deployed-with` 等影响传播语义由 [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 持有。
 
 模型窃取、隐私泄漏、memory poisoning、模型后门、算力滥用与多租户隔离均能落入上述对象类别，并按攻击方式、影响与控制边界继续细分。当前没有证据支持新增第五个并列风险域；出现无法由四类对象和现有 relation 表达的新问题时重新进入 Requirements Review。
 
@@ -66,31 +66,31 @@ Agent/Application 以 goal/context、tool/action、identity/privilege、executio
 
 ## M2 证据留存与规范化
 
-职责：保存原文与其元数据，把同一事件在不同来源中的表示归并为一条情报条目。输入是 M1 的采集记录，输出是 raw evidence 与统一标识的情报条目。这一层是全系统的证据来源，任何后续结论都能回溯到这里。
+职责：保存原文与其元数据，把同一事件在不同来源中的表示归并为一条情报条目。输入是 M1 的采集记录，输出是原始证据与统一标识的情报条目。这一层是全系统的证据来源，任何后续结论都能回溯到这里。
 
 内部阶段：原文留存、字段抽取、时间与来源标注、同一性判定、去重。来源冲突时保留双方材料与各自时间，冲突本身作为上下文的一项记录；增量更新与全量重采的结果区分记录。字段取值来自材料，材料未提供时记为未知。
 
-验收：raw evidence 与加工结果分离存放；重复来源内容完成归并且多来源关系保留；冲突来源的双向材料完整；`duplicate` 与 `parser correctness` 单独统计。
+验收：原始证据与加工结果分离存放；重复来源内容完成归并且多来源关系保留；冲突来源的双向材料完整；`duplicate` 与 `parser correctness` 单独统计。
 
 ## M3 情报富化与关联
 
-职责：围绕一条情报条目补齐支持安全判断所需的信息，并建立跨来源关系。输入是情报条目与 raw evidence，输出是带来源证据的富化字段。富化的产出是字段与关系，结论由 M6 依据这些字段形成。
+职责：围绕一条情报条目补齐支持安全判断所需的信息，并建立跨来源关系。输入是情报条目与原始证据，输出是带来源证据的富化字段。富化的产出是字段与关系，结论由 M6 依据这些字段形成。
 
 内部阶段：维度抽取、跨来源关联、实体对齐、证据挂接。维度包括影响对象与版本、漏洞类型、利用条件、公开利用证据、patch 或 workaround、相关研究、厂商说明；论文关联、受影响资产、PoC、CVSS 是赛题给出的维度示例。每项字段记录来源证据，材料正确但挂到错误版本、产品或漏洞的情况按 `entity resolution`（实体对齐）错误统计。
 
-验收：按字段计算 `precision` 与 `recall`；`entity resolution` 与 `evidence correctness` 单独统计；字段值正确但引用材料不支持该值时按 evidence 错误计入；两个来源讨论同一产品但版本或组件不对应时不判为关联成功。
+验收：按字段计算 `precision` 与 `recall`；`entity resolution` 与 `evidence correctness` 单独统计；字段值正确但引用材料不支持该值时按证据错误计入；两个来源讨论同一产品但版本或组件不对应时不判为关联成功。
 
 ## M4 调查上下文
 
-职责：维护一个安全事件或漏洞的当前状态——已确认事实、来源冲突、未知项，以及支撑它们各自的证据。输入是 M1 至 M3 的产出与 M5 调查新增的 evidence，输出是 M5 与 M6 共用的可读写上下文。上下文是系统的中心对象：问答与调查从它的当前状态继续，已完成的检索与步骤在其中复用。
+职责：维护一个安全事件或漏洞的当前状态——已确认事实、来源冲突、未知项，以及支撑它们各自的证据。输入是 M1 至 M3 的产出与 M5 调查新增的证据，输出是 M5 与 M6 共用的可读写上下文。上下文是系统的中心对象：问答与调查从它的当前状态继续，已完成的检索与步骤在其中复用。
 
-内部阶段：条目建立、事实写入与修正、冲突登记、未知项登记、证据索引。raw evidence 为只读层，加工事实与研判结果写入各自的层，后写入的结果可以修正先前判断。上下文对每次写入保留来源与时间，使结论可复核。
+内部阶段：条目建立、事实写入与修正、冲突登记、未知项登记、证据索引。原始证据为只读层，加工事实与研判结果写入各自的层，后写入的结果可以修正先前判断。上下文对每次写入保留来源与时间，使结论可复核。
 
 验收：给定一个事件可从上下文列出已确认事实、冲突与未知项；每项事实可定位到 M2 的原文；同一问题重复提问复用已有检索结果；上下文在并发写入下保持一致。
 
 ## M5 Agent 调查
 
-职责：面向无法由现有证据直接回答的问题执行多步调查——拆解目标、选择工具、读取外部材料、把新增 evidence 写回 M4。输入是调查任务与 M4 的上下文，输出是调查轨迹与新增 evidence。Agent 处理调查过程中的不确定性与分支；采集、字段校验、去重与指标计算保持确定性。
+职责：面向无法由现有证据直接回答的问题执行多步调查——拆解目标、选择工具、读取外部材料、把新增证据写回 M4。输入是调查任务与 M4 的上下文，输出是调查轨迹与新增证据。Agent 处理调查过程中的不确定性与分支；采集、字段校验、去重与指标计算保持确定性。
 
 内部阶段：任务拆解、工具选择与调用、结果评估、失败处理、终止判定。任务状态是开始、进行、成功、失败、超时、取消；执行记录覆盖任务拆解、工具调用与参数、工具结果、失败与重试、结束原因。工具失败、超时、部分结果与来源不可用改变后续动作；重试以幂等写入为前提，同一事实在重复执行下保持单条。工具权限、secret 与 sandbox 同外部内容之间保持边界。
 
@@ -98,7 +98,7 @@ Agent/Application 以 goal/context、tool/action、identity/privilege、executio
 
 ## M6 研判与问答
 
-职责：把上下文中已验证的证据组织成结论与回答，并标明未确认项。输入是 M4 的上下文，输出是结论、引用与回答。简单问题由现有证据直接回答；复杂问题（某漏洞是否影响某部署版本、公开 PoC 是否适用于该版本、厂商修复是否覆盖某利用路径）触发 M5 调查，新增 evidence 回到 M4 后完成回答。
+职责：把上下文中已验证的证据组织成结论与回答，并标明未确认项。输入是 M4 的上下文，输出是结论、引用与回答。简单问题由现有证据直接回答；复杂问题（某漏洞是否影响某部署版本、公开 PoC 是否适用于该版本、厂商修复是否覆盖某利用路径）触发 M5 调查，新增证据回到 M4 后完成回答。
 
 内部阶段：意图解析、证据选取、跨来源组合、多跳关联、结论标注。回答保持事实、加工事实与研判三层分离；用户围绕同一漏洞追问时保持对象、版本与已确认条件一致。证据不足、来源冲突或关键事实无法确认时，回答标明未确认项与已找到的相关证据。
 
@@ -106,25 +106,25 @@ Agent/Application 以 goal/context、tool/action、identity/privilege、executio
 
 ## M7 评测
 
-职责：为 M1 至 M6 各自提供可重复的质量结论，并维护面向 AI 与 Agent 的安全测试。输入是各模块的产出与 benchmark，输出是指标结果与对抗样本集。评测与功能模块同时开发，指标结果随模块交付一同产出。
+职责：为 M1 至 M6 各自提供可重复的质量结论，并维护面向 AI 与 Agent 的安全测试。输入是各模块的产出与评测集，输出是指标结果与对抗样本集。评测与功能模块同时开发，指标结果随模块交付一同产出。
 
-内部阶段：benchmark 维护、gold 裁定、指标计算、回归执行、故障注入、对抗测试。**fixed benchmark** 固定版本与时间截面，问题文本与当时可见的 evidence 一并保存；可由结构化字段或规则判定的内容走确定性判定，需要安全研判的内容走人工复核或模型辅助评审。**adversarial set（对抗样本集）** 覆盖 direct 与 indirect prompt injection、poisoned source、malicious tool output、hallucinated evidence、tool misuse、privilege violation，以及 Web、后端与存储层的传统攻击面。
+内部阶段：评测集维护、人工裁定、指标计算、回归执行、故障注入、对抗测试。**固定评测集** 固定版本与时间截面，问题文本与当时可见的证据一并保存；可由结构化字段或规则判定的内容走确定性判定，需要安全研判的内容走人工复核或模型辅助评审。**adversarial set（对抗样本集）** 覆盖 direct 与 indirect prompt injection、poisoned source、malicious tool output、hallucinated evidence、tool misuse、privilege violation，以及 Web、后端与存储层的传统攻击面。
 
-验收：每个模块有对应指标与冻结样例集；模型、prompt、tool policy、检索或解析逻辑变更后回归可比；故障注入验证失败隔离、重试与有界终止；比赛用的演示案例从 benchmark 中选取，包含完整 evidence、调查轨迹与 failure/recovery 过程。
+验收：每个模块有对应指标与冻结样例集；模型、prompt、tool policy、检索或解析逻辑变更后回归可比；故障注入验证失败隔离、重试与有界终止；比赛用的演示案例从评测集中选取，包含完整证据、调查轨迹与 failure/recovery 过程。
 
 ## M8 工程与运行
 
 职责：承载 M1 至 M7 的部署、可观测与恢复。输入是各模块的运行产物，输出是运行链、日志、指标、告警与恢复记录。凭据、token 与敏感配置保存在部署环境的密钥管理中，Agent 读取外部内容时通过引用使用。
 
-内部阶段：构建与部署、日志与指标采集、告警、异常恢复、版本标注。每次变更自动执行确定性测试与关键 benchmark 并生成可识别版本；部署出现 source failure、错误关联、错误回答或安全测试失败时从日志与任务记录定位，并把真实 failure 转为新的 regression case。来源之间相互隔离，单个来源失败时其余来源继续采集；工具超时与重试有明确上限，持续故障进入告警。
+内部阶段：构建与部署、日志与指标采集、告警、异常恢复、版本标注。每次变更自动执行确定性测试与关键评测集并生成可识别版本；部署出现 source failure、错误关联、错误回答或安全测试失败时从日志与任务记录定位，并把真实 failure 转为新的 regression case。来源之间相互隔离，单个来源失败时其余来源继续采集；工具超时与重试有明确上限，持续故障进入告警。
 
 验收：容器化部署可重复执行；`CI/CD`、日志、监控与告警在运行中得到验证；失败可定位到任务与来源；每个模块的设计取舍、评测方法与失败处理由团队成员讲清并用实验复现，代码在使用 AI 辅助后逐段复核。
 
-开发顺序是 `SPEC → 需求评审 → DESIGN → 技术评审 → PROBE → 模块实现 → 集成测试 / 系统评测 → Release → Deploy → Operate → Incident / Feedback → 下一轮迭代`。**Probe** 只回答高风险技术问题：某来源能否稳定采集、某类 repo 的漏洞样本是否支撑 benchmark、某评测方法能否区分好坏。Probe 结论回到正式设计。
+开发顺序是 `SPEC → 需求评审 → DESIGN → 技术评审 → PROBE → 模块实现 → 集成测试 / 系统评测 → Release → Deploy → Operate → Incident / Feedback → 下一轮迭代`。**探针** 只回答高风险技术问题：某来源能否稳定采集、某类 repo 的漏洞样本是否支撑评测集、某评测方法能否区分好坏。探针结论回到正式设计。
 
 ## 验收口径
 
-优秀档数字是本阶段目标：数据源覆盖 `≥7` 类；监测延迟 `≤6h`；富化 `precision` 与 `recall` 均 `≥95%`；QA `accuracy` `≥95%`，含多跳推理与关键证据关系解释；普通交互式 QA `≤5s`。每个数字与固定 benchmark、gold、计算方法、原始结果一同提交。
+优秀档数字是本阶段目标：数据源覆盖 `≥7` 类；监测延迟 `≤6h`；富化 `precision` 与 `recall` 均 `≥95%`；QA `accuracy` `≥95%`，含多跳推理与关键证据关系解释；普通交互式 QA `≤5s`。每个数字与固定评测集、人工裁定真值、计算方法、原始结果一同提交。
 
 时效从来源首次公开计到 M2 形成可用记录，计算范围限定在有可靠发布时间的样本。命题标准的分值结构决定投入顺序：初赛的功能指标与优化指标合计 70 分，性能指标合计 15 分；决赛的功能指标与优化指标合计 55 分，性能指标 20 分而问答质量独占 10 分。富化准确率在 95% 处到达优秀档封顶，继续提升改变的是情报质量；智能体架构从“基本使用 Agent 框架”到“Agent 多角色协作与自主编排”值 6 分，系统自动化从“含异常处理”到“含自愈”值 2 分。分值明细与交付物清单见[赛题九原文](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现)。
 
@@ -150,14 +150,14 @@ Agent/Application 以 goal/context、tool/action、identity/privilege、executio
 
 Requirements Review 已完成。原 T0–T4 均不再阻塞 Technical Design：
 
-| 项目 | 冻结结论 | 后续 ownership |
+| 项目 | 冻结结论 | 后续归属 |
 |---|---|---|
-| T0 benchmark 来源 | 选手自行构建数据集，测评阶段由评委使用 | M7 设计固定 benchmark、gold 与回归版本 |
-| T1 受影响互联网资产 | 资产对象、evidence 语义和 Censys/Shodan/FOFA/ZoomEye 等 provider 类型已固定 | 具体 query、fingerprint 映射、地域过滤与验证方法进入 M3 Design / Probe |
-| T2 AI Infra / 供应链 | AI Infra target repo、功能层和 repo graph 已固定；供应链对象、制品与传播关系已进入基线 | 具体 connector、SBOM/provenance 处理和 graph execution 进入 M1–M3 Design |
-| T3 模型与数据 taxonomy | 五组 risk family 与跨层 prompt injection 语义已固定 | benchmark 样本比例由 M7 按证据可得性和比赛覆盖目标设计，不改变需求分类 |
+| T0 评测集来源 | 选手自行构建数据集，测评阶段由评委使用 | M7 设计固定评测集、人工裁定真值与回归版本 |
+| T1 受影响互联网资产 | 资产对象、证据语义和 Censys/Shodan/FOFA/ZoomEye 等 provider 类型已固定 | 具体 query、fingerprint 映射、地域过滤与验证方法进入 M3 Design / 探针 |
+| T2 AI Infra / 供应链 | AI Infra target repo、功能层和 repo graph 已固定；供应链对象、制品与传播关系已进入基线 | 具体 connector、SBOM/来源链路处理和 graph execution 进入 M1–M3 Design |
+| T3 模型与数据分类体系 | 五组 risk family 与跨层 prompt injection 语义已固定 | 评测集样本比例由 M7 按证据可得性和比赛覆盖目标设计，不改变需求分类 |
 | T4 其他 AI 风险 | 当前候选均可落入四类对象与现有攻击/影响维度 | 新风险无法表达时重新打开 Requirements Review |
 
 `实时监测` 没有统一轮询要求。M1 根据 source registry 的 update semantics 分别设计 delta、API、Git、RSS、页面 diff 与 on-demand schedule，并以 `≤6h` 作为比赛验收目标。普通 QA 与长时 investigation 的路由阈值属于 M5/M6 Technical Design；该阈值不改变两模块的职责边界。
 
-冻结后的实现顺序保持 `M1/M2 → M3 → M4 → M5 → M6`，M7 与 M8 横切推进。Technical Design 从 information intake / knowledge plane 开始，把已经固定的 source、evidence、object、relation 与 retrieval contract 落成可执行的数据流和组件接口。
+冻结后的实现顺序保持 `M1/M2 → M3 → M4 → M5 → M6`，M7 与 M8 横切推进。Technical Design 从 information intake / knowledge plane 开始，把已经固定的 source、证据、object、relation 与 retrieval contract 落成可执行的数据流和组件接口。
