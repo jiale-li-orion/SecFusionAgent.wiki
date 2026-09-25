@@ -4,255 +4,131 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SecFusionAgent · Sources & Processing</title>
-<meta name="description" content="SecFusionAgent source classification, authority, access modes, retention paths and evidence handling.">
+<meta name="description" content="SecFusionAgent source classes, workload-aware processing, retention paths, and the M4 handoff.">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
 <link rel="stylesheet" href="assets/experience.css">
 </head>
-<body class="page-editorial page-sources">
+<body class="page-editorial page-sources page-sources-v6">
 <header class="topbar">
   <a class="name" href="index.en.html">SecFusionAgent</a>
   <nav aria-label="Primary navigation">
     <a href="requirements.en.html">Requirements</a>
     <a href="tech-design.en.html">Technical Design</a>
-    <a href="sources.html" aria-current="page">Sources & Processing</a>
+    <a href="sources.en.html" aria-current="page">Sources & Processing</a>
     <a href="lifecycle.en.html">Data Samples</a>
   </nav>
   <span class="spacer"></span>
   <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="sources.html">中文</a>
 </header>
 
-<main class="page">
-  <section class="intro source-hero">
-    <div class="intro-main">
+<main class="page source-page-v6">
+  <section class="intro source-hero-v6">
+    <div>
       <div class="hero-status">M1–M3 Data Plane → M4 Investigation Context</div>
       <h1>Sources & Processing</h1>
-      <p class="lead">M1–M3 share one data baseline. Source classes are determined by external objects, fact authority, update semantics and local persistence responsibility. The same security issue can appear across vulnerability databases, development platforms, vendor material, papers and incident signals; provenance is preserved while normalization aligns identity, relations and conflicts.</p>
+      <p class="lead">Eight source classes describe the external information space. Processing then groups them by fact ownership, update rate, retrieval cost, and durable local value. Shared acquisition and retention mechanics preserve each source's authority, evidence maturity, and applicability.</p>
     </div>
-    <aside class="summary ui-surface" aria-label="Source summary">
-      <div class="summary-title">Source summary</div>
-      <div class="summary-row"><span>Source classes</span><strong>8</strong></div>
-      <div class="summary-row"><span>Access modes</span><strong>4</strong></div>
-      <div class="summary-row"><span>Primary paths</span><strong>4</strong></div>
-      <div class="summary-row"><span>Current source definitions</span><strong id="metric-sources">7</strong></div>
+    <div class="source-count-v6" aria-label="Eight source classes"><strong>8</strong><span>source classes</span></div>
+  </section>
+
+  <section class="section source-basis-v6">
+    <div class="section-head">
+      <h2>Classification basis</h2>
+      <p class="section-intro">These four questions came from the original data-layer design and drive source-registry fields, access mode, and retention.</p>
+    </div>
+    <div class="basis-row-v6">
+      <article><span>01</span><div><h3>Fact ownership</h3><p>Separate canonical vulnerability records, project fixes, first-party vendor conclusions, independent reproduction, normative requirements, and real-world observations.</p></div></article>
+      <article><span>02</span><div><h3>Update rate</h3><p>High-frequency mutable records, stable object relations, document revisions, event append, and short-lived observations need different refresh and expiry policies.</p></div></article>
+      <article><span>03</span><div><h3>Retrieval cost</h3><p>Stable external databases can be re-queried; long documents need fixed revisions; asset queries are expensive and time-sensitive; incident signals require continuous follow-up.</p></div></article>
+      <article><span>04</span><div><h3>Durable local value</h3><p>Bug Stream keeps a bounded working set; papers, reports, and normative knowledge become long-lived assets; consumed revisions and investigation experience enter durable state.</p></div></article>
+    </div>
+  </section>
+
+  <section class="section source-space-v6">
+    <div class="section-head">
+      <h2>Eight source classes</h2>
+      <p class="section-intro">Classes remain granular enough to preserve fact authority and update behavior. Classification follows source-stream responsibility, and one provider may expose several source streams.</p>
+    </div>
+    <div class="source-list-v6" role="list">
+      <article role="listitem"><span>01</span><div><h3>Vulnerability databases</h3><p>Identity, severity, weakness, affected versions, and known exploitation.</p><small>CVE · NVD · OSV · CISA KEV · CNVD/CNNVD</small></div></article>
+      <article role="listitem"><span>02</span><div><h3>Code & development platforms</h3><p>Repositories, advisories, issues, PRs, commits, releases, and package relations.</p><small>GitHub · package registry · model hub</small></div></article>
+      <article role="listitem"><span>03</span><div><h3>Academic research</h3><p>Attacks, defenses, evaluation methods, experiments, and publication evolution.</p><small>arXiv · OpenReview · proceedings</small></div></article>
+      <article role="listitem"><span>04</span><div><h3>Vendor technical material & project advisories</h3><p>Product impact, patches, mitigations, system design, security evaluations, and incident statements.</p><small>PSIRT · security blog · system/model card · incident report</small></div></article>
+      <article role="listitem"><span>05</span><div><h3>Independent security research & community</h3><p>External reproduction, PoC, IOC/TTP, attack paths, incident response, and cross-product observations.</p><small>CERT · oss-security · Trail of Bits · Wiz · Mandiant · Unit 42 · Talos</small></div></article>
+      <article role="listitem"><span>06</span><div><h3>Regulations, standards & governance</h3><p>Requirements, controls, jurisdiction, applicability, effective, and superseded relations.</p><small>CAC · TC260 · GB/GB/T · NIST · ISO · EUR-Lex</small></div></article>
+      <article role="listitem"><span>07</span><div><h3>Internet asset intelligence</h3><p>Public hosts, services, ports, certificates, software fingerprints, and observation time.</p><small>Censys · Shodan · FOFA · ZoomEye</small></div></article>
+      <article role="listitem"><span>08</span><div><h3>Incident & news signals</h3><p>Ongoing attacks, breaches, supply-chain incidents, exploitation, fund movement, and response.</p><small>signal · telemetry · primary · forensic · authority</small></div></article>
+    </div>
+  </section>
+
+  <section class="section processing-map-v6">
+    <div class="section-head">
+      <h2>How sources converge into processing paths</h2>
+      <p class="section-intro">The eight classes map into four primary workload/retention paths; internet assets use an M3 on-demand side path. Processing mechanics converge while source authority remains attached to every Observation and EvidenceLink.</p>
+    </div>
+
+    <div class="processing-grid-v6">
+      <article class="processing-card-v6 processing-card-v6--bug">
+        <header><span>01</span><div><h3>Bug Stream</h3><p>High-write · high-change · short lifecycle</p></div></header>
+        <div class="route-source-v6"><span>Vulnerability databases</span><span>GitHub Global Advisories</span></div>
+        <div class="route-reason-v6"><strong>Why they converge</strong><p>NVD, OSV, KEV, and GHSA enrich the same vulnerability identity with different source-owned facts. They jointly maintain current vulnerability state and feed M3 enrichment.</p></div>
+        <div class="route-path-v6"><code>hot_window</code><i>+</i><code>time_bounded</code><span>Redis working set → enrichment → selective promotion</span></div>
+        <p class="route-detail-v6">External providers retain long-term canonical records. Local hotness follows recency, change recency, access frequency, and workflow priority; investigation, QA, evaluation, durable relations, or source conflict promote the consumed revision.</p>
+      </article>
+
+      <article class="processing-card-v6 processing-card-v6--index">
+        <header><span>02</span><div><h3>Structured Development Index</h3><p>Stable objects · deterministic relations · continuous updates</p></div></header>
+        <div class="route-source-v6"><span>Code & development platforms</span><span>target repos</span></div>
+        <div class="route-reason-v6"><strong>Why it has a separate index</strong><p>Repo, PR, commit, release, and package objects have stable IDs and relations, making deterministic synchronization and relation construction appropriate.</p></div>
+        <div class="route-path-v6"><code>selective_index</code><span>object identity → version → relation graph</span></div>
+        <p class="route-detail-v6">One GitHub provider can expose different source streams: Global Advisories join the Bug Stream, while target-repo metadata and development objects enter the structured index.</p>
+      </article>
+
+      <article class="processing-card-v6 processing-card-v6--corpus">
+        <header><span>03</span><div><h3>Insight Corpus</h3><p>Low-write · long-lived · semantic-heavy</p></div></header>
+        <div class="route-source-v6"><span>Academic research</span><span>Vendor technical material</span><span>Independent research</span><span>Regulations & standards</span></div>
+        <div class="route-reason-v6"><strong>Why they share retention</strong><p>All four depend on a concrete long-form revision and need source content or snapshot, content hash, parsing, section/chunk projection, and retrieval indexing.</p></div>
+        <div class="route-path-v6"><code>durable_managed</code><span>raw revision → projection → chunk → retrieval / semantic extraction</span></div>
+        <p class="route-detail-v6">Semantic ownership remains distinct: papers keep publication state and experimental conditions; vendor material keeps first-party status; independent research provides external reproduction; normative material tracks requirement, control, jurisdiction, and applicability.</p>
+      </article>
+
+      <article class="processing-card-v6 processing-card-v6--incident">
+        <header><span>04</span><div><h3>Incident Watch</h3><p>High-tempo · progressively completed evidence · evolving state</p></div></header>
+        <div class="route-source-v6"><span>Incident & news signals</span><span>telemetry</span><span>primary</span><span>forensic</span><span>authority</span></div>
+        <div class="route-reason-v6"><strong>Why it needs its own lifecycle</strong><p>Early incidents often begin with news or researcher signals. First-party confirmation, on-chain/IOC telemetry, and forensic evidence continuously change the event state. Reprints sharing one upstream source do not add independent corroboration.</p></div>
+        <div class="incident-flow-v6"><span>SignalItem</span><i>→</i><span>IncidentCandidate</span><i>→</i><span>follow-up</span><i>→</i><span>SecurityIncident</span></div>
+        <div class="route-path-v6"><code>incident_signal</code><span>short TTL → anchor cluster → promotion → durable timeline</span></div>
+        <p class="route-detail-v6">After promotion, primary and forensic material that supports the timeline is fixed as durable evidence; technical postmortems can later enter the Insight Corpus.</p>
+      </article>
+    </div>
+
+    <aside class="asset-path-v6">
+      <div><span>On-demand side path</span><h3>Internet Asset Intelligence</h3></div>
+      <p>Asset observations are bound to query time, expensive to retrieve, and quickly stale. M3 queries them for a concrete vulnerability/product/version, preserves provider, filter, observed_at, and returned objects, then re-enters M2 evidence and normalization.</p>
+      <code>time_bounded · query → child AcquisitionRun → M2 → M3</code>
     </aside>
   </section>
 
-  <section class="section classification-basis-section">
+  <section class="section handoff-v6">
     <div class="section-head">
-      <h2>Classification basis</h2>
-      <p class="section-intro">Classification first fixes which facts a source is responsible for, then how it changes, enters the system and what must be preserved durably. Site names and adapters are implementation objects; classification follows data semantics.</p>
+      <h2>What the data plane hands to M4</h2>
+      <p class="section-intro">M1–M3 converge into a traceable current state. M4 starts maintaining Investigation Context here.</p>
     </div>
-    <div class="classification-basis-grid">
-      <article><span>01</span><h3>External object</h3><p>Distinguish vulnerability records, repo/PR/commit objects, long-form documents, normative documents, internet-asset observations and incident signals. Object structure determines identity, deduplication and linking.</p></article>
-      <article><span>02</span><h3>Fact authority</h3><p>Record which facts a source has direct authority over. Vendor PSIRTs own first-party product-version and patch statements; independent research supports reproduction and external validation; regulations and standards own requirements, applicability and binding status.</p></article>
-      <article><span>03</span><h3>Update semantics</h3><p>Distinguish mutable records, delta publication, document revisions, event append and time-sensitive observations. Scheduling, revision detection and staleness follow source update semantics.</p></article>
-      <article><span>04</span><h3>Local responsibility</h3><p>Choose pointers, structured indexes, source snapshots or on-demand query results according to provider capability. Material actually used in investigation, answers or evaluation enters a reviewable evidence chain.</p></article>
+    <div class="stage-rail-v6">
+      <article><span>M1</span><h3>Discovery & acquisition</h3><p>Source capability, update time, AcquisitionRun, cursors, and health.</p></article><i>→</i>
+      <article><span>M2</span><h3>Evidence & normalization</h3><p>Source revision, identity, relations, conflict, and historical Observation.</p></article><i>→</i>
+      <article><span>M3</span><h3>Enrichment & current views</h3><p>Affected versions, fixes, exploitation, research, normative, and incident current views.</p></article><i>→</i>
+      <article class="stage-m4-v6"><span>M4</span><h3>Investigation Context</h3><p><code>confirmed / conflict / unknown</code> + evidence index shared by M5 investigation and M6 QA.</p></article>
     </div>
-
-    <div class="cross-source-example ui-surface">
-      <div class="cross-source-example-title">One vulnerability, multiple source facts</div>
-      <div class="cross-source-facts">
-        <div><strong>CVE</strong><span>Unified vulnerability identity</span></div>
-        <div><strong>NVD</strong><span>CVSS, CWE, CPE and references</span></div>
-        <div><strong>OSV</strong><span>package / version / commit boundaries</span></div>
-        <div><strong>CISA KEV</strong><span>Known exploitation status</span></div>
-        <div><strong>GHSA / Issue / PR / fix commit</strong><span>Development context, affected versions and actual fix boundary</span></div>
-        <div><strong>Vendor PSIRT</strong><span>First-party product impact, patch and workaround</span></div>
-      </div>
-      <p>M2 links these observations through identity and more specific relations. Severity, affected versions and remediation state may retain multiple source values; later revisions create new observations and trigger recomputation of affected normalized facts, relations and retrieval indexes.</p>
-    </div>
+    <div class="infra-line-v6"><span><strong>Redis</strong> hot state</span><span><strong>S3 / MinIO</strong> evidence revision</span><span><strong>PostgreSQL</strong> durable knowledge / incident / current view</span><span><strong>outbox + Celery</strong> enrichment / indexing / projection</span></div>
   </section>
 
-  <section class="section source-classification-section">
-    <div class="section-head">
-      <h2>Source classes and processing</h2>
-      <p class="section-intro">Eight source classes cover vulnerabilities, development objects, research evidence, normative knowledge, real-world assets and incident change. Their differences map directly to access mode, evidence revision and retention path.</p>
-    </div>
-
-    <div class="source-classification-table ui-table-wrap">
-      <table class="ui-table">
-        <thead><tr><th>Source classes</th><th>Primary objects and facts</th><th>Why separate</th><th>Access</th><th>Primary paths</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr>
-            <td><strong>Vulnerability databases</strong><small>CVE · NVD · OSV · KEV · CNVD/CNNVD</small></td>
-            <td>Vulnerability identity, severity, weakness, affected package/version and known exploitation</td>
-            <td>Stable external records and object IDs with mutable fields; consumed revisions must be preserved</td>
-            <td><span class="design-mode">External query</span></td>
-            <td><code>hot_window</code><br><code>time_bounded</code></td>
-            <td><span class="source-state source-state--live">Partly implemented</span></td>
-          </tr>
-          <tr>
-            <td><strong>Code & development platforms</strong><small>GitHub · package registry · model hub</small></td>
-            <td>repo, advisory, issue, PR, commit, release, package and version relations</td>
-            <td>Stable object identity and relations expose actual change boundaries beyond vulnerability descriptions</td>
-            <td><span class="design-mode">Structured index</span></td>
-            <td><code>selective_index</code></td>
-            <td><span class="source-state source-state--live">Partly implemented</span></td>
-          </tr>
-          <tr>
-            <td><strong>Academic research</strong><small>arXiv · OpenReview · proceedings</small></td>
-            <td>Attack, defense, evaluation methods, experimental results, surveys and paper revisions</td>
-            <td>Preprints, formal publications and peer-reviewed results carry different evidence maturity; the same work requires revision and publication-state tracking</td>
-            <td><span class="design-mode">Managed content</span></td>
-            <td><code>durable_managed</code></td>
-            <td><span class="source-state source-state--live">Partly implemented</span></td>
-          </tr>
-          <tr>
-            <td><strong>Vendor technical material & project advisories</strong><small>PSIRT · security blog · system/model card · incident report</small></td>
-            <td>Product impact, patches, mitigations, production failures, system design, security evaluation and capability boundaries</td>
-            <td>First-party material has direct authority over what the vendor observed and remediated; general validity still depends on external reproduction</td>
-            <td><span class="design-mode">Managed content</span></td>
-            <td><code>durable_managed</code><br>incident material may enter promotion</td>
-            <td><span class="source-state source-state--design">Pending</span></td>
-          </tr>
-          <tr>
-            <td><strong>Independent security research & community</strong><small>CERT · oss-security · Trail of Bits · Wiz · Mandiant · Unit 42 · Talos</small></td>
-            <td>Independent reproduction, PoC, IOC/TTP, attack paths, incident response, cross-product observations and vendor response</td>
-            <td>Provides external validation and cross-product reproduction; disclosure timelines and vendor responses remain separate evidence</td>
-            <td><span class="design-mode">Managed content</span><br><span class="design-mode">Incident signal</span></td>
-            <td><code>durable_managed</code><br><code>incident_signal</code></td>
-            <td><span class="source-state source-state--design">Pending</span></td>
-          </tr>
-          <tr>
-            <td><strong>Regulations, standards & governance frameworks</strong><small>CAC · TC260 · GB/GB/T · NIST · ISO · EUR-Lex</small></td>
-            <td>Regulatory status, standard clauses, requirements, controls, jurisdiction, applicability and revision relations</td>
-            <td>Binding status, jurisdiction and applicability determine constraint semantics; regulations, mandatory standards, recommended standards and frameworks are modeled separately</td>
-            <td><span class="design-mode">Managed content</span></td>
-            <td><code>durable_managed</code><br>normative extraction</td>
-            <td><span class="source-state source-state--design">Pending</span></td>
-          </tr>
-          <tr>
-            <td><strong>Internet asset intelligence</strong><small>Censys · Shodan · FOFA · ZoomEye</small></td>
-            <td>Public host/service, ports, banners, certificates, software fingerprints and observation time</td>
-            <td>Observations are volatile and query-expensive; product/version fingerprints are mapped to candidate affected assets during concrete investigation</td>
-            <td><span class="design-mode">On-demand enrichment</span></td>
-            <td><code>time_bounded</code></td>
-            <td><span class="source-state source-state--design">Pending</span></td>
-          </tr>
-          <tr>
-            <td><strong>Incident & news signals</strong><small>breaking news · telemetry · primary · forensic · authority</small></td>
-            <td>Emerging and evolving attacks, breaches, supply-chain incidents, exploitation, fund movement and response</td>
-            <td>Discovery precedes evidence completeness; signal, telemetry, primary, forensic and authority sources serve different roles in the incident lifecycle</td>
-            <td><span class="design-mode">Incident monitoring</span></td>
-            <td><code>incident_signal</code><br>promoted items enter durable incident state</td>
-            <td><span class="source-state source-state--live">Partly implemented</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="section access-and-plane-section">
-    <div class="section-head">
-      <h2>Acquisition and retention</h2>
-      <p class="section-intro">Access mode defines how external data is acquired; retention routing defines how M2 stores it. Together they determine local responsibility.</p>
-    </div>
-
-    <div class="access-mode-map">
-      <article class="access-mode-card"><span class="mode-index">01</span><h3>External query</h3><code>External query</code><p>For stable external databases. Keep external IDs, key indexes, update time and required relations; preserve the consumed evidence revision when a record participates in enrichment, investigation, answers or evaluation.</p><div class="mode-fit"><span>Vulnerability databases</span></div></article>
-      <article class="access-mode-card"><span class="mode-index">02</span><h3>Structured index</h3><code>Structured index</code><p>For platforms with stable object identity and relations. Track IDs, revisions and relations for repo, issue, PR, commit, release and package objects.</p><div class="mode-fit"><span>Code & development platforms</span></div></article>
-      <article class="access-mode-card"><span class="mode-index">03</span><h3>Managed content</h3><code>Managed content</code><p>For advisories, blogs, papers, research reports and standards. Preserve source content or reviewable snapshots, metadata, content hash and parse results; content changes create new observations.</p><div class="mode-fit"><span>Academic research</span><span>Vendor material</span><span>Independent research</span><span>Normative knowledge</span></div></article>
-      <article class="access-mode-card"><span class="mode-index">04</span><h3>On-demand enrichment</h3><code>On-demand enrichment</code><p>For expensive, time-sensitive or commercial providers. A concrete vulnerability or investigation triggers the query; preserve query, provider, time, filters, returned objects and validation results.</p><div class="mode-fit"><span>Internet asset intelligence</span><span>Selected commercial intelligence</span></div></article>
-    </div>
-
-    <div class="data-plane-map" aria-label="SecFusionAgent data-plane spine">
-      <div class="plane-ingress">
-        <article class="plane-node plane-node--external"><span class="plane-kicker">External</span><h3>External intelligence sources</h3><p>Source registry records identity, fact authority, access mode, update semantics, external schema version, rate limits and health state.</p></article>
-        <div class="plane-arrow" aria-hidden="true">→</div>
-        <article class="plane-node"><span class="plane-kicker">M1</span><h3>Acquisition runtime</h3><p>Scheduled discovery, on-demand query, <code>AcquisitionRun</code>, cursors, retries and source health.</p></article>
-        <div class="plane-arrow" aria-hidden="true">→</div>
-        <article class="plane-node"><span class="plane-kicker">Provider</span><h3>Source adapters</h3><p><code>discover / fetch / query</code>; provider protocols and schemas stay inside adapters.</p></article>
-        <div class="plane-arrow" aria-hidden="true">→</div>
-        <article class="plane-node plane-node--router"><span class="plane-kicker">M2</span><h3>Retention routing</h3><p>Route by <code>retention_mode</code>, update semantics and data lifecycle.</p></article>
-      </div>
-      <div class="plane-turn" aria-hidden="true"><span>↓</span><small>M2 processing paths</small></div>
-      <div class="plane-processing">
-        <div class="plane-branches" aria-label="Four primary processing paths">
-          <article><code>hot_window</code><strong>Hot vulnerability working set</strong><span>Redis · current vulnerability · bounded working set</span></article>
-          <article><code>incident_signal</code><strong>Incident signal staging</strong><span>SignalItem · IncidentCandidate · short TTL</span></article>
-          <article><code>durable_managed</code><strong>Managed content</strong><span>source revisions · document projections · content chunks</span></article>
-          <article><code>selective_index</code><strong>Structured index</strong><span>stable objects · fields · relations</span></article>
-        </div>
-        <div class="plane-arrow" aria-hidden="true">→</div>
-        <article class="plane-node plane-node--evidence"><span class="plane-kicker">C1</span><h3>Evidence boundary</h3><p>Durable claims, relations and timeline events resolve to concrete source revisions and processing lineage.</p></article>
-        <div class="plane-arrow" aria-hidden="true">→</div>
-        <div class="plane-sinks">
-          <article><strong>Artifact store</strong><span>S3 / MinIO · JSON / HTML / PDF</span></article>
-          <article><strong>Canonical durable state</strong><span>PostgreSQL · Knowledge / Incident / Current View</span></article>
-          <article><strong>Async processing</strong><span>outbox → Celery · enrichment / indexing / projection rebuild</span></article>
-        </div>
-        <div class="plane-arrow" aria-hidden="true">→</div>
-        <article class="plane-node plane-node--m4"><span class="plane-kicker">M4</span><h3>Investigation context</h3><p>Current facts, source conflicts, unknowns and evidence indexes converge into shared investigation state.</p></article>
-      </div>
-    </div>
-    <p class="plane-query-note"><code>time_bounded</code> carries expensive or time-sensitive on-demand observations. The query creates a child <code>AcquisitionRun</code>, then re-enters source adaptation, evidence fixation and M2 normalization before M3 enrichment.</p>
-  </section>
-
-  <section class="section incident-design-section">
-    <div class="section-head">
-      <h2>Incident-signal promotion</h2>
-      <p class="section-intro">Incident discovery, confirmation and technical postmortem use separate source roles for possible events, observed state changes, first-party confirmation and attack reconstruction.</p>
-    </div>
-    <div class="incident-design-grid">
-      <div class="incident-role-panel">
-        <h3>Source roles</h3>
-        <div class="incident-role-list">
-          <div><code>signal</code><span>Breaking news and researcher disclosure; trigger discovery</span></div>
-          <div><code>telemetry</code><span>transaction, address, IOC and status; record real-world change</span></div>
-          <div><code>primary</code><span>Project/vendor advisories and security/status pages; confirm impact and response</span></div>
-          <div><code>forensic</code><span>IR, on/off-chain analysis and technical postmortem; explain root cause and attack path</span></div>
-          <div><code>authority</code><span>CISA, CERT/CC and peers; support threat, mitigation and known exploitation</span></div>
-          <div><code>reference</code><span>Industry media, monthly reports and features; provide background and trends</span></div>
-        </div>
-      </div>
-      <div class="incident-flow-panel">
-        <h3>Promotion path</h3>
-        <div class="incident-flow-rail"><span>SignalItem</span><i></i><span>Strong-anchor correlation</span><i></i><span>IncidentCandidate</span><i></i><span>Source follow-up</span><i></i><span>Promotion</span><i></i><span>SecurityIncident + Timeline</span></div>
-        <p>Promotion is triggered by first-party confirmation, independent corroboration on the same verifiable anchor, direct transaction/IOC/advisory/patch evidence, or continuing investigation need.<code>upstream_source</code> identifies reprint dependency so one upstream signal is not counted repeatedly.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section m4-handoff-section">
-    <div class="section-head">
-      <h2>Handoff to M4 Investigation Context</h2>
-      <p class="section-intro">M1–M3 hand over verifiable current state. M4 organizes facts, conflicts, unknowns and evidence indexes around a vulnerability or security incident for shared investigation and QA.</p>
-    </div>
-    <div class="m4-handoff-flow" aria-label="M1-M3 to M4 handoff">
-      <div class="m4-input-stack">
-        <article><strong>Investigation target state</strong><span>A vulnerability or security incident is the target; products, versions, repositories, papers and normative requirements enter as related objects in current state</span></article>
-        <article><strong>Evidence index</strong><span>Observation, EvidenceArtifact, source revision, time and processing lineage</span></article>
-        <article><strong>Relations & timelines</strong><span>same-as, affected-by, fixed-by, references, incident timeline and revision relations</span></article>
-        <article><strong>Conflicts & gaps</strong><span>Cross-source field conflicts, unknown values, unresolved applicability and unresolved questions</span></article>
-      </div>
-      <div class="m4-handoff-arrow" aria-hidden="true">→</div>
-      <article class="m4-context-card">
-        <span class="m4-context-kicker">M4 · Investigation Context</span>
-        <h3>Investigation context</h3>
-        <div class="m4-context-states">
-          <div><code>confirmed</code><span>Evidence-supported facts with aligned object and version identity</span></div>
-          <div><code>conflict</code><span>Source disagreements that remain explicitly traceable</span></div>
-          <div><code>unknown</code><span>Items that current evidence cannot resolve and require further investigation</span></div>
-          <div><code>evidence index</code><span>Source, revision, time and evidence references for every state item</span></div>
-        </div>
-      </article>
-      <div class="m4-handoff-arrow" aria-hidden="true">→</div>
-      <div class="m4-consumers">
-        <article><span>M5</span><strong>Agent investigation</strong><p>Select sources and tools from unknowns and conflicts; new material enters the evidence chain and then updates context.</p></article>
-        <article><span>M6</span><strong>Judgment & QA</strong><p>Build conclusions from confirmed facts, relations and evidence while retaining unresolved items.</p></article>
-      </div>
-    </div>
-    <div class="m4-contract-grid">
-      <article><strong>Vulnerability context</strong><p><code>current_vulnerability_view</code> exposes selected current values and conflict alternatives; affected versions, fixes, exploitation evidence and research relations retain provenance.</p></article>
-      <article><strong>Incident context</strong><p><code>current_incident_view</code> exposes incident state, timeline and source diversity; unresolved IncidentCandidate questions become investigation work.</p></article>
-      <article><strong>Normative context</strong><p>Applicable requirements, controls, jurisdiction and applicability conditions enter context; unresolved applicability remains explicit.</p></article>
-      <article><strong>Evidence boundary</strong><p>Retrieval indexes support discovery and ranking; fact state continues to reference M2-fixed source revisions, and M4 writes retain source and time.</p></article>
-    </div>
+  <section class="section implementation-v6">
+    <div class="implementation-v6-row"><div><span>Current implementation</span><strong><span id="metric-sources">7</span> source definitions</strong></div><p>NVD · OSV · GitHub Global Advisories · CISA KEV · GitHub target repos · arXiv · BleepingComputer</p></div>
   </section>
 </main>
-
-<footer><div class="footer-row"><span>M1 source discovery · M2 evidence & normalization · M3 enrichment & linking · M4 investigation context</span></div></footer>
+<footer><div class="footer-row"><span>M1 discovery · M2 evidence & normalization · M3 enrichment & linking · M4 investigation context</span></div></footer>
 <script src="assets/site.js"></script>
 <script src="assets/ui.js"></script>
 </body>
