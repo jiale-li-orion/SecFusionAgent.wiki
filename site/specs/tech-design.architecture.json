@@ -358,15 +358,6 @@
         "broker"
       ],
       "pad": 10
-    },
-    {
-      "kind": "security-group",
-      "label": "Durable state（权威）",
-      "wraps": [
-        "pg",
-        "blob"
-      ],
-      "pad": 12
     }
   ],
   "connections": [

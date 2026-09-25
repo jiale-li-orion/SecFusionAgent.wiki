@@ -358,15 +358,6 @@
         "broker"
       ],
       "pad": 10
-    },
-    {
-      "kind": "security-group",
-      "label": "Durable state (authoritative)",
-      "wraps": [
-        "pg",
-        "blob"
-      ],
-      "pad": 12
     }
   ],
   "connections": [

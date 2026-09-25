@@ -1,4 +1,5 @@
 # CTI Baseline, Reuse and Ownership
+
 English | [中文](02-CTI-Baseline-Reuse-and-Ownership.md)
 
 This document records the CTI (Cyber Threat Intelligence, network threat intelligence) reuse baseline, traditional analyst workflow, rule system and capability ownership that SecFusionAgent fixes before entering Technical Design. It continues the data processing contracts of [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing.en) and does not redefine the source registry, evidence, object/relation and retrieval index; database products, deployment topology and specific framework selection are left to Technical Design.
