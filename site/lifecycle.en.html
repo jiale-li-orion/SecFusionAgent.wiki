@@ -6,6 +6,7 @@
 <meta name="description" content="SecFusionAgent vulnerability intelligence processing path example.">
 <title>Data Flow Samples · SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/ui.css">
 </head>
 <body class="page-dense">
 <header class="topbar">
@@ -18,7 +19,7 @@
     <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki/Home.en">Wiki</a>
   </nav>
   <span class="spacer"></span>
-  <a class="lang-link" href="lifecycle.html">中文</a>
+  <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="lifecycle.html">中文</a>
 </header>
 
 <main class="page">
@@ -27,7 +28,7 @@
       <h1>Data Flow Samples</h1>
       <p class="lead">This page uses real public examples for the four current retention paths to inspect source fields, stable identity, strong anchors, revision semantics and enrichment seams. External facts come from public sources; internal run / observation IDs are illustrative.</p>
     </div>
-    <aside class="summary" aria-label="Example scope">
+    <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="Example scope">
       <div class="summary-title">Scope</div>
       <div class="summary-row"><span>Samples</span><strong>4</strong></div>
       <div class="summary-row"><span>Paths</span><strong>4 retention modes</strong></div>
@@ -41,8 +42,8 @@
       <p class="section-intro">The four samples cover <code>hot_window</code>, <code>selective_index</code>, <code>durable_managed</code> and <code>incident_signal</code>. Each sample also records current implementation coverage and concrete data-model questions exposed by the source.</p>
     </div>
     <div class="examples-layout">
-      <div class="example-list" id="example-list" aria-label="Data flow samples"></div>
-      <article class="example-panel" id="example-panel" aria-live="polite"></article>
+      <div class="example-list ui-tabs ui-tabs--vertical" id="example-list" aria-label="Data flow samples"></div>
+      <article class="example-panel ui-surface ui-panel-pad-lg" id="example-panel" aria-live="polite"></article>
     </div>
   </section>
 
@@ -54,7 +55,7 @@
     <div class="pathline" aria-label="Example processing path">
       <code>NVD</code><span class="arrow">→</span><code>AcquisitionRun</code><span class="arrow">→</span><code>hot_window</code><span class="arrow">→</span><code>HotBugRecord</code><span class="arrow">→</span><code>Promotion</code><span class="arrow">→</span><code>Observation</code><span class="arrow">→</span><code>Object / Claim / Relation</code><span class="arrow">→</span><code>Enrichment</code><span class="arrow">→</span><code>current_vulnerability_view</code>
     </div>
-    <table class="reference-table">
+    <table class="reference-table ui-table">
       <tbody>
         <tr><th><code>hot_window</code></th><td>High-volume vulnerability updates stay in a bounded Redis working set and are promoted when investigation, citation, conflict or long-lived relations require durability.</td></tr>
         <tr><th><code>incident_signal</code></th><td>News and incident signals stay in short-lived staging until strong-anchor correlation and source-independence checks justify durable incident state.</td></tr>
@@ -70,27 +71,27 @@
       <p class="section-intro">Stages follow current package ownership. Select a stage to inspect its responsibility, storage location, primary objects and sample data.</p>
     </div>
     <div class="explorer-layout">
-      <div class="step-list" role="tablist" aria-label="Processing stages">
-        <button class="step-button" data-step="source"><span class="step-no">01</span><span>External Source</span></button>
-        <button class="step-button" data-step="acquisition"><span class="step-no">02</span><span>Acquisition</span></button>
-        <button class="step-button" data-step="hot"><span class="step-no">03</span><span>Hot Working Set</span></button>
-        <button class="step-button" data-step="promotion"><span class="step-no">04</span><span>Promotion</span></button>
-        <button class="step-button" data-step="evidence"><span class="step-no">05</span><span>Evidence Fixation</span></button>
-        <button class="step-button" data-step="knowledge"><span class="step-no">06</span><span>Durable Knowledge</span></button>
-        <button class="step-button" data-step="enrichment"><span class="step-no">07</span><span>Enrichment</span></button>
-        <button class="step-button" data-step="projection"><span class="step-no">08</span><span>Current View</span></button>
+      <div class="step-list ui-tabs ui-tabs--vertical" role="tablist" aria-label="Processing stages">
+        <button class="step-button ui-tab" data-step="source"><span class="step-no">01</span><span>External Source</span></button>
+        <button class="step-button ui-tab" data-step="acquisition"><span class="step-no">02</span><span>Acquisition</span></button>
+        <button class="step-button ui-tab" data-step="hot"><span class="step-no">03</span><span>Hot Working Set</span></button>
+        <button class="step-button ui-tab" data-step="promotion"><span class="step-no">04</span><span>Promotion</span></button>
+        <button class="step-button ui-tab" data-step="evidence"><span class="step-no">05</span><span>Evidence Fixation</span></button>
+        <button class="step-button ui-tab" data-step="knowledge"><span class="step-no">06</span><span>Durable Knowledge</span></button>
+        <button class="step-button ui-tab" data-step="enrichment"><span class="step-no">07</span><span>Enrichment</span></button>
+        <button class="step-button ui-tab" data-step="projection"><span class="step-no">08</span><span>Current View</span></button>
       </div>
 
       <div>
-        <article class="step-panel" data-step="source">
+        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="source">
           <h2>External Source</h2>
           <p>NVD or another provider publishes a new vulnerability-record revision. At this point the system records what the source provided; durable knowledge does not yet exist.</p>
-          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/sources</code></div><div class="detail"><label>Storage</label><code>External provider</code></div><div class="detail"><label>Object</label><code>DiscoveredRef</code></div></div>
-                    <dl class="stage-facts">
-            <div class="fact"><dt>Input</dt><dd>The provider current revision and external object identifier.</dd></div>
-            <div class="fact"><dt>Processing</dt><dd>A Source Adapter interprets provider-specific discover / fetch / query protocols and produces a uniform internal input.</dd></div>
-            <div class="fact"><dt>Output</dt><dd><code>DiscoveredRef</code>, followed by an <code>IngestEnvelope</code>.</dd></div>
-            <div class="fact"><dt>Failure / replay</dt><dd>Network, rate-limit and provider failures are recorded by acquisition runtime. A successful read does not by itself create durable knowledge.</dd></div>
+          <div class="detail-grid ui-data-list"><div class="detail ui-data-row"><label class="ui-data-key">Owner</label><code class="ui-data-value">packages/sources</code></div><div class="detail ui-data-row"><label class="ui-data-key">Storage</label><code>External provider</code></div><div class="detail ui-data-row"><label class="ui-data-key">Object</label><code>DiscoveredRef</code></div></div>
+                    <dl class="stage-facts ui-data-list">
+            <div class="fact ui-data-row"><dt class="ui-data-key">Input</dt><dd class="ui-data-value">The provider current revision and external object identifier.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Processing</dt><dd class="ui-data-value">A Source Adapter interprets provider-specific discover / fetch / query protocols and produces a uniform internal input.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Output</dt><dd class="ui-data-value"><code>DiscoveredRef</code>, followed by an <code>IngestEnvelope</code>.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Failure / replay</dt><dd class="ui-data-value">Network, rate-limit and provider failures are recorded by acquisition runtime. A successful read does not by itself create durable knowledge.</dd></div>
           </dl>
 <pre class="payload">{
   "external_object_id": "CVE-2026-48746",
@@ -100,15 +101,15 @@
           <div class="note">External content remains untrusted input; a source's authority scope is separate from SecFusionAgent durable state.</div>
         </article>
 
-        <article class="step-panel" data-step="acquisition" hidden>
+        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="acquisition" hidden>
           <h2>Acquisition</h2>
           <p>A scheduled or on-demand read first creates an <code>AcquisitionRun</code> recording the source, query, cursor, parent run and terminal outcome.</p>
-          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/monitoring/acquisition</code></div><div class="detail"><label>Storage</label><code>PostgreSQL</code></div><div class="detail"><label>Objects</label><code>AcquisitionRun · QuerySpec</code></div></div>
-                    <dl class="stage-facts">
-            <div class="fact"><dt>Input</dt><dd><code>SourceDefinition</code>, <code>QuerySpec</code>, trigger, cursor and optional parent run.</dd></div>
-            <div class="fact"><dt>Processing</dt><dd>Create an <code>AcquisitionRun</code>, execute the provider call, and record checkpoint, item results and terminal state.</dd></div>
-            <div class="fact"><dt>Output</dt><dd><code>IngestEnvelope</code>, the next cursor and the final run outcome.</dd></div>
-            <div class="fact"><dt>Failure / replay</dt><dd>The cursor advances only after all items covered by the checkpoint are accepted; partial failure retains the old cursor for safe replay.</dd></div>
+          <div class="detail-grid ui-data-list"><div class="detail ui-data-row"><label class="ui-data-key">Owner</label><code class="ui-data-value">packages/monitoring/acquisition</code></div><div class="detail ui-data-row"><label class="ui-data-key">Storage</label><code>PostgreSQL</code></div><div class="detail ui-data-row"><label class="ui-data-key">Objects</label><code>AcquisitionRun · QuerySpec</code></div></div>
+                    <dl class="stage-facts ui-data-list">
+            <div class="fact ui-data-row"><dt class="ui-data-key">Input</dt><dd class="ui-data-value"><code>SourceDefinition</code>, <code>QuerySpec</code>, trigger, cursor and optional parent run.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Processing</dt><dd class="ui-data-value">Create an <code>AcquisitionRun</code>, execute the provider call, and record checkpoint, item results and terminal state.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Output</dt><dd class="ui-data-value"><code>IngestEnvelope</code>, the next cursor and the final run outcome.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Failure / replay</dt><dd class="ui-data-value">The cursor advances only after all items covered by the checkpoint are accepted; partial failure retains the old cursor for safe replay.</dd></div>
           </dl>
 <pre class="payload">{
   "trigger": "scheduled",
@@ -119,15 +120,15 @@
           <div class="note">Provider queries triggered later by enrichment re-enter the same boundary instead of issuing untracked external requests inside a processor.</div>
         </article>
 
-        <article class="step-panel" data-step="hot" hidden>
+        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="hot" hidden>
           <h2>Hot Working Set</h2>
           <p>High-volume vulnerability updates first enter the Redis current working set. This path prioritizes freshness without copying every feed item into durable <code>Object / Claim / Relation</code> state.</p>
-          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/intelligence/hot_cache</code></div><div class="detail"><label>Storage</label><code>Redis Hot Cache</code></div><div class="detail"><label>Object</label><code>HotBugRecord</code></div></div>
-                    <dl class="stage-facts">
-            <div class="fact"><dt>Input</dt><dd><code>IngestEnvelope</code> records from high-volume feeds such as NVD.</dd></div>
-            <div class="fact"><dt>Processing</dt><dd>Compare field-level changes and change recency, then update the Redis <code>HotBugRecord</code> with admission and priority state.</dd></div>
-            <div class="fact"><dt>Output</dt><dd>A bounded current vulnerability working set; the synthetic CVE waits here until promotion criteria are met.</dd></div>
-            <div class="fact"><dt>Failure / replay</dt><dd>Hot state may be evicted by TTL / LFU / LRU. Eviction affects only the working set and never changes durable PostgreSQL state.</dd></div>
+          <div class="detail-grid ui-data-list"><div class="detail ui-data-row"><label class="ui-data-key">Owner</label><code class="ui-data-value">packages/intelligence/hot_cache</code></div><div class="detail ui-data-row"><label class="ui-data-key">Storage</label><code>Redis Hot Cache</code></div><div class="detail ui-data-row"><label class="ui-data-key">Object</label><code>HotBugRecord</code></div></div>
+                    <dl class="stage-facts ui-data-list">
+            <div class="fact ui-data-row"><dt class="ui-data-key">Input</dt><dd class="ui-data-value"><code>IngestEnvelope</code> records from high-volume feeds such as NVD.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Processing</dt><dd class="ui-data-value">Compare field-level changes and change recency, then update the Redis <code>HotBugRecord</code> with admission and priority state.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Output</dt><dd class="ui-data-value">A bounded current vulnerability working set; the synthetic CVE waits here until promotion criteria are met.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Failure / replay</dt><dd class="ui-data-value">Hot state may be evicted by TTL / LFU / LRU. Eviction affects only the working set and never changes durable PostgreSQL state.</dd></div>
           </dl>
 <pre class="payload">{
   "cve_id": "CVE-2026-48746",
@@ -138,15 +139,15 @@
           <div class="note">Hot state is evictable; eviction does not modify conclusions already written to durable storage.</div>
         </article>
 
-        <article class="step-panel" data-step="promotion" hidden>
+        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="promotion" hidden>
           <h2>Promotion</h2>
           <p>A record enters the durable path when investigation, citation, benchmark, source conflict or a long-lived relation requires it.</p>
-          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/intelligence/promotion</code></div><div class="detail"><label>Storage</label><code>Transaction boundary</code></div><div class="detail"><label>Object</label><code>Promotion decision</code></div></div>
-                    <dl class="stage-facts">
-            <div class="fact"><dt>Input</dt><dd>A <code>HotBugRecord</code> plus an explicit reason such as investigation, citation, benchmark, source conflict or long-lived relation.</dd></div>
-            <div class="fact"><dt>Processing</dt><dd>PromotionService re-enters the evidence-backed write path, fixes the original source revision and writes canonical knowledge.</dd></div>
-            <div class="fact"><dt>Output</dt><dd><code>Observation</code> / <code>EvidenceArtifact</code>, durable objects and claims / relations, plus downstream outbox events.</dd></div>
-            <div class="fact"><dt>Failure / replay</dt><dd>Promotion completes only after durable writes succeed; replay of the same source revision must remain idempotent.</dd></div>
+          <div class="detail-grid ui-data-list"><div class="detail ui-data-row"><label class="ui-data-key">Owner</label><code class="ui-data-value">packages/intelligence/promotion</code></div><div class="detail ui-data-row"><label class="ui-data-key">Storage</label><code>Transaction boundary</code></div><div class="detail ui-data-row"><label class="ui-data-key">Object</label><code>Promotion decision</code></div></div>
+                    <dl class="stage-facts ui-data-list">
+            <div class="fact ui-data-row"><dt class="ui-data-key">Input</dt><dd class="ui-data-value">A <code>HotBugRecord</code> plus an explicit reason such as investigation, citation, benchmark, source conflict or long-lived relation.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Processing</dt><dd class="ui-data-value">PromotionService re-enters the evidence-backed write path, fixes the original source revision and writes canonical knowledge.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Output</dt><dd class="ui-data-value"><code>Observation</code> / <code>EvidenceArtifact</code>, durable objects and claims / relations, plus downstream outbox events.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Failure / replay</dt><dd class="ui-data-value">Promotion completes only after durable writes succeed; replay of the same source revision must remain idempotent.</dd></div>
           </dl>
 <pre class="payload">{
   "reason": "investigation_requested",
@@ -156,15 +157,15 @@
           <div class="note">Promotion is the write gate between a bounded working set and durable knowledge; high-volume feed items are not automatically retained forever.</div>
         </article>
 
-        <article class="step-panel" data-step="evidence" hidden>
+        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="evidence" hidden>
           <h2>Evidence Fixation</h2>
           <p>The source revision is fixed as an <code>Observation</code>. JSON, HTML or PDF content that must be retained is written to the Artifact Store with a concrete locator.</p>
-          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/intelligence/ingestion</code></div><div class="detail"><label>Storage</label><code>PostgreSQL + S3/MinIO</code></div><div class="detail"><label>Objects</label><code>Observation · EvidenceArtifact · EvidenceLink</code></div></div>
-                    <dl class="stage-facts">
-            <div class="fact"><dt>Input</dt><dd>An <code>IngestEnvelope</code> that must become durable, including a promoted external record.</dd></div>
-            <div class="fact"><dt>Processing</dt><dd>Persist source revision, raw artifact, locator and processing-run provenance, then link derived state back to evidence.</dd></div>
-            <div class="fact"><dt>Output</dt><dd><code>Observation</code>, <code>EvidenceArtifact</code>, <code>EvidenceLink</code> and a stable evidence reference for normalization.</dd></div>
-            <div class="fact"><dt>Failure / replay</dt><dd>Source revision is the replay and idempotency boundary. Durable claims may not bypass EvidenceIngress.</dd></div>
+          <div class="detail-grid ui-data-list"><div class="detail ui-data-row"><label class="ui-data-key">Owner</label><code class="ui-data-value">packages/intelligence/ingestion</code></div><div class="detail ui-data-row"><label class="ui-data-key">Storage</label><code>PostgreSQL + S3/MinIO</code></div><div class="detail ui-data-row"><label class="ui-data-key">Objects</label><code>Observation · EvidenceArtifact · EvidenceLink</code></div></div>
+                    <dl class="stage-facts ui-data-list">
+            <div class="fact ui-data-row"><dt class="ui-data-key">Input</dt><dd class="ui-data-value">An <code>IngestEnvelope</code> that must become durable, including a promoted external record.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Processing</dt><dd class="ui-data-value">Persist source revision, raw artifact, locator and processing-run provenance, then link derived state back to evidence.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Output</dt><dd class="ui-data-value"><code>Observation</code>, <code>EvidenceArtifact</code>, <code>EvidenceLink</code> and a stable evidence reference for normalization.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Failure / replay</dt><dd class="ui-data-value">Source revision is the replay and idempotency boundary. Durable claims may not bypass EvidenceIngress.</dd></div>
           </dl>
 <pre class="payload">{
   "observation_id": "obs-example",
@@ -175,15 +176,15 @@
           <div class="note">From this boundary onward, durable claims must be traceable to a concrete source revision and locator.</div>
         </article>
 
-        <article class="step-panel" data-step="knowledge" hidden>
+        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="knowledge" hidden>
           <h2>Durable Knowledge</h2>
           <p>The system creates a vulnerability object, external identifiers and source-backed claims / relations, preserving history through knowledge revisions.</p>
-          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/intelligence/knowledge</code></div><div class="detail"><label>Storage</label><code>PostgreSQL</code></div><div class="detail"><label>Objects</label><code>Object · Claim · Relation</code></div></div>
-                    <dl class="stage-facts">
-            <div class="fact"><dt>Input</dt><dd>Evidence-backed normalized vulnerability objects, fields and relations.</dd></div>
-            <div class="fact"><dt>Processing</dt><dd>Write <code>Object / ExternalIdentifier / Claim / Relation</code>; a new snapshot from the same source supersedes that source's old current state.</dd></div>
-            <div class="fact"><dt>Output</dt><dd>Revisioned durable knowledge and downstream events such as <code>knowledge.changed</code>.</dd></div>
-            <div class="fact"><dt>Failure / replay</dt><dd>Cross-source disagreement remains explicit instead of overwriting values. Current projections are rebuildable while historical revisions remain durable.</dd></div>
+          <div class="detail-grid ui-data-list"><div class="detail ui-data-row"><label class="ui-data-key">Owner</label><code class="ui-data-value">packages/intelligence/knowledge</code></div><div class="detail ui-data-row"><label class="ui-data-key">Storage</label><code>PostgreSQL</code></div><div class="detail ui-data-row"><label class="ui-data-key">Objects</label><code>Object · Claim · Relation</code></div></div>
+                    <dl class="stage-facts ui-data-list">
+            <div class="fact ui-data-row"><dt class="ui-data-key">Input</dt><dd class="ui-data-value">Evidence-backed normalized vulnerability objects, fields and relations.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Processing</dt><dd class="ui-data-value">Write <code>Object / ExternalIdentifier / Claim / Relation</code>; a new snapshot from the same source supersedes that source's old current state.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Output</dt><dd class="ui-data-value">Revisioned durable knowledge and downstream events such as <code>knowledge.changed</code>.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Failure / replay</dt><dd class="ui-data-value">Cross-source disagreement remains explicit instead of overwriting values. Current projections are rebuildable while historical revisions remain durable.</dd></div>
           </dl>
 <pre class="payload">{
   "object": "Vulnerability:CVE-2026-48746",
@@ -193,15 +194,15 @@
           <div class="note">A new snapshot supersedes current state from the same source; disagreement between different sources remains explicit for later conflict handling.</div>
         </article>
 
-        <article class="step-panel" data-step="enrichment" hidden>
+        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="enrichment" hidden>
           <h2>Provider-backed Enrichment</h2>
           <p>The transactional outbox triggers follow-up queries to OSV, GitHub Advisory, CISA KEV and other providers. Each query creates a child <code>AcquisitionRun</code> and returns through evidence fixation.</p>
-          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/enrichment + apps/worker</code></div><div class="detail"><label>Storage</label><code>PostgreSQL + Artifact Store</code></div><div class="detail"><label>Event</label><code>enrichment.requested</code></div></div>
-                    <dl class="stage-facts">
-            <div class="fact"><dt>Input</dt><dd><code>enrichment.requested</code> emitted after canonical knowledge changes.</dd></div>
-            <div class="fact"><dt>Processing</dt><dd>Workers query OSV, GitHub Advisory, CISA KEV and other providers. Each query creates a child <code>AcquisitionRun</code> and re-enters EvidenceIngress.</dd></div>
-            <div class="fact"><dt>Output</dt><dd>Additional observations, claims / relations and a new knowledge revision.</dd></div>
-            <div class="fact"><dt>Failure / replay</dt><dd>Canonical state and outbox commit together. Consumers replay by revision and idempotency key; provider-backed enrichment does not bypass provenance.</dd></div>
+          <div class="detail-grid ui-data-list"><div class="detail ui-data-row"><label class="ui-data-key">Owner</label><code class="ui-data-value">packages/enrichment + apps/worker</code></div><div class="detail ui-data-row"><label class="ui-data-key">Storage</label><code>PostgreSQL + Artifact Store</code></div><div class="detail ui-data-row"><label class="ui-data-key">Event</label><code>enrichment.requested</code></div></div>
+                    <dl class="stage-facts ui-data-list">
+            <div class="fact ui-data-row"><dt class="ui-data-key">Input</dt><dd class="ui-data-value"><code>enrichment.requested</code> emitted after canonical knowledge changes.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Processing</dt><dd class="ui-data-value">Workers query OSV, GitHub Advisory, CISA KEV and other providers. Each query creates a child <code>AcquisitionRun</code> and re-enters EvidenceIngress.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Output</dt><dd class="ui-data-value">Additional observations, claims / relations and a new knowledge revision.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Failure / replay</dt><dd class="ui-data-value">Canonical state and outbox commit together. Consumers replay by revision and idempotency key; provider-backed enrichment does not bypass provenance.</dd></div>
           </dl>
 <pre class="payload">{
   "topic": "enrichment.requested",
@@ -211,15 +212,15 @@
           <div class="note">Follow-up evidence uses the same acquisition and evidence contracts as initial collection; enrichment does not create a provenance bypass.</div>
         </article>
 
-        <article class="step-panel" data-step="projection" hidden>
+        <article class="step-panel ui-surface ui-panel-pad-lg" data-step="projection" hidden>
           <h2>Current View</h2>
           <p>API and later Retrieval read a rebuildable current view by default while historical claims, relations and evidence remain in durable storage.</p>
-          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/intelligence/projections</code></div><div class="detail"><label>Storage</label><code>PostgreSQL derived state</code></div><div class="detail"><label>View</label><code>current_vulnerability_view</code></div></div>
-                    <dl class="stage-facts">
-            <div class="fact"><dt>Input</dt><dd><code>knowledge.changed</code> / <code>incident.changed</code> plus durable revisioned state.</dd></div>
-            <div class="fact"><dt>Processing</dt><dd>Recompute selected current values, source context and conflict alternatives for API and later Retrieval.</dd></div>
-            <div class="fact"><dt>Output</dt><dd>For example, <code>current_vulnerability_view</code> with selected current, conflict and alternatives.</dd></div>
-            <div class="fact"><dt>Failure / replay</dt><dd>Projections and retrieval indexes are rebuildable derived state; rebuild failure does not damage underlying evidence, claims or relations.</dd></div>
+          <div class="detail-grid ui-data-list"><div class="detail ui-data-row"><label class="ui-data-key">Owner</label><code class="ui-data-value">packages/intelligence/projections</code></div><div class="detail ui-data-row"><label class="ui-data-key">Storage</label><code>PostgreSQL derived state</code></div><div class="detail ui-data-row"><label class="ui-data-key">View</label><code>current_vulnerability_view</code></div></div>
+                    <dl class="stage-facts ui-data-list">
+            <div class="fact ui-data-row"><dt class="ui-data-key">Input</dt><dd class="ui-data-value"><code>knowledge.changed</code> / <code>incident.changed</code> plus durable revisioned state.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Processing</dt><dd class="ui-data-value">Recompute selected current values, source context and conflict alternatives for API and later Retrieval.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Output</dt><dd class="ui-data-value">For example, <code>current_vulnerability_view</code> with selected current, conflict and alternatives.</dd></div>
+            <div class="fact ui-data-row"><dt class="ui-data-key">Failure / replay</dt><dd class="ui-data-value">Projections and retrieval indexes are rebuildable derived state; rebuild failure does not damage underlying evidence, claims or relations.</dd></div>
           </dl>
 <pre class="payload">{
   "cve_id": "CVE-2026-48746",
@@ -238,5 +239,6 @@
 <script src="data/examples.en.js"></script>
 <script src="assets/examples.js"></script>
 <script src="assets/lifecycle.js"></script>
+<script src="assets/ui.js"></script>
 </body>
 </html>

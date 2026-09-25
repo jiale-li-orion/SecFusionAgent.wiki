@@ -6,6 +6,7 @@
 <meta name="description" content="SecFusionAgent 项目概览、当前实现范围与系统处理路径。">
 <title>SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/ui.css">
 </head>
 <body class="page-editorial">
 <header class="topbar">
@@ -18,7 +19,7 @@
     <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki">Wiki</a>
   </nav>
   <span class="spacer"></span>
-  <a class="lang-link" href="index.en.html">English</a>
+  <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="index.en.html">English</a>
 </header>
 
 <main class="page">
@@ -27,12 +28,12 @@
       <h1>SecFusionAgent 项目概览</h1>
       <p class="lead">SecFusionAgent 当前围绕 AI 安全漏洞、研究内容与安全事件建立持续情报处理链。M1–M3 数据平面负责外部来源接入、采集状态、留存分流、证据固定、规范化与富化；M4–M6 的检索、调查与回答尚未进入实现。</p>
       <div class="actions">
-        <a class="action primary" href="tech-design.html">Technical Design</a>
-        <a class="action" href="lifecycle.html">数据流样例</a>
-        <a class="action" href="https://github.com/jiale-li-orion/SecFusionAgent">代码仓库</a>
+        <a class="action ui-button ui-button--primary" href="tech-design.html">Technical Design</a>
+        <a class="action ui-button ui-button--outline" href="lifecycle.html">数据流样例</a>
+        <a class="action ui-button ui-button--ghost" href="https://github.com/jiale-li-orion/SecFusionAgent">代码仓库</a>
       </div>
     </div>
-    <aside class="summary" aria-label="当前状态">
+    <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="当前状态">
       <div class="summary-title">当前状态</div>
       <div class="summary-row"><span>阶段</span><strong id="metric-phase">M1-M3 数据平面</strong></div>
       <div class="summary-row"><span>数据源配置</span><strong id="metric-sources">7</strong></div>
@@ -61,15 +62,15 @@
       <p class="section-intro">当前主仓库已经实现以下运行路径，并有对应测试覆盖。完整数据模型、失败语义和模块归属以 Technical Design 为准。</p>
     </div>
     <div class="split">
-      <div class="panel">
+      <div class="panel ui-surface ui-panel-pad-lg">
         <h3>漏洞与结构化数据</h3>
         <p>NVD 热工作集、热数据到长期存储的晋升、OSV / GitHub Advisory / CISA KEV 富化、GitHub 重点仓库结构化索引，以及可重建的漏洞当前视图。</p>
-        <div class="meta"><span class="tag">hot_window</span><span class="tag">selective_index</span></div>
+        <div class="meta"><span class="tag ui-badge ui-badge--soft">hot_window</span><span class="tag ui-badge ui-badge--soft">selective_index</span></div>
       </div>
-      <div class="panel">
+      <div class="panel ui-surface ui-panel-pad-lg">
         <h3>事件与受管内容</h3>
         <p>安全事件信号聚类与晋升、事件时间线、arXiv 文档版本与切块，以及 <code>Case / Trajectory / Experience</code> 的存储边界。</p>
-        <div class="meta"><span class="tag">incident_signal</span><span class="tag">durable_managed</span></div>
+        <div class="meta"><span class="tag ui-badge ui-badge--soft">incident_signal</span><span class="tag ui-badge ui-badge--soft">durable_managed</span></div>
       </div>
     </div>
   </section>
@@ -91,15 +92,16 @@
       <h2>实现状态</h2>
       <p class="section-intro">M1–M3 第一轮实现已经进入主仓库；当前工作是 PostgreSQL、Redis、MinIO 与 Celery 的真实集成验证。M4–M6 尚未进入实现。</p>
     </div>
-    <div class="stage-list">
-      <div class="stage-row"><code>M1-M3</code><span class="stage-state">第一轮实现</span><p>数据采集、证据固定、规范化、富化、事件与受管内容路径已有代码和测试。</p></div>
-      <div class="stage-row"><code>基础设施</code><span class="stage-state">验证中</span><p>验证 PostgreSQL、Redis、MinIO、Celery 的迁移、重放、事务性 outbox 与恢复语义。</p></div>
-      <div class="stage-row"><code>M4-M6</code><span class="stage-state">下一阶段</span><p>查询构造、混合检索、证据组装、调查规划与基于证据的回答。</p></div>
+    <div class="stage-list ui-surface ui-status-list">
+      <div class="stage-row ui-status-row"><code>M1-M3</code><span class="stage-state ui-badge">第一轮实现</span><p>数据采集、证据固定、规范化、富化、事件与受管内容路径已有代码和测试。</p></div>
+      <div class="stage-row ui-status-row"><code>基础设施</code><span class="stage-state ui-badge">验证中</span><p>验证 PostgreSQL、Redis、MinIO、Celery 的迁移、重放、事务性 outbox 与恢复语义。</p></div>
+      <div class="stage-row ui-status-row"><code>M4-M6</code><span class="stage-state ui-badge">下一阶段</span><p>查询构造、混合检索、证据组装、调查规划与基于证据的回答。</p></div>
     </div>
   </section>
 </main>
 
 <footer><div class="footer-row"><span>SecFusionAgent · <span id="build-meta">GitHub Pages</span></span><span><a href="https://github.com/jiale-li-orion/SecFusionAgent">GitHub</a> · <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki">Wiki</a></span></div></footer>
 <script src="assets/site.js"></script>
+<script src="assets/ui.js"></script>
 </body>
 </html>

@@ -178,6 +178,7 @@ h1 {
   margin-bottom: 2.15rem;
   align-items: start;
 }
+.explorer-layout > * { min-width: 0; }
 .section h2 {
   margin: 0;
   font-size: var(--text-xl);
@@ -646,3 +647,53 @@ body.page-dense .example-panel > p,
 body.page-dense .step-panel > p,
 body.page-dense .note { max-width: 800px; }
 body.page-dense .reference-table td { line-height: 1.68; }
+
+/* UI primitive integration */
+.action.ui-button::after { content: ""; }
+.action.ui-button--primary::after { content: ""; }
+.summary.ui-surface { padding-top: 1.1rem; }
+.summary.ui-surface .summary-title { margin-bottom: .3rem; }
+.panel.ui-surface {
+  border-top-color: var(--ui-border);
+}
+.panel.ui-surface .meta { margin-top: 1.15rem; }
+.stage-list.ui-surface { border-top-color: var(--ui-border); border-radius: var(--ui-radius-lg); }
+.stage-list.ui-surface .stage-row { padding-left: 1rem; padding-right: 1rem; }
+.example-list.ui-tabs { border-top: 1px solid var(--ui-border); }
+.example-list.ui-tabs .example-button { border-bottom: 0; border-radius: calc(var(--ui-radius-md) - 2px); }
+.example-list.ui-tabs .example-button[aria-current="true"] {
+  box-shadow: var(--ui-shadow-xs);
+  padding-left: .72rem;
+  background: var(--ui-surface);
+}
+.example-panel.ui-surface { border-top-color: var(--ui-border); }
+.example-path { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
+.example-identities { gap: .45rem; }
+.example-identities .ui-badge code,
+.example-flow .ui-badge code { font-size: inherit; color: inherit; }
+.example-flow { align-items: center; gap: .45rem; }
+.source-links.ui-link-row { margin-top: 1.35rem; }
+.step-list.ui-tabs { position: sticky; top: 84px; }
+.step-list.ui-tabs .step-button {
+  border: 0;
+  border-radius: calc(var(--ui-radius-md) - 2px);
+  padding: .62rem .7rem;
+}
+.step-list.ui-tabs .step-button:first-child { border-top: 0; }
+.step-list.ui-tabs .step-button[aria-current="step"] {
+  box-shadow: var(--ui-shadow-xs);
+  padding-left: .7rem;
+  background: var(--ui-surface);
+}
+.step-panel.ui-surface { min-height: 0; }
+.detail-grid.ui-data-list,
+.stage-facts.ui-data-list { border-top-color: var(--ui-border); }
+.detail.ui-data-row,
+.stage-facts .fact.ui-data-row { padding: .75rem 0; }
+.note.ui-callout { max-width: none; }
+.note.ui-callout span:first-child { display: flex; }
+.reference-table.ui-table { margin-top: 1rem; }
+
+@media (max-width: 768px) {
+  .step-list.ui-tabs { position: static; }
+}

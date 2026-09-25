@@ -6,6 +6,7 @@
 <meta name="description" content="SecFusionAgent project overview, implementation scope and processing path.">
 <title>SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/ui.css">
 </head>
 <body class="page-editorial">
 <header class="topbar">
@@ -18,7 +19,7 @@
     <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki/Home.en">Wiki</a>
   </nav>
   <span class="spacer"></span>
-  <a class="lang-link" href="index.html">中文</a>
+  <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="index.html">中文</a>
 </header>
 
 <main class="page">
@@ -27,12 +28,12 @@
       <h1>SecFusionAgent Project Overview</h1>
       <p class="lead">SecFusionAgent covers continuous monitoring and investigation of AI security vulnerabilities, research content and security incidents. The current implementation focuses on the M1-M3 data plane: external acquisition, source-revision fixation, durable state, and inputs for later retrieval, investigation and Agent reasoning.</p>
       <div class="actions">
-        <a class="action primary" href="tech-design.en.html">Technical Design</a>
-        <a class="action" href="lifecycle.en.html">Vulnerability Processing Example</a>
-        <a class="action" href="https://github.com/jiale-li-orion/SecFusionAgent">Code Repository</a>
+        <a class="action ui-button ui-button--primary" href="tech-design.en.html">Technical Design</a>
+        <a class="action ui-button ui-button--outline" href="lifecycle.en.html">Vulnerability Processing Example</a>
+        <a class="action ui-button ui-button--ghost" href="https://github.com/jiale-li-orion/SecFusionAgent">Code Repository</a>
       </div>
     </div>
-    <aside class="summary" aria-label="Current status">
+    <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="Current status">
       <div class="summary-title">Current status</div>
       <div class="summary-row"><span>Phase</span><strong id="metric-phase">M1-M3 Data Plane</strong></div>
       <div class="summary-row"><span>Source definitions</span><strong id="metric-sources">7</strong></div>
@@ -61,15 +62,15 @@
       <p class="section-intro">The following paths are implemented in the main repository and covered by tests. Full data models, failure semantics and ownership remain in Technical Design.</p>
     </div>
     <div class="split">
-      <div class="panel">
+      <div class="panel ui-surface ui-panel-pad-lg">
         <h3>Vulnerability and structured data</h3>
         <p>NVD hot working set, Hot-to-Durable promotion, OSV / GitHub Advisory / CISA KEV enrichment, GitHub target-repository indexing, and rebuildable vulnerability current views.</p>
-        <div class="meta"><span class="tag">hot_window</span><span class="tag">selective_index</span></div>
+        <div class="meta"><span class="tag ui-badge ui-badge--soft">hot_window</span><span class="tag ui-badge ui-badge--soft">selective_index</span></div>
       </div>
-      <div class="panel">
+      <div class="panel ui-surface ui-panel-pad-lg">
         <h3>Incidents and managed content</h3>
         <p>Security incident signal correlation and promotion, durable timelines, arXiv document revisions and chunks, and storage seams for Case / Trajectory / Experience.</p>
-        <div class="meta"><span class="tag">incident_signal</span><span class="tag">durable_managed</span></div>
+        <div class="meta"><span class="tag ui-badge ui-badge--soft">incident_signal</span><span class="tag ui-badge ui-badge--soft">durable_managed</span></div>
       </div>
     </div>
   </section>
@@ -91,15 +92,16 @@
       <h2>Implementation Status</h2>
       <p class="section-intro">The first M1-M3 implementation pass is in the repository. Current work is on real PostgreSQL, Redis, MinIO and Celery integration. M4-M6 implementation has not started.</p>
     </div>
-    <div class="stage-list">
-      <div class="stage-row"><code>M1-M3</code><span class="stage-state">First pass</span><p>Collection, evidence fixation, normalization, enrichment, incident and managed-content paths form testable first-pass flows.</p></div>
-      <div class="stage-row"><code>Infrastructure</code><span class="stage-state">Probing</span><p>Real PostgreSQL, Redis, MinIO and Celery migration, replay, outbox and recovery checks.</p></div>
-      <div class="stage-row"><code>M4-M6</code><span class="stage-state">Next</span><p>Query construction, hybrid retrieval, evidence assembly, investigation planning and evidence-grounded answers.</p></div>
+    <div class="stage-list ui-surface ui-status-list">
+      <div class="stage-row ui-status-row"><code>M1-M3</code><span class="stage-state ui-badge">First pass</span><p>Collection, evidence fixation, normalization, enrichment, incident and managed-content paths form testable first-pass flows.</p></div>
+      <div class="stage-row ui-status-row"><code>Infrastructure</code><span class="stage-state ui-badge">Probing</span><p>Real PostgreSQL, Redis, MinIO and Celery migration, replay, outbox and recovery checks.</p></div>
+      <div class="stage-row ui-status-row"><code>M4-M6</code><span class="stage-state ui-badge">Next</span><p>Query construction, hybrid retrieval, evidence assembly, investigation planning and evidence-grounded answers.</p></div>
     </div>
   </section>
 </main>
 
 <footer><div class="footer-row"><span>SecFusionAgent · <span id="build-meta">GitHub Pages</span></span><span><a href="https://github.com/jiale-li-orion/SecFusionAgent">GitHub</a> · <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki/Home.en">Wiki</a></span></div></footer>
 <script src="assets/site.js"></script>
+<script src="assets/ui.js"></script>
 </body>
 </html>

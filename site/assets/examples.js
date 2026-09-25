@@ -20,25 +20,25 @@
     var facts = item.sourceFacts.map(function (row) {
       return '<tr><th>' + escapeHtml(row[0]) + '</th><td>' + escapeHtml(row[1]) + '</td></tr>';
     }).join('');
-    var identities = item.identity.map(function (value) { return '<code>' + escapeHtml(value) + '</code>'; }).join(' ');
-    var flow = item.flow.map(function (value) { return '<code>' + escapeHtml(value) + '</code>'; }).join('<span class="arrow">→</span>');
+    var identities = item.identity.map(function (value) { return '<span class="ui-badge ui-badge--soft"><code>' + escapeHtml(value) + '</code></span>'; }).join('');
+    var flow = item.flow.map(function (value) { return '<span class="ui-badge"><code>' + escapeHtml(value) + '</code></span>'; }).join('<span class="arrow">→</span>');
     var checks = item.checks.map(function (value) { return '<li>' + escapeHtml(value) + '</li>'; }).join('');
-    var links = item.links.map(function (link) { return '<a href="' + escapeHtml(link[1]) + '">' + escapeHtml(link[0]) + '</a>'; }).join(' · ');
+    var links = item.links.map(function (link) { return '<a class="ui-link-chip" href="' + escapeHtml(link[1]) + '" target="_blank" rel="noreferrer">' + escapeHtml(link[0]) + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>'; }).join('');
     panel.innerHTML =
-      '<p class="example-path"><code>' + escapeHtml(item.path) + '</code> · ' + escapeHtml(item.status) + '</p>' +
+      '<div class="example-path"><span class="ui-badge ui-badge--primary">' + escapeHtml(item.path) + '</span><span class="ui-badge ui-badge-dot">' + escapeHtml(item.status) + '</span></div>' +
       '<h3>' + escapeHtml(item.title) + '</h3>' +
       '<p>' + escapeHtml(item.summary) + '</p>' +
       '<div class="example-identities">' + identities + '</div>' +
       '<div class="pathline example-flow">' + flow + '</div>' +
-      '<table class="reference-table"><tbody>' + facts + '</tbody></table>' +
+      '<table class="reference-table ui-table"><tbody>' + facts + '</tbody></table>' +
       '<h4>' + (document.documentElement.lang === 'en' ? 'Checks exposed by this sample' : '这个样例暴露的问题') + '</h4>' +
       '<ul class="example-checks">' + checks + '</ul>' +
-      '<p class="source-links">' + links + '</p>';
+      '<div class="source-links ui-link-row">' + links + '</div>';
     if (location.hash.indexOf('#example=') === 0) history.replaceState(null, '', '#example=' + item.id);
   }
 
   nav.innerHTML = data.map(function (item, index) {
-    return '<button class="example-button" data-example="' + escapeHtml(item.id) + '"' + (index === 0 ? ' aria-current="true"' : '') + '>' +
+    return '<button class="example-button ui-tab" data-example="' + escapeHtml(item.id) + '"' + (index === 0 ? ' aria-current="true"' : '') + '>' +
       '<code>' + escapeHtml(item.path) + '</code><span>' + escapeHtml(item.title) + '</span></button>';
   }).join('');
 
