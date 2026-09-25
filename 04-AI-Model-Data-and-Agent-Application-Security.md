@@ -197,11 +197,11 @@ Computer-use policy 需要区分 read、navigate、download、upload、type、su
 
 ### Source portfolio
 
-首批 monitored source 按信息作用维护。具体 URL、抓取方式、版本和健康状态进入 01 的 source registry。
+Source portfolio 按信息作用维护。固定监测源、按需搜索入口、正式版本确认源和动态 discovery source 使用同一来源注册与证据边界；具体 URL、访问方式、版本和健康状态进入 01 的 source registry。
 
-| Source class | 首批来源 | 主要信号 | 默认处理 |
+| Source class | 来源 / 入口 | 主要信号 | 默认处理 |
 |---|---|---|---|
-| Academic discovery | arXiv、OpenReview、USENIX Security、IEEE S&P、CCS、NDSS、ACL Anthology、NeurIPS | attack/defense、评测集、survey、adaptive evaluation | arXiv/OpenReview 高频 discovery；正式 proceedings 用于 publication resolution 与权威晋升 |
+| Academic research | arXiv、正式 proceedings、`agent_search` 学术搜索、会议季社区整理源 | attack/defense、评测集、survey、adaptive evaluation | 常驻监测保留低成本入口；大规模会议/期刊按调查问题搜索，正式论文页负责 publication resolution，社区整理源只负责 discovery |
 | Frontier lab research | OpenAI Research/Security/System Cards、Anthropic Research/News/System Cards、Google DeepMind Responsibility & Safety、Meta AI safety/security | frontier capability、incident、prompt injection、agent control、model/system evaluation | 保留 first-party 属性；技术 claim 与实验结果抽取为证据，产品宣传不自动晋级洞察 |
 | China frontier lab | ByteDance Seed Publications、Tech Blog、Model Cards | Agent/Coding/GUI、model/data、long-horizon evaluation、技术报告 | 监测 publication、tech report、model card 和重大版本；按 security / capability / architecture relevance 分类 |
 | Platform / infra research | Microsoft Security Blog `AI and agents`、NVIDIA Technical Blog `Security for AI` / `AI Red Team`、AWS Security Bulletins | Agent framework CVE、MCP、身份、sandbox、network、runtime control | incident/advisory 进入 threat 证据；reference architecture 和 design guidance 进入 control/design 证据 |
@@ -218,17 +218,41 @@ OpenAI、Anthropic、Google DeepMind、Microsoft、NVIDIA 等来源也采用相�
 
 | 来源形态 | Discovery | Update semantics |
 |---|---|---|
-| arXiv | API / 元数据 query；`cs.CR + cs.CL + cs.AI + cs.LG + cs.IR` 与关键词簇 | 每日拉取新 submission；重点 `arxiv_id` 检查新 version |
-| OpenReview / conference proceedings | venue / forum / proceedings index | 新 submission、acceptance、camera-ready、正式 DOI 触发权威/status 更新 |
+| arXiv | API / 元数据 query；`cs.CR + cs.CL + cs.AI + cs.LG + cs.IR` 与关键词簇 | 低成本周期 discovery；重点 `arxiv_id` 检查新 version |
+| `agent_search` 学术搜索 | Crossref、OpenAlex、可用时的 OpenReview / Semantic Scholar、通用 Web 搜索 | M4/M5 按调查问题搜索；优先返回 DOI、venue、年份、正式页面与候选版本，不建立会议/期刊全量本地镜像 |
+| conference proceedings | USENIX Security、IEEE S&P、CCS、NDSS、ACL Anthology、NeurIPS 等正式 venue 页面 | Agent 命中候选论文后做 publication resolution；acceptance、camera-ready、正式 DOI 形成状态更新 |
+| conference curation | 会议季 GitHub 导读、分类仓库、accepted-paper explorer | 在数千篇论文中提供高召回导航、主题分类和 code/project link；作为 discovery hint，不提升证据权威 |
 | vendor publication / blog | 官方 index、RSS/Atom（存在时）、sitemap 或列表页 diff | 新文章、technical report、system/model card、incident update；同 URL 内容变化保存新版本 |
 | security research blog | 官方 research/category index、RSS/Atom 或 sitemap | 新 disclosure、telemetry、follow-up、修复更新；关联 CVE/GHSA/vendor response |
 | model/system card | 官方 model 发布/card index | 新模型、card 版本、安全评测或 capability 边界变化 |
 
 网页抓取记录 `canonical_url`、`published_at`、`updated_at`、author/team、source class、content hash 和 fetch time。页面只修改排版而正文 hash 未变时不重新生成洞察；正文、结论、实验数字或 remediation 更新时形成新观测。
 
+### 学术搜索边界
+
+学术论文的搜索空间远大于漏洞 feed 与固定厂商 watch。SaTML、ICML、ICLR、EMNLP、RAID、TDSC、TIFS、TSE、TOSEM 等 venue 进入 `agent_search` 的检索空间，不为每个 venue 建立独立全量常驻抓取器。M4/M5 遇到“某类攻击是否有论文证据”“某项 defense 是否经过 adaptive evaluation”“最近会议是否出现新的 attack surface”等问题时，由搜索工具按关键词、venue、年份、对象和证据类型约束检索，再把候选论文交给正式来源做版本确认。
+
+搜索链分三层：
+
+```text
+investigation question
+  -> structured scholarly search
+     Crossref / OpenAlex / available scholarly APIs / Web search
+  -> publication resolution
+     official proceedings / DOI / arXiv / author project
+  -> seasonal curation hints
+     GitHub conference guides / categorized accepted-paper lists
+```
+
+社区整理源解决的是“本届会议有哪些论文、如何分类、哪些论文有代码/项目页”这类 discovery 问题。它可以显著缩小数千篇论文的搜索空间，但分类、摘要和 code-link completeness 属二次材料；标题、作者、录用状态、版本和正式链接最终回到 venue / DOI / paper source。被调查、问答或评测实际使用的论文版本再进入 `durable_managed`，并继续沿本文已有 `same-work-as`、`supports / contradicts / extends`、`evidence_status` 关系进入证据链。
+
+当前可以复用的会议季整理形态包括：按会议全部接收论文构建主题分类/中文导读的 GitHub 仓库，以及围绕 Agent 等专题从 ICLR / ICML 接收列表二次筛选的专题仓库。这类来源进入 source registry 时标记为 `discovery / curation`，不承担同行评审状态或实验结果的事实权威。
+
+接口可用性属于后续 `agent_search` provider 选择与 fallback 问题。2026-09-26 的轻量探针中，Crossref 连续返回结构化结果；OpenAlex 可返回结果但出现一次连接超时；GitHub REST 能稳定读取会议整理仓库；当前运行环境访问 OpenReview、Semantic Scholar、DBLP、arXiv 分别遇到 challenge、限流、bot check 或出口兼容问题。该结果只记录当前环境风险，不作为长期 source contract；实现阶段需要超时、重试、缓存、API key、浏览器/人工回退等 provider policy。
+
 ### Query clusters
 
-学术 discovery 使用高召回关键词簇；厂商与独立研究源在站内先按 source stream 发现，再用同一分类体系做 relevance classification，避免厂商标题没有显式写 `security` 时漏掉重要系统设计。
+学术常驻 discovery 与 `agent_search` 共用高召回关键词簇；厂商与独立研究源在站内先按 source stream 发现，再用同一分类体系做 relevance classification，避免厂商标题没有显式写 `security` 时漏掉重要系统设计。
 
 | Cluster | Query terms |
 |---|---|
@@ -352,11 +376,11 @@ vendor_advisory / CVE / GHSA / paper
 
 | 模块 | 模型/数据与 Agent/Application 职责 |
 |---|---|
-| M1 | 监测 academic source、frontier lab 技术报告/system/model card、厂商与独立安全研究、model/data platform、vendor advisory、GHSA/CVE、Agent framework、MCP 与 browser/computer-use 安全材料 |
+| M1 | 监测低成本 academic discovery、frontier lab 技术报告/system/model card、厂商与独立安全研究、model/data platform、vendor advisory、GHSA/CVE、Agent framework、MCP 与 browser/computer-use 安全材料 |
 | M2 | 保存 paper、technical report、system/model card、blog research、advisory、incident、repo 证据的版本与权威，维护同一 work 和后续 publication/disclosure 关系 |
 | M3 | 形成 risk、technique、control、评测集、agent capability path 和跨层 relation |
 | M4 | 保存调查中的 confirmed fact、conflict、unknown、residual risk 与证据 chain |
-| M5 | 对证据缺口执行论文追踪、repo/advisory 调查、tool/Agent attack-chain 补全 |
+| M5 | 对证据缺口调用 `agent_search` 执行论文追踪、repo/advisory 调查、tool/Agent attack-chain 补全；候选论文回正式来源做版本与发表状态确认 |
 | M6 | 回答 attack feasibility、affected object、mitigation、known bypass 和适用控制，并引用具体证据 |
 | M7 | 维护 model/data 评测集、adaptive attack、Agent prompt-injection、tool、MCP、memory、multi-agent 与 sandbox regression case |
 | M8 | 执行 SecFusionAgent 自身的 capability、身份、sandbox、network、memory 与 audit control |
@@ -365,7 +389,7 @@ M7 的 Agent 安全测试覆盖单 Agent 与多 Agent topology、persistent memo
 
 ## 需求阶段固定项
 
-模型与数据层使用五组 risk family，并保留 attack、mitigation、adaptive bypass 与 residual risk 的可追溯证据链。模型/数据与 Agent/Application 共享前沿安全情报监测：academic discovery、frontier lab 技术报告与 system/model card、平台安全研究、独立安全研究共同进入 `Insight Candidate`；只有改变已有 claim、threat model、control、telemetry 或 schema 的内容进入前沿洞察展示，并保留 preprint、peer-reviewed、first-party 与 independent research 的证据边界。
+模型与数据层使用五组 risk family，并保留 attack、mitigation、adaptive bypass 与 residual risk 的可追溯证据链。模型/数据与 Agent/Application 共享前沿安全情报监测：低成本 academic discovery、`agent_search` 按需学术搜索、frontier lab 技术报告与 system/model card、平台安全研究、独立安全研究共同进入 `Insight Candidate`；只有改变已有 claim、threat model、control、telemetry 或 schema 的内容进入前沿洞察展示，并保留 preprint、peer-reviewed、first-party 与 independent research 的证据边界。会议季社区整理源只承担 discovery / curation，正式 venue / DOI / paper source 负责发表状态与版本确认。
 
 AI 应用与 Agent 层使用 goal/context、tool/action、身份/privilege、execution 边界、memory/state、inter-agent/工作流六类 trust 边界。经典案例以厂商 advisory、GHSA/CVE 和公开事故研究为主，多 Agent 与 memory 当前以同行评审研究、MITRE ATLAS 和前沿 preprint 补充，并显式保留证据 maturity。
 
@@ -421,6 +445,13 @@ Technical Design 预备采用 Agent Security Control Plane：context 来源链�
 - Wiz Research / Blog: https://www.wiz.io/blog
 - HiddenLayer Research: https://www.hiddenlayer.com/research
 - Palo Alto Unit 42: https://unit42.paloaltonetworks.com/
+
+### Academic search / conference curation
+
+- Crossref REST API: https://api.crossref.org/
+- OpenAlex API: https://api.openalex.org/
+- ICLR 2026 Guide CN, all accepted papers with hierarchical categories: https://github.com/JenniferZhao0531/ICLR2026-Guide-CN
+- ICML / ICLR 2026 Agent Papers, topic-focused accepted-paper curation: https://github.com/jiaxianyan/icml-iclr-2026-agent-papers
 
 ### Technical Design reference
 

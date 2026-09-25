@@ -1,4 +1,6 @@
 window.SOURCE_CATALOG = {
+  columnLabels: ["来源", "负责事实", "处理路径", "接入状态"],
+  countLabel: "项",
   statusLabels: {
     implemented: "已接入",
     planned: "待接入",
@@ -91,31 +93,52 @@ window.SOURCE_CATALOG = {
       id: "academic",
       no: "03",
       title: "学术研究",
-      summary: "用于获取攻击、防御、评测方法、实验结果与同行评审证据。预印本、投稿状态和正式 proceedings 分开保存，避免把不同成熟度的证据压成同一等级。",
+      summary: "用于获取攻击、防御、评测方法、实验结果与同行评审证据。低成本入口负责持续发现，大规模会议和期刊进入 agent_search 的按需搜索空间；候选论文最终回正式论文页、DOI 或作者项目确认版本与发表状态。",
       meta: [
         { label: "事实责任", value: "方法 / 实验 / 评测 / 同行评审证据" },
-        { label: "更新特征", value: "投稿、版本、录用与正式发表" },
-        { label: "主要留存", value: "长期文档版本 + 检索索引" }
+        { label: "发现方式", value: "低成本监测 + 调查时搜索 + 会议季整理" },
+        { label: "主要留存", value: "实际使用的论文版本 + 检索索引" }
       ],
       groups: [
         {
-          title: "正式基线中固定的发现入口",
-          note: "04 的来源组合当前明确写下这 8 个入口。",
+          title: "持续发现",
+          note: "常驻监测保持低成本，只承担高召回发现与版本跟踪。",
           items: [
-            { name: "arXiv", kind: "预印本发现", role: "按 cs.CR / cs.CL / cs.AI / cs.LG / cs.IR 与关键词簇发现新论文并跟踪版本。", path: "durable_managed", status: "implemented", impl: "arxiv-ai-security" },
-            { name: "OpenReview", kind: "投稿与评审状态", role: "按 venue / forum 发现 submission，并跟踪 acceptance、camera-ready 与正式 DOI。", path: "durable_managed", status: "planned", impl: "04 已固定，当前没有来源定义" },
-            { name: "USENIX Security", kind: "安全会议", role: "正式 proceedings 用于 publication resolution 与同行评审证据晋升。", path: "durable_managed", status: "planned", impl: "04 已固定" },
-            { name: "IEEE S&P", kind: "安全会议", role: "正式 proceedings 与安全研究证据。", path: "durable_managed", status: "planned", impl: "04 已固定" },
-            { name: "ACM CCS", kind: "安全会议", role: "正式 proceedings 与 AI / ML / 系统安全研究。", path: "durable_managed", status: "planned", impl: "04 已固定" },
-            { name: "NDSS", kind: "安全会议", role: "正式 proceedings 与网络、系统和 AI 安全研究。", path: "durable_managed", status: "planned", impl: "04 已固定" },
-            { name: "ACL Anthology", kind: "NLP 论文规范入口", role: "用于 LLM、Prompt Injection、多智能体与语言接口安全论文的正式版本。", path: "durable_managed", status: "planned", impl: "04 已固定" },
-            { name: "NeurIPS", kind: "机器学习会议", role: "模型安全、评测集、数据与前沿能力研究。", path: "durable_managed", status: "planned", impl: "04 已固定" }
+            { name: "arXiv", url: "https://arxiv.org/", kind: "预印本发现", role: "按 cs.CR / cs.CL / cs.AI / cs.LG / cs.IR 与关键词簇发现新论文并跟踪版本。", path: "durable_managed", status: "implemented", impl: "arxiv-ai-security" }
+          ]
+        },
+        {
+          title: "agent_search 学术搜索",
+          note: "按调查问题搜索论文候选；这层负责召回，不直接承担同行评审状态或实验结论的事实权威。",
+          items: [
+            { name: "Crossref", url: "https://www.crossref.org/documentation/retrieve-metadata/rest-api/", kind: "结构化学术搜索", role: "按题目、DOI、出版物和年份检索候选工作，用于 DOI 与正式发表信息解析。", path: "agent_search", status: "probe", impl: "当前环境轻量探针连续返回结构化结果" },
+            { name: "OpenAlex", url: "https://docs.openalex.org/", kind: "结构化学术搜索", role: "按主题、作者、会议/期刊、引用与开放获取元数据扩展候选论文。", path: "agent_search", status: "probe", impl: "当前环境可用；一次连接超时，需重试与缓存" },
+            { name: "OpenReview", url: "https://openreview.net/", kind: "投稿与评审搜索", role: "适合解析投稿条目、评审状态、录用和终稿；作为可选搜索提供方接入。", path: "agent_search", status: "probe", impl: "当前服务器环境触发人机验证，后续处理访问策略" },
+            { name: "Semantic Scholar", url: "https://www.semanticscholar.org/product/api", kind: "论文与引用搜索", role: "用于候选论文、引用网络和相关工作扩展。", path: "agent_search", status: "probe", impl: "无 key 的当前探针触发限流，后续评估 API key" }
+          ]
+        },
+        {
+          title: "正式版本确认",
+          note: "Agent 命中论文后回到正式来源确认标题、作者、录用状态、版本与 DOI；这里不是逐会议全量常驻抓取。",
+          items: [
+            { name: "USENIX Security proceedings", kind: "正式会议页", role: "安全研究的正式发表版本与作者/会议信息。", path: "publication_resolution", status: "dynamic", impl: "命中候选论文后按需解析" },
+            { name: "IEEE S&P / ACM CCS / NDSS", kind: "正式会议页", role: "安全会议论文的正式发表状态与版本确认。", path: "publication_resolution", status: "dynamic", impl: "命中候选论文后按需解析" },
+            { name: "ACL Anthology", kind: "正式论文入口", role: "NLP / LLM 安全论文的正式版本、作者、会议与永久链接。", path: "publication_resolution", status: "dynamic", impl: "命中候选论文后按需解析" },
+            { name: "ICLR / ICML / NeurIPS 等正式会议页", kind: "正式会议页", role: "模型安全、Agent、评测与数据研究的录用状态和正式论文入口。", path: "publication_resolution", status: "dynamic", impl: "作为 agent_search 搜索空间，不做逐会议全量镜像" }
+          ]
+        },
+        {
+          title: "会议季分类与导读",
+          note: "用于把数千篇接收论文压缩成主题导航。分类和摘要属于二次材料，论文事实仍回正式来源确认。",
+          items: [
+            { name: "ICLR2026-Guide-CN", url: "https://github.com/JenniferZhao0531/ICLR2026-Guide-CN", kind: "全量会议分类", role: "对 ICLR 2026 全部接收论文建立多级分类和中文导读，适合会议季高召回导航。", path: "discovery / curation", status: "dynamic", impl: "GitHub REST 当前可稳定读取" },
+            { name: "ICML / ICLR 2026 Agent Papers", url: "https://github.com/jiaxianyan/icml-iclr-2026-agent-papers", kind: "专题论文整理", role: "从会议接收列表中筛选 Agent 相关论文，并维护主题桶与论文索引。", path: "discovery / curation", status: "dynamic", impl: "GitHub REST 当前可稳定读取" }
           ]
         }
       ],
       decision: {
-        title: "本轮整理发现的缺口",
-        text: "你记忆中的更完整会议/期刊清单没有保留在需求基线、01–05、技术设计、当前来源配置或技术设计讨论记录中。当前正式基线能确认的就是上面 8 个学术发现入口；更完整的会议/期刊表需要回 04 补成正式设计，再进入来源配置。"
+        title: "处理决定",
+        text: "学术空间不按会议/期刊逐个建立常驻抓取器。M1 保留低成本发现；M4/M5 通过 agent_search 搜索广覆盖论文空间；社区整理源帮助缩小搜索范围；真正进入调查、问答和评测的论文版本再进入长期语料与证据链。接口反爬、限流、API 密钥和浏览器回退属于后续数据提供方实现问题。"
       }
     },
     {

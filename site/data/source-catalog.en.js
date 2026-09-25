@@ -1,4 +1,6 @@
 window.SOURCE_CATALOG = {
+  columnLabels: ["Source", "Evidence role", "Processing", "Integration"],
+  countLabel: "items",
   statusLabels: {
     implemented: "Implemented",
     planned: "Pending",
@@ -91,31 +93,52 @@ window.SOURCE_CATALOG = {
       id: "academic",
       no: "03",
       title: "Academic research",
-      summary: "Track attacks, defenses, evaluation methods, experimental results and peer-reviewed evidence. Preprints, submission state and formal proceedings remain separate observations so evidence maturity is preserved.",
+      summary: "Track attacks, defenses, evaluation methods, experiments and peer-reviewed evidence. Low-cost sources handle continuous discovery; large conference and journal spaces are searched on demand through agent_search, and candidate papers resolve back to formal paper pages, DOI or author projects.",
       meta: [
         { label: "Fact ownership", value: "methods / experiments / evaluations / peer review" },
-        { label: "Update pattern", value: "submission, revision, acceptance, publication" },
-        { label: "Retention", value: "durable document revisions + retrieval index" }
+        { label: "Discovery", value: "low-cost watch + investigation search + seasonal curation" },
+        { label: "Retention", value: "paper revisions actually consumed + retrieval index" }
       ],
       groups: [
         {
-          title: "Discovery sources fixed in the formal baseline",
-          note: "The Source portfolio in document 04 explicitly lists these eight entry points.",
+          title: "Continuous discovery",
+          note: "Continuous monitoring stays small and low-cost, providing high-recall discovery and revision tracking.",
           items: [
-            { name: "arXiv", kind: "preprint discovery", role: "Discover papers from cs.CR / cs.CL / cs.AI / cs.LG / cs.IR and keyword clusters; track revision IDs.", path: "durable_managed", status: "implemented", impl: "arxiv-ai-security" },
-            { name: "OpenReview", kind: "submission & review state", role: "Discover forum/venue submissions and follow acceptance, camera-ready and DOI status.", path: "durable_managed", status: "planned", impl: "Fixed in 04; no source definition yet" },
-            { name: "USENIX Security", kind: "security conference", role: "Formal proceedings used for publication resolution and peer-reviewed evidence.", path: "durable_managed", status: "planned", impl: "Fixed in 04" },
-            { name: "IEEE S&P", kind: "security conference", role: "Formal proceedings and peer-reviewed systems/security evidence.", path: "durable_managed", status: "planned", impl: "Fixed in 04" },
-            { name: "ACM CCS", kind: "security conference", role: "Formal proceedings including AI/ML and systems security.", path: "durable_managed", status: "planned", impl: "Fixed in 04" },
-            { name: "NDSS", kind: "security conference", role: "Network, systems and AI-security proceedings.", path: "durable_managed", status: "planned", impl: "Fixed in 04" },
-            { name: "ACL Anthology", kind: "canonical NLP publication entry", role: "Formal versions for LLM, prompt-injection, multi-agent and language-interface security work.", path: "durable_managed", status: "planned", impl: "Fixed in 04" },
-            { name: "NeurIPS", kind: "machine learning conference", role: "Model safety, evaluations, datasets and frontier-capability research.", path: "durable_managed", status: "planned", impl: "Fixed in 04" }
+            { name: "arXiv", url: "https://arxiv.org/", kind: "preprint discovery", role: "Discover papers from cs.CR / cs.CL / cs.AI / cs.LG / cs.IR and keyword clusters; track revision IDs.", path: "durable_managed", status: "implemented", impl: "arxiv-ai-security" }
+          ]
+        },
+        {
+          title: "agent_search scholarly search",
+          note: "Search candidate papers from an investigation question. This layer provides recall and does not own peer-review status or experimental claims.",
+          items: [
+            { name: "Crossref", url: "https://www.crossref.org/documentation/retrieve-metadata/rest-api/", kind: "structured scholarly search", role: "Search by title, DOI, publication and year; resolve DOI and formal publication metadata.", path: "agent_search", status: "probe", impl: "Lightweight probe returned structured results consistently in the current environment" },
+            { name: "OpenAlex", url: "https://docs.openalex.org/", kind: "structured scholarly search", role: "Expand candidates by topic, author, venue, citation and open-access metadata.", path: "agent_search", status: "probe", impl: "Usable in the current environment; one connection timeout requires retry/cache" },
+            { name: "OpenReview", url: "https://openreview.net/", kind: "submission & review search", role: "Resolve forum, submission state, acceptance and camera-ready status when accessible.", path: "agent_search", status: "probe", impl: "Current server environment triggers a challenge; access policy is later implementation work" },
+            { name: "Semantic Scholar", url: "https://www.semanticscholar.org/product/api", kind: "paper & citation search", role: "Candidate-paper discovery, citation expansion and related-work search.", path: "agent_search", status: "probe", impl: "Unauthenticated probe is rate-limited; evaluate API-key use later" }
+          ]
+        },
+        {
+          title: "Formal publication resolution",
+          note: "After a candidate is found, formal sources resolve title, authors, acceptance state, revision and DOI. These are not full-volume per-venue crawlers.",
+          items: [
+            { name: "USENIX Security proceedings", kind: "formal proceedings", role: "Formal security-paper version and author/conference metadata.", path: "publication_resolution", status: "dynamic", impl: "Resolve on demand after a candidate is found" },
+            { name: "IEEE S&P / ACM CCS / NDSS", kind: "formal proceedings", role: "Formal publication state and version resolution for security research.", path: "publication_resolution", status: "dynamic", impl: "Resolve on demand after a candidate is found" },
+            { name: "ACL Anthology", kind: "formal paper entry", role: "Formal versions, authors, venues and persistent links for NLP/LLM security papers.", path: "publication_resolution", status: "dynamic", impl: "Resolve on demand after a candidate is found" },
+            { name: "ICLR / ICML / NeurIPS and other venue pages", kind: "formal proceedings", role: "Acceptance state and formal paper entry for model security, Agent, evaluation and data research.", path: "publication_resolution", status: "dynamic", impl: "Part of the agent_search space; no per-venue full mirror" }
+          ]
+        },
+        {
+          title: "Seasonal conference curation",
+          note: "Compress thousands of accepted papers into topical navigation. Classification and summaries remain secondary material; paper facts resolve back to formal sources.",
+          items: [
+            { name: "ICLR2026-Guide-CN", url: "https://github.com/JenniferZhao0531/ICLR2026-Guide-CN", kind: "full-conference categorization", role: "Hierarchical categorization and Chinese guide over all ICLR 2026 accepted papers for high-recall seasonal navigation.", path: "discovery / curation", status: "dynamic", impl: "GitHub REST is currently readable reliably" },
+            { name: "ICML / ICLR 2026 Agent Papers", url: "https://github.com/jiaxianyan/icml-iclr-2026-agent-papers", kind: "topic-focused curation", role: "Filters Agent-related papers from accepted-paper lists and maintains topical buckets and paper indexes.", path: "discovery / curation", status: "dynamic", impl: "GitHub REST is currently readable reliably" }
           ]
         }
       ],
       decision: {
-        title: "Decision gap exposed by this review",
-        text: "The broader venue/journal list remembered from earlier research is not present in the requested Requirements, 01–05, Technical Design, source configs or tech design cache01. The eight entries above are the academic sources that can be confirmed in the current formal baseline. A broader venue/journal table should be restored in document 04 before it is treated as implementation scope."
+        title: "Processing decision",
+        text: "Academic search is not implemented as one continuous crawler per venue or journal. M1 keeps low-cost discovery; M4/M5 search the broader paper space through agent_search; seasonal curation narrows the candidate set; paper revisions actually used by investigation, QA or evaluation then enter durable evidence. Anti-bot challenges, rate limits, API keys and browser fallback are later provider-implementation concerns."
       }
     },
     {
