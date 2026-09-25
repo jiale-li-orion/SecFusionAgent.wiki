@@ -197,6 +197,12 @@ M4 将时间线与证据组织成 `confirmed / conflict / unknown`；M5 可以�
 
 每新增一个 source，需要完成：access 探针、source role、upstream/citation semantics、保留模式、time/身份 semantics、fixture、去重 test 和一条真实 IncidentCandidate E2E。
 
+### Implementation status — 2026-09-26
+
+第一条 Web3 breaking path 已从设计进入真实 source：`blockbeats-newsflash` 使用 `html_incident` adapter 从 BlockBeats 公开快讯页发现 signal，真实 live probe 当前可返回快讯；M1 adapter 只规范化 title/URL/basic payload，CVE/GHSA/address/tx hash 等安全 anchor 由 M2 `GenericNewsSignalExtractor` 继续做 deterministic extraction，避免 provider-specific spider拥有安全语义。RSS incident adapter 与 fixture path仍保留，但 BleepingComputer 当前环境返回 HTTP 403，被标为 `provider_blocked`。
+
+Primary/forensic/authority 的通用 managed-content 入口也已经有真实 HTML representative source：AWS Security Bulletins（primary）、Trail of Bits（forensic/independent research）、NIST AI RMF（authority/normative）均完成 discover+fetch live probe。这些 source目前证明的是 source role、HTML acquisition、durable managed-content 与 evidence pipeline可运行；它们尚未自动成为某个 `IncidentCandidate` 的 follow-up evidence，Incident-specific source routing仍在后续 M4/M5 investigation设计中承接。CISA Cybersecurity Advisories HTML在当前环境返回 403，继续作为 provider access blocker；Lookonchain/PeckShield/Cyvers 等 on-chain/telemetry source仍待接入。
+
 ## Open questions for probe
 
 - BlockBeats / Foresight / The Block 是否存在稳定 RSS/API，若没有，HTML 适配器的页面变化频率和反爬约束如何；
