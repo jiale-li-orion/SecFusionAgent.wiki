@@ -69,7 +69,7 @@ Retrieval / Embedding Integrity 需要把 retrieval 本身视为攻击链的一�
 
 系统提示词泄漏、隐私泄漏等 operational risk 的学术成熟度不完全一致。SecFusionAgent 保留这种证据强度差异：OWASP 标签可作为 risk object 的工程入口，顶会或经过验证的 attack paper 决定我们能对 feasibility、impact 和 mitigation 说到什么程度。
 
-### 模型 / 数据前沿洞察
+### 模型 / 数据前沿 insight
 
 2026 年论文需要承担“已有认知发生了什么变化”的展示作用。当前可直接进入首批洞察的样本包括：
 
@@ -226,7 +226,7 @@ OpenAI、Anthropic、Google DeepMind、Microsoft、NVIDIA 等来源也采用相�
 
 网页抓取记录 `canonical_url`、`published_at`、`updated_at`、author/team、source class、content hash 和 fetch time。页面只修改排版而正文 hash 未变时不重新生成洞察；正文、结论、实验数字或 remediation 更新时形成新观测。
 
-### Query 聚类
+### Query clusters
 
 学术 discovery 使用高召回关键词簇；厂商与独立研究源在站内先按 source stream 发现，再用同一分类体系做 relevance classification，避免厂商标题没有显式写 `security` 时漏掉重要系统设计。
 
@@ -314,7 +314,7 @@ SecFusionAgent 的接口需要保留 isolation class，而不是单一 `sandbox=
 
 这套公开设计支持三个 Technical Design 预备判断：filesystem/process isolation 与 network egress 分开 enforcement；MCP/tool capability 通过 gateway/broker 承载；Agent 生成的 proposal/产物与真正写外部系统的 privileged stage 分离。SecFusionAgent 后续可以用探针决定哪些能力直接复用现成 runtime，哪些需要自有 policy layer。
 
-### NVIDIA OpenShell：runtime security 边界参考
+### NVIDIA OpenShell：runtime security boundary 参考
 
 NVIDIA 2026 年公开的 Agent Security Stack / OpenShell 设计把 model、agent、harness 放在行为层，把 runtime、身份、policy、credential、network 和 audit 放在独立 security 边界以下。其公开设计要求 higher layer 只能提出 action，lower layer 决定是否执行；每个 external effect 都经过 policy，credential 使用 just-in-time scope，subagent 只能获得 delegated child runtime 且不能突破上级 ceiling。
 

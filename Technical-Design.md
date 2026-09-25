@@ -203,7 +203,7 @@ priority 信号由 target repo/risk domain match、KEV/PoC/critical status、cha
 
 这个策略把 monitoring freshness 与 enrichment depth 解耦：M1/M2 先保证“新变化已可见”，M3 根据价值和系统容量逐步加深处理。M7 分别记录 hot-ingest latency、enrichment wait time 和 processor latency。
 
-### Runtime 归属
+### Runtime ownership
 
 | Runtime | Code owner | 状态 owner | 职责 |
 |---|---|---|---|
@@ -438,7 +438,7 @@ M2 由 `packages/intelligence` 持有，并提供热规范化、incident 信号 
 
 热记录触发晋升时，系统优先从仍在 Redis 的 payload 固定当前版本；provider 支持 immutable 版本 lookup 时也可以按版本重取。晋升成功后再创建 durable `Observation/EvidenceArtifact`，后续 claim/relation 才允许作为 M4/M6 的长期证据。
 
-### Incident 信号 staging
+### Incident signal staging
 
 `retention_mode=incident_signal` 的 `IngestEnvelope` 进入 `IncidentSignalStore`。M2 保存短 TTL `SignalItem`，抽取 original/cited source、时间、实体和可验证 anchor，并交给 Incident Correlator 更新聚类。普通转载和弱信号停留在 Redis；聚类达到晋升条件后，由 `PromotionService` 把选中的 source 版本转成 durable 证据，并创建或更新 `SecurityIncident`。
 
@@ -475,7 +475,7 @@ Evidence Ingress 校验 source、时间、hash 与 payload 可读性。managed c
 
 确定性 mapping 覆盖 CVE/GHSA/NVD/OSV 的 vulnerability/package/version/CWE/CVSS/reference，GitHub repo/issue/PR/commit/release，package/model registry 身份，DOI/arXiv work 身份，以及 normative document 的 issuer/jurisdiction/status/version。HTML/PDF parser 负责 document structure、明确 identifier 和 locator mapping；impact、attack condition、隐式 relation、risk/control mapping 进入 M3 semantic processor。
 
-### 身份 and dedup
+### identity and dedup
 
 热路径使用 provider namespace + external ID/版本收敛重复更新，并保留 cross-reference hint。durable path 进一步处理 cross-source 身份：CVE/GHSA/DOI/repo/package/commit 等强 identifier 直接绑定既有 object；provider 明确 cross-reference 和稳定 normalized key 可以自动绑定。缺少强身份的相似记录保持独立 object，并生成 `candidate_same_as` 供 M3/analyst 后续判断。
 
@@ -562,7 +562,7 @@ M3 的共享流水线根据 01–04 加载领域 processor：AI Infra 沿 repo/c
 
 领域 processor 扩展 object type、claim predicate 和 relation type，证据、processing 来源链路、写入门禁共用同一 kernel。
 
-### 洞察 and index
+### insight and index
 
 paper、vendor report、system/model card、独立研究先作为证据/object 进入 M2。M3 根据 04 的晋升 criteria 生成 `InsightCandidate`，记录它支持、反驳或扩展的既有 claim、证据成熟度、what changed 与 processing 版本；source 权威继续由原观测持有。
 
@@ -582,7 +582,7 @@ CVE/GHSA/NVD/OSV/KEV 的 delta 首先更新 Redis 热工作集。新发布记录
 
 GitHub `selective_index` 的 first pass 当前只持续索引 Core/Extended target repo 的稳定身份与 repo 元数据/current claim，验证 `repo full name → Observation → Repo Object/Claim → revision replay` 这条路径。issue/PR/commit/release、package/container/dependency relation 属于 Source Expansion 的下一轮；M3 graph processor 后续沿这些对象补全 affected/fixed path，并使用 OSV、SBOM、registry 或 scanner 结果验证产物是否真实包含受影响版本。长 issue、vendor PSIRT 或 patch explanation 按 managed content 保存并交给 semantic processor 抽取隐式条件。
 
-### Paper / vendor / research 洞察
+### Paper / vendor / research insight
 
 Managed Content first pass 已接 arXiv：Atom discovery 固定 base paper ID + versioned 版本，PDF 作为 binary `IngestEnvelope` 进入原始产物，M2 创建 `ResearchWork`、`Document/DocumentRevision` 与 page-oriented `DocumentChunk`，切块保留回原版本的 locator，同时生成 `InsightCandidate(new_document/new_revision)`。OpenReview、正式 proceedings、vendor/security research HTML 仍待适配器/parser 探针；semantic mapping、embedding 与 Hybrid Retrieval 进入下一阶段 Index/Retrieval 实现。
 
@@ -657,7 +657,7 @@ M5 在规划前根据 task signature、target/risk domain、repo family 和当�
 
 Candidate 晋级依赖 M7 evaluation，而不是把 trajectory 抽取结果直接当 active memory。当前 Experience Store 已强制 `candidate → validated → active` 状态机，并要求 `validated` 前存在重放/online support；具体多 case activation threshold 仍由 M7 评测集 policy 决定。一个 active experience 在后续 case 中持续失败、适用 repo/provider 发生结构变化或被新证据反驳时进入 superseded/deprecated，新版本激活时旧 active version 自动 deprecated。
 
-### 归属 and safety
+### ownership and safety
 
 M4 持有 Case 当前调查状态与 confirmed/conflict/unknown；M5 持有 Trajectory 和 experience retrieval/use；M7 持有 outcome/rubric/重放 evaluation，并负责 Experience 的 validation 信号。Experience Store 属于 investigation capability，事实证据仍由 M2/M3 knowledge plane 持有。
 
@@ -779,7 +779,7 @@ packages/
 
 UBASE 和 VikingDB 面向远大于比赛规模的向量数据；本文借鉴的是 workload-aware residency、index/update separation 和 provider 接缝，不复制其分布式实现。OpenViking 提供通用 memory evolution 范式；SecFusionAgent 增加 security-domain Case rubric、证据来源链路和 M7 重放 validation。
 
-## Technical review and 探针
+## Technical review and probe
 
 Technical Review 需要确认本文的 runtime、storage 和 code 归属能完整承接 Requirements。进入正式实现前执行下列短探针，结果用于验证技术基线：
 

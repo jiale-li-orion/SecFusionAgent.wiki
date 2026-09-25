@@ -25,7 +25,7 @@ Incident Watch 的输入按 source role 管理，而不是把所有媒体当成�
 
 以下来源按第一版可用性和事件价值分层。接入方式只写已确认的公开能力；没有验证稳定 API/RSS 的来源先按 Web 适配器 / manual 探针处理。
 
-### Web3 breaking and 时间线
+### Web3 breaking and timeline
 
 | Source | Role | Access baseline | 价值 | Retention |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ Incident Watch 的输入按 source role 管理，而不是把所有媒体当成�
 
 BlockBeats 与 Foresight News 适合发现中文 Web3 事件；The Block 补充英文全球 coverage。三者均属于 secondary 信号，技术结论继续回溯原始项目方、链上数据或 security vendor。
 
-### On-chain and independent 信号
+### On-chain and independent signals
 
 | Source | Role | Access baseline | 价值 | Retention |
 |---|---|---|---|---|
@@ -154,7 +154,7 @@ promotion_state
 
 晋升时固定真正支撑 claim/时间线的 source 版本。之后每条新闻继续先走 SignalItem；产生 material change 的节点再进入 durable 时间线。
 
-## Incident 时间线 and enrichment
+## Incident timeline and enrichment
 
 Durable Incident 的时间线使用 append-only event：
 
@@ -183,7 +183,7 @@ supersedes / corrects
 
 M4 将时间线与证据组织成 `confirmed / conflict / unknown`；M5 可以针对 unresolved question主动补 source；事件结束后的调查 trajectory进入 Experience Evolution。
 
-## Source 接入 priority
+## Source onboarding priority
 
 第一轮 Incident Watch 不追求 source 数量，先形成互补链：
 
@@ -197,7 +197,7 @@ M4 将时间线与证据组织成 `confirmed / conflict / unknown`；M5 可以�
 
 每新增一个 source，需要完成：access 探针、source role、upstream/citation semantics、保留模式、time/身份 semantics、fixture、去重 test 和一条真实 IncidentCandidate E2E。
 
-## Open questions for 探针
+## Open questions for probe
 
 - BlockBeats / Foresight / The Block 是否存在稳定 RSS/API，若没有，HTML 适配器的页面变化频率和反爬约束如何；
 - X/Telegram 等高时效研究员信号的稳定合法接入方式；
