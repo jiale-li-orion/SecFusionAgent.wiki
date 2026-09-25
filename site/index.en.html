@@ -7,7 +7,7 @@
 <title>SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
+<body class="page-editorial">
 <header class="topbar">
   <a class="name" href="index.en.html">SecFusionAgent</a>
   <nav aria-label="Primary navigation">
@@ -47,11 +47,11 @@
       <p class="section-intro">The current data plane separates provider protocols, acquisition runtime, retention policy, evidence fixation and durable state. The path below corresponds to the M1-M3 processing spine in Technical Design.</p>
     </div>
     <div class="pipeline">
-      <div class="pipeline-step"><span class="pipeline-index">01</span><h3>Sources</h3><p>Vulnerability feeds, repositories, research papers, advisories and incident sources.</p></div>
-      <div class="pipeline-step"><span class="pipeline-index">02</span><h3>Acquisition</h3><p>Record <code>AcquisitionRun</code>, query parameters, cursor, retry and failure state.</p></div>
-      <div class="pipeline-step"><span class="pipeline-index">03</span><h3>Retention</h3><p><code>retention_mode</code> selects hot data, incident signals, managed content or structured indexing.</p></div>
-      <div class="pipeline-step"><span class="pipeline-index">04</span><h3>Evidence</h3><p>Persist <code>Observation</code>, raw artifacts and locators to pin the source revision.</p></div>
-      <div class="pipeline-step"><span class="pipeline-index">05</span><h3>Durable State</h3><p>Build revisioned knowledge, incident timelines and investigation state.</p></div>
+      <a class="pipeline-step" href="lifecycle.en.html#source"><span class="pipeline-index">01</span><h3>Sources</h3><p>Vulnerability feeds, repositories, research papers, advisories and incident sources.</p></a>
+      <a class="pipeline-step" href="lifecycle.en.html#acquisition"><span class="pipeline-index">02</span><h3>Acquisition</h3><p>Record <code>AcquisitionRun</code>, query parameters, cursor, retry and failure state.</p></a>
+      <a class="pipeline-step" href="lifecycle.en.html#hot"><span class="pipeline-index">03</span><h3>Retention</h3><p><code>retention_mode</code> selects hot data, incident signals, managed content or structured indexing.</p></a>
+      <a class="pipeline-step" href="lifecycle.en.html#evidence"><span class="pipeline-index">04</span><h3>Evidence</h3><p>Persist <code>Observation</code>, raw artifacts and locators to pin the source revision.</p></a>
+      <a class="pipeline-step" href="lifecycle.en.html#knowledge"><span class="pipeline-index">05</span><h3>Durable State</h3><p>Build revisioned knowledge, incident timelines and investigation state.</p></a>
     </div>
   </section>
 
