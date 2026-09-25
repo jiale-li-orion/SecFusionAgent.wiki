@@ -1,18 +1,22 @@
-# SecFusionAgent Technical Design
+# SecFusionAgent Technical Design（上）
 
 [English](Technical-Design.en.md) | 中文
 
 > 交互视图：**Technical Design 视图（运行时与存储架构）** — [中文](https://jiale-li-orion.github.io/SecFusionAgent/tech-design.html) · [English](https://jiale-li-orion.github.io/SecFusionAgent/tech-design.html?lang=en)
 
-改动 M1–M3 的运行架构、数据存储、接口或技术选型之前先读本文。本文把冻结的 [Requirements-SPEC](Requirements-SPEC) 与 01–05 的信息语义落成可实现的后端架构，当前覆盖 System Architecture、Data Lifecycle、Technology Baseline、Data Model，以及 M1 情报监测、M2 证据留存与规范化、M3 情报富化与关联；同时固定 M4/M5/M7 将使用的 Case–Trajectory–Experience 演化接缝（seam）。其余 M4–M8 细节在后续章节继续展开。
+改动 M1–M3 的运行架构、数据存储、接口或技术选型之前先读本文。本文把冻结的 [Requirements-SPEC](Requirements-SPEC) 与 01–05 的信息语义落成可实现的后端架构，当前覆盖 System Architecture、Data Lifecycle、Technology Baseline、Data Model，以及 M1 情报监测、M2 证据留存与规范化、M3 情报富化与关联；同时固定 M4/M5/M7 将使用的 Case–Trajectory–Experience 演化接缝（seam）。M4–M6 运行时由 [Technical Design（下）](Technical-Design-下) 承接。
 
 Requirements 持有“系统需要做什么”；[01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 持有 source、证据、object/relation、retrieval 与数据生命周期；[02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 持有 CTI 复用边界；[03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy) 和 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security) 持有专项语义；[05-Incident-News-Intelligence](05-Incident-News-Intelligence) 持有 Incident / News Watch 的 source role、监测源与事件型数据生命周期。本文决定这些对象由哪些进程处理、写入什么存储、通过什么接口连接，以及第一版代码采用什么技术栈。
 
-### 实现状态 — 2026-09-25
+本文为 Technical Design（上），范围止于 M1–M3 Data Plane、M3→M4 handoff 与 Case / Trajectory / Experience 存储接缝。M4–M6 的 Task Routing、Perception、Investigation State、Agent Runtime、Execution Control Plane 与 Decision/QA 由 [Technical Design（下）](Technical-Design-下) 继续定义。
 
-M1–M3 Data Plane 已进入第一轮实现，不再处于纯设计状态。当前代码已经覆盖四种保留路径：`hot_window` 由 NVD 适配器 + Redis Hot Bug 工作集承载；`durable_managed` 由 arXiv 适配器 + durable 证据 + document 版本/切块承载；`selective_index` 由 GitHub target repo 元数据 + canonical knowledge 承载；`incident_signal` 由 RSS breaking source + Redis `SignalItem/IncidentCandidate` + durable Incident 晋升承载。Hot Bug 晋升后会在同一 canonical transaction 写 `knowledge.changed` 与 `enrichment.requested` 发件箱，后者异步触发 OSV、GitHub Global Advisory 与 CISA KEV enrichment；provider query 创建独立 child `AcquisitionRun`，response 再经过 `EvidenceIngress` 后才能写 claim/relation。
+### 实现状态 — 2026-09-26
 
-当前实现还包括 `current_vulnerability_view/current_incident_view` 的 rebuildable 投影、Case/append-only Trajectory/Experience candidate-version-support 生命周期，以及 package dependency architecture test。fixture/SQLite fast tests 用于 domain/重放/状态迁移检查；PostgreSQL、Redis、MinIO、Celery 的真实 integration 探针仍是当前阶段待办，SQLite 测试不替代 runtime database contract。当前本地 gate 为 `ruff + mypy + pytest`，本轮 29 个测试通过。
+M1–M3 Data Plane 已进入 **M3→M4 收尾与真实基础设施验证**。四种 retention path 都已有 executable path：`hot_window` 由 NVD + Redis Hot Bug 工作集承载；`durable_managed` 由 managed document revision/chunk、PostgreSQL FTS、provider-neutral dense embedding 与 evidence-gated semantic extraction承载；`selective_index` 已从 GitHub repo metadata扩展到 Issue / PullRequest / Commit / Release 一等对象和显式 reference graph；`incident_signal` 已有 SignalItem / IncidentCandidate / durable Incident timeline。Hot Bug promotion与 provider enrichment继续经过 `AcquisitionRun → EvidenceIngress → evidence-backed knowledge writer`。
+
+M3→M4 的 read boundary也已经落地：knowledge read返回 claim/relation对应的 `EvidenceRef`；Current Projection包含 `current_vulnerability_view`、`current_affected_versions`、`current_fix_status`、`current_repo_security_state` 和 `current_incident_view`。Document semantic processor要求模型 proposal携带原文 verbatim quote，quote无法在 chunk中定位时拒绝写入；dense vector已经进入 pgvector列，但具体 embedding provider、ANN index、Query Planner、hybrid fusion和rerank继续留给下一阶段。
+
+当前 fast gate 为 `ruff + mypy + pytest`：**52 passed，6 个 infrastructure test 默认 skip**。`make integration-core` 在真实 PostgreSQL 16 + pgvector 0.8.6 + PostgreSQL FTS、隔离 Redis Broker/Hot Cache、`outbox → Redis broker → Celery → current projection`、duplicate-delivery crash window和 M3 handoff上 **5/5 通过**；`make integration-object-store` 使用固定版本 LocalStack Community 4.14.0 对真实 S3-compatible `ArtifactStore` 做 put/get/content-addressing，**1/1 通过**。`make probe-live-sources` 当前为 **9 OK / 2 provider-blocked / 1 auth-required**：BlockBeats、Trail of Bits、NIST AI RMF、AWS Security Bulletins 已有真实 HTML discover/fetch；BleepingComputer=403、arXiv API=406；Shodan adapter / time-bounded AssetObservation 已实现但当前环境无 API key。OpenAI-compatible model/embedding provider与 worker wiring已经实现，当前环境没有模型端点/凭据，因此 live semantic+dense provider E2E仍未执行。
 
 ## 架构
 
@@ -731,10 +735,14 @@ packages/
 │   ├── structured/          # structured source normalizer, e.g. GitHub Repo
 │   ├── documents/           # managed document parser/chunker/revision
 │   ├── projections/         # rebuildable current views
-│   ├── storage/             # PostgreSQL models + ArtifactStore provider
-│   └── retrieval/           # 下一阶段 PostgreSQL/pgvector RetrievalPort
+│   ├── storage/             # PostgreSQL models + S3-compatible ArtifactStore provider
+│   └── retrieval/           # lexical/dense index state + provider contracts；query planning 属于 M4
 ├── enrichment/
-│   └── processors/          # provider-backed enrichment + deterministic planner/service
+│   ├── processors/          # provider-backed vulnerability enrichment
+│   ├── graph/               # GitHub reference graph + deterministic fix boundary
+│   ├── semantic/            # evidence-gated managed-document semantic extraction
+│   ├── providers/           # OpenAI-compatible model/embedding adapter
+│   └── assets/              # time-bounded Internet asset observation orchestration
 ├── investigation/
 │   ├── cases/               # InvestigationCase / context handoff
 │   ├── trajectory/          # append-only investigation trajectory
@@ -760,7 +768,7 @@ packages/
 
 每个切片都能从真实外部来源跑到本地可查询状态；下一个切片复用前一个切片的 contract。
 
-截至 2026-09-25，Foundation、Hot Bug、Promotion/Canonical Knowledge、provider-backed Enrichment、Incident domain、Managed Content first pass、Current Projection、GitHub selective index 与 Experience storage 接缝已有代码和 fixture tests。未完成的探针主要集中在 PostgreSQL/Redis/MinIO/Celery 真实运行、HTML managed content、真实 Incident primary/forensic source、GitHub issue/PR/commit/release graph、Hybrid Retrieval/embedding、Internet asset provider 与 M7 activation 评测集。Docker registry mirror 属于本机环境配置，本轮没有因此改变 runtime baseline。
+截至 2026-09-26，M3→M4 handoff 已有 executable gate。Foundation、Hot Bug、Promotion/Canonical Knowledge、provider-backed Enrichment、Incident domain、HTML/PDF/plain Managed Content、Current Projection、GitHub development graph、lexical/dense indexing、semantic evidence gate、time-bounded Internet asset observation、S3-compatible ArtifactStore、outbox/Celery replay/idempotency与 Experience storage 接缝均已有代码/tests；真实 PostgreSQL/pgvector/FTS、Redis、Celery和 S3-compatible integration已通过。当前未闭环项主要来自外部条件或下一阶段：MinIO-specific 本地部署路径仍需 review；BleepingComputer/arXiv/CISA HTML存在 access blocker；Shodan需要 API key；真实模型 semantic+dense E2E需要用户提供兼容端点/凭据；当前 target package probe没有找到可用于 deterministic fix-boundary live E2E 的 OSV `GIT fixed`样本；Incident primary/forensic follow-up和on-chain telemetry继续扩展。Query construction、hybrid retrieval、fusion/rerank与 EvidenceBundle保持在 M4阶段。
 
 ## 设计参考
 
