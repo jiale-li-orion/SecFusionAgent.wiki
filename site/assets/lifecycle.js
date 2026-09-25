@@ -78,7 +78,7 @@
     function setStages(nextStages, requestedId) {
       stages = Array.isArray(nextStages) ? nextStages : [];
       list.innerHTML = stages.map(function (stage, index) {
-        return '<button class="step-button ui-tab" role="tab" data-stage="' + escapeHtml(stage.id) + '">' +
+        return '<button class="step-button rail-item" role="tab" data-stage="' + escapeHtml(stage.id) + '">' +
           '<span class="step-no">' + String(index + 1).padStart(2, '0') + '</span><span>' + escapeHtml(stage.title) + '</span></button>';
       }).join('');
       bindButtons();

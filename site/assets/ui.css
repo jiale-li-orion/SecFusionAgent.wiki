@@ -4,37 +4,28 @@
  * semantic tokens, small variant sets, consistent focus states and restrained surfaces.
  */
 :root {
-  --ui-surface: #ffffff;
-  --ui-surface-subtle: #f1f4f7;
-  --ui-surface-hover: #eef2f6;
-  --ui-fg: #1f2328;
-  --ui-muted: #59636e;
-  --ui-border: #d0d7de;
-  --ui-border-strong: #afb8c1;
-  --ui-primary: #0969da;
-  --ui-primary-hover: #075fc7;
+  --ui-surface: var(--panel);
+  --ui-surface-subtle: color-mix(in srgb, var(--panel) 72%, var(--bg));
+  --ui-surface-hover: color-mix(in srgb, var(--panel) 55%, var(--bg));
+  --ui-fg: var(--fg);
+  --ui-muted: var(--muted);
+  --ui-border: var(--line);
+  --ui-border-strong: var(--line-strong);
+  --ui-primary: var(--accent);
+  --ui-primary-hover: color-mix(in srgb, var(--accent) 88%, black);
   --ui-primary-fg: #ffffff;
-  --ui-ring: rgba(9, 105, 218, .28);
+  --ui-ring: color-mix(in srgb, var(--accent) 28%, transparent);
   --ui-radius-sm: 6px;
-  --ui-radius-md: 9px;
-  --ui-radius-lg: 12px;
+  --ui-radius-md: 8px;
+  --ui-radius-lg: 10px;
   --ui-shadow-xs: 0 1px 2px rgba(31, 35, 40, .05);
   --ui-shadow-sm: 0 1px 2px rgba(31, 35, 40, .06), 0 3px 8px rgba(31, 35, 40, .035);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ui-surface: #151b23;
-    --ui-surface-subtle: #111821;
-    --ui-surface-hover: #1b2430;
-    --ui-fg: #e6edf3;
-    --ui-muted: #9aa4af;
-    --ui-border: #30363d;
-    --ui-border-strong: #484f58;
-    --ui-primary: #58a6ff;
-    --ui-primary-hover: #79b8ff;
+    --ui-primary-hover: color-mix(in srgb, var(--accent) 86%, white);
     --ui-primary-fg: #07111f;
-    --ui-ring: rgba(88, 166, 255, .3);
     --ui-shadow-xs: 0 1px 2px rgba(0, 0, 0, .15);
     --ui-shadow-sm: 0 1px 2px rgba(0, 0, 0, .18), 0 4px 10px rgba(0, 0, 0, .12);
   }
@@ -102,11 +93,11 @@
 .ui-surface {
   min-width: 0;
   border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-lg);
+  border-radius: var(--ui-radius-md);
   background: var(--ui-surface);
-  box-shadow: var(--ui-shadow-xs);
+  box-shadow: none;
 }
-.ui-surface--raised { box-shadow: var(--ui-shadow-sm); }
+.ui-surface--raised { box-shadow: none; }
 .ui-surface--subtle { background: var(--ui-surface-subtle); }
 
 .ui-separator { height: 1px; border: 0; background: var(--ui-border); margin: 0; }
