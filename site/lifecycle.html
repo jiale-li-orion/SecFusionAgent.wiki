@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive SecFusionAgent evidence lifecycle explorer.">
+<title>Evidence Lifecycle · SecFusionAgent</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="brand-mark"></span>SecFusionAgent</a>
+  <nav class="nav-links" aria-label="Primary"><a href="index.html" data-zh="首页" data-en="Home">首页</a><a href="tech-design.html">Technical Design</a><a href="requirements.html">Requirements</a><a href="lifecycle.html" aria-current="page">Evidence Lifecycle</a></nav>
+  <span class="spacer"></span>
+  <span class="lang"><button type="button" data-lang="zh" aria-pressed="true">中文</button><button type="button" data-lang="en" aria-pressed="false">English</button></span>
+</header>
+
+<main class="explorer-main">
+  <section class="explorer-hero">
+    <span class="eyebrow">Evidence Lifecycle Explorer</span>
+    <h1 data-zh="一条漏洞情报，如何变成 Agent 能安全消费的 context" data-en="How one vulnerability becomes context an Agent can safely consume">一条漏洞情报，如何变成 Agent 能安全消费的 context</h1>
+    <p data-zh="下面使用合成 CVE 示例解释系统边界。示例展示数据结构与 ownership，不宣称任何真实漏洞事实。" data-en="This synthetic CVE walkthrough explains system boundaries. It demonstrates data shape and ownership; it does not assert facts about a real vulnerability.">下面使用合成 CVE 示例解释系统边界。示例展示数据结构与 ownership，不宣称任何真实漏洞事实。</p>
+  </section>
+
+  <div class="explorer-layout">
+    <nav class="lifecycle-nav" aria-label="Lifecycle steps" id="lifecycle-nav"></nav>
+    <article class="explorer-card" id="lifecycle-panel" aria-live="polite"></article>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="footer-row"><span data-zh="示例只用于解释系统设计" data-en="Synthetic example for system-design explanation only">示例只用于解释系统设计</span><span><a href="tech-design.html">Technical Design →</a></span></div></footer>
+<script src="assets/site.js"></script>
+<script src="assets/lifecycle.js"></script>
+</body>
+</html>
