@@ -1,6 +1,6 @@
 # SecFusionAgent Technical Design（上）
 
-[English](Technical-Design.en.md) | 中文
+[English Part I](Technical-Design.en.md) | 中文（上） | [下篇](Technical-Design-下)
 
 > 交互视图：**Technical Design 视图（运行时与存储架构）** — [中文](https://jiale-li-orion.github.io/SecFusionAgent/tech-design.html) · [English](https://jiale-li-orion.github.io/SecFusionAgent/tech-design.html?lang=en)
 

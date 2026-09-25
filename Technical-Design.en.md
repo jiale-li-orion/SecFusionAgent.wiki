@@ -1,6 +1,6 @@
 # SecFusionAgent Technical Design (Part I)
 
-English | [中文](Technical-Design.md)
+English (Part I) | [中文（上）](Technical-Design.md) | [Part II 中文](Technical-Design-下)
 
 > Interactive view: **Technical Design view (runtime and storage architecture)** — [中文](https://jiale-li-orion.github.io/SecFusionAgent/tech-design.html) · [English](https://jiale-li-orion.github.io/SecFusionAgent/tech-design.html?lang=en)
 

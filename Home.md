@@ -6,7 +6,7 @@
 
 当前阶段：**M1–M3 / M3→M4 已验证；M4–M6 Technical Design（下）首版已形成，进入 Technical Review / Probe**。
 
-技术要求已冻结 M1–M8、C1–C3、风险边界与验收口径。Requirements-SPEC 规定系统需要回答的问题、模块职责与验收口径；01 建立统一的来源、证据、对象、关系与 retrieval 契约，使漏洞数据库、代码与开发平台、论文、厂商技术报告、安全研究、法规标准和互联网资产情报能够进入同一数据语义；02 确定传统 CTI 标准、规则和平台能力的复用范围，并划定 SecFusionAgent 自身承担的 AI 安全语义加工与调查归属；03 将法规、标准和治理框架组织为独立的规范知识，使 requirement、control、applicability 与 runtime policy 能进入查询和执行约束；04 将模型/数据与 Agent/应用层的开放安全问题组织成可追溯证据、风险关系和持续更新的前沿安全洞察；05 单独定义 Incident / News Watch 的突发信号、primary / forensic / authority 来源、事件聚类、时间线、晋升和持续富化语义。当前技术设计在这些语义基础上进一步定义热 / 温 / 持久三层数据生命周期、`Observation`、`Object`、`Claim`、`Relation` 等可执行契约、组件归属、M1/M2/M3 处理路径，以及 Case / Trajectory / Experience 的调查经验演化。
+技术要求已冻结 M1–M8、C1–C3、风险边界与验收口径。Requirements-SPEC 规定系统需要回答的问题、模块职责与验收口径；01 建立统一的来源、证据、对象、关系与 retrieval 契约，使漏洞数据库、代码与开发平台、论文、厂商技术报告、安全研究、法规标准和互联网资产情报能够进入同一数据语义；02 确定传统 CTI 标准、规则和平台能力的复用范围，并划定 SecFusionAgent 自身承担的 AI 安全语义加工与调查归属；03 将法规、标准和治理框架组织为独立的规范知识，使 requirement、control、applicability 与 runtime policy 能进入查询和执行约束；04 将模型/数据与 Agent/应用层的开放安全问题组织成可追溯证据、风险关系和持续更新的前沿安全洞察；05 单独定义 Incident / News Watch 的突发信号、primary / forensic / authority 来源、事件聚类、时间线、晋升和持续富化语义。Technical Design（上）把这些语义落成 M1–M3 Data Plane、M3→M4 handoff 与 Case / Trajectory / Experience 存储接缝；Technical Design（下）继续定义 M4–M6 的 task routing、query construction、Perception、Investigation State、Agent runtime、Execution Control Plane 与 Decision/QA。
 
 ## 当前状态与阶段计划
 
@@ -14,11 +14,13 @@ M3→M4 handoff 已经从文档约束变成 executable gate。当前实现覆盖
 
 当前 `make verify-m3` 结果为：fast gate **52 passed + 6 infrastructure tests skipped by default**；real core integration **5/5**；S3-compatible ArtifactStore integration **1/1**；live source probe **9 OK / 2 provider-blocked / 1 auth-required**。BlockBeats、Trail of Bits、NIST AI RMF、AWS Security Bulletins已经真实 discover/fetch；BleepingComputer RSS=403、arXiv API=406；Shodan缺 API key。真实 PostgreSQL probe暴露并修复了 SQLite未体现的 FK insert-order问题，duplicate-delivery crash window也已通过幂等 consumer验证。M3 handoff test在同一真实 PostgreSQL场景检查 current projection、relation、evidence resolution和 retrieval-ready document state。
 
-现在剩余内容已经不会阻塞 M4 contract设计：MinIO-specific 本地部署仍需用户 review，但 S3-compatible storage contract已真实验证；当前环境没有模型端点/凭据，因此 live semantic+dense provider E2E未执行；当前 target package probe没有找到 OSV `GIT fixed` live sample用于 deterministic fix-boundary E2E；Incident primary/forensic follow-up与 on-chain telemetry仍可继续扩源。Query construction、exact/structured/sparse/dense/graph/external routing、fusion/rerank、EvidenceBundle与 InvestigationContext仍属于下一阶段 M4–M6 Technical Design。
+这些剩余项不会阻塞 M4–M6 Technical Review：MinIO-specific 本地部署仍需用户 review，但 S3-compatible storage contract已真实验证；当前环境没有模型端点/凭据，因此 live semantic+dense provider E2E未执行；当前 target package probe没有找到 OSV `GIT fixed` live sample用于 deterministic fix-boundary E2E；Incident primary/forensic follow-up与 on-chain telemetry仍可继续扩源。Query construction、exact/structured/lexical/dense/graph/external routing、Perception、Investigation State、Skill、Capability/Budget/Sandbox Runtime 与 Decision/QA 已进入 Technical Design（下）；fusion/rerank、具体模型、数值 budget、sandbox provider 与 Multi-Agent 收益继续由 probe/benchmark 决定。
 
 下一阶段 Technical Design 已拆为上下两篇：`Technical Design（上）`冻结 M1–M3 Data Plane 与 M3→M4 handoff；`Technical Design（下）`承接 M4–M6 Investigation / Perception / Retrieval / Reasoning Runtime。下篇已经固定 TaskSpec 与 ExecutionProfile、L0–L3 query construction、PerceptionRequest / Percept、event-sourced InvestigationState、Skill / Experience、Capability Broker、hierarchical Budget、Sandbox / Identity / Network / Policy control plane、M6 DecisionResult，以及 M7 snapshot/replay 和 M8 telemetry 接缝。具体 fusion/rerank、模型、数值 budget、sandbox provider 与 Multi-Agent收益继续由 probe/benchmark 决定。
 
 Website：[jiale-li-orion.github.io/SecFusionAgent](https://jiale-li-orion.github.io/SecFusionAgent/)
+
+架构图：[M1–M3 数据平面](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design.zh.html) · [M4–M6 调查与执行平面](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.zh.html)
 
 ## 文件索引
 
