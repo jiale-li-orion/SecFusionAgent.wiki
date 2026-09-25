@@ -5,12 +5,8 @@
       return response.json();
     })
     .then(function (status) {
-      var lang = document.documentElement.lang === 'en' ? 'en' : 'zh';
       var values = {
-        'metric-phase': lang === 'en' ? status.phase_en : status.phase_zh,
-        'metric-sources': status.source_definitions,
-        'metric-migrations': status.migrations === null || status.migrations === undefined ? null : String(status.migrations).padStart(4, '0'),
-        'metric-commit': status.main_sha
+        'metric-sources': status.source_definitions
       };
       Object.keys(values).forEach(function (id) {
         var node = document.getElementById(id);

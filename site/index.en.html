@@ -33,12 +33,21 @@
         <a class="action ui-button ui-button--outline" href="https://github.com/jiale-li-orion/SecFusionAgent/wiki/Home.en">Project Wiki</a>
       </div>
     </div>
-    <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="Current status">
-      <div class="summary-title">Current status</div>
-      <div class="summary-row"><span>Phase</span><strong id="metric-phase">M1-M3 Data Plane</strong></div>
-      <div class="summary-row"><span>Source classes</span><strong>8</strong></div>
-      <div class="summary-row"><span>Database schema revision</span><strong id="metric-migrations">0007</strong></div>
-      <div class="summary-row"><span>Main revision</span><strong id="metric-commit">main</strong></div>
+    <aside class="project-pulse" aria-label="Current status">
+      <div class="project-pulse-head"><span class="project-pulse-dot"></span><strong>Current status</strong></div>
+      <div class="project-pulse-phase">
+        <strong>M1–M3</strong>
+        <span>Data Plane · Integration Validation</span>
+      </div>
+      <div class="project-pulse-metrics" aria-label="Current coverage">
+        <div><strong>8</strong><span>Source classes</span></div>
+        <div><strong id="metric-sources">7</strong><span>Integrated sources</span></div>
+        <div><strong>4</strong><span>Processing paths</span></div>
+      </div>
+      <div class="project-pulse-next">
+        <span>Next phase</span>
+        <strong>M4 · Investigation Context</strong>
+      </div>
     </aside>
   </section>
 

@@ -33,12 +33,21 @@
         <a class="action ui-button ui-button--outline" href="https://github.com/jiale-li-orion/SecFusionAgent/wiki">项目 Wiki</a>
       </div>
     </div>
-    <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="当前状态">
-      <div class="summary-title">当前状态</div>
-      <div class="summary-row"><span>阶段</span><strong id="metric-phase">M1-M3 数据平面</strong></div>
-      <div class="summary-row"><span>来源类别</span><strong>8</strong></div>
-      <div class="summary-row"><span>数据库结构版本</span><strong id="metric-migrations">0007</strong></div>
-      <div class="summary-row"><span>主仓库版本</span><strong id="metric-commit">main</strong></div>
+    <aside class="project-pulse" aria-label="当前状态">
+      <div class="project-pulse-head"><span class="project-pulse-dot"></span><strong>当前状态</strong></div>
+      <div class="project-pulse-phase">
+        <strong>M1–M3</strong>
+        <span>数据平面 · 集成验证</span>
+      </div>
+      <div class="project-pulse-metrics" aria-label="当前覆盖范围">
+        <div><strong>8</strong><span>来源类别</span></div>
+        <div><strong id="metric-sources">7</strong><span>已接入来源</span></div>
+        <div><strong>4</strong><span>主处理路径</span></div>
+      </div>
+      <div class="project-pulse-next">
+        <span>下一阶段</span>
+        <strong>M4 · 调查上下文</strong>
+      </div>
     </aside>
   </section>
 
