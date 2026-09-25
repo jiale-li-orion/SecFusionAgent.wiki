@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SecFusionAgent vulnerability intelligence processing path example.">
+<title>Vulnerability Processing Example · SecFusionAgent</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="name" href="index.en.html">SecFusionAgent</a>
+  <nav aria-label="Primary navigation">
+    <a href="index.en.html">Home</a>
+    <a href="tech-design.en.html">Technical Design</a>
+    <a href="requirements.en.html">Requirements</a>
+    <a href="lifecycle.en.html" aria-current="page">Processing Example</a>
+    <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki/Home.en">Wiki</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="lang-link" href="lifecycle.html">中文</a>
+</header>
+
+<main class="page">
+  <section class="intro">
+    <div>
+      <span class="kicker">Synthetic example</span>
+      <h1>Vulnerability Intelligence Processing Path</h1>
+      <p class="lead">This page uses a synthetic CVE to map the current Data Plane implementation to its input objects, owners, storage locations and output state. The sample does not represent a real vulnerability.</p>
+    </div>
+    <aside class="summary" aria-label="Example scope">
+      <div class="summary-title">Scope</div>
+      <div class="summary-row"><span>Object</span><strong>CVE-2026-42424</strong></div>
+      <div class="summary-row"><span>Coverage</span><strong>M1-M3 Data Plane</strong></div>
+      <div class="summary-row"><span>Data</span><strong>Synthetic example</strong></div>
+    </aside>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Stage Reference</h2>
+      <p class="section-intro">Stages follow current package ownership. Select a stage to inspect its responsibility, storage location, primary objects and sample data.</p>
+    </div>
+    <div class="explorer-layout">
+      <div class="step-list" role="tablist" aria-label="Processing stages">
+        <button class="step-button" data-step="source"><span class="step-no">01</span><span>External Source</span></button>
+        <button class="step-button" data-step="acquisition"><span class="step-no">02</span><span>Acquisition</span></button>
+        <button class="step-button" data-step="hot"><span class="step-no">03</span><span>Hot Working Set</span></button>
+        <button class="step-button" data-step="promotion"><span class="step-no">04</span><span>Promotion</span></button>
+        <button class="step-button" data-step="evidence"><span class="step-no">05</span><span>Evidence Fixation</span></button>
+        <button class="step-button" data-step="knowledge"><span class="step-no">06</span><span>Durable Knowledge</span></button>
+        <button class="step-button" data-step="enrichment"><span class="step-no">07</span><span>Enrichment</span></button>
+        <button class="step-button" data-step="projection"><span class="step-no">08</span><span>Current View</span></button>
+      </div>
+
+      <div>
+        <article class="step-panel" data-step="source">
+          <h2>External Source</h2>
+          <p>NVD or another provider publishes a new vulnerability-record revision. At this point the system records what the source provided; durable knowledge does not yet exist.</p>
+          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/sources</code></div><div class="detail"><label>Storage</label><code>External provider</code></div><div class="detail"><label>Object</label><code>DiscoveredRef</code></div></div>
+          <pre class="payload">{
+  "external_object_id": "CVE-2026-42424",
+  "external_revision": "2026-09-25T08:30:00Z"
+}</pre>
+          <div class="note">External content remains untrusted input; a source's authority scope is separate from SecFusionAgent durable state.</div>
+        </article>
+
+        <article class="step-panel" data-step="acquisition" hidden>
+          <h2>Acquisition</h2>
+          <p>A scheduled or on-demand read first creates an <code>AcquisitionRun</code> recording the source, query, cursor, parent run and terminal outcome.</p>
+          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/monitoring/acquisition</code></div><div class="detail"><label>Storage</label><code>PostgreSQL</code></div><div class="detail"><label>Objects</label><code>AcquisitionRun · QuerySpec</code></div></div>
+          <pre class="payload">{
+  "trigger": "scheduled",
+  "source_id": "nvd",
+  "cursor_in": {"last_modified": "..."},
+  "status": "running"
+}</pre>
+          <div class="note">Provider queries triggered later by enrichment re-enter the same boundary instead of issuing untracked external requests inside a processor.</div>
+        </article>
+
+        <article class="step-panel" data-step="hot" hidden>
+          <h2>Hot Working Set</h2>
+          <p>High-volume vulnerability updates first enter the Redis current working set. This path prioritizes freshness without copying every feed item into durable <code>Object / Claim / Relation</code> state.</p>
+          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/intelligence/hot_cache</code></div><div class="detail"><label>Storage</label><code>Redis Hot Cache</code></div><div class="detail"><label>Object</label><code>HotBugRecord</code></div></div>
+          <pre class="payload">{
+  "cve_id": "CVE-2026-42424",
+  "changed_fields": ["cvss_score"],
+  "priority": 82,
+  "ttl": "bounded"
+}</pre>
+          <div class="note">Hot state is evictable; eviction does not modify conclusions already written to durable storage.</div>
+        </article>
+
+        <article class="step-panel" data-step="promotion" hidden>
+          <h2>Promotion</h2>
+          <p>A record enters the durable path when investigation, citation, benchmark, source conflict or a long-lived relation requires it.</p>
+          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/intelligence/promotion</code></div><div class="detail"><label>Storage</label><code>Transaction boundary</code></div><div class="detail"><label>Object</label><code>Promotion decision</code></div></div>
+          <pre class="payload">{
+  "reason": "investigation_requested",
+  "cve_id": "CVE-2026-42424",
+  "promote": true
+}</pre>
+          <div class="note">Promotion is the write gate between a bounded working set and durable knowledge; high-volume feed items are not automatically retained forever.</div>
+        </article>
+
+        <article class="step-panel" data-step="evidence" hidden>
+          <h2>Evidence Fixation</h2>
+          <p>The source revision is fixed as an <code>Observation</code>. JSON, HTML or PDF content that must be retained is written to the Artifact Store with a concrete locator.</p>
+          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/intelligence/ingestion</code></div><div class="detail"><label>Storage</label><code>PostgreSQL + S3/MinIO</code></div><div class="detail"><label>Objects</label><code>Observation · EvidenceArtifact · EvidenceLink</code></div></div>
+          <pre class="payload">{
+  "observation_id": "obs-...",
+  "artifact_id": "artifact-...",
+  "source_id": "nvd",
+  "locator": {"kind": "jsonpath", "path": "$.cve.metrics"}
+}</pre>
+          <div class="note">From this boundary onward, durable claims must be traceable to a concrete source revision and locator.</div>
+        </article>
+
+        <article class="step-panel" data-step="knowledge" hidden>
+          <h2>Durable Knowledge</h2>
+          <p>The system creates a vulnerability object, external identifiers and source-backed claims / relations, preserving history through knowledge revisions.</p>
+          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/intelligence/knowledge</code></div><div class="detail"><label>Storage</label><code>PostgreSQL</code></div><div class="detail"><label>Objects</label><code>Object · Claim · Relation</code></div></div>
+          <pre class="payload">{
+  "object": "Vulnerability:CVE-2026-42424",
+  "claim": {"predicate": "cvss_score", "value": 9.1},
+  "created_revision": 42,
+  "superseded_revision": null
+}</pre>
+          <div class="note">A new snapshot supersedes current state from the same source; disagreement between different sources remains explicit for later conflict handling.</div>
+        </article>
+
+        <article class="step-panel" data-step="enrichment" hidden>
+          <h2>Provider-backed Enrichment</h2>
+          <p>The transactional outbox triggers follow-up queries to OSV, GitHub Advisory, CISA KEV and other providers. Each query creates a child <code>AcquisitionRun</code> and returns through evidence fixation.</p>
+          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/enrichment + apps/worker</code></div><div class="detail"><label>Storage</label><code>PostgreSQL + Artifact Store</code></div><div class="detail"><label>Event</label><code>enrichment.requested</code></div></div>
+          <pre class="payload">{
+  "topic": "enrichment.requested",
+  "providers": ["osv", "github-advisory", "cisa-kev"],
+  "parent_run_id": "processing-..."
+}</pre>
+          <div class="note">Follow-up evidence uses the same acquisition and evidence contracts as initial collection; enrichment does not create a provenance bypass.</div>
+        </article>
+
+        <article class="step-panel" data-step="projection" hidden>
+          <h2>Current View</h2>
+          <p>API and later Retrieval read a rebuildable current view by default while historical claims, relations and evidence remain in durable storage.</p>
+          <div class="detail-grid"><div class="detail"><label>Owner</label><code>packages/intelligence/projections</code></div><div class="detail"><label>Storage</label><code>PostgreSQL derived state</code></div><div class="detail"><label>View</label><code>current_vulnerability_view</code></div></div>
+          <pre class="payload">{
+  "cve_id": "CVE-2026-42424",
+  "cvss_score": {"value": 9.1, "conflict": true},
+  "alternatives": [9.1, 9.8],
+  "upstream_revision": 45
+}</pre>
+          <div class="note">The current view may expose conflict and alternatives, but it does not erase the underlying multi-source facts.</div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="footer-row"><span>Synthetic data is used only to describe the current implementation.</span><span><a href="tech-design.en.html">Technical Design →</a></span></div></footer>
+<script src="assets/lifecycle.js"></script>
+</body>
+</html>

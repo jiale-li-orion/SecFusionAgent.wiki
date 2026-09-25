@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SecFusionAgent project overview, implementation scope and processing path.">
+<title>SecFusionAgent</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="name" href="index.en.html">SecFusionAgent</a>
+  <nav aria-label="Primary navigation">
+    <a href="index.en.html" aria-current="page">Home</a>
+    <a href="tech-design.en.html">Technical Design</a>
+    <a href="requirements.en.html">Requirements</a>
+    <a href="lifecycle.en.html">Processing Example</a>
+    <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki/Home.en">Wiki</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="lang-link" href="index.html">中文</a>
+</header>
+
+<main class="page">
+  <section class="intro">
+    <div>
+      <span class="kicker">SecFusionAgent</span>
+      <h1>SecFusionAgent Project Overview</h1>
+      <p class="lead">SecFusionAgent covers continuous monitoring and investigation of AI security vulnerabilities, research content and security incidents. The current implementation focuses on the M1-M3 data plane: external acquisition, source-revision fixation, durable state, and inputs for later retrieval, investigation and Agent reasoning.</p>
+      <div class="actions">
+        <a class="action primary" href="tech-design.en.html">Technical Design</a>
+        <a class="action" href="lifecycle.en.html">Vulnerability Processing Example</a>
+        <a class="action" href="https://github.com/jiale-li-orion/SecFusionAgent">Code Repository</a>
+      </div>
+    </div>
+    <aside class="summary" aria-label="Current status">
+      <div class="summary-title">Current status</div>
+      <div class="summary-row"><span>Phase</span><strong id="metric-phase">M1-M3 Data Plane</strong></div>
+      <div class="summary-row"><span>Source definitions</span><strong id="metric-sources">7</strong></div>
+      <div class="summary-row"><span>Database migrations</span><strong id="metric-migrations">7</strong></div>
+      <div class="summary-row"><span>Main revision</span><strong id="metric-commit">main</strong></div>
+    </aside>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Data Processing Path</h2>
+      <p class="section-intro">The current data plane separates provider protocols, acquisition runtime, retention policy, evidence fixation and durable state. The path below corresponds to the M1-M3 processing spine in Technical Design.</p>
+    </div>
+    <div class="pipeline">
+      <div class="pipeline-step"><span class="pipeline-index">01</span><h3>Sources</h3><p>Vulnerability feeds, repositories, research papers, advisories and incident sources.</p></div>
+      <div class="pipeline-step"><span class="pipeline-index">02</span><h3>Acquisition</h3><p>Record <code>AcquisitionRun</code>, query parameters, cursor, retry and failure state.</p></div>
+      <div class="pipeline-step"><span class="pipeline-index">03</span><h3>Retention</h3><p><code>retention_mode</code> selects hot data, incident signals, managed content or structured indexing.</p></div>
+      <div class="pipeline-step"><span class="pipeline-index">04</span><h3>Evidence</h3><p>Persist <code>Observation</code>, raw artifacts and locators to pin the source revision.</p></div>
+      <div class="pipeline-step"><span class="pipeline-index">05</span><h3>Durable State</h3><p>Build revisioned knowledge, incident timelines and investigation state.</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Current Implementation Scope</h2>
+      <p class="section-intro">The following paths are implemented in the main repository and covered by tests. Full data models, failure semantics and ownership remain in Technical Design.</p>
+    </div>
+    <div class="split">
+      <div class="panel">
+        <h3>Vulnerability and structured data</h3>
+        <p>NVD hot working set, Hot-to-Durable promotion, OSV / GitHub Advisory / CISA KEV enrichment, GitHub target-repository indexing, and rebuildable vulnerability current views.</p>
+        <div class="meta"><span class="tag">hot_window</span><span class="tag">selective_index</span></div>
+      </div>
+      <div class="panel">
+        <h3>Incidents and managed content</h3>
+        <p>Security incident signal correlation and promotion, durable timelines, arXiv document revisions and chunks, and storage seams for Case / Trajectory / Experience.</p>
+        <div class="meta"><span class="tag">incident_signal</span><span class="tag">durable_managed</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Documents and Views</h2>
+      <p class="section-intro">Requirements defines product scope and acceptance semantics. Technical Design defines processes, storage, interfaces and data lifecycles. The diagrams are visual projections of those documents.</p>
+    </div>
+    <div class="nav-grid">
+      <a class="nav-card" href="requirements.en.html"><span class="overline">Requirements</span><h3>Requirements View</h3><p>M1-M8 modules, C1-C3 cross-cutting constraints, module data flow and acceptance criteria.</p><span class="open">Open view →</span></a>
+      <a class="nav-card" href="tech-design.en.html"><span class="overline">Technical Design</span><h3>Technical Design View</h3><p>Acquisition runtime, four data lifecycles, the evidence boundary, durable storage and asynchronous processing.</p><span class="open">Open view →</span></a>
+      <a class="nav-card" href="lifecycle.en.html"><span class="overline">Example</span><h3>Vulnerability Processing Example</h3><p>Follow a synthetic CVE from an external provider through the actual data boundaries and object transitions.</p><span class="open">Open example →</span></a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Implementation Status</h2>
+      <p class="section-intro">The first M1-M3 implementation pass is in the repository. Current work is on real PostgreSQL, Redis, MinIO and Celery integration. M4-M6 implementation has not started.</p>
+    </div>
+    <div class="stage-list">
+      <div class="stage-row"><code>M1-M3</code><span class="stage-state">First pass</span><p>Collection, evidence fixation, normalization, enrichment, incident and managed-content paths form testable first-pass flows.</p></div>
+      <div class="stage-row"><code>Infrastructure</code><span class="stage-state">Probing</span><p>Real PostgreSQL, Redis, MinIO and Celery migration, replay, outbox and recovery checks.</p></div>
+      <div class="stage-row"><code>M4-M6</code><span class="stage-state">Next</span><p>Query construction, hybrid retrieval, evidence assembly, investigation planning and evidence-grounded answers.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="footer-row"><span>SecFusionAgent · <span id="build-meta">GitHub Pages</span></span><span><a href="https://github.com/jiale-li-orion/SecFusionAgent">GitHub</a> · <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki/Home.en">Wiki</a></span></div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

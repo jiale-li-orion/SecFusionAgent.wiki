@@ -3,33 +3,194 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Interactive SecFusionAgent evidence lifecycle explorer.">
-<title>Evidence Lifecycle · SecFusionAgent</title>
+<meta name="description" content="SecFusionAgent 漏洞情报处理路径示例。">
+<title>漏洞情报处理路径 · SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="index.html"><span class="brand-mark"></span>SecFusionAgent</a>
-  <nav class="nav-links" aria-label="Primary"><a href="index.html" data-zh="首页" data-en="Home">首页</a><a href="tech-design.html">Technical Design</a><a href="requirements.html">Requirements</a><a href="lifecycle.html" aria-current="page">Evidence Lifecycle</a></nav>
+<header class="topbar">
+  <a class="name" href="index.html">SecFusionAgent</a>
+  <nav aria-label="主导航">
+    <a href="index.html">首页</a>
+    <a href="tech-design.html">技术设计</a>
+    <a href="requirements.html">需求视图</a>
+    <a href="lifecycle.html" aria-current="page">处理示例</a>
+    <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki">Wiki</a>
+  </nav>
   <span class="spacer"></span>
-  <span class="lang"><button type="button" data-lang="zh" aria-pressed="true">中文</button><button type="button" data-lang="en" aria-pressed="false">English</button></span>
+  <a class="lang-link" href="lifecycle.en.html">English</a>
 </header>
 
-<main class="explorer-main">
-  <section class="explorer-hero">
-    <span class="eyebrow">Evidence Lifecycle Explorer</span>
-    <h1 data-zh="一条漏洞情报，如何变成 Agent 能安全消费的 context" data-en="How one vulnerability becomes context an Agent can safely consume">一条漏洞情报，如何变成 Agent 能安全消费的 context</h1>
-    <p data-zh="下面使用合成 CVE 示例解释系统边界。示例展示数据结构与 ownership，不宣称任何真实漏洞事实。" data-en="This synthetic CVE walkthrough explains system boundaries. It demonstrates data shape and ownership; it does not assert facts about a real vulnerability.">下面使用合成 CVE 示例解释系统边界。示例展示数据结构与 ownership，不宣称任何真实漏洞事实。</p>
+<main class="page">
+  <section class="intro">
+    <div>
+      <span class="kicker">合成示例</span>
+      <h1>漏洞情报处理路径</h1>
+      <p class="lead">本页使用一条合成 CVE 对照当前数据平面实现，说明各阶段的输入对象、负责模块、存储位置和输出状态。示例数据不对应真实漏洞。</p>
+    </div>
+    <aside class="summary" aria-label="示例说明">
+      <div class="summary-title">范围</div>
+      <div class="summary-row"><span>对象</span><strong>CVE-2026-42424</strong></div>
+      <div class="summary-row"><span>对应范围</span><strong>M1-M3 数据平面</strong></div>
+      <div class="summary-row"><span>数据</span><strong>合成示例</strong></div>
+    </aside>
   </section>
 
-  <div class="explorer-layout">
-    <nav class="lifecycle-nav" aria-label="Lifecycle steps" id="lifecycle-nav"></nav>
-    <article class="explorer-card" id="lifecycle-panel" aria-live="polite"></article>
-  </div>
+  <section class="section">
+    <div class="section-head">
+      <h2>阶段说明</h2>
+      <p class="section-intro">各阶段按当前代码的模块归属排列。左侧选择阶段，右侧给出职责、状态位置、主要对象和示例数据。</p>
+    </div>
+    <div class="explorer-layout">
+      <div class="step-list" role="tablist" aria-label="处理阶段">
+        <button class="step-button" data-step="source"><span class="step-no">01</span><span>外部来源</span></button>
+        <button class="step-button" data-step="acquisition"><span class="step-no">02</span><span>采集记录</span></button>
+        <button class="step-button" data-step="hot"><span class="step-no">03</span><span>热工作集</span></button>
+        <button class="step-button" data-step="promotion"><span class="step-no">04</span><span>晋升</span></button>
+        <button class="step-button" data-step="evidence"><span class="step-no">05</span><span>证据固定</span></button>
+        <button class="step-button" data-step="knowledge"><span class="step-no">06</span><span>长期知识</span></button>
+        <button class="step-button" data-step="enrichment"><span class="step-no">07</span><span>补充富化</span></button>
+        <button class="step-button" data-step="projection"><span class="step-no">08</span><span>当前视图</span></button>
+      </div>
+
+      <div>
+        <article class="step-panel" data-step="source">
+          <h2>外部来源</h2>
+          <p>NVD 或其他数据源发布一个新的漏洞记录版本。系统此时只记录该来源提供的内容，还没有形成长期知识。</p>
+          <div class="detail-grid">
+            <div class="detail"><label>负责模块</label><code>packages/sources</code></div>
+            <div class="detail"><label>状态位置</label><code>外部数据源</code></div>
+            <div class="detail"><label>主要对象</label><code>DiscoveredRef</code></div>
+          </div>
+          <pre class="payload">{
+  "external_object_id": "CVE-2026-42424",
+  "external_revision": "2026-09-25T08:30:00Z"
+}</pre>
+          <div class="note">外部内容始终按不可信输入处理；来源的权威范围与系统内部长期状态分开管理。</div>
+        </article>
+
+        <article class="step-panel" data-step="acquisition" hidden>
+          <h2>采集记录</h2>
+          <p>定时或按需读取先建立 <code>AcquisitionRun</code>，记录数据源、查询参数、游标、父任务以及最终成功或失败状态。</p>
+          <div class="detail-grid">
+            <div class="detail"><label>负责模块</label><code>packages/monitoring/acquisition</code></div>
+            <div class="detail"><label>状态位置</label><code>PostgreSQL</code></div>
+            <div class="detail"><label>主要对象</label><code>AcquisitionRun · QuerySpec</code></div>
+          </div>
+          <pre class="payload">{
+  "trigger": "scheduled",
+  "source_id": "nvd",
+  "cursor_in": {"last_modified": "..."},
+  "status": "running"
+}</pre>
+          <div class="note">后续富化触发的外部查询也重新经过这一层，避免处理器直接发起无法追踪的外部请求。</div>
+        </article>
+
+        <article class="step-panel" data-step="hot" hidden>
+          <h2>热工作集</h2>
+          <p>高频漏洞更新先进入 Redis 当前工作集。该路径优先保证新鲜度，不把所有输入记录都复制成长期 <code>Object / Claim / Relation</code>。</p>
+          <div class="detail-grid">
+            <div class="detail"><label>负责模块</label><code>packages/intelligence/hot_cache</code></div>
+            <div class="detail"><label>状态位置</label><code>Redis 热缓存</code></div>
+            <div class="detail"><label>主要对象</label><code>HotBugRecord</code></div>
+          </div>
+          <pre class="payload">{
+  "cve_id": "CVE-2026-42424",
+  "changed_fields": ["cvss_score"],
+  "priority": 82,
+  "ttl": "bounded"
+}</pre>
+          <div class="note">热数据可以被淘汰；淘汰不会修改已经进入长期存储的结论。</div>
+        </article>
+
+        <article class="step-panel" data-step="promotion" hidden>
+          <h2>晋升</h2>
+          <p>当记录进入调查、需要引用、纳入评测、出现来源冲突或形成长期关系时，系统把它从热工作集晋升到长期路径。</p>
+          <div class="detail-grid">
+            <div class="detail"><label>负责模块</label><code>packages/intelligence/promotion</code></div>
+            <div class="detail"><label>状态位置</label><code>事务边界</code></div>
+            <div class="detail"><label>主要对象</label><code>晋升决策</code></div>
+          </div>
+          <pre class="payload">{
+  "reason": "investigation_requested",
+  "cve_id": "CVE-2026-42424",
+  "promote": true
+}</pre>
+          <div class="note">晋升是短期工作集与长期知识之间的写入门；不满足条件的高频记录不会自动长期保存。</div>
+        </article>
+
+        <article class="step-panel" data-step="evidence" hidden>
+          <h2>证据固定</h2>
+          <p>来源版本被固定为 <code>Observation</code>；需要长期保存的 JSON、HTML 或 PDF 写入 Artifact Store，并保留具体定位信息。</p>
+          <div class="detail-grid">
+            <div class="detail"><label>负责模块</label><code>packages/intelligence/ingestion</code></div>
+            <div class="detail"><label>状态位置</label><code>PostgreSQL + S3/MinIO</code></div>
+            <div class="detail"><label>主要对象</label><code>Observation · EvidenceArtifact · EvidenceLink</code></div>
+          </div>
+          <pre class="payload">{
+  "observation_id": "obs-...",
+  "artifact_id": "artifact-...",
+  "source_id": "nvd",
+  "locator": {"kind": "jsonpath", "path": "$.cve.metrics"}
+}</pre>
+          <div class="note">从这一阶段开始，长期 claim 必须能够回到具体来源版本和定位信息。</div>
+        </article>
+
+        <article class="step-panel" data-step="knowledge" hidden>
+          <h2>长期知识</h2>
+          <p>系统建立漏洞对象、外部标识以及带来源的 claim / relation，并通过知识版本保存历史变化。</p>
+          <div class="detail-grid">
+            <div class="detail"><label>负责模块</label><code>packages/intelligence/knowledge</code></div>
+            <div class="detail"><label>状态位置</label><code>PostgreSQL</code></div>
+            <div class="detail"><label>主要对象</label><code>Object · Claim · Relation</code></div>
+          </div>
+          <pre class="payload">{
+  "object": "Vulnerability:CVE-2026-42424",
+  "claim": {"predicate": "cvss_score", "value": 9.1},
+  "created_revision": 42,
+  "superseded_revision": null
+}</pre>
+          <div class="note">同一来源的新快照会结束该来源旧的当前状态；不同来源的不同值继续保留，交给后续冲突处理。</div>
+        </article>
+
+        <article class="step-panel" data-step="enrichment" hidden>
+          <h2>补充富化</h2>
+          <p>事务性 outbox 触发 OSV、GitHub Advisory、CISA KEV 等补充查询。每个查询建立子 <code>AcquisitionRun</code>，结果重新经过证据固定。</p>
+          <div class="detail-grid">
+            <div class="detail"><label>负责模块</label><code>packages/enrichment + apps/worker</code></div>
+            <div class="detail"><label>状态位置</label><code>PostgreSQL + 对象存储</code></div>
+            <div class="detail"><label>主要事件</label><code>enrichment.requested</code></div>
+          </div>
+          <pre class="payload">{
+  "topic": "enrichment.requested",
+  "providers": ["osv", "github-advisory", "cisa-kev"],
+  "parent_run_id": "processing-..."
+}</pre>
+          <div class="note">补充证据与首次采集使用同一套采集和证据约束，不形成旁路。</div>
+        </article>
+
+        <article class="step-panel" data-step="projection" hidden>
+          <h2>当前视图</h2>
+          <p>API 和后续 Retrieval 默认读取可重建的当前视图；底层历史 claim、relation 与证据继续保留。</p>
+          <div class="detail-grid">
+            <div class="detail"><label>负责模块</label><code>packages/intelligence/projections</code></div>
+            <div class="detail"><label>状态位置</label><code>PostgreSQL 派生状态</code></div>
+            <div class="detail"><label>主要视图</label><code>current_vulnerability_view</code></div>
+          </div>
+          <pre class="payload">{
+  "cve_id": "CVE-2026-42424",
+  "cvss_score": {"value": 9.1, "conflict": true},
+  "alternatives": [9.1, 9.8],
+  "upstream_revision": 45
+}</pre>
+          <div class="note">当前视图可以暴露冲突和备选值，但不会删除底层多来源事实。</div>
+        </article>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer class="site-footer"><div class="footer-row"><span data-zh="示例只用于解释系统设计" data-en="Synthetic example for system-design explanation only">示例只用于解释系统设计</span><span><a href="tech-design.html">Technical Design →</a></span></div></footer>
-<script src="assets/site.js"></script>
+<footer><div class="footer-row"><span>示例数据仅用于说明当前实现。</span><span><a href="tech-design.html">Technical Design →</a></span></div></footer>
 <script src="assets/lifecycle.js"></script>
 </body>
 </html>

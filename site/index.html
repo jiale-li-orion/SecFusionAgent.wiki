@@ -3,120 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="SecFusionAgent engineering portal: evidence-first AI security intelligence architecture, lifecycle and project status.">
-<title>SecFusionAgent · Engineering Portal</title>
+<meta name="description" content="SecFusionAgent 项目概览、当前实现范围与系统处理路径。">
+<title>SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="index.html"><span class="brand-mark"></span>SecFusionAgent</a>
-  <nav class="nav-links" aria-label="Primary">
-    <a href="#architecture" data-zh="架构" data-en="Architecture">架构</a>
-    <a href="lifecycle.html" data-zh="Evidence 生命周期" data-en="Evidence Lifecycle">Evidence 生命周期</a>
-    <a href="#engineering" data-zh="工程状态" data-en="Engineering">工程状态</a>
+<header class="topbar">
+  <a class="name" href="index.html">SecFusionAgent</a>
+  <nav aria-label="主导航">
+    <a href="index.html" aria-current="page">首页</a>
+    <a href="tech-design.html">技术设计</a>
+    <a href="requirements.html">需求视图</a>
+    <a href="lifecycle.html">处理示例</a>
     <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki">Wiki</a>
   </nav>
   <span class="spacer"></span>
-  <span class="lang" aria-label="Language">
-    <button type="button" data-lang="zh" aria-pressed="true">中文</button>
-    <button type="button" data-lang="en" aria-pressed="false">English</button>
-  </span>
+  <a class="lang-link" href="index.en.html">English</a>
 </header>
 
-<main class="portal-main">
-  <section class="hero">
+<main class="page">
+  <section class="intro">
     <div>
-      <span class="eyebrow" data-zh="Evidence-first AI Security Intelligence" data-en="Evidence-first AI Security Intelligence">Evidence-first AI Security Intelligence</span>
-      <h1>SecFusionAgent</h1>
-      <p class="lead" data-zh="持续监测 AI 安全漏洞、研究与事件，把不可信外部输入固定成可追溯 evidence，再交给 Agent 调查、富化与推理。" data-en="Continuously monitor AI security vulnerabilities, research and incidents; pin untrusted external input as traceable evidence before Agent investigation, enrichment and reasoning.">持续监测 AI 安全漏洞、研究与事件，把不可信外部输入固定成可追溯 evidence，再交给 Agent 调查、富化与推理。</p>
-      <div class="hero-actions">
-        <a class="button primary" href="lifecycle.html" data-zh="查看 Evidence Lifecycle" data-en="Explore Evidence Lifecycle">查看 Evidence Lifecycle</a>
-        <a class="button" href="tech-design.html" data-zh="打开 Technical Design" data-en="Open Technical Design">打开 Technical Design</a>
-        <a class="button" href="https://github.com/jiale-li-orion/SecFusionAgent" data-zh="查看源码" data-en="View source">查看源码</a>
+      <span class="kicker">SecFusionAgent</span>
+      <h1>SecFusionAgent 项目概览</h1>
+      <p class="lead">SecFusionAgent 当前围绕 AI 安全漏洞、研究内容与安全事件建立持续情报处理链。M1–M3 数据平面负责外部来源接入、采集状态、留存分流、证据固定、规范化与富化；M4–M6 的检索、调查与回答尚未进入实现。</p>
+      <div class="actions">
+        <a class="action primary" href="tech-design.html">Technical Design</a>
+        <a class="action" href="lifecycle.html">处理示例</a>
+        <a class="action" href="https://github.com/jiale-li-orion/SecFusionAgent">代码仓库</a>
       </div>
     </div>
-
-    <aside class="status-panel" aria-label="Engineering status">
-      <div class="status-head"><span class="status-dot"></span><strong data-zh="当前工程状态" data-en="Current engineering state">当前工程状态</strong></div>
-      <div class="status-grid">
-        <div class="metric"><span class="metric-value" id="metric-phase">M1-M3</span><span class="metric-label" data-zh="当前阶段" data-en="Current phase">当前阶段</span></div>
-        <div class="metric"><span class="metric-value" id="metric-sources">7</span><span class="metric-label" data-zh="Source definitions" data-en="Source definitions">Source definitions</span></div>
-        <div class="metric"><span class="metric-value" id="metric-migrations">7</span><span class="metric-label" data-zh="Alembic migrations" data-en="Alembic migrations">Alembic migrations</span></div>
-        <div class="metric"><span class="metric-value" id="metric-commit">main</span><span class="metric-label" data-zh="Main commit" data-en="Main commit">Main commit</span></div>
-      </div>
+    <aside class="summary" aria-label="当前状态">
+      <div class="summary-title">当前状态</div>
+      <div class="summary-row"><span>阶段</span><strong id="metric-phase">M1-M3 数据平面</strong></div>
+      <div class="summary-row"><span>数据源配置</span><strong id="metric-sources">7</strong></div>
+      <div class="summary-row"><span>数据库迁移</span><strong id="metric-migrations">7</strong></div>
+      <div class="summary-row"><span>主仓库版本</span><strong id="metric-commit">main</strong></div>
     </aside>
   </section>
 
-  <section class="section" aria-labelledby="system-title">
+  <section class="section">
     <div class="section-head">
-      <div><span class="eyebrow">System model</span><h2 id="system-title" data-zh="一条情报如何进入系统" data-en="How intelligence enters the system">一条情报如何进入系统</h2></div>
-      <p class="section-copy" data-zh="数据先获得来源与采集上下文，再根据 retention_mode 进入不同生命周期；只有通过 Evidence boundary 的内容才进入长期状态。" data-en="Data first receives source and acquisition context, then follows a retention_mode lifecycle; only evidence-backed content enters durable state.">数据先获得来源与采集上下文，再根据 retention_mode 进入不同生命周期；只有通过 Evidence boundary 的内容才进入长期状态。</p>
+      <h2>数据处理路径</h2>
+      <p class="section-intro">当前数据平面将来源协议、采集运行时、留存策略、证据固定和长期状态分开处理。下列五个阶段只概括主路径；四种留存路径、失败恢复与重放语义见 Technical Design。</p>
     </div>
-    <div class="system-strip" aria-label="System lifecycle">
-      <div class="system-step"><span class="step-index">01</span><h3>Source</h3><p data-zh="漏洞库、仓库、论文、新闻与官方来源" data-en="Vulnerability feeds, repositories, papers, news and authorities">漏洞库、仓库、论文、新闻与官方来源</p></div>
-      <div class="system-step"><span class="step-index">02</span><h3>Acquisition</h3><p data-zh="run、query、cursor、failure provenance" data-en="Run, query, cursor and failure provenance">run、query、cursor、failure provenance</p></div>
-      <div class="system-step"><span class="step-index">03</span><h3>Retention</h3><p data-zh="四种 lifecycle，按数据语义分流" data-en="Four lifecycles selected by data semantics">四种 lifecycle，按数据语义分流</p></div>
-      <div class="system-step"><span class="step-index">04</span><h3>Evidence</h3><p data-zh="固定 source revision 与 raw artifact" data-en="Pin source revision and raw artifact">固定 source revision 与 raw artifact</p></div>
-      <div class="system-step"><span class="step-index">05</span><h3>Durable State</h3><p data-zh="revisioned knowledge、incident 与 experience" data-en="Revisioned knowledge, incidents and experience">revisioned knowledge、incident 与 experience</p></div>
+    <div class="pipeline">
+      <div class="pipeline-step"><span class="pipeline-index">01</span><h3>数据来源</h3><p>漏洞库、代码仓库、研究论文、安全公告与事件信息源。</p></div>
+      <div class="pipeline-step"><span class="pipeline-index">02</span><h3>采集</h3><p>记录 <code>AcquisitionRun</code>、查询参数、游标、重试和失败状态。</p></div>
+      <div class="pipeline-step"><span class="pipeline-index">03</span><h3>生命周期分流</h3><p>根据 <code>retention_mode</code> 进入热数据、事件信号、受管内容或结构化索引。</p></div>
+      <div class="pipeline-step"><span class="pipeline-index">04</span><h3>证据固定</h3><p>保存 <code>Observation</code>、原始产物和定位信息，固定来源版本。</p></div>
+      <div class="pipeline-step"><span class="pipeline-index">05</span><h3>长期状态</h3><p>形成带版本的知识、事件时间线和后续调查所需状态。</p></div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="walkthrough-title">
+  <section class="section">
     <div class="section-head">
-      <div><span class="eyebrow">Walkthrough</span><h2 id="walkthrough-title" data-zh="按系统边界浏览代码" data-en="Browse the code by system boundary">按系统边界浏览代码</h2></div>
-      <p class="section-copy" data-zh="这里不按目录堆文件，而是按 ownership 解释每一层拥有的 contract 与状态。" data-en="This view follows ownership rather than file count, showing the contract and state owned by each boundary.">这里不按目录堆文件，而是按 ownership 解释每一层拥有的 contract 与状态。</p>
+      <h2>当前实现范围</h2>
+      <p class="section-intro">当前主仓库已经实现以下运行路径，并有对应测试覆盖。完整数据模型、失败语义和模块归属以 Technical Design 为准。</p>
     </div>
-    <div class="walkthrough">
-      <div class="walkthrough-nav" role="tablist" aria-label="System boundaries">
-        <button class="walkthrough-button" data-step="source" aria-selected="true"><span class="walkthrough-number">01</span><span>Source</span></button>
-        <button class="walkthrough-button" data-step="acquisition" aria-selected="false"><span class="walkthrough-number">02</span><span>Acquisition</span></button>
-        <button class="walkthrough-button" data-step="retention" aria-selected="false"><span class="walkthrough-number">03</span><span>Retention</span></button>
-        <button class="walkthrough-button" data-step="evidence" aria-selected="false"><span class="walkthrough-number">04</span><span>Evidence</span></button>
-        <button class="walkthrough-button" data-step="durable" aria-selected="false"><span class="walkthrough-number">05</span><span>Durable State</span></button>
+    <div class="split">
+      <div class="panel">
+        <h3>漏洞与结构化数据</h3>
+        <p>NVD 热工作集、热数据到长期存储的晋升、OSV / GitHub Advisory / CISA KEV 富化、GitHub 重点仓库结构化索引，以及可重建的漏洞当前视图。</p>
+        <div class="meta"><span class="tag">hot_window</span><span class="tag">selective_index</span></div>
       </div>
-      <div class="walkthrough-panel" id="walkthrough-panel" role="tabpanel"></div>
+      <div class="panel">
+        <h3>事件与受管内容</h3>
+        <p>安全事件信号聚类与晋升、事件时间线、arXiv 文档版本与切块，以及 <code>Case / Trajectory / Experience</code> 的存储边界。</p>
+        <div class="meta"><span class="tag">incident_signal</span><span class="tag">durable_managed</span></div>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="architecture" aria-labelledby="architecture-title">
+  <section class="section">
     <div class="section-head">
-      <div><span class="eyebrow">Architecture views</span><h2 id="architecture-title" data-zh="两张图，两种 authority" data-en="Two views, two authorities">两张图，两种 authority</h2></div>
-      <p class="section-copy" data-zh="Requirements 规定系统必须表现出的能力；Technical Design 规定这些能力如何由进程、存储与接口实现。" data-en="Requirements defines observable product behavior; Technical Design defines how processes, storage and interfaces implement it.">Requirements 规定系统必须表现出的能力；Technical Design 规定这些能力如何由进程、存储与接口实现。</p>
+      <h2>文档与视图</h2>
+      <p class="section-intro">Requirements-SPEC 规定产品范围、模块职责与验收语义；Technical Design 规定进程、存储、接口和数据生命周期。两张架构图分别是对应文档的可视化视图，不单独定义系统语义。</p>
     </div>
-    <div class="card-grid">
-      <a class="portal-card" href="requirements.html"><span class="card-kicker">Product authority</span><h3>Requirements</h3><p data-zh="M1-M8 模块、C1-C3 横切约束、验收口径与产品数据流。" data-en="M1-M8 modules, C1-C3 cross-cutting constraints, acceptance criteria and product flow.">M1-M8 模块、C1-C3 横切约束、验收口径与产品数据流。</p><span class="card-link" data-zh="打开交互视图 →" data-en="Open interactive view →">打开交互视图 →</span></a>
-      <a class="portal-card" href="tech-design.html"><span class="card-kicker">Implementation authority</span><h3>Technical Design</h3><p data-zh="Acquisition、四种 retention path、Evidence boundary、durable state 与 async consumer。" data-en="Acquisition, four retention paths, Evidence boundary, durable state and async consumers.">Acquisition、四种 retention path、Evidence boundary、durable state 与 async consumer。</p><span class="card-link" data-zh="打开交互视图 →" data-en="Open interactive view →">打开交互视图 →</span></a>
-      <a class="portal-card" href="lifecycle.html"><span class="card-kicker">Interactive explanation</span><h3>Evidence Lifecycle</h3><p data-zh="用一条漏洞情报演示 Hot Bug、Promotion、Observation、Enrichment 与 Current Projection 如何衔接。" data-en="Follow one vulnerability through Hot Bug, Promotion, Observation, Enrichment and Current Projection.">用一条漏洞情报演示 Hot Bug、Promotion、Observation、Enrichment 与 Current Projection 如何衔接。</p><span class="card-link" data-zh="开始浏览 →" data-en="Start exploring →">开始浏览 →</span></a>
+    <div class="nav-grid">
+      <a class="nav-card" href="requirements.html"><span class="overline">Requirements</span><h3>需求视图</h3><p>M1–M8 模块、C1–C3 横切约束、模块之间的数据流与验收口径。</p><span class="open">Requirements →</span></a>
+      <a class="nav-card" href="tech-design.html"><span class="overline">Technical Design</span><h3>技术设计视图</h3><p>采集运行时、四种数据生命周期、证据边界、长期存储与异步处理。</p><span class="open">Technical Design →</span></a>
+      <a class="nav-card" href="lifecycle.html"><span class="overline">Example</span><h3>漏洞情报处理示例</h3><p>使用一条合成 CVE 对照当前代码，说明从外部来源到当前视图的数据对象和存储变化。</p><span class="open">处理示例 →</span></a>
     </div>
   </section>
 
-  <section class="section" id="engineering" aria-labelledby="engineering-title">
+  <section class="section">
     <div class="section-head">
-      <div><span class="eyebrow">Engineering state</span><h2 id="engineering-title" data-zh="展示工程事实，不写宣传状态" data-en="Show engineering facts, not marketing status">展示工程事实，不写宣传状态</h2></div>
-      <p class="section-copy" data-zh="主仓库 CI 运行 ruff、mypy、pytest；Pages 构建时验证 Wiki site contract，并注入 main / wiki commit 与可计算工程指标。" data-en="Repository CI runs ruff, mypy and pytest. Pages validates the Wiki site contract and injects main/wiki commits plus generated engineering metrics.">主仓库 CI 运行 ruff、mypy、pytest；Pages 构建时验证 Wiki site contract，并注入 main / wiki commit 与可计算工程指标。</p>
+      <h2>实现状态</h2>
+      <p class="section-intro">M1–M3 第一轮实现已经进入主仓库；当前工作是 PostgreSQL、Redis、MinIO 与 Celery 的真实集成验证。M4–M6 尚未进入实现。</p>
     </div>
-    <div class="phase-list">
-      <div class="phase done"><span class="phase-state" data-zh="FIRST PASS" data-en="FIRST PASS">FIRST PASS</span><h3>M1-M3 Data Plane</h3><p data-zh="Hot Bug、Promotion、Enrichment、Incident、Managed Content、Projection 与 Experience storage seam 已落地。" data-en="Hot Bug, Promotion, Enrichment, Incident, Managed Content, Projection and Experience storage seams are implemented.">Hot Bug、Promotion、Enrichment、Incident、Managed Content、Projection 与 Experience storage seam 已落地。</p></div>
-      <div class="phase active"><span class="phase-state" data-zh="PROBING" data-en="PROBING">PROBING</span><h3>Infrastructure Integration</h3><p data-zh="PostgreSQL、Redis、MinIO、Celery 的真实 migration、replay、outbox 与 recovery probe。" data-en="Real PostgreSQL, Redis, MinIO and Celery migration, replay, outbox and recovery probes.">PostgreSQL、Redis、MinIO、Celery 的真实 migration、replay、outbox 与 recovery probe。</p></div>
-      <div class="phase next"><span class="phase-state" data-zh="NEXT" data-en="NEXT">NEXT</span><h3>M4-M6 Investigation Plane</h3><p data-zh="Query construction、hybrid retrieval、evidence assembly、Agent planning 与 grounded reasoning。" data-en="Query construction, hybrid retrieval, evidence assembly, Agent planning and grounded reasoning.">Query construction、hybrid retrieval、evidence assembly、Agent planning 与 grounded reasoning。</p></div>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="docs-title">
-    <div class="section-head">
-      <div><span class="eyebrow">Documentation map</span><h2 id="docs-title" data-zh="文档各自回答什么" data-en="What each document owns">文档各自回答什么</h2></div>
-      <p class="section-copy" data-zh="Pages 是阅读入口，不复制 Wiki 的 authority；图与页面发生冲突时回到对应正文。" data-en="Pages is a reading surface, not a second authority. If a view conflicts with the Wiki, the authoritative document wins.">Pages 是阅读入口，不复制 Wiki 的 authority；图与页面发生冲突时回到对应正文。</p>
-    </div>
-    <div class="docs-map">
-      <div class="doc-node"><strong>Requirements</strong><span data-zh="产品范围、模块职责、验收口径" data-en="Product scope, responsibilities and acceptance">产品范围、模块职责、验收口径</span></div>
-      <div class="doc-node"><strong>Technical Design</strong><span data-zh="进程、存储、接口、失败与实现基线" data-en="Processes, storage, interfaces, failures and implementation baseline">进程、存储、接口、失败与实现基线</span></div>
-      <div class="doc-node"><strong>01-05</strong><span data-zh="数据源、CTI、规范知识、AI 安全、Incident 专题" data-en="Sources, CTI, normative knowledge, AI security and incidents">数据源、CTI、规范知识、AI 安全、Incident 专题</span></div>
-      <div class="doc-node"><strong>Code Repository</strong><span data-zh="可执行实现、测试、migration、deploy 与 CI/CD" data-en="Executable implementation, tests, migrations, deploy and CI/CD">可执行实现、测试、migration、deploy 与 CI/CD</span></div>
+    <div class="stage-list">
+      <div class="stage-row"><code>M1-M3</code><span class="stage-state">第一轮实现</span><p>数据采集、证据固定、规范化、富化、事件与受管内容路径已有代码和测试。</p></div>
+      <div class="stage-row"><code>基础设施</code><span class="stage-state">验证中</span><p>验证 PostgreSQL、Redis、MinIO、Celery 的迁移、重放、事务性 outbox 与恢复语义。</p></div>
+      <div class="stage-row"><code>M4-M6</code><span class="stage-state">下一阶段</span><p>查询构造、混合检索、证据组装、调查规划与基于证据的回答。</p></div>
     </div>
   </section>
 </main>
 
-<footer class="site-footer"><div class="footer-row"><span>SecFusionAgent · <span id="build-meta">GitHub Pages</span></span><span><a href="https://github.com/jiale-li-orion/SecFusionAgent">GitHub</a> · <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki">Wiki</a></span></div></footer>
+<footer><div class="footer-row"><span>SecFusionAgent · <span id="build-meta">GitHub Pages</span></span><span><a href="https://github.com/jiale-li-orion/SecFusionAgent">GitHub</a> · <a href="https://github.com/jiale-li-orion/SecFusionAgent/wiki">Wiki</a></span></div></footer>
 <script src="assets/site.js"></script>
 </body>
 </html>
