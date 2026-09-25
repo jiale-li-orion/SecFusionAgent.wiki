@@ -4,6 +4,12 @@
 
 Requirements 持有“系统需要做什么”；[01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 持有 source、evidence、object/relation、retrieval 与数据生命周期；[02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 持有 CTI 复用边界；[03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy) 和 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security) 持有专项语义；[05-Incident-News-Intelligence](05-Incident-News-Intelligence) 持有 Incident / News Watch 的 source role、监测源与事件型数据生命周期。本文决定这些对象由哪些进程处理、写入什么存储、通过什么接口连接，以及第一版代码采用什么技术栈。
 
+### Implementation status — 2026-09-25
+
+M1–M3 Data Plane 已进入第一轮实现，不再处于纯设计状态。当前代码已经覆盖四种 retention path：`hot_window` 由 NVD adapter + Redis Hot Bug working set 承载；`durable_managed` 由 arXiv adapter + durable evidence + document revision/chunk 承载；`selective_index` 由 GitHub target repo metadata + canonical knowledge 承载；`incident_signal` 由 RSS breaking source + Redis `SignalItem/IncidentCandidate` + durable Incident promotion 承载。Hot Bug promotion 后会在同一 canonical transaction 写 `knowledge.changed` 与 `enrichment.requested` outbox，后者异步触发 OSV、GitHub Global Advisory 与 CISA KEV enrichment；provider query 创建独立 child `AcquisitionRun`，response 再经过 `EvidenceIngress` 后才能写 claim/relation。
+
+当前实现还包括 `current_vulnerability_view/current_incident_view` 的 rebuildable projection、Case/append-only Trajectory/Experience candidate-version-support lifecycle，以及 package dependency architecture test。fixture/SQLite fast tests 用于 domain/replay/state-transition 检查；PostgreSQL、Redis、MinIO、Celery 的真实 integration probe 仍是当前阶段待办，SQLite 测试不替代 runtime database contract。当前本地 gate 为 `ruff + mypy + pytest`，本轮 29 个测试通过。
+
 ## Architecture
 
 SecFusionAgent 按 workload 设计数据生命周期。当前有四类需要长期区分的情报工作负载：
@@ -148,7 +154,7 @@ current_repo_security_state
 current_incident_view
 ```
 
-底层继续保存多来源 claim/relation/timeline event；projection 根据 `KnowledgeChange/IncidentChange` 做 incremental view maintenance。CVSS 或 KEV变化更新对应字段，description/technical analysis变化才 invalidates semantic projection 与 embedding。M4/M6 默认读取 current projection，需要解释冲突或历史状态时回到底层 evidence graph。
+底层继续保存多来源 claim/relation/timeline event；projection 根据 `KnowledgeChange` 与 `incident.changed` outbox event 做 incremental view maintenance。CVSS 或 KEV变化更新对应字段，description/technical analysis变化才 invalidates semantic projection 与 embedding。M4/M6 默认读取 current projection，需要解释冲突或历史状态时回到底层 evidence graph。
 
 ### Incident Intelligence source strategy
 
@@ -171,7 +177,7 @@ SignalItem
   -> postmortem / insight / experience
 ```
 
-`SignalItem` 保存在 Redis 短 TTL namespace，包含 source、original/cited source、published/observed time、title/summary、entity hints、URL、content hash和可验证 anchor。Web3 anchor优先使用 project、chain、token、address、tx hash、amount和时间窗；通用 cyber incident优先使用 organization、product、domain/IP、CVE/GHSA、threat actor、campaign和时间窗。deterministic anchor先做 candidate join，semantic similarity用于补充，避免同一项目短时间内两次独立事故被强行合并。
+`SignalItem` 保存在 Redis 短 TTL namespace，包含 source、original/cited source、published/observed time、title/summary、entity hints、URL、content hash和可验证 anchor。Web3 anchor优先使用 project、chain、token、address、tx hash、amount和时间窗；通用 cyber incident优先使用 organization、product、domain/IP、CVE/GHSA、threat actor、campaign和时间窗。当前实现只允许 deterministic strong anchor 参与 candidate join；semantic similarity 预留为后续 recall assist，需要和强 anchor/evidence gate 配合，避免同一项目短时间内两次独立事故被强行合并。
 
 `IncidentCandidate` 保存 cluster state、watch priority、next poll、last material change、source diversity和 unresolved questions。事件初期不把每条转载新闻永久写入 PostgreSQL/S3；重复转载在 TTL 后淘汰。出现下列信号时晋级 durable Incident：
 
@@ -199,7 +205,8 @@ priority signal 由 target repo/risk domain match、KEV/PoC/critical status、ch
 |---|---|---|---|
 | `api` | `apps/api` | 无独立业务状态 | 暴露 source health / knowledge read API，后续承载 M4–M6 application API |
 | `scheduler` | `packages/monitoring` | `sources/source_state` | 读取 source schedule，创建 scheduled acquisition task |
-| `source worker` | `packages/sources` | `acquisition_runs` | 执行 API/Git/RSS/Web/query adapter，产生 `IngestEnvelope` |
+| `source adapter` | `packages/sources` | 无独立 durable runtime state | 实现 API/Git/RSS/Web/query provider protocol，产生 `IngestEnvelope` |
+| `acquisition runtime` | `packages/monitoring/acquisition` | `acquisition_runs` | 为 scheduled/on-demand provider read 建立 run、parent/query provenance 与 terminal state |
 | `incident correlator` | `packages/intelligence/incident` | hot incident signal/cluster | M2 signal dedup、anchor clustering、IncidentCandidate identity/correlation；follow-up request 交给 monitoring/acquisition |
 | `ingestion / normalization worker` | `packages/intelligence` | hot projection + durable evidence/knowledge | hot ingest/diff、durable evidence commit、解析、去重与 identity resolution |
 | `enrichment worker` | `packages/enrichment` | processing result | deterministic、graph、semantic 与 provider-backed enrichment |
@@ -214,7 +221,7 @@ Scheduler 和 Source Worker 共用同一 acquisition contract，M2 根据 `reten
 1. Scheduler 从 `sources/source_state` 找出到期来源，创建 `AcquisitionRun` 并投递 collection queue。
 2. Source Worker 执行 adapter 的 `discover/fetch/query`，返回带 source/revision/time/hash 的 `IngestEnvelope`。
 3. `hot_window` source 进入 `HotBugIngress`：cheap parse、current projection、field-level diff 写入 Redis，生成 `HotNormalizationResult`。cursor 在 hot record 成功写入并可读取后推进。
-4. `incident_signal` source 进入 `IncidentSignalStore`：先保存短 TTL `SignalItem`，再由 Incident Correlator 基于 deterministic anchor + semantic similarity 更新 `IncidentCandidate` 与 watch state。
+4. `incident_signal` source 进入 `IncidentSignalStore`：先保存短 TTL `SignalItem`，再由 Incident Correlator 基于 deterministic strong anchor 更新 `IncidentCandidate` 与 watch state。semantic similarity 可以作为后续 candidate assist，但当前实现不允许它单独触发 cluster/promotion。
 5. hot bug 根据 change/domain priority/access/workflow 进入 selective M3 enrichment；IncidentCandidate 根据 source diversity、material change和 unresolved questions进入 source follow-up/enrichment。
 6. 出现 durable signal 时触发 Promotion Gate。Bug promotion 固定当前 provider revision；Incident promotion固定支撑 timeline/claim 的 source revision。`durable_managed/durable_promoted` source从 acquisition直接进入 Durable Evidence Ingress。raw JSON/HTML/PDF 写 artifact store，PostgreSQL 创建 immutable `Observation/EvidenceArtifact`。
 7. Durable Normalization 通过 source parser + canonical mapper 写 `Object/ExternalIdentifier/Claim/Relation/EvidenceLink`；Incident promotion同时创建 `SecurityIncident`/timeline state。transaction 提交新的 `knowledge_revision` 或 `incident_revision` 与 outbox event。
@@ -253,7 +260,7 @@ C1 的失败表现为 candidate 缺失有效 evidence locator；C2 的失败表�
 | Hot working set | dedicated Redis Cache | bug working set + incident signal/cluster；业务层持有 admission/promotion/watch，TTL/LFU/LRU 负责容量保护 |
 | Scheduling | 单实例 scheduler + source-level `next_due_at` | source cadence 由 registry 决定，避免为每个来源硬编码 cron |
 | HTTP client | `httpx` | async request、timeout、redirect、streaming 和 adapter test 易控制 |
-| Content parsing | source mapper + HTML/PDF parser adapter；HTML 采用 `trafilatura/selectolax`，PDF 采用 PyMuPDF | parsing 与业务语义分开，raw artifact 始终可重新处理 |
+| Content parsing | source mapper + HTML/PDF parser adapter；当前 PDF first pass 使用 `pypdf`，HTML extractor 在 Managed Content 下一轮实现 | parsing 与业务语义分开，raw artifact 始终可重新处理 |
 | LLM integration | 自有 `ModelProvider` interface + provider adapter；Pydantic/JSON Schema structured output | M3 模型调用是 semantic processor，prompt/model/provenance 保持显式 |
 | CTI interoperability | STIX 2.1 / TAXII 2.1 adapter，外接 OpenCTI/MISP | 复用标准和成熟生态，同时保留 AI-specific data model |
 | Deployment | Docker Compose 作为开发、CI 和比赛部署基线 | API、worker、scheduler、PostgreSQL、Redis Broker、Redis Hot Cache、MinIO 可一键复现 |
@@ -291,7 +298,7 @@ Semantic processor 的运行条件固定为：输入来自已经持久化的 `Ob
 | `acquisition_runs` | trigger、source、query/cursor、attempt、status、parent run/task | M1/M3 |
 | `observations` | source object identity、external revision、published/updated/fetched time、content hash | M2 |
 | `evidence_artifacts` | observation、media type、storage URI、hash、access rights、trust class | M2 |
-| `document_projections` | artifact、parser revision、clean text、section/locator mapping | M2 |
+| `documents` / `document_revisions` | stable document identity、source object、observation、external revision、parser revision、metadata | M2 |
 | `objects` | internal ID、`object_type`、canonical key、typed properties | M2 |
 | `external_identifiers` | namespace、value、object ID | M2 |
 | `claims` | subject、predicate、value、qualifier、origin、lifecycle、processing run | M2/M3 |
@@ -369,7 +376,7 @@ source_id
 adapter_type
 source_class
 authority_scope
-source_role = signal | primary | forensic | authority | reference
+source_role = signal | telemetry | primary | forensic | authority | reference
 source_family / upstream_source
 access_mode
 update_semantics
@@ -391,8 +398,14 @@ schema_version
 ```python
 class SourceAdapter(Protocol):
     async def discover(self, source: SourceDefinition, state: SourceState) -> DiscoveryBatch: ...
-    async def fetch(self, source: SourceDefinition, ref: DiscoveredRef) -> IngestEnvelope: ...
-    async def query(self, source: SourceDefinition, spec: QuerySpec) -> list[IngestEnvelope]: ...
+    async def fetch(
+        self, source: SourceDefinition, ref: DiscoveredRef,
+        *, acquisition_run_id: str, trigger: AcquisitionTrigger,
+    ) -> IngestEnvelope: ...
+    async def query(
+        self, source: SourceDefinition, spec: QuerySpec,
+        *, acquisition_run_id: str, trigger: AcquisitionTrigger,
+    ) -> list[IngestEnvelope]: ...
 ```
 
 `discover` 用于 delta/feed/index；`fetch` 固定一个外部 object revision；`query` 服务 M3/M5 的 on-demand lookup。CVE Git、GitHub、OSV/NVD/KEV、RSS/Web、arXiv、normative source 和 Internet asset provider 各自实现 adapter，provider-specific schema 和错误停留在 adapter 内。
@@ -403,7 +416,7 @@ class SourceAdapter(Protocol):
 
 Scheduler 以固定 tick 查询 `next_due_at <= now()` 的 source，创建 `AcquisitionRun(trigger=scheduled)` 并投递 collection queue。真正 cadence 在每个 source 的 `schedule_policy` 中计算；NVD、GitHub、CVE、arXiv、vendor blog 等来源独立配置。
 
-`discover` 返回当前 batch 和 `next_cursor`。Source Worker 抓取 batch 内 object revision：`hot_window` item 以 `HotNormalizationResult` 作为 accepted signal，durable item 以 `ObservationAck` 作为 accepted signal。该 checkpoint 覆盖的 item 全部 accepted 后提交 `next_cursor`。中途失败时 cursor 保持旧值，下一轮 replay 整个 checkpoint，hot/durable 两侧的幂等约束吸收已经成功的 item。
+`discover` 返回当前 batch 和 `next_cursor`。Collection runtime 按 `retention_mode` 路由：`hot_window` 进入 `HotBugIngress`，`durable_managed` 进入 `ManagedDocumentService`，`selective_index` 进入 `StructuredIndexService`，`incident_signal` 进入 `IncidentSignalIngress`。该 checkpoint 覆盖的 item 全部 accepted 后提交 `next_cursor`。中途失败时 cursor 保持旧值，下一轮 replay 整个 checkpoint，各条路径的幂等约束吸收已经成功的 item。
 
 ### Health and failure
 
@@ -454,7 +467,7 @@ artifact 写入 S3-compatible store 后，PostgreSQL transaction 创建 `Observa
 
 每个 source 都先经过 source-specific parser，再进入 canonical mapper。parser 解决“外部字段在哪里”；canonical mapper 解决“这个字段在 SecFusionAgent 表示什么”。相同 mapper schema 服务 hot 与 durable path，但写入目标不同。
 
-hot normalization生成 current projection、stable identifier、changed fields与 priority signals，写回 Redis；普通 feed record不创建长期 `Object/Claim/Relation`。Incident signal staging生成 anchor/cluster/watch state；durable normalization在 PostgreSQL transaction中完成 object upsert、external identifier binding、source claim/relation、evidence link、processing run与 `KnowledgeChange`，Incident promotion同时维护 `SecurityIncident`、timeline event与 `IncidentChange`。
+hot normalization生成 current projection、stable identifier、changed fields与 priority signals，写回 Redis；普通 feed record不创建长期 `Object/Claim/Relation`。Incident signal staging生成 anchor/cluster/watch state；durable normalization在 PostgreSQL transaction中完成 object upsert、external identifier binding、source claim/relation、evidence link、processing run与 `KnowledgeChange`，Incident promotion同时维护 `SecurityIncident`、timeline event与 incident revision/outbox。对 snapshot 型 provider，同一 `source_id + subject + predicate/relation type` 的新 revision 会 supersede 该来源旧 current state；不同来源的不同值同时保留，交给 current projection 暴露 conflict，而不是在 M2/M3 静默裁决。
 
 确定性 mapping 覆盖 CVE/GHSA/NVD/OSV 的 vulnerability/package/version/CWE/CVSS/reference，GitHub repo/issue/PR/commit/release，package/model registry identity，DOI/arXiv work identity，以及 normative document 的 issuer/jurisdiction/status/version。HTML/PDF parser 负责 document structure、明确 identifier 和 locator mapping；impact、attack condition、隐式 relation、risk/control mapping进入 M3 semantic processor。
 
@@ -498,7 +511,7 @@ NormalizationResult
   processing_run_id
 ```
 
-`HotNormalizationResult` 驱动 Bug Stream 的 priority/enrichment；`IncidentSignalResult` 驱动 Incident Watch 的 cluster/follow-up；`NormalizationResult + KnowledgeChange/IncidentChange` 驱动 durable M3、current projection 与 Indexer。Requirements 的 monitoring latency 使用对应 lifecycle 的 `available_at/committed_at`。
+`HotNormalizationResult` 驱动 Bug Stream 的 priority/enrichment；`IncidentSignalResult` 驱动 Incident Watch 的 cluster/follow-up；`NormalizationResult + KnowledgeChange` 与 incident revision/outbox 驱动 durable M3、current projection 与 Indexer。Requirements 的 monitoring latency 使用对应 lifecycle 的 `available_at/committed_at`。
 
 ## M3 Enrichment and Association
 
@@ -563,15 +576,15 @@ CVE/GHSA/NVD/OSV/KEV 的 delta 首先更新 Redis hot working set。新发布记
 
 ### Target repo / supply chain
 
-GitHub adapter 持续索引 Core/Extended repo 的 advisory、release、security issue、PR、commit 与 integration；M2 使用 repo full name、commit SHA、release tag 等确定 identity 建图。M3 graph processor沿 issue–PR–commit–release、package/container/dependency relation补全 affected/fixed path，并使用 OSV、SBOM、registry 或 scanner 结果验证 artifact 是否真实包含受影响版本。长 issue、vendor PSIRT 或 patch explanation按 managed content保存并交给 semantic processor抽取隐式条件。
+GitHub `selective_index` 的 first pass 当前只持续索引 Core/Extended target repo 的稳定 identity 与 repo metadata/current claim，验证 `repo full name → Observation → Repo Object/Claim → revision replay` 这条路径。issue/PR/commit/release、package/container/dependency relation 属于 Source Expansion 的下一轮；M3 graph processor后续沿这些对象补全 affected/fixed path，并使用 OSV、SBOM、registry 或 scanner 结果验证 artifact 是否真实包含受影响版本。长 issue、vendor PSIRT 或 patch explanation按 managed content保存并交给 semantic processor抽取隐式条件。
 
 ### Paper / vendor / research insight
 
-arXiv、OpenReview、正式 proceedings、vendor/security research index发现新 item；adapter 固定 metadata 与 PDF/HTML snapshot。M2 创建 `Paper/TechnicalReport/SystemCard/...` object、document projection和 citation locator。M3 semantic processor映射 risk family、affected object、attack/defense、benchmark、mitigation、known bypass与 residual risk；符合 04 promotion criteria 的内容生成 `InsightCandidate`。Indexer构建文档检索视图，后续 M4–M6 可以从 insight 回到论文具体 page/span。
+Managed Content first pass 已接 arXiv：Atom discovery 固定 base paper ID + versioned revision，PDF 作为 binary `IngestEnvelope` 进入 raw artifact，M2 创建 `ResearchWork`、`Document/DocumentRevision` 与 page-oriented `DocumentChunk`，chunk 保留回原 revision 的 locator，同时生成 `InsightCandidate(new_document/new_revision)`。OpenReview、正式 proceedings、vendor/security research HTML 仍待 adapter/parser probe；semantic mapping、embedding 与 Hybrid Retrieval 进入下一阶段 Index/Retrieval 实现。
 
 ### Security incident / news watch
 
-Breaking source首先生成 `SignalItem`，Incident Correlator提取 project/org、asset/product、address/tx/CVE、金额和时间等 anchor并聚类。系统主动查找受影响项目官方渠道、security vendor分析、on-chain evidence或 threat-intel follow-up；重复转载停留在 hot cluster。
+Breaking source首先生成 `SignalItem`，Incident Correlator提取可验证 anchor并聚类。当前 first batch 已接标准 RSS breaking source，规则抽取 CVE/GHSA/transaction/address；弱标题相似不参与 durable promotion。`source_family/upstream_source` 用于折叠转载依赖，多源 corroboration 必须由两个独立 source 支持同一个 strong anchor。受影响项目官方渠道、security vendor分析、on-chain evidence与 threat-intel follow-up继续按 05 source plan接入。
 
 当事件达到 promotion条件，M2固定关键 source revision，PostgreSQL创建 `SecurityIncident` 与 append-only timeline。M3持续关联 Vulnerability、Product/Repo、ThreatActor、Address/Transaction、Advisory、Patch/Commit、IOC和 affected Internet asset；M4消费 timeline和 evidence chain形成 confirmed/conflict/unknown。事件结束后的 postmortem可以进入 Insight Corpus，整个调查 trajectory进入 Experience Evolution。
 
@@ -638,7 +651,7 @@ M5 在规划前根据 task signature、target/risk domain、repo family 和当�
 
 任务结束后，Experience Extractor 从高信息量 trajectory抽取 procedure、failure pattern、stop condition 或 fallback candidate。系统先用向量/metadata检索相似 experience，再决定 create / merge / supersede / reject。更新结果记录 rationale、supporting trajectory与版本关系；`success/failure/partial` 与 `last_validated_at` 从 M7 evaluation聚合，供召回排序和 deprecation使用。OpenViking/RFC 的 trajectory analysis 与 semantic-gradient-style update可以作为后续 optimizer参考，第一版使用显式 candidate + replay evaluation。
 
-Candidate 晋级依赖 M7 evaluation，而不是单次成功。验证可以使用不同历史 Case replay、在线 case outcome、evidence correctness、unsupported-claim rate、tool cost和 analyst correction；具体 activation threshold由 M7 benchmark确定。一个 active experience 在后续 case 中持续失败、适用 repo/provider发生结构变化或被新 evidence反驳时进入 superseded/deprecated。
+Candidate 晋级依赖 M7 evaluation，而不是把 trajectory抽取结果直接当 active memory。当前 Experience Store 已强制 `candidate → validated → active` 状态机，并要求 `validated` 前存在 replay/online support；具体多 case activation threshold仍由 M7 benchmark policy决定。一个 active experience 在后续 case 中持续失败、适用 repo/provider发生结构变化或被新 evidence反驳时进入 superseded/deprecated，新版本激活时旧 active version自动 deprecated。
 
 ### Ownership and safety
 
@@ -674,7 +687,7 @@ ExperienceStore.retrieve / append_candidate / activate / supersede
 ModelProvider.generate_structured
 ```
 
-`EvidenceIngress` contract 由 `packages/intelligence` 持有；`packages/sources` 产生符合该 contract 的 envelope。`KnowledgeRepository` 由 intelligence 持有，M3 通过它写 canonical knowledge。`AcquisitionService` 由 sources/monitoring 持有，M3/M5 通过它获得新外部 evidence。依赖方向保持 `apps → capability package → lower-level contract/provider`；runtime entrypoint 依赖 domain，domain 保持与 `apps` 解耦。
+`EvidenceIngress` contract 由 `packages/intelligence` 持有；`packages/sources` 产生符合该 contract 的 envelope。`KnowledgeRepository` 由 intelligence 持有，M3 通过它写 canonical knowledge。`AcquisitionService` 由 `packages/monitoring/acquisition` 持有，`packages/sources` 只持有 source definition、provider contract 与 adapter，不反向依赖 runtime state。M3/M5 通过 acquisition service 获得新外部 evidence。依赖方向保持 `apps → capability package → lower-level contract/provider`；runtime entrypoint 依赖 domain，domain 保持与 `apps` 解耦。当前 `tests/test_architecture_dependencies.py` 把 package dependency direction 变成 executable invariant。
 
 ## Reliability
 
@@ -696,24 +709,28 @@ apps/
 packages/
 ├── sources/
 │   ├── registry/            # SourceDefinition + config loader
-│   ├── adapters/            # CVE, GitHub, NVD, OSV, arXiv, Web, asset ...
-│   └── acquisition/         # AcquisitionService
+│   └── adapters/            # GitHub, NVD, OSV, KEV, arXiv, RSS, asset ...
 ├── monitoring/
+│   ├── acquisition/         # AcquisitionService + on-demand run provenance
 │   ├── scheduler/           # due-source + incident follow-up scheduling
-│   └── health/              # cursor / failure / freshness
+│   ├── hot_window.py        # hot_window collector
+│   ├── managed_content.py   # durable_managed collector
+│   ├── structured_index.py  # selective_index collector
+│   └── incident_signal.py   # incident_signal collector
 ├── intelligence/
-│   ├── domain/              # Object / Claim / Relation / Evidence contracts
-│   ├── incident/            # SignalItem / IncidentCandidate / clustering / timeline normalization
+│   ├── incident/            # SignalItem / IncidentCandidate / clustering / timeline
 │   ├── hot_cache/           # Redis hot working set + admission/eviction
-│   ├── ingestion/           # durable EvidenceIngress + PromotionService
+│   ├── ingestion/           # durable EvidenceIngress
+│   ├── promotion/           # Hot Bug promotion
+│   ├── knowledge/           # Object/Claim/Relation contract + evidence-backed writer/read
 │   ├── normalization/       # parser + canonical mapper + identity/diff
-│   ├── storage/             # PostgreSQL repositories + ArtifactStore provider
-│   └── retrieval/           # PostgreSQL/pgvector RetrievalPort
+│   ├── structured/          # structured source normalizer, e.g. GitHub Repo
+│   ├── documents/           # managed document parser/chunker/revision
+│   ├── projections/         # rebuildable current views
+│   ├── storage/             # PostgreSQL models + ArtifactStore provider
+│   └── retrieval/           # 下一阶段 PostgreSQL/pgvector RetrievalPort
 ├── enrichment/
-│   ├── planner/             # deterministic routing
-│   ├── processors/          # deterministic / graph / provider-backed
-│   ├── semantic/            # LLM typed extraction
-│   └── insight/             # InsightCandidate
+│   └── processors/          # provider-backed enrichment + deterministic planner/service
 ├── investigation/
 │   ├── cases/               # InvestigationCase / context handoff
 │   ├── trajectory/          # append-only investigation trajectory
@@ -721,7 +738,7 @@ packages/
 └── shared/                  # config/logging/clock 等业务无关基础能力
 ```
 
-数据库 migration 归拥有对应表语义的 package，但统一由 Alembic migration history发布。source adapter依赖 intelligence 的 ingress contract；intelligence保持 source-agnostic。enrichment依赖 intelligence repository与 acquisition service，monitoring依赖 source registry/adapters。这个依赖图保持单向，M1/M2/M3 通过 contract协作。
+数据库 migration 归拥有对应表语义的 package，但统一由 Alembic migration history发布。source adapter不依赖 monitoring/intelligence；monitoring组合 source adapter与 M2 ingestion；intelligence/knowledge 持有 canonical write contract；enrichment依赖 intelligence/knowledge 与 monitoring/acquisition。这个依赖图保持单向，M1/M2/M3 通过 contract协作，并由 architecture test防止反向 import。
 
 ## Implementation slices
 
@@ -733,11 +750,13 @@ packages/
 4. **Enrichment slice**：实现 NVD/OSV/KEV/GitHub provider-backed processor、deterministic version mapping 与 graph processor，再接 Semantic Processor；M3 外部 lookup继续走 M2 re-entry。
 5. **Incident Watch slice**：接入两个 breaking source、一个 forensic source和一个 primary/authority source，完成 signal TTL、cross-source cluster、adaptive follow-up、promotion、timeline与 `current_incident_view`。
 6. **Managed content / retrieval slice**：实现 HTML/PDF projection、evidence locator、chunk/embedding与 `RetrievalPort`，随后接 arXiv/vendor/research source和 `InsightCandidate`。
-7. **Current projection slice**：把 vulnerability/fix/repo/incident current view接到 `KnowledgeChange/IncidentChange`，验证 incremental invalidation与 multi-tier read path。
+7. **Current projection slice**：把 vulnerability/fix/repo/incident current view接到 `KnowledgeChange` / `incident.changed`，验证 incremental invalidation与 multi-tier read path。
 8. **Source expansion**：增加 target repo、normative source、Internet asset provider；每增加一类 source同时固定 source role、retention mode、fixture、contract test与 M7 benchmark case。
 9. **Experience slice**：建立 Case/Trajectory/Experience schema，用真实 AI Infra/Incident调查 case记录 trajectory，抽取正/负经验，做 similarity merge与历史 replay；M5/M7后续复用这套 lifecycle。
 
 每个 slice 都能从真实 external source跑到本地可查询状态；下一 slice复用前一 slice 的 contract。
+
+截至 2026-09-25，Foundation、Hot Bug、Promotion/Canonical Knowledge、provider-backed Enrichment、Incident domain、Managed Content first pass、Current Projection、GitHub selective index 与 Experience storage seam 已有代码和 fixture tests。未完成的 probe主要集中在 PostgreSQL/Redis/MinIO/Celery 真实运行、HTML managed content、真实 Incident primary/forensic source、GitHub issue/PR/commit/release graph、Hybrid Retrieval/embedding、Internet asset provider 与 M7 activation benchmark。Docker registry mirror 属于本机环境配置，本轮没有因此改变 runtime baseline。
 
 ## Design references
 
