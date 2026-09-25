@@ -1,4 +1,5 @@
 # AI 安全数据源与处理基线
+[English](01-Data-Sources-and-Processing.en.md) | 中文
 
 本文固定 SecFusionAgent 在需求阶段的数据源分类、来源 authority、本地持久化、索引、更新、检索与跨源关联策略，并记录当前已经完成的风险分类导向数据源补充。M1 情报监测、M2 证据留存与规范化、M3 情报富化共享这套基线。数据库产品、消息系统、向量检索实现、调度器、抓取框架和 Agent orchestration 由 Technical Design 决定。
 

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecFusionAgent 架构视图</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<main>
+  <h1>SecFusionAgent 架构视图</h1>
+  <p class="lead">两张图分属不同 authority：Requirements 回答系统要做什么，Technical Design 回答由哪些进程处理、写什么存储、通过什么接口连接。每张图默认中文，可切英文；图为 archify 生成的自包含单文件 HTML，术语保留英文原形。</p>
+
+  <a class="card" href="requirements.html">
+    <h2>Requirements 视图<span class="tag">需求基线</span></h2>
+    <p>模块分层与数据流：四个层（情报获取 / 情报加工 / 调查交付 / 支撑）、M1–M8 模块、C1–C3 横切约束、验收口径与命题标准映射。它说明系统应表现出的能力与验收条件，不含技术选型。</p>
+    <div class="links"><span>中文</span><span>·</span><span>English</span></div>
+    <p class="who">来源：Wiki 的 Requirements-SPEC。改动产品行为、技术设计或评测口径之前先读需求基线。</p>
+  </a>
+
+  <a class="card" href="tech-design.html">
+    <h2>Technical Design 视图<span class="tag">实现基线</span></h2>
+    <p>运行时与存储架构：外部来源、Scheduler 与 Adapter、M2 按 retention_mode 的三路分流、Hot 与 durable 两侧、PostgreSQL 与 Artifact Store、派生索引。它说明对象由哪些进程处理、写入什么存储、通过什么接口连接，以及第一版技术栈。</p>
+    <div class="links"><span>中文</span><span>·</span><span>English</span></div>
+    <p class="who">来源：Wiki 的 Technical-Design。它决定实现方式，依赖 Requirements 已冻结的语义，不重新定义需求。</p>
+  </a>
+
+  <a class="card" href="https://github.com/jiale-li-orion/SecFusionAgent/wiki">
+    <h2>Wiki 文档<span class="tag">语义与决策</span></h2>
+    <p>需求基线、技术设计、01–05 专题与赛题原文。中文为默认版，各页顶部可切英文；图只是这些文档的视图，两者冲突时以文档为准。</p>
+  </a>
+</main>
+<footer>SecFusionAgent · 站点内容由 GitHub Actions 从项目 Wiki 发布，仓库内不放文档副本。</footer>
+</body>
+</html>

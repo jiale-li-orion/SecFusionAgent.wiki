@@ -1,4 +1,5 @@
 # CTI 基线、复用与 Ownership
+[English](02-CTI-Baseline-Reuse-and-Ownership.en.md) | 中文
 
 本文记录 SecFusionAgent 进入 Technical Design 前需要固定的 CTI（Cyber Threat Intelligence，网络威胁情报）复用基线、传统 analyst workflow、规则体系和能力 ownership。本文承接 [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 的数据处理 contract，不重复定义 source registry、evidence、object/relation 和 retrieval index；数据库产品、部署拓扑和具体框架选型留给 Technical Design。
 

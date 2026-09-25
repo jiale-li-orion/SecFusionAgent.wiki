@@ -1,5 +1,7 @@
 # 05 Incident / News Intelligence
 
+[English](05-Incident-News-Intelligence.en.md) | 中文
+
 本文补充 [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 中未单独展开的 **Incident / News Watch**。它处理现实世界中突然出现、持续演化、初始证据不完整的安全事件：攻击、被盗、数据泄露、供应链事故、在野利用、资金转移、服务中断和后续应急响应。
 
 Incident Intelligence 与 Bug Stream、Insight Watch 使用同一 source/evidence/provenance contract，但数据生命周期不同。News 的价值首先来自 **发现事件和追踪变化**，技术事实要在 primary / forensic / authoritative evidence 出现后才能晋级；重复转载本身不增加证据强度。

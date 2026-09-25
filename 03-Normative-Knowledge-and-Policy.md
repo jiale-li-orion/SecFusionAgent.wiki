@@ -1,5 +1,7 @@
 # 技术标准、政策法规与 Normative Knowledge
 
+[English](03-Normative-Knowledge-and-Policy.en.md) | 中文
+
 本文固定 SecFusionAgent 对技术标准、政策法规和治理框架的处理方式。该类材料在系统中作为 normative knowledge（规范性知识）存在，用于适用性查询、risk/control 映射和运行时约束；它不与漏洞情报或 research insight 混合，也不因为被 Agent 检索到而自动获得执行权限。本文承接 [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 的 evidence/object/relation contract 和 [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 的 reuse-first policy。
 
 调研快照日期为 `2026-09-24`。法规、标准和框架具有版本、状态、适用主体与地域边界，系统后续以官方来源的最新状态为准。

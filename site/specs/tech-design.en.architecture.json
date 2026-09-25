@@ -1,0 +1,510 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "SecFusionAgent Technical Design: Runtime and Storage Architecture",
+    "locale": "en",
+    "output": "site/diagrams/tech-design.en.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1200,
+      600
+    ],
+    "views": [
+      {
+        "id": "acquisition",
+        "label": "Acquisition and the M2 fork",
+        "focus": [
+          "adapters",
+          "hotingest",
+          "correlator",
+          "ingress"
+        ],
+        "note": "Adapters emit IngestEnvelope; M2 routes each one by its retention_mode."
+      },
+      {
+        "id": "hot-durable",
+        "label": "Hot and durable sides",
+        "focus": [
+          "hot",
+          "blob",
+          "pg",
+          "promote"
+        ],
+        "note": "hot_window holds an evictable working set; a conclusion is pinned to a provider revision before it becomes durable."
+      },
+      {
+        "id": "knowledge",
+        "label": "Knowledge writes and derived index",
+        "focus": [
+          "normalize",
+          "enrich",
+          "pg",
+          "indexer"
+        ],
+        "note": "Normalization and Enrichment write canonical knowledge; the Indexer produces rebuildable derived state."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "bugfeeds",
+      "type": "external",
+      "label": "Canonical bug feeds",
+      "sublabel": "CVE / NVD / OSV / GHSA / KEV",
+      "tag": "hot_window",
+      "pos": [
+        30,
+        70
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "incidentsig",
+      "type": "external",
+      "label": "Incident signals",
+      "sublabel": "news / on-chain / researcher",
+      "tag": "incident_signal",
+      "pos": [
+        30,
+        152
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "structured",
+      "type": "external",
+      "label": "Structured & primary",
+      "sublabel": "GitHub / package / vendor",
+      "tag": "selective_index",
+      "pos": [
+        30,
+        234
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "managed",
+      "type": "external",
+      "label": "Managed content",
+      "sublabel": "paper / vendor blog / normative",
+      "tag": "durable_managed",
+      "pos": [
+        30,
+        316
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "ondemand",
+      "type": "external",
+      "label": "On-demand providers",
+      "sublabel": "internet asset / high-cost API",
+      "tag": "time_bounded",
+      "pos": [
+        30,
+        398
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "scheduler",
+      "type": "backend",
+      "label": "Scheduler",
+      "sublabel": "next_due_at · source_state",
+      "tag": "creates AcquisitionRun",
+      "pos": [
+        220,
+        70
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "broker",
+      "type": "messagebus",
+      "label": "Redis Celery Broker",
+      "sublabel": "task transport",
+      "tag": "separate failure domain",
+      "pos": [
+        220,
+        180
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "adapters",
+      "type": "backend",
+      "label": "Source Workers / Adapters",
+      "sublabel": "discover · fetch · query",
+      "tag": "routes by retention_mode",
+      "pos": [
+        220,
+        300
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "hotingest",
+      "type": "backend",
+      "label": "Hot Bug Ingress + Diff",
+      "sublabel": "cheap parse · field diff",
+      "tag": "writes current projection",
+      "pos": [
+        410,
+        70
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "correlator",
+      "type": "backend",
+      "label": "Incident Correlator",
+      "sublabel": "anchor cluster · timeline watch",
+      "tag": "strong anchor",
+      "pos": [
+        410,
+        200
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "ingress",
+      "type": "backend",
+      "label": "Durable Evidence Ingress",
+      "sublabel": "Observation · EvidenceArtifact",
+      "tag": "failure never advances cursor",
+      "pos": [
+        410,
+        330
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "normalize",
+      "type": "backend",
+      "label": "Normalization",
+      "sublabel": "parser · canonical mapper",
+      "tag": "Object / Claim / Relation",
+      "pos": [
+        790,
+        70
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "hot",
+      "type": "database",
+      "label": "Redis Hot Working Set",
+      "sublabel": "bug + incident candidate",
+      "tag": "authority: none · evictable",
+      "pos": [
+        600,
+        70
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "enrich",
+      "type": "backend",
+      "label": "Enrichment",
+      "sublabel": "deterministic · graph · semantic",
+      "tag": "hosts the LLM semantic processor",
+      "pos": [
+        790,
+        200
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "promote",
+      "type": "security",
+      "label": "Promotion Gate",
+      "sublabel": "precedes durable state",
+      "tag": "固定 provider revision",
+      "pos": [
+        790,
+        330
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "PostgreSQL + pgvector",
+      "sublabel": "durable knowledge · current view",
+      "tag": "authority: durable state",
+      "pos": [
+        980,
+        70
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "indexer",
+      "type": "backend",
+      "label": "Indexer",
+      "sublabel": "chunk · embedding · projection",
+      "tag": "derived state",
+      "pos": [
+        980,
+        200
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "blob",
+      "type": "cloud",
+      "label": "S3 / MinIO Artifact Store",
+      "sublabel": "raw JSON / HTML / PDF",
+      "tag": "keyed by content hash",
+      "pos": [
+        600,
+        470
+      ],
+      "size": [
+        160,
+        62
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "External sources",
+      "wraps": [
+        "bugfeeds",
+        "incidentsig",
+        "structured",
+        "managed",
+        "ondemand"
+      ],
+      "pad": 16
+    },
+    {
+      "kind": "region",
+      "label": "SecFusionAgent backend",
+      "wraps": [
+        "scheduler",
+        "broker",
+        "adapters",
+        "hotingest",
+        "correlator",
+        "ingress",
+        "normalize",
+        "hot",
+        "enrich",
+        "promote",
+        "pg",
+        "indexer",
+        "blob"
+      ],
+      "pad": 14
+    },
+    {
+      "kind": "security-group",
+      "label": "Redis Celery Broker (separate failure domain)",
+      "wraps": [
+        "broker"
+      ],
+      "pad": 10
+    },
+    {
+      "kind": "security-group",
+      "label": "Durable state (authoritative)",
+      "wraps": [
+        "pg",
+        "blob"
+      ],
+      "pad": 12
+    }
+  ],
+  "connections": [
+    {
+      "from": "bugfeeds",
+      "to": "adapters"
+    },
+    {
+      "from": "incidentsig",
+      "to": "adapters"
+    },
+    {
+      "from": "structured",
+      "to": "adapters"
+    },
+    {
+      "from": "managed",
+      "to": "adapters"
+    },
+    {
+      "from": "ondemand",
+      "to": "adapters"
+    },
+    {
+      "from": "scheduler",
+      "to": "broker",
+      "label": "due source",
+      "labelDy": 34
+    },
+    {
+      "from": "broker",
+      "to": "adapters",
+      "label": "collection task",
+      "labelDy": 59
+    },
+    {
+      "from": "adapters",
+      "to": "hotingest",
+      "label": "hot_window",
+      "variant": "emphasis",
+      "labelAt": [
+        335,
+        262
+      ]
+    },
+    {
+      "from": "adapters",
+      "to": "correlator",
+      "label": "incident_signal",
+      "variant": "emphasis",
+      "labelAt": [
+        560,
+        282
+      ]
+    },
+    {
+      "from": "adapters",
+      "to": "ingress",
+      "label": "durable_managed",
+      "labelAt": [
+        470,
+        300
+      ]
+    },
+    {
+      "from": "hotingest",
+      "to": "hot"
+    },
+    {
+      "from": "correlator",
+      "to": "enrich",
+      "label": "material change"
+    },
+    {
+      "from": "hot",
+      "to": "normalize"
+    },
+    {
+      "from": "hot",
+      "to": "enrich"
+    },
+    {
+      "from": "enrich",
+      "to": "promote",
+      "variant": "emphasis"
+    },
+    {
+      "from": "promote",
+      "to": "ingress",
+      "label": "pins revision",
+      "variant": "security"
+    },
+    {
+      "from": "normalize",
+      "to": "pg"
+    },
+    {
+      "from": "enrich",
+      "to": "pg",
+      "label": "claim / relation"
+    },
+    {
+      "from": "ingress",
+      "to": "blob",
+      "label": "artifact upload"
+    },
+    {
+      "from": "pg",
+      "to": "indexer"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Authority",
+      "items": [
+        "Provider owns the current external record",
+        "PostgreSQL owns confirmed and derived state",
+        "Redis hot cache owns nothing; eviction is safe"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Three retention paths",
+      "items": [
+        "hot_window: bounded working set, enriched after a diff",
+        "incident_signal: short TTL signal, promoted when criteria hold",
+        "durable_managed: body snapshot goes straight to durable evidence"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Write order and failure",
+      "items": [
+        "Artifact upload then metadata commit; failure keeps the cursor",
+        "Knowledge row and outbox row commit in one transaction",
+        "FastAPI serves source health and knowledge reads"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,510 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "SecFusionAgent 技术设计：运行时与存储架构",
+    "locale": "zh-CN",
+    "output": "site/diagrams/tech-design.zh.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1200,
+      600
+    ],
+    "views": [
+      {
+        "id": "acquisition",
+        "label": "采集与 M2 分流",
+        "focus": [
+          "adapters",
+          "hotingest",
+          "correlator",
+          "ingress"
+        ],
+        "note": "Adapter 产出 IngestEnvelope，M2 按 retention_mode 分三路写入。"
+      },
+      {
+        "id": "hot-durable",
+        "label": "Hot 与 durable 两侧",
+        "focus": [
+          "hot",
+          "blob",
+          "pg",
+          "promote"
+        ],
+        "note": "hot_window 只维护可淘汰 working set，结论落地前先固定 provider revision。"
+      },
+      {
+        "id": "knowledge",
+        "label": "知识写入与派生索引",
+        "focus": [
+          "normalize",
+          "enrich",
+          "pg",
+          "indexer"
+        ],
+        "note": "Normalization 与 Enrichment 写 canonical knowledge，Indexer 产出可重建的 derived state。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "bugfeeds",
+      "type": "external",
+      "label": "Canonical bug feeds",
+      "sublabel": "CVE / NVD / OSV / GHSA / KEV",
+      "tag": "hot_window",
+      "pos": [
+        30,
+        70
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "incidentsig",
+      "type": "external",
+      "label": "Incident signals",
+      "sublabel": "news / on-chain / researcher",
+      "tag": "incident_signal",
+      "pos": [
+        30,
+        152
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "structured",
+      "type": "external",
+      "label": "Structured & primary",
+      "sublabel": "GitHub / package / vendor",
+      "tag": "selective_index",
+      "pos": [
+        30,
+        234
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "managed",
+      "type": "external",
+      "label": "Managed content",
+      "sublabel": "paper / vendor blog / normative",
+      "tag": "durable_managed",
+      "pos": [
+        30,
+        316
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "ondemand",
+      "type": "external",
+      "label": "On-demand providers",
+      "sublabel": "internet asset / high-cost API",
+      "tag": "time_bounded",
+      "pos": [
+        30,
+        398
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "scheduler",
+      "type": "backend",
+      "label": "Scheduler",
+      "sublabel": "next_due_at · source_state",
+      "tag": "创建 AcquisitionRun",
+      "pos": [
+        220,
+        70
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "broker",
+      "type": "messagebus",
+      "label": "Redis Celery Broker",
+      "sublabel": "task transport",
+      "tag": "独立故障域",
+      "pos": [
+        220,
+        180
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "adapters",
+      "type": "backend",
+      "label": "Source Workers / Adapters",
+      "sublabel": "discover · fetch · query",
+      "tag": "按 retention_mode 分流",
+      "pos": [
+        220,
+        300
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "hotingest",
+      "type": "backend",
+      "label": "Hot Bug Ingress + Diff",
+      "sublabel": "cheap parse · field diff",
+      "tag": "写 current projection",
+      "pos": [
+        410,
+        70
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "correlator",
+      "type": "backend",
+      "label": "Incident Correlator",
+      "sublabel": "anchor cluster · timeline watch",
+      "tag": "strong anchor",
+      "pos": [
+        410,
+        200
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "ingress",
+      "type": "backend",
+      "label": "Durable Evidence Ingress",
+      "sublabel": "Observation · EvidenceArtifact",
+      "tag": "失败不推进 cursor",
+      "pos": [
+        410,
+        330
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "normalize",
+      "type": "backend",
+      "label": "Normalization",
+      "sublabel": "parser · canonical mapper",
+      "tag": "Object / Claim / Relation",
+      "pos": [
+        790,
+        70
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "hot",
+      "type": "database",
+      "label": "Redis Hot Working Set",
+      "sublabel": "bug + incident candidate",
+      "tag": "authority: none · 可淘汰",
+      "pos": [
+        600,
+        70
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "enrich",
+      "type": "backend",
+      "label": "Enrichment",
+      "sublabel": "deterministic · graph · semantic",
+      "tag": "含 LLM semantic processor",
+      "pos": [
+        790,
+        200
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "promote",
+      "type": "security",
+      "label": "Promotion Gate",
+      "sublabel": "durable 前置",
+      "tag": "固定 provider revision",
+      "pos": [
+        790,
+        330
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "PostgreSQL + pgvector",
+      "sublabel": "durable knowledge · current view",
+      "tag": "authority: 长期状态",
+      "pos": [
+        980,
+        70
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "indexer",
+      "type": "backend",
+      "label": "Indexer",
+      "sublabel": "chunk · embedding · projection",
+      "tag": "derived state",
+      "pos": [
+        980,
+        200
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "blob",
+      "type": "cloud",
+      "label": "S3 / MinIO Artifact Store",
+      "sublabel": "raw JSON / HTML / PDF",
+      "tag": "content hash 命名",
+      "pos": [
+        600,
+        470
+      ],
+      "size": [
+        160,
+        62
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "外部来源",
+      "wraps": [
+        "bugfeeds",
+        "incidentsig",
+        "structured",
+        "managed",
+        "ondemand"
+      ],
+      "pad": 16
+    },
+    {
+      "kind": "region",
+      "label": "SecFusionAgent 后端",
+      "wraps": [
+        "scheduler",
+        "broker",
+        "adapters",
+        "hotingest",
+        "correlator",
+        "ingress",
+        "normalize",
+        "hot",
+        "enrich",
+        "promote",
+        "pg",
+        "indexer",
+        "blob"
+      ],
+      "pad": 14
+    },
+    {
+      "kind": "security-group",
+      "label": "Redis Celery Broker（独立故障域）",
+      "wraps": [
+        "broker"
+      ],
+      "pad": 10
+    },
+    {
+      "kind": "security-group",
+      "label": "Durable state（权威）",
+      "wraps": [
+        "pg",
+        "blob"
+      ],
+      "pad": 12
+    }
+  ],
+  "connections": [
+    {
+      "from": "bugfeeds",
+      "to": "adapters"
+    },
+    {
+      "from": "incidentsig",
+      "to": "adapters"
+    },
+    {
+      "from": "structured",
+      "to": "adapters"
+    },
+    {
+      "from": "managed",
+      "to": "adapters"
+    },
+    {
+      "from": "ondemand",
+      "to": "adapters"
+    },
+    {
+      "from": "scheduler",
+      "to": "broker",
+      "label": "due source",
+      "labelDy": 34
+    },
+    {
+      "from": "broker",
+      "to": "adapters",
+      "label": "collection task",
+      "labelDy": 59
+    },
+    {
+      "from": "adapters",
+      "to": "hotingest",
+      "label": "hot_window",
+      "variant": "emphasis",
+      "labelAt": [
+        335,
+        262
+      ]
+    },
+    {
+      "from": "adapters",
+      "to": "correlator",
+      "label": "incident_signal",
+      "variant": "emphasis",
+      "labelAt": [
+        560,
+        282
+      ]
+    },
+    {
+      "from": "adapters",
+      "to": "ingress",
+      "label": "durable_managed",
+      "labelAt": [
+        470,
+        300
+      ]
+    },
+    {
+      "from": "hotingest",
+      "to": "hot"
+    },
+    {
+      "from": "correlator",
+      "to": "enrich",
+      "label": "material change"
+    },
+    {
+      "from": "hot",
+      "to": "normalize"
+    },
+    {
+      "from": "hot",
+      "to": "enrich"
+    },
+    {
+      "from": "enrich",
+      "to": "promote",
+      "variant": "emphasis"
+    },
+    {
+      "from": "promote",
+      "to": "ingress",
+      "label": "固定 revision",
+      "variant": "security"
+    },
+    {
+      "from": "normalize",
+      "to": "pg"
+    },
+    {
+      "from": "enrich",
+      "to": "pg",
+      "label": "claim / relation"
+    },
+    {
+      "from": "ingress",
+      "to": "blob",
+      "label": "artifact upload"
+    },
+    {
+      "from": "pg",
+      "to": "indexer"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "权威归属",
+      "items": [
+        "外部 provider 持有 current external record",
+        "PostgreSQL 持有 SecFusionAgent 确认与推导的长期状态",
+        "Redis hot cache 不持有权威，淘汰不改变结论"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "三路 retention 分流",
+      "items": [
+        "hot_window：高频来源进 bounded working set，diff 后按需富化",
+        "incident_signal：短 TTL signal 与 cluster，达条件才晋升 durable",
+        "durable_managed：正文 snapshot 直接进 durable evidence"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "写入顺序与失败",
+      "items": [
+        "artifact 先上传、再提交 Observation metadata，两步失败都不推进 cursor",
+        "knowledge 事务与 outbox 同事务提交，崩溃后由 outbox 恢复下游",
+        "FastAPI 暴露 source health 与 knowledge read，后续承载 M4–M6 入口"
+      ]
+    }
+  ]
+}

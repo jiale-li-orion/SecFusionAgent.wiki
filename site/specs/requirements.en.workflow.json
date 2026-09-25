@@ -1,0 +1,248 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "SecFusionAgent Module Layers and Data Flow",
+    "locale": "en",
+    "output": "site/diagrams/requirements.en.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "acquire",
+        "label": "Acquisition",
+        "focus": [
+          "m1",
+          "m2"
+        ],
+        "note": "Source discovery, raw evidence retention and event merging."
+      },
+      {
+        "id": "process",
+        "label": "Processing",
+        "focus": [
+          "m3",
+          "m4"
+        ],
+        "note": "Field enrichment, cross-source association and context maintenance."
+      },
+      {
+        "id": "deliver",
+        "label": "Delivery",
+        "focus": [
+          "m5",
+          "m6"
+        ],
+        "note": "Multi-step investigation, conclusion forming and answering."
+      },
+      {
+        "id": "support",
+        "label": "Support and regression",
+        "focus": [
+          "m7",
+          "m8",
+          "m5"
+        ],
+        "note": "Per-module evaluation, regression feedback and runtime hosting."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "acquire",
+      "label": "Intelligence acquisition"
+    },
+    {
+      "id": "process",
+      "label": "Intelligence processing"
+    },
+    {
+      "id": "deliver",
+      "label": "Investigation delivery"
+    },
+    {
+      "id": "support",
+      "label": "Support"
+    }
+  ],
+  "mainPath": [
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "m5",
+    "m6"
+  ],
+  "semanticChecks": {
+    "allowedRoots": [
+      "m8"
+    ],
+    "requiredPaths": [
+      {
+        "from": "m1",
+        "to": "m6"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "m1",
+      "lane": "acquire",
+      "col": 0,
+      "type": "external",
+      "label": "M1 Monitoring",
+      "sublabel": "discovery · health",
+      "tag": "≥7 source classes",
+      "width": 160
+    },
+    {
+      "id": "m2",
+      "lane": "acquire",
+      "col": 1,
+      "type": "database",
+      "label": "M2 Evidence",
+      "sublabel": "retention · dedup",
+      "tag": "raw evidence",
+      "width": 160
+    },
+    {
+      "id": "m3",
+      "lane": "process",
+      "col": 2,
+      "type": "backend",
+      "label": "M3 Enrichment",
+      "sublabel": "fields · alignment",
+      "tag": "P/R ≥95%",
+      "width": 160
+    },
+    {
+      "id": "m4",
+      "lane": "process",
+      "col": 3,
+      "type": "database",
+      "label": "M4 Context",
+      "sublabel": "facts · conflicts",
+      "tag": "central object",
+      "width": 160
+    },
+    {
+      "id": "m5",
+      "lane": "deliver",
+      "col": 4,
+      "type": "backend",
+      "label": "M5 Investigation",
+      "sublabel": "planning · tools",
+      "tag": "bounded execution",
+      "width": 160
+    },
+    {
+      "id": "m6",
+      "lane": "deliver",
+      "col": 5,
+      "type": "frontend",
+      "label": "M6 Assessment & QA",
+      "sublabel": "answers · citations",
+      "tag": "accuracy ≥95%",
+      "width": 160
+    },
+    {
+      "id": "m7",
+      "lane": "support",
+      "col": 5,
+      "type": "security",
+      "label": "M7 Evaluation",
+      "sublabel": "fixed benchmark",
+      "tag": "fixed benchmark",
+      "width": 160
+    },
+    {
+      "id": "m8",
+      "lane": "support",
+      "col": 0,
+      "type": "cloud",
+      "label": "M8 Engineering",
+      "sublabel": "deploy · logs",
+      "tag": "CI/CD · containers",
+      "width": 160
+    }
+  ],
+  "edges": [
+    {
+      "from": "m1",
+      "to": "m2",
+      "label": "records",
+      "role": "main"
+    },
+    {
+      "from": "m2",
+      "to": "m3",
+      "label": "item",
+      "role": "main"
+    },
+    {
+      "from": "m3",
+      "to": "m4",
+      "label": "fields",
+      "role": "main"
+    },
+    {
+      "from": "m4",
+      "to": "m5",
+      "label": "context",
+      "role": "main"
+    },
+    {
+      "from": "m5",
+      "to": "m6",
+      "label": "new evidence",
+      "role": "main"
+    },
+    {
+      "from": "m6",
+      "to": "m7",
+      "label": "metrics",
+      "role": "main"
+    },
+    {
+      "from": "m7",
+      "to": "m5",
+      "label": "regression",
+      "role": "return",
+      "variant": "dashed"
+    },
+    {
+      "from": "m8",
+      "to": "m1",
+      "label": "runtime",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Cross-cutting constraints",
+      "items": [
+        "C1 Evidence traceability (M2/M3/M6)",
+        "C2 External content is untrusted",
+        "C3 Bounded execution (M5/M8)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Acceptance criteria",
+      "items": [
+        "Coverage ≥7 classes; latency ≤6h",
+        "Precision and recall both ≥95%",
+        "QA accuracy ≥95%; interactive ≤5s"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Priority order",
+      "items": [
+        "Preliminary: 45 + 25 points, perf 15",
+        "Final: 30 + 25 points, perf 20",
+        "Enrichment caps at 95%"
+      ]
+    }
+  ]
+}

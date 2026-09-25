@@ -1,0 +1,248 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "SecFusionAgent 模块分层与数据流",
+    "locale": "zh-CN",
+    "output": "site/diagrams/requirements.zh.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "acquire",
+        "label": "情报获取",
+        "focus": [
+          "m1",
+          "m2"
+        ],
+        "note": "来源发现、原文留存与事件归并。"
+      },
+      {
+        "id": "process",
+        "label": "情报加工",
+        "focus": [
+          "m3",
+          "m4"
+        ],
+        "note": "字段富化、跨来源关联与上下文维护。"
+      },
+      {
+        "id": "deliver",
+        "label": "调查交付",
+        "focus": [
+          "m5",
+          "m6"
+        ],
+        "note": "多步调查、结论形成与回答。"
+      },
+      {
+        "id": "support",
+        "label": "支撑与回归",
+        "focus": [
+          "m7",
+          "m8",
+          "m5"
+        ],
+        "note": "逐模块评测、回归回灌与运行承载。"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "acquire",
+      "label": "情报获取层"
+    },
+    {
+      "id": "process",
+      "label": "情报加工层"
+    },
+    {
+      "id": "deliver",
+      "label": "调查交付层"
+    },
+    {
+      "id": "support",
+      "label": "支撑层"
+    }
+  ],
+  "mainPath": [
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "m5",
+    "m6"
+  ],
+  "semanticChecks": {
+    "allowedRoots": [
+      "m8"
+    ],
+    "requiredPaths": [
+      {
+        "from": "m1",
+        "to": "m6"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "m1",
+      "lane": "acquire",
+      "col": 0,
+      "type": "external",
+      "label": "M1 情报监测",
+      "sublabel": "来源发现 · 健康上报",
+      "tag": "≥7 类来源",
+      "width": 160
+    },
+    {
+      "id": "m2",
+      "lane": "acquire",
+      "col": 1,
+      "type": "database",
+      "label": "M2 证据与规范化",
+      "sublabel": "原文留存 · 归并 · 去重",
+      "tag": "raw evidence",
+      "width": 160
+    },
+    {
+      "id": "m3",
+      "lane": "process",
+      "col": 2,
+      "type": "backend",
+      "label": "M3 富化与关联",
+      "sublabel": "维度抽取 · 实体对齐",
+      "tag": "P/R ≥95%",
+      "width": 160
+    },
+    {
+      "id": "m4",
+      "lane": "process",
+      "col": 3,
+      "type": "database",
+      "label": "M4 调查上下文",
+      "sublabel": "事实 · 冲突 · 未知项",
+      "tag": "中心对象",
+      "width": 160
+    },
+    {
+      "id": "m5",
+      "lane": "deliver",
+      "col": 4,
+      "type": "backend",
+      "label": "M5 Agent 调查",
+      "sublabel": "任务拆解 · 工具调用",
+      "tag": "有界执行",
+      "width": 160
+    },
+    {
+      "id": "m6",
+      "lane": "deliver",
+      "col": 5,
+      "type": "frontend",
+      "label": "M6 研判与问答",
+      "sublabel": "结论 · 引用 · 未确认项",
+      "tag": "accuracy ≥95%",
+      "width": 160
+    },
+    {
+      "id": "m7",
+      "lane": "support",
+      "col": 5,
+      "type": "security",
+      "label": "M7 评测",
+      "sublabel": "benchmark · 回归 · 对抗测试",
+      "tag": "fixed benchmark",
+      "width": 160
+    },
+    {
+      "id": "m8",
+      "lane": "support",
+      "col": 0,
+      "type": "cloud",
+      "label": "M8 工程与运行",
+      "sublabel": "部署 · 日志 · 告警 · 恢复",
+      "tag": "CI/CD · 容器化",
+      "width": 160
+    }
+  ],
+  "edges": [
+    {
+      "from": "m1",
+      "to": "m2",
+      "label": "采集记录",
+      "role": "main"
+    },
+    {
+      "from": "m2",
+      "to": "m3",
+      "label": "情报条目",
+      "role": "main"
+    },
+    {
+      "from": "m3",
+      "to": "m4",
+      "label": "富化字段",
+      "role": "main"
+    },
+    {
+      "from": "m4",
+      "to": "m5",
+      "label": "上下文状态",
+      "role": "main"
+    },
+    {
+      "from": "m5",
+      "to": "m6",
+      "label": "新增 evidence",
+      "role": "main"
+    },
+    {
+      "from": "m6",
+      "to": "m7",
+      "label": "指标结果",
+      "role": "main"
+    },
+    {
+      "from": "m7",
+      "to": "m5",
+      "label": "regression 回灌",
+      "role": "return",
+      "variant": "dashed"
+    },
+    {
+      "from": "m8",
+      "to": "m1",
+      "label": "运行承载",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "横切约束",
+      "items": [
+        "C1 证据可追溯：结论可定位来源（M2/M3/M6）",
+        "C2 外部内容不可信：材料改变可见证据（M2/M5/M7）",
+        "C3 有界执行：任务有终态与重试上限（M5/M8）"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "验收口径",
+      "items": [
+        "来源覆盖 ≥7 类；监测延迟 ≤6h",
+        "富化 precision 与 recall 均 ≥95%",
+        "QA accuracy ≥95%，含多跳推理；交互 ≤5s"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "投入顺序",
+      "items": [
+        "初赛：功能 45 分 + 优化 25 分，性能 15 分",
+        "决赛：功能 30 分 + 优化 25 分，性能 20 分",
+        "富化准确率 95% 封顶；Agent 架构差 6 分"
+      ]
+    }
+  ]
+}

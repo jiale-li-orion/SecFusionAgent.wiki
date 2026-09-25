@@ -1,5 +1,7 @@
 # 模型、数据与 Agent 应用安全
 
+[English](04-AI-Model-Data-and-Agent-Application-Security.en.md) | 中文
+
 本文固定 SecFusionAgent 对模型与数据层、AI 应用与 Agent 层的风险分类、证据链、持续监测对象和 Technical Design 预备约束。本文承接 [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 的 evidence/object/relation contract、[02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 的 reuse-first policy，以及 [03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy) 的 control / runtime policy 关系。供应链中的 package、artifact、image、dependency provenance 仍由供应链专题持有。
 
 调研快照日期为 `2026-09-24`。稳定知识优先引用综述、顶会论文、厂商 security advisory、GHSA/CVE、OWASP 与 MITRE ATLAS；2026 年 arXiv 预印本用于发现前沿 insight，并保留 `preprint` 状态。攻击、防御与 residual risk 分开记录，防御论文的有效结果不直接升级为“风险已解决”。

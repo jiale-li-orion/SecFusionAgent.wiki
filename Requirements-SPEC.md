@@ -1,4 +1,7 @@
 # SecFusionAgent 需求基线
+[English](Requirements-SPEC.en.md) | 中文
+
+> 交互视图：**Requirements 视图（模块分层与数据流）** — [中文](https://jiale-li-orion.github.io/SecFusionAgent/requirements.html) · [English](https://jiale-li-orion.github.io/SecFusionAgent/requirements.html?lang=en)
 
 改动产品行为、技术设计或评测口径之前先读本文。本文定义 SecFusionAgent 的拆解依据、模块划分、数据语义与验收口径。需求评审于 `2026-09-25` 完成，本文件作为冻结需求基线；改变 M1–M8、C1–C3、验收口径或四类风险边界的设计变更需要重新进入 Requirements Review。评分表、交付物清单与赛程时间由[赛题九原文](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现)持有；技术架构、组件选型、模型、数据库与接口属于 Technical Design Review。
 
