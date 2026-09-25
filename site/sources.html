@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecFusionAgent · 数据源与处理</title>
+<meta name="description" content="SecFusionAgent 的安全情报来源、当前代码接入、处理模式与数据库结构演进。">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/experience.css">
+</head>
+<body class="page-editorial page-sources">
+<header class="topbar">
+  <a class="name" href="index.html">SecFusionAgent</a>
+  <nav aria-label="主导航">
+    <a href="requirements.html">需求视图</a>
+    <a href="tech-design.html">技术设计</a>
+    <a href="sources.html" aria-current="page">数据源与处理</a>
+    <a href="lifecycle.html">数据流样例</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="sources.en.html">English</a>
+</header>
+
+<main class="page">
+  <section class="intro source-hero">
+    <div class="intro-main">
+      <div class="hero-status">设计覆盖 × 当前实现</div>
+      <h1>安全情报到底从哪里来？</h1>
+      <p class="lead">不同来源不是同一份事实的重复副本。漏洞数据库擅长身份与版本，代码平台告诉我们真实修复边界，论文和安全研究解释新攻击机制，厂商报告提供生产现场的一手信息，法规标准回答约束与控制，互联网资产情报则把漏洞映射到某个时间点真实暴露的服务。</p>
+      <div class="source-legend" aria-label="状态图例">
+        <span class="source-state source-state--live">代码已接入</span>
+        <span class="source-state source-state--design">设计覆盖 / 待接入</span>
+      </div>
+    </div>
+    <aside class="summary ui-surface" aria-label="当前实现计数">
+      <div class="summary-title">当前实现计数</div>
+      <div class="summary-row"><span>可运行来源</span><strong id="metric-sources">7</strong></div>
+      <div class="summary-row"><span>来源适配器</span><strong>7</strong></div>
+      <div class="summary-row"><span>数据库结构版本</span><strong id="metric-migrations">0007</strong></div>
+      <div class="summary-row"><span>配置位置</span><strong><code>config/sources</code></strong></div>
+      <p class="summary-footnote">这里的“7”是代码实现计数，不代表设计层只覆盖 7 类情报。</p>
+    </aside>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>来源不是一回事</h2>
+      <p class="section-intro">下面按“它能回答什么问题”来区分来源。一个安全事件通常需要多类来源共同解释；系统保存各自的来源角色和证据边界，不把它们压成单一“权威分数”。</p>
+    </div>
+    <div class="source-class-grid">
+      <article class="source-class-card source-tone-blue">
+        <div class="source-card-top"><span class="source-icon">01</span><span class="source-state source-state--live">部分已接入</span></div>
+        <h3>漏洞数据库</h3>
+        <p class="source-question">回答：这是什么漏洞、影响谁、严重程度如何、是否已被现实利用？</p>
+        <p>NVD 补充 CVSS、CWE 与引用；OSV 更贴近软件包、版本与提交记录；CISA KEV 关注“已经被利用”的漏洞。它们围绕同一 CVE 提供不同维度，不能互相替代。</p>
+        <div class="source-examples"><span>NVD</span><span>OSV</span><span>CISA KEV</span><span>CVE / CNVD / CNNVD</span></div>
+      </article>
+
+      <article class="source-class-card source-tone-violet">
+        <div class="source-card-top"><span class="source-icon">02</span><span class="source-state source-state--live">部分已接入</span></div>
+        <h3>代码与开发平台</h3>
+        <p class="source-question">回答：漏洞究竟在哪个仓库、哪个版本、哪个 PR / commit 被修复？</p>
+        <p>GitHub 的仓库、GHSA、Issue、PR、提交记录与发布版本 能把“漏洞描述”连接到真实开发历史。它也是供应链对象和后续代码级调查的重要锚点。</p>
+        <div class="source-examples"><span>GitHub Repos</span><span>GHSA</span><span>Issue / PR</span><span>Commit / Release</span></div>
+      </article>
+
+      <article class="source-class-card source-tone-amber">
+        <div class="source-card-top"><span class="source-icon">03</span><span class="source-state source-state--live">arXiv 已接入</span></div>
+        <h3>论文与学术研究</h3>
+        <p class="source-question">回答：新的攻击、防御或评测方法是什么，证据是否可复现？</p>
+        <p>论文适合描述新的攻击机制、实验和评测，但预印本、正式会议论文和同行评审结果具有不同证据状态。系统保留论文身份与具体版本，不用“论文出现了”替代安全结论。</p>
+        <div class="source-examples"><span>arXiv</span><span>OpenReview</span><span>USENIX Security</span><span>IEEE S&amp;P / CCS / NDSS</span></div>
+      </article>
+
+      <article class="source-class-card source-tone-teal">
+        <div class="source-card-top"><span class="source-icon">04</span><span class="source-state source-state--design">设计覆盖</span></div>
+        <h3>厂商技术报告与一手材料</h3>
+        <p class="source-question">回答：生产系统实际观察到了什么，厂商怎样判断影响并采取修复？</p>
+        <p>系统卡、模型卡、安全博客、事件报告和 PSIRT 往往比正式论文更早暴露生产故障、部署约束与安全控制。它们对“该厂商观察到什么”权威较高，但不能自动外推为普遍结论。</p>
+        <div class="source-examples"><span>OpenAI / Anthropic</span><span>Google / Meta</span><span>Microsoft / NVIDIA</span><span>Vendor PSIRT</span></div>
+      </article>
+
+      <article class="source-class-card source-tone-red">
+        <div class="source-card-top"><span class="source-icon">05</span><span class="source-state source-state--design">设计覆盖</span></div>
+        <h3>独立安全研究与威胁情报</h3>
+        <p class="source-question">回答：厂商之外的研究者和响应团队如何复现攻击、验证结论并追踪攻击活动？</p>
+        <p>独立复现和事件响应研究能补充攻击路径、IOC、TTP、资金流和跨产品观测，用来验证厂商一手材料，也能把“一个产品的问题”扩展成更一般的攻击模式。</p>
+        <div class="source-examples"><span>Trail of Bits / Wiz</span><span>Unit 42 / Talos</span><span>Mandiant</span><span>CertiK / SlowMist</span></div>
+      </article>
+
+      <article class="source-class-card source-tone-green">
+        <div class="source-card-top"><span class="source-icon">06</span><span class="source-state source-state--design">设计覆盖</span></div>
+        <h3>法规、标准与规范知识</h3>
+        <p class="source-question">回答：某个系统在什么司法辖区、什么适用条件下受到哪些要求和控制约束？</p>
+        <p>法规、强制标准、推荐标准、管理框架和技术指南的 约束性质不同。系统需要保存 司法辖区、适用性、生效/替代关系，而不是把“来自 NIST / ISO”直接当成同一种强制要求。</p>
+        <div class="source-examples"><span>网信办 / TC260</span><span>GB / GB/T</span><span>NIST</span><span>ISO / EU AI Act</span></div>
+      </article>
+
+      <article class="source-class-card source-tone-cyan">
+        <div class="source-card-top"><span class="source-icon">07</span><span class="source-state source-state--design">设计覆盖</span></div>
+        <h3>互联网资产情报</h3>
+        <p class="source-question">回答：某个受影响产品或版本，在某个时间点实际上暴露在哪些公网服务上？</p>
+        <p>这类来源保存 主机/服务、端口、服务 banner、证书、软件指纹与观测时间。它们高度时效、查询成本较高，因此设计为按具体漏洞或调查触发，而不是完整镜像。</p>
+        <div class="source-examples"><span>Censys</span><span>Shodan</span><span>FOFA</span><span>ZoomEye</span></div>
+      </article>
+
+      <article class="source-class-card source-tone-slate">
+        <div class="source-card-top"><span class="source-icon">08</span><span class="source-state source-state--live">RSS 已接入</span></div>
+        <h3>事件快讯与新闻信号</h3>
+        <p class="source-question">回答：现实世界刚刚发生了什么，哪些事件值得继续追踪和寻找一手证据？</p>
+        <p>新闻和快讯最适合“发现”，不适合直接承担最终技术结论。系统先把它们当短生命周期信号，再回到项目方公告、链上交易、漏洞库或安全研究报告确认关键事实。</p>
+        <div class="source-examples"><span>BleepingComputer</span><span>BlockBeats</span><span>Foresight News</span><span>SecurityWeek</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>代码里现在真正接入的 7 个来源</h2>
+      <p class="section-intro">以下内容直接对应主仓库 <code>config/sources/*.json</code> 与适配器工厂。定时监测来源会主动发现变化；按需来源在富化或调查需要时查询。这里展示实现事实，不把 Wiki 中的规划来源写成已经接入。</p>
+    </div>
+    <div class="live-source-list">
+      <article class="live-source-row">
+        <div class="live-source-name"><span class="source-dot source-tone-blue"></span><div><strong>NVD CVE 2.0</strong><code>nvd-cves-2</code></div></div>
+        <div><span class="ui-badge ui-badge--primary">每 15 分钟</span><span class="ui-badge">热工作集</span></div>
+        <p>持续发现 CVE 新增和 最近修改时间变化；当前高频漏洞入口，先进入 Redis 热工作集。</p>
+      </article>
+      <article class="live-source-row">
+        <div class="live-source-name"><span class="source-dot source-tone-blue"></span><div><strong>OSV</strong><code>osv-vulnerabilities</code></div></div>
+        <div><span class="ui-badge">按需查询</span><span class="ui-badge">限时保留</span></div>
+        <p>围绕漏洞补充 软件包、受影响版本、别名与 Git 版本边界。</p>
+      </article>
+      <article class="live-source-row">
+        <div class="live-source-name"><span class="source-dot source-tone-blue"></span><div><strong>CISA KEV</strong><code>cisa-kev</code></div></div>
+        <div><span class="ui-badge">按需查询</span><span class="ui-badge">权威来源</span></div>
+        <p>补充已知现实利用、加入日期、要求采取的行动与勒索软件使用状态。</p>
+      </article>
+      <article class="live-source-row">
+        <div class="live-source-name"><span class="source-dot source-tone-violet"></span><div><strong>GitHub Global Advisories</strong><code>github-global-advisories</code></div></div>
+        <div><span class="ui-badge">按需查询</span><span class="ui-badge">限时保留</span></div>
+        <p>通过 GHSA 补充 软件包、受影响版本、严重等级、CWE 和引用关系。</p>
+      </article>
+      <article class="live-source-row">
+        <div class="live-source-name"><span class="source-dot source-tone-violet"></span><div><strong>GitHub Target Repositories</strong><code>github-target-repos</code></div></div>
+        <div><span class="ui-badge ui-badge--primary">每 1 小时</span><span class="ui-badge">选择性索引</span></div>
+        <p>当前固定监测 8 个 AI 基础设施仓库的身份与仓库状态；PR / 提交关系图 是下一轮扩展。</p>
+      </article>
+      <article class="live-source-row">
+        <div class="live-source-name"><span class="source-dot source-tone-amber"></span><div><strong>arXiv AI Security</strong><code>arxiv-ai-security</code></div></div>
+        <div><span class="ui-badge ui-badge--primary">每 6 小时</span><span class="ui-badge">长期受管内容</span></div>
+        <p>发现 AI 安全、提示注入和 Agent 安全论文，固定版本化元数据与 PDF。</p>
+      </article>
+      <article class="live-source-row">
+        <div class="live-source-name"><span class="source-dot source-tone-red"></span><div><strong>BleepingComputer RSS</strong><code>bleepingcomputer-news</code></div></div>
+        <div><span class="ui-badge ui-badge--primary">每 15 分钟</span><span class="ui-badge">事件信号</span></div>
+        <p>通用安全快讯信号，进入短生命周期事件信号与强锚点关联流程。</p>
+      </article>
+    </div>
+    <aside class="repo-callout ui-callout note">
+      <strong>GitHub 重点仓库当前配置</strong>
+      <span>vllm · sglang · llama.cpp · ollama · LiteLLM · transformers · Triton Inference Server · TensorRT-LLM</span>
+    </aside>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>来源进来后，不是都走同一条路</h2>
+      <p class="section-intro">处理方式由来源的结构、更新速度、成本和证据价值决定。高频结构化 信息流、长篇论文、事件快讯和高成本公网资产查询如果强行走同一种流水线，既浪费存储，也会丢失正确的时间与证据语义。</p>
+    </div>
+    <div class="processing-mode-grid">
+      <article><span class="mode-id">HOT</span><h3>高频漏洞工作集</h3><p>NVD 变化先进入可淘汰热状态；真正被调查、引用、评测或发生冲突时再晋升长期证据。</p></article>
+      <article><span class="mode-id">EVENT</span><h3>事件信号暂存</h3><p>安全快讯先短期聚类，通过地址、交易、CVE、公告编号等强锚点判断是否属于同一现实事件。</p></article>
+      <article><span class="mode-id">GRAPH</span><h3>结构化索引</h3><p>GitHub 仓库这类稳定对象维护身份、状态和关系；正文内容按需要抓取，不把整个平台完整镜像。</p></article>
+      <article><span class="mode-id">DOC</span><h3>受管内容</h3><p>论文、报告、博客和公告保存具体版本、原始文档和正文切块，支持后续可引用检索。</p></article>
+      <article><span class="mode-id">QUERY</span><h3>按需富化</h3><p>OSV、KEV、GHSA、互联网资产等在具体漏洞或调查需要时查询，并保存本次实际消费的证据版本。</p></article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>“数据库结构版本 0007”是什么意思</h2>
+      <p class="section-intro">这里的 0007 是 Alembic 数据库迁移链的最新结构版本号，不是“有 7 个数据库”。每次迁移都在前一版结构上新增一组系统能力，因此它可以理解成当前持久化模型已经演进到第七版。</p>
+    </div>
+    <div class="migration-rail" role="list" aria-label="数据库结构演进">
+      <div class="migration-step" role="listitem"><span>0001</span><strong>来源与运行基础</strong><p>来源定义、来源状态、采集运行等基础表。</p></div>
+      <div class="migration-step" role="listitem"><span>0002</span><strong>长期证据与知识</strong><p>来源观察、原始证据以及长期对象 / 字段 / 关系。</p></div>
+      <div class="migration-step" role="listitem"><span>0003</span><strong>查询上下文</strong><p>记录按需查询、父子采集运行与查询参数。</p></div>
+      <div class="migration-step" role="listitem"><span>0004</span><strong>安全事件</strong><p>事件版本、长期事件与 只追加时间线。</p></div>
+      <div class="migration-step" role="listitem"><span>0005</span><strong>当前投影</strong><p>面向 API / 检索的可重建当前状态。</p></div>
+      <div class="migration-step" role="listitem"><span>0006</span><strong>受管文档</strong><p>论文与报告的文档、版本和正文切块。</p></div>
+      <div class="migration-step" role="listitem"><span>0007</span><strong>调查经验</strong><p>调查案例、执行轨迹与经验 的长期演化状态。</p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="footer-row"><span>设计范围来自 Wiki；实现状态来自主仓库 source definitions、adapters 与 migrations。</span></div></footer>
+<script src="assets/site.js"></script>
+<script src="assets/ui.js"></script>
+</body>
+</html>

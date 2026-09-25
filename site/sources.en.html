@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecFusionAgent · Sources & Processing</title>
+<meta name="description" content="SecFusionAgent intelligence source classes, implemented source definitions, processing modes and database schema evolution.">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/experience.css">
+</head>
+<body class="page-editorial page-sources">
+<header class="topbar">
+  <a class="name" href="index.en.html">SecFusionAgent</a>
+  <nav aria-label="Primary navigation">
+    <a href="requirements.en.html">Requirements</a>
+    <a href="tech-design.en.html">Technical Design</a>
+    <a href="sources.en.html" aria-current="page">Sources & Processing</a>
+    <a href="lifecycle.en.html">Data Samples</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="sources.html">中文</a>
+</header>
+
+<main class="page">
+  <section class="intro source-hero">
+    <div class="intro-main">
+      <div class="hero-status">Design coverage × implementation</div>
+      <h1>Where does security intelligence come from?</h1>
+      <p class="lead">Different sources are not duplicate copies of one truth. Vulnerability databases specialize in identity and affected versions; development platforms expose real fix boundaries; papers and independent research explain new mechanisms; first-party reports expose production failures; standards encode requirements and controls; internet-asset intelligence ties a vulnerability to services actually visible at a point in time.</p>
+      <div class="source-legend" aria-label="Status legend">
+        <span class="source-state source-state--live">Implemented in code</span>
+        <span class="source-state source-state--design">Design coverage / pending adapter</span>
+      </div>
+    </div>
+    <aside class="summary ui-surface" aria-label="Current implementation counts">
+      <div class="summary-title">Current implementation</div>
+      <div class="summary-row"><span>Runnable sources</span><strong id="metric-sources">7</strong></div>
+      <div class="summary-row"><span>Source adapters</span><strong>7</strong></div>
+      <div class="summary-row"><span>Database schema revision</span><strong id="metric-migrations">0007</strong></div>
+      <div class="summary-row"><span>Definitions</span><strong><code>config/sources</code></strong></div>
+      <p class="summary-footnote">The count of seven is an implementation count, not the full design coverage.</p>
+    </aside>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Source classes answer different questions</h2><p class="section-intro">The system preserves source role and evidence boundaries. A real incident often needs several source classes before it can be understood.</p></div>
+    <div class="source-class-grid">
+      <article class="source-class-card source-tone-blue"><div class="source-card-top"><span class="source-icon">01</span><span class="source-state source-state--live">Partly implemented</span></div><h3>Vulnerability databases</h3><p class="source-question">What is the vulnerability, what is affected, how severe is it and is it exploited in the wild?</p><p>NVD adds CVSS/CWE and references; OSV is package/version oriented; CISA KEV captures known exploitation. They enrich the same vulnerability from different angles.</p><div class="source-examples"><span>NVD</span><span>OSV</span><span>CISA KEV</span><span>CVE / CNVD / CNNVD</span></div></article>
+      <article class="source-class-card source-tone-violet"><div class="source-card-top"><span class="source-icon">02</span><span class="source-state source-state--live">Partly implemented</span></div><h3>Code & development platforms</h3><p class="source-question">Which repository, version, pull request or commit actually introduced or fixed the issue?</p><p>Repository identity, advisories, issues, PRs, commits and releases connect vulnerability records to real development history and supply-chain objects.</p><div class="source-examples"><span>GitHub Repos</span><span>GHSA</span><span>Issue / PR</span><span>Commit / Release</span></div></article>
+      <article class="source-class-card source-tone-amber"><div class="source-card-top"><span class="source-icon">03</span><span class="source-state source-state--live">arXiv implemented</span></div><h3>Papers & academic research</h3><p class="source-question">What new attack, defense or evaluation method was proposed, and how reproducible is the evidence?</p><p>Preprints, conference publications and peer-reviewed results carry different evidence status. The system keeps work and revision identity instead of treating “a paper exists” as a confirmed security conclusion.</p><div class="source-examples"><span>arXiv</span><span>OpenReview</span><span>USENIX Security</span><span>IEEE S&amp;P / CCS / NDSS</span></div></article>
+      <article class="source-class-card source-tone-teal"><div class="source-card-top"><span class="source-icon">04</span><span class="source-state source-state--design">Design coverage</span></div><h3>First-party technical reports</h3><p class="source-question">What did a production vendor actually observe, and how did it assess impact or remediation?</p><p>System/model cards, security blogs, incident reports and PSIRTs often expose production failures and operational controls earlier than formal papers.</p><div class="source-examples"><span>OpenAI / Anthropic</span><span>Google / Meta</span><span>Microsoft / NVIDIA</span><span>Vendor PSIRT</span></div></article>
+      <article class="source-class-card source-tone-red"><div class="source-card-top"><span class="source-icon">05</span><span class="source-state source-state--design">Design coverage</span></div><h3>Independent security research & threat intelligence</h3><p class="source-question">How do researchers outside the vendor reproduce attacks, validate conclusions and track threat activity?</p><p>Independent reproduction and incident-response research add attack paths, IOC, TTP, fund flow and cross-product observations. They can validate first-party reports and expose more general attack patterns.</p><div class="source-examples"><span>Trail of Bits / Wiz</span><span>Unit 42 / Talos</span><span>Mandiant</span><span>CertiK / SlowMist</span></div></article>
+      <article class="source-class-card source-tone-green"><div class="source-card-top"><span class="source-icon">06</span><span class="source-state source-state--design">Design coverage</span></div><h3>Regulation, standards & normative knowledge</h3><p class="source-question">Which requirements or controls apply in a jurisdiction and under what applicability conditions?</p><p>Regulations, mandatory standards, recommended standards, management frameworks and guidance have different binding semantics. Jurisdiction and applicability must be modeled explicitly.</p><div class="source-examples"><span>CAC / TC260</span><span>GB / GB/T</span><span>NIST</span><span>ISO / EU AI Act</span></div></article>
+      <article class="source-class-card source-tone-cyan"><div class="source-card-top"><span class="source-icon">07</span><span class="source-state source-state--design">Design coverage</span></div><h3>Internet asset intelligence</h3><p class="source-question">Which public-facing services appear to run an affected product or version at a particular time?</p><p>Host/service observations, ports, banners, certificates and software fingerprints are time-sensitive and potentially expensive, so the design uses on-demand queries instead of full mirroring.</p><div class="source-examples"><span>Censys</span><span>Shodan</span><span>FOFA</span><span>ZoomEye</span></div></article>
+      <article class="source-class-card source-tone-slate"><div class="source-card-top"><span class="source-icon">08</span><span class="source-state source-state--live">RSS implemented</span></div><h3>Breaking incident & news signals</h3><p class="source-question">What just happened, and which event deserves follow-up toward primary evidence?</p><p>News is strongest at discovery, not final technical judgment. Signals stay short-lived while the system follows them back to project advisories, transactions, vulnerability databases or technical research.</p><div class="source-examples"><span>BleepingComputer</span><span>BlockBeats</span><span>Foresight News</span><span>SecurityWeek</span></div></article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>The seven sources implemented in code today</h2><p class="section-intro">These map directly to <code>config/sources/*.json</code> and the adapter factory. Scheduled sources actively discover changes; on-demand providers are queried by enrichment or investigation.</p></div>
+    <div class="live-source-list">
+      <article class="live-source-row"><div class="live-source-name"><span class="source-dot source-tone-blue"></span><div><strong>NVD CVE 2.0</strong><code>nvd-cves-2</code></div></div><div><span class="ui-badge ui-badge--primary">15 min</span><span class="ui-badge">Hot working set</span></div><p>Tracks new and modified CVEs and feeds the high-frequency vulnerability path.</p></article>
+      <article class="live-source-row"><div class="live-source-name"><span class="source-dot source-tone-blue"></span><div><strong>OSV</strong><code>osv-vulnerabilities</code></div></div><div><span class="ui-badge">On demand</span><span class="ui-badge">Time bounded</span></div><p>Adds package, affected-version, alias and Git range context.</p></article>
+      <article class="live-source-row"><div class="live-source-name"><span class="source-dot source-tone-blue"></span><div><strong>CISA KEV</strong><code>cisa-kev</code></div></div><div><span class="ui-badge">On demand</span><span class="ui-badge">Authority</span></div><p>Adds known exploitation, catalog dates, required action and ransomware-use status.</p></article>
+      <article class="live-source-row"><div class="live-source-name"><span class="source-dot source-tone-violet"></span><div><strong>GitHub Global Advisories</strong><code>github-global-advisories</code></div></div><div><span class="ui-badge">On demand</span><span class="ui-badge">Time bounded</span></div><p>Adds GHSA package, affected versions, severity, CWE and references.</p></article>
+      <article class="live-source-row"><div class="live-source-name"><span class="source-dot source-tone-violet"></span><div><strong>GitHub Target Repositories</strong><code>github-target-repos</code></div></div><div><span class="ui-badge ui-badge--primary">1 hour</span><span class="ui-badge">Selective index</span></div><p>Tracks repository identity and state for eight configured AI infrastructure repositories.</p></article>
+      <article class="live-source-row"><div class="live-source-name"><span class="source-dot source-tone-amber"></span><div><strong>arXiv AI Security</strong><code>arxiv-ai-security</code></div></div><div><span class="ui-badge ui-badge--primary">6 hours</span><span class="ui-badge">Durable content</span></div><p>Discovers AI security papers and preserves versioned metadata and PDFs.</p></article>
+      <article class="live-source-row"><div class="live-source-name"><span class="source-dot source-tone-red"></span><div><strong>BleepingComputer RSS</strong><code>bleepingcomputer-news</code></div></div><div><span class="ui-badge ui-badge--primary">15 min</span><span class="ui-badge">Incident signal</span></div><p>Feeds breaking cyber-security signals into short-lived incident correlation.</p></article>
+    </div>
+    <aside class="repo-callout ui-callout note"><strong>Configured GitHub target repositories</strong><span>vllm · sglang · llama.cpp · ollama · LiteLLM · transformers · Triton Inference Server · TensorRT-LLM</span></aside>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Different sources take different processing paths</h2><p class="section-intro">Update frequency, structure, cost and evidence value determine retention. A high-frequency feed, a long paper, a breaking-news signal and an expensive internet-asset query should not be forced through one pipeline.</p></div>
+    <div class="processing-mode-grid">
+      <article><span class="mode-id">HOT</span><h3>High-frequency vulnerability state</h3><p>NVD changes stay in a bounded working set until investigation, citation, evaluation or conflict requires durable evidence.</p></article>
+      <article><span class="mode-id">EVENT</span><h3>Incident signal staging</h3><p>Breaking signals are clustered with strong anchors before selected evidence is promoted into a durable incident timeline.</p></article>
+      <article><span class="mode-id">GRAPH</span><h3>Structured indexing</h3><p>Stable platform objects such as repositories keep identity and state; content is fetched selectively instead of mirroring the platform.</p></article>
+      <article><span class="mode-id">DOC</span><h3>Managed content</h3><p>Papers, reports and advisories preserve source revisions, original documents and citable chunks.</p></article>
+      <article><span class="mode-id">QUERY</span><h3>On-demand enrichment</h3><p>OSV, KEV, GHSA and future asset-intelligence providers are queried when a concrete vulnerability or investigation needs them.</p></article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>What “database schema revision 0007” means</h2><p class="section-intro">0007 is the latest Alembic migration revision, not seven databases. Each migration evolves the PostgreSQL schema with another group of system capabilities.</p></div>
+    <div class="migration-rail" role="list" aria-label="Database schema evolution">
+      <div class="migration-step" role="listitem"><span>0001</span><strong>Source/runtime foundation</strong><p>Source definitions, source state and acquisition runs.</p></div>
+      <div class="migration-step" role="listitem"><span>0002</span><strong>Durable evidence & knowledge</strong><p>Observations, evidence artifacts and long-lived knowledge state.</p></div>
+      <div class="migration-step" role="listitem"><span>0003</span><strong>Query context</strong><p>Parent/child acquisition runs and on-demand query parameters.</p></div>
+      <div class="migration-step" role="listitem"><span>0004</span><strong>Incident intelligence</strong><p>Incident revisions, durable incidents and append-only timelines.</p></div>
+      <div class="migration-step" role="listitem"><span>0005</span><strong>Current projections</strong><p>Rebuildable current views for APIs and retrieval.</p></div>
+      <div class="migration-step" role="listitem"><span>0006</span><strong>Managed documents</strong><p>Documents, revisions and citable content chunks.</p></div>
+      <div class="migration-step" role="listitem"><span>0007</span><strong>Investigation experience</strong><p>Persistent Case, Trajectory and Experience evolution state.</p></div>
+    </div>
+  </section>
+</main>
+<footer><div class="footer-row"><span>Design scope comes from the Wiki; implementation status comes from repository source definitions, adapters and migrations.</span></div></footer>
+<script src="assets/site.js"></script>
+<script src="assets/ui.js"></script>
+</body>
+</html>

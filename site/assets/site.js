@@ -9,7 +9,7 @@
       var values = {
         'metric-phase': lang === 'en' ? status.phase_en : status.phase_zh,
         'metric-sources': status.source_definitions,
-        'metric-migrations': status.migrations,
+        'metric-migrations': status.migrations === null || status.migrations === undefined ? null : String(status.migrations).padStart(4, '0'),
         'metric-commit': status.main_sha
       };
       Object.keys(values).forEach(function (id) {
