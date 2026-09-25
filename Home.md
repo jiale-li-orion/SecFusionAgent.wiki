@@ -17,5 +17,5 @@ Website：[jiale-li-orion.github.io/SecFusionAgent](https://jiale-li-orion.githu
 | [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) | Technical Design 预备：现有 CTI workflow、规则复用、LLM 自动化边界与 SecFusionAgent ownership |
 | [03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy) | 技术标准与政策法规：规范知识、适用性、control mapping、运行时 policy 与官方来源监测 |
 | [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security) | 模型、数据与 Agent 应用安全：风险 taxonomy、可追溯文献与厂商案例、前沿安全情报监测、Agent 安全控制面预备设计 |
-| [Technical-Design](Technical-Design) | 技术设计：运行架构、技术栈、存储与数据模型，以及 M1/M2/M3 的采集、证据规范化、富化与关联处理路径 |
+| [Technical-Design](Technical-Design) | 技术设计：运行架构、冷热数据生命周期、技术栈与数据模型，M1/M2/M3 处理路径，以及 Case/Trajectory/Experience 调查经验演化 |
 | [赛题九原文](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现) | 赛题 PDF 的文字整理稿，章节编号与评分项照原文 |
