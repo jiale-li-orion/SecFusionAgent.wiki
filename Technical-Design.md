@@ -200,7 +200,7 @@ priority signal 由 target repo/risk domain match、KEV/PoC/critical status、ch
 | `api` | `apps/api` | 无独立业务状态 | 暴露 source health / knowledge read API，后续承载 M4–M6 application API |
 | `scheduler` | `packages/monitoring` | `sources/source_state` | 读取 source schedule，创建 scheduled acquisition task |
 | `source worker` | `packages/sources` | `acquisition_runs` | 执行 API/Git/RSS/Web/query adapter，产生 `IngestEnvelope` |
-| `incident correlator` | `packages/monitoring/incident` | hot incident signal/cluster | signal dedup、anchor clustering、source follow-up、adaptive timeline watch |
+| `incident correlator` | `packages/intelligence/incident` | hot incident signal/cluster | M2 signal dedup、anchor clustering、IncidentCandidate identity/correlation；follow-up request 交给 monitoring/acquisition |
 | `ingestion / normalization worker` | `packages/intelligence` | hot projection + durable evidence/knowledge | hot ingest/diff、durable evidence commit、解析、去重与 identity resolution |
 | `enrichment worker` | `packages/enrichment` | processing result | deterministic、graph、semantic 与 provider-backed enrichment |
 | `index worker` | `packages/intelligence` | derived index | document chunk、lexical/vector index、metadata projection |
@@ -356,7 +356,7 @@ Canonical knowledge 的每次事务创建单调递增 `knowledge_revision`。`Ob
 
 ## M1 Monitoring
 
-M1 的 code owner 是 `packages/sources` 与 `packages/monitoring`。`sources` 持有 adapter 和来源定义，`monitoring` 持有 scheduler、cursor、health 与 scheduled run。M1 的 accepted signal取决于 lifecycle：hot bug使用 `HotNormalizationResult`，incident signal使用 `SignalAccepted/IncidentCandidate`，durable source使用 `ObservationAck/NormalizationResult`。
+M1 的 code owner 是 `packages/sources` 与 `packages/monitoring`。`sources` 持有 adapter 和来源定义，`monitoring` 持有 scheduler、cursor、health 与 scheduled run。M1 负责 source acquisition 与 candidate delivery；M2 决定 identity/correlation。accepted signal按 lifecycle分别为 hot bug 的 `HotNormalizationResult`、incident acquisition 的 `SignalAccepted`、durable source 的 `ObservationAck/NormalizationResult`；`IncidentCandidate` 属于 M2 output。
 
 ### Source registry
 
@@ -699,11 +699,11 @@ packages/
 │   ├── adapters/            # CVE, GitHub, NVD, OSV, arXiv, Web, asset ...
 │   └── acquisition/         # AcquisitionService
 ├── monitoring/
-│   ├── scheduler/           # due-source + adaptive incident scheduling
-│   ├── incident/            # signal clustering / timeline watch / source follow-up
+│   ├── scheduler/           # due-source + incident follow-up scheduling
 │   └── health/              # cursor / failure / freshness
 ├── intelligence/
 │   ├── domain/              # Object / Claim / Relation / Evidence contracts
+│   ├── incident/            # SignalItem / IncidentCandidate / clustering / timeline normalization
 │   ├── hot_cache/           # Redis hot working set + admission/eviction
 │   ├── ingestion/           # durable EvidenceIngress + PromotionService
 │   ├── normalization/       # parser + canonical mapper + identity/diff
@@ -758,7 +758,7 @@ UBASE 和 VikingDB 面向远大于比赛规模的向量数据；本文借鉴的�
 
 ## Technical review and probes
 
-Technical Review 需要确认本文的 runtime、storage 和 code ownership能完整承接 Requirements。进入正式实现前做四个短 probe，结果用于验证技术基线：
+Technical Review 需要确认本文的 runtime、storage 和 code ownership能完整承接 Requirements。进入正式实现前执行下列短 probe，结果用于验证技术基线：
 
 | Probe | 实际跑什么 | 判别结果 |
 |---|---|---|
