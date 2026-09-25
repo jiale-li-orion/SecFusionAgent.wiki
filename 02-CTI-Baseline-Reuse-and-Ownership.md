@@ -2,29 +2,29 @@
 
 [English](02-CTI-Baseline-Reuse-and-Ownership.en.md) | 中文
 
-本文记录 SecFusionAgent 进入 Technical Design 前需要固定的 CTI（Cyber Threat Intelligence，网络威胁情报）复用基线、传统 analyst workflow、规则体系和能力 ownership。本文承接 [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 的数据处理 contract，不重复定义 source registry、证据、object/relation 和 retrieval index；数据库产品、部署拓扑和具体框架选型留给 Technical Design。
+本文记录 SecFusionAgent 进入 Technical Design 前需要固定的 CTI（Cyber Threat Intelligence，网络威胁情报）复用基线、传统 analyst 工作流、规则体系和能力归属。本文承接 [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 的数据处理 contract，不重复定义 source registry、证据、object/relation 和 retrieval index；数据库产品、部署拓扑和具体框架选型留给 Technical Design。
 
 目标是先采用成熟 CTI 标准、平台和规则能力，再把 LLM/Agent 放到传统流程中仍依赖人工语义判断的环节。SecFusionAgent 的实现价值来自 AI Security 场景下的数据组织、语义处理、调查和证据使用，不来自重写已有 CTI 基础设施。
 
-## 现有 CTI workflow
+## 现有 CTI 工作流
 
 成熟 CTI 平台已经把结构化 feed、文件导入、IOC 提取、对象规范化、相关性计算和情报共享做成通用能力。人工工作集中在新来源接入、非结构化内容理解、模糊实体对齐、关系确认、冲突处理和调查判断。
 
 OpenCTI 的 automated import 支持 connector、stream、TAXII、RSS、CSV 等持续输入；文件导入覆盖 STIX、MISP、YARA、PDF、text、HTML、Markdown，文档解析结果可以先进入 draft/workbench，由 analyst 检查实体和关系后再进入正式知识库。MISP 提供 free-text、URL、CSV、STIX、邮件、附件和 feed 导入，并使用 parser/module 提取 observable。TheHive 在 case 中保存 observable、task 与调查上下文，analyst 可以调用 Cortex analyzer 做 enrichment，再选择哪些结果进入 case。
 
-因此传统 workflow 可以归纳为以下职责：
+因此传统工作流可以归纳为以下职责：
 
 | 阶段 | 现有自动化能力 | Analyst 主要工作 |
 |---|---|---|
-| source onboarding | connector、feed、TAXII、RSS、API | 找新来源，配置访问、mapping、可信度与周期 |
+| source 接入 | connector、feed、TAXII、RSS、API | 找新来源，配置访问、mapping、可信度与周期 |
 | collection | API/Git/RSS/file import | 处理异常来源、报告、邮件、URL 和缺失字段 |
 | explicit extraction | regex、freetext parser、CSV/JSON mapper | 校验上下文，删除误识别，补语义字段 |
-| normalization | schema mapper、deterministic ID、taxonomy | 处理 alias、产品/版本、同名对象和模糊 identity |
+| normalization | schema mapper、deterministic ID、分类体系 | 处理 alias、产品/版本、同名对象和模糊身份 |
 | correlation | IOC exact/fuzzy/CIDR、graph rule | 判断关系是否具有业务语义，处理误关联 |
 | enrichment | external analyzer、connector、lookup | 选择 enrichment、解释结果、处理来源冲突 |
 | TTP / attack-chain mapping | ATT&CK/knowledge base、部分 NLP | 从自然语言中识别隐式行为、条件和因果关系 |
 | curation | warninglist、score、filter | 判断来源质量、置信度、发布与共享范围 |
-| investigation | playbook、analyzer、case workflow | 决定下一步调查动作，把证据组织成结论 |
+| investigation | playbook、analyzer、case 工作流 | 决定下一步调查动作，把证据组织成结论 |
 
 SecFusionAgent 的自动化重点落在右侧仍依赖语义理解的工作，不替换左侧已经稳定的 deterministic capability。
 
@@ -42,13 +42,13 @@ OpenCTI 提供 STIX knowledge graph、connector framework、file import、去重
 
 OpenCTI connector 已覆盖 CVE、MISP 等来源。`cvelistV5` connector 的公开设计采用首次 clone CVE repo、后续按 Git 变更增量同步，再把 CVE record 映射为 STIX `Vulnerability`、`Software`、`Identity` 和相关 `Note`。这类能力直接进入复用候选，不在 SecFusionAgent 中重新实现一套等价 crawler。
 
-OpenCTI 的 deterministic ID、去重和 inference rule 同样作为 baseline。Technical Design 需要决定是直接以 OpenCTI CE 承担 CTI kernel，还是在自有数据层中复刻其标准语义并复用 connector；该选择通过 probe 决定。
+OpenCTI 的 deterministic ID、去重和 inference rule 同样作为 baseline。Technical Design 需要决定是直接以 OpenCTI CE 承担 CTI kernel，还是在自有数据层中复刻其标准语义并复用 connector；该选择通过探针决定。
 
 ### MISP
 
-MISP 提供 IOC/event、feed、freetext parser、correlation、warninglist、taxonomy、galaxy 和 sharing。IOC exact match、CIDR、fuzzy hash、常见 false-positive 过滤等通用能力直接采用其成熟语义或外部服务。
+MISP 提供 IOC/event、feed、freetext parser、correlation、warninglist、分类体系、galaxy 和 sharing。IOC exact match、CIDR、fuzzy hash、常见 false-positive 过滤等通用能力直接采用其成熟语义或外部服务。
 
-MISP core 使用 AGPL-3.0。Technical Design 在代码复用时检查许可证边界；协议、格式、taxonomy、warninglist、feed 和外部 MISP instance 可以作为互操作对象。SecFusionAgent 不重写通用 IOC correlation engine。
+MISP core 使用 AGPL-3.0。Technical Design 在代码复用时检查许可证边界；协议、格式、分类体系、warninglist、feed 和外部 MISP instance 可以作为互操作对象。SecFusionAgent 不重写通用 IOC correlation engine。
 
 ### Detection rule ecosystem
 
@@ -64,25 +64,25 @@ MISP core 使用 AGPL-3.0。Technical Design 在代码复用时检查许可证�
 |---|---|---|
 | 输入解析 | regex、freetext parser、CSV/JSON mapper | OpenCTI/MISP/现成 parser；项目补 AI-specific mapper |
 | 规范化 | deterministic ID、字段标准化、schema mapping | STIX/OpenCTI/MISP 语义 |
-| 去重 | canonical ID、object key、exact match | 平台规则优先，模糊 identity 交给语义层 |
+| 去重 | canonical ID、object key、exact match | 平台规则优先，模糊身份交给语义层 |
 | IOC correlation | exact、CIDR、fuzzy hash | MISP/OpenCTI 等成熟能力 |
 | false-positive filtering | warninglist、allow/block list | 复用公开 warninglist 与项目配置 |
 | graph inference | 固定关系规则、transitive/derived relation | OpenCTI inference baseline；AI-specific relation 另行定义 |
 | detection | STIX Pattern、Sigma、YARA、Suricata/Snort | 各自标准和现成 ruleset |
-| workflow routing | filter、watch、playbook condition | 平台能力或 Technical Design 中的 deterministic orchestration |
+| 工作流 routing | filter、watch、playbook condition | 平台能力或 Technical Design 中的 deterministic orchestration |
 
 规则适合处理语法确定、身份确定和逻辑确定的问题。LLM 不承担 IP/hash 识别、确定性 ID 生成、版本比较、已知 schema mapping 等稳定规则已经覆盖的工作。
 
 ## LLM / Agent 自动化边界
 
-LLM 进入现有 analyst workflow 的语义缺口。第一批候选能力包括：
+LLM 进入现有 analyst 工作流的语义缺口。第一批候选能力包括：
 
 | Analyst 工作 | LLM/Agent 目标 | 结果约束 |
 |---|---|---|
 | 非结构化报告阅读 | 抽取产品、版本、漏洞条件、impact、patch/workaround、TTP | 字段引用原始证据 span |
 | 模糊实体对齐 | 对齐 repo/product/package/version/alias | 确定性 ID 优先；模糊匹配保存候选与依据 |
 | relationship discovery | 发现 issue、函数、PR、commit、发布、dependency、downstream 关系 | relation 回链到 source object/证据 |
-| taxonomy mapping | 映射 ATT&CK/CWE/CAPEC/AI-specific taxonomy | 优先匹配现有体系，新增类别需要显式定义 |
+| 分类体系 mapping | 映射 ATT&CK/CWE/CAPEC/AI-specific 分类体系 | 优先匹配现有体系，新增类别需要显式定义 |
 | source conflict analysis | 找出 affected version、severity、fix status 等冲突 | 保留各来源观测，输出冲突及依据 |
 | investigation planning | 判断当前缺失证据，选择下一来源或工具 | 工具权限和执行次数受 deterministic policy 限制 |
 | 证据综合 | 组织 attack chain、影响范围、修复状态和 unknown | 结论引用具体证据版本 |
@@ -96,14 +96,14 @@ SecFusionAgent 的 method 先继承传统 CTI baseline，再改进 analyst-heavy
 | 层级 | 组成 | 用途 |
 |---|---|---|
 | Rule / Platform baseline | connector/feed + STIX/MISP schema + parser/mapper + deterministic 去重/correlation/inference | 现有工程能力基线 |
-| Analyst workflow | baseline + 人工 entity alignment、relation linking、TTP mapping、conflict review、investigation | 现有人工流程参照 |
+| Analyst 工作流 | baseline + 人工 entity alignment、relation linking、TTP mapping、conflict review、investigation | 现有人工流程参照 |
 | SecFusionAgent | baseline + LLM semantic processing + Agent investigation + exception routing | 产品方法 |
 
-该分层用于理解 ownership 和评测设计，不要求与 OpenCTI/MISP 进行产品榜单式竞争。比赛评价仍以赛题要求的 source coverage、monitoring latency、enrichment precision/recall、QA quality、自动化和工程完整性为主；项目内部可以额外记录 analyst review 数量、exception rate、证据 correctness 和 investigation 增量，验证自动化是否真正减少人工工作。
+该分层用于理解归属和评测设计，不要求与 OpenCTI/MISP 进行产品榜单式竞争。比赛评价仍以赛题要求的 source coverage、monitoring latency、enrichment precision/recall、QA quality、自动化和工程完整性为主；项目内部可以额外记录 analyst review 数量、exception rate、证据 correctness 和 investigation 增量，验证自动化是否真正减少人工工作。
 
 ## 四类风险的处理关系
 
-四类风险共享 01 固定的证据、object、relation 与 retrieval kernel，但各自拥有不同的主要对象和关系图。分类描述风险发生在哪类对象或生命周期位置；底层数据能力负责把来源、对象、版本和证据连起来。某条情报可以同时进入多个 graph，ownership 由它正在表达的事实决定。
+四类风险共享 01 固定的证据、object、relation 与 retrieval kernel，但各自拥有不同的主要对象和关系图。分类描述风险发生在哪类对象或生命周期位置；底层数据能力负责把来源、对象、版本和证据连起来。某条情报可以同时进入多个 graph，归属由它正在表达的事实决定。
 
 | 风险类 | 主要 anchor | 主要关系 | 典型来源与处理 |
 |---|---|---|---|
@@ -120,13 +120,13 @@ SecFusionAgent 的 method 先继承传统 CTI baseline，再改进 analyst-heavy
 
 LLM/Agent 处理确定性供应链工具覆盖不到的边缘情况：声明依赖与真实 build 产物不一致、optional backend 是否进入特定发布、组件被 vendoring 或 copy-paste 引入、upstream 已修复而 downstream 未升级、漏洞只在特定配置或 connector 启用时成立、跨 repo integration 缺少稳定 machine-readable relation。LLM 输出候选 relation 和依据，最终关系继续遵守证据挂接与 exception routing。
 
-四类 graph 可以交叉，但事实 ownership 保持稳定。一个 vLLM 自身的 parser 漏洞属于 AI 基础设施；该漏洞通过某 wheel、container 或下游依赖传播到其他产品时，传播事实属于供应链。一份恶意检查点触发 loader RCE 时，模型制品的安全属性属于模型/数据层，loader 的软件缺陷可以同时关联 AI Infra，制品从 Hub 到部署环境的传播链仍由供应链持有。这样可以复用同一证据和 relation，不把四类风险压成同一 taxonomy。
+四类 graph 可以交叉，但事实归属保持稳定。一个 vLLM 自身的 parser 漏洞属于 AI 基础设施；该漏洞通过某 wheel、container 或下游依赖传播到其他产品时，传播事实属于供应链。一份恶意检查点触发 loader RCE 时，模型制品的安全属性属于模型/数据层，loader 的软件缺陷可以同时关联 AI Infra，制品从 Hub 到部署环境的传播链仍由供应链持有。这样可以复用同一证据和 relation，不把四类风险压成同一分类体系。
 
 ## SecFusionAgent Ownership
 
 SecFusionAgent 拥有 AI Security specialization。通用 CTI 基础能力优先复用，项目代码和数据模型集中承载以下责任：
 
-| 领域 | SecFusionAgent ownership |
+| 领域 | SecFusionAgent 归属 |
 |---|---|
 | source selection | AI Security source registry、目标 repo/platform、研究源与更新策略 |
 | AI-specific object model | AI Infra、模型/数据、Agent、供应链对象及其关系扩展 |
@@ -139,16 +139,16 @@ SecFusionAgent 拥有 AI Security specialization。通用 CTI 基础能力优先
 | QA / explanation | 基于证据和关系生成可引用回答，区分 fact、inference 与 unknown |
 | 评测集 | AI Security 样本、人工裁定依据、回归与 adversarial case |
 
-以下能力归成熟标准与生态：STIX/TAXII 交换、通用 CVE/NVD ingestion、通用 IOC parser/correlation、确定性去重、公开 taxonomy/ATT&CK、Sigma/YARA/Suricata 规则语法与 validator。Technical Design 对每项能力先查可复用实现，存在成熟实现时记录集成方式；自研需要说明现有实现缺失的具体 contract。
+以下能力归成熟标准与生态：STIX/TAXII 交换、通用 CVE/NVD ingestion、通用 IOC parser/correlation、确定性去重、公开分类体系/ATT&CK、Sigma/YARA/Suricata 规则语法与 validator。Technical Design 对每项能力先查可复用实现，存在成熟实现时记录集成方式；自研需要说明现有实现缺失的具体 contract。
 
 ## Technical Design 预备决策
 
-进入 Technical Design 前需要通过小型 probe 决定 CTI kernel 的承载方式。候选路线包括：
+进入 Technical Design 前需要通过小型探针决定 CTI kernel 的承载方式。候选路线包括：
 
 1. 以 OpenCTI Community Edition 作为 CTI kernel，SecFusionAgent 在其 connector、knowledge graph 和 API 上增加 AI-specific processing、Agent 和前端。
-2. 使用自有轻量数据层，但兼容 STIX/TAXII，复用 OpenCTI connectors、MISP/OpenCTI 外部服务和现成 parser；内部只实现项目确有 ownership 的对象与关系。
+2. 使用自有轻量数据层，但兼容 STIX/TAXII，复用 OpenCTI connectors、MISP/OpenCTI 外部服务和现成 parser；内部只实现项目确有归属的对象与关系。
 
-probe 需要比较 source connector 复用成本、AI-specific schema 扩展、证据版本管理、relation 查询、Agent write-back、评测集隔离、部署复杂度和许可证边界。选择结果进入 DESIGN，并替换本文中的“底座候选”状态。
+探针需要比较 source connector 复用成本、AI-specific schema 扩展、证据版本管理、relation 查询、Agent write-back、评测集隔离、部署复杂度和许可证边界。选择结果进入 DESIGN，并替换本文中的“底座候选”状态。
 
 无论最终使用哪条路线，reuse-first policy 保持不变：先定位标准、成熟平台和现成规则，再确定 SecFusionAgent 需要增加的 AI Security 语义与自动化能力。
 
@@ -160,7 +160,7 @@ probe 需要比较 source connector 复用成本、AI-specific schema 扩展、�
 - OpenCTI connectors: https://github.com/OpenCTI-Platform/connectors
 - OpenCTI license: https://github.com/OpenCTI-Platform/opencti/blob/master/LICENSE
 - MISP license matrix: https://www.misp-project.org/license/
-- TheHive / Cortex analyzer workflow: https://docs.strangebee.com/thehive/user-guides/analyst-corner/cases/observables/run-analyzers-on-an-observable/
+- TheHive / Cortex analyzer 工作流: https://docs.strangebee.com/thehive/user-guides/analyst-corner/cases/observables/run-analyzers-on-an-observable/
 - OASIS STIX 2.1 / TAXII 2.1: https://www.oasis-open.org/standards/
 - Sigma rules: https://sigmahq.io/docs/basics/rules.html
 - YARA rules: https://yara.readthedocs.io/en/latest/writingrules.html

@@ -2,7 +2,7 @@
 
 [English](01-Data-Sources-and-Processing.en.md) | 中文
 
-本文固定 SecFusionAgent 在需求阶段的数据源分类、来源 authority、本地持久化、索引、更新、检索与跨源关联策略，并记录当前已经完成的风险分类导向数据源补充。M1 情报监测、M2 证据留存与规范化、M3 情报富化共享这套基线。数据库产品、消息系统、向量检索实现、调度器、抓取框架和 Agent orchestration 由 Technical Design 决定。
+本文固定 SecFusionAgent 在需求阶段的数据源分类、来源权威、本地持久化、索引、更新、检索与跨源关联策略，并记录当前已经完成的风险分类导向数据源补充。M1 情报监测、M2 证据留存与规范化、M3 情报富化共享这套基线。数据库产品、消息系统、向量检索实现、调度器、抓取框架和 Agent orchestration 由 Technical Design 决定。
 
 赛题给出的 AI 安全风险参考分为四类：AI 基础设施 / 推理框架、模型与数据层、AI 应用与智能体、供应链。四类在需求层保持并列。本文固定通用数据处理策略和 AI 基础设施监测对象；模型/数据与 Agent/Application 专项语义见 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security)，供应链 relation 与复用边界见 [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership)。
 
@@ -15,11 +15,11 @@
 | canonical vulnerability database | CVE `cvelistV5`、NVD、OSV、CISA KEV、CNNVD/CNVD | 漏洞身份、评分、弱点、受影响 package/version、已利用状态 | 接入查询与增量变化；维护外部 ID、索引、关系和被系统消费的证据版本 |
 | structured development platform | GitHub repo、GHSA、issue、PR、commit、发布、package registry | repo、版本、变更、advisory、开发历史、发布 | 建立领域对象索引和跨对象关系，追踪新增与修改 |
 | vendor / community disclosure | Vendor PSIRT、CERT/CC、oss-security、Seebug、OSCS、bug bounty disclosure | 厂商影响判断、patch/workaround、协调披露、PoC、研究者分析 | 抓取被使用的实体内容，保留来源时间，抽取结构化事实并关联漏洞与产品 |
-| research / insight source | arXiv、会议期刊、OpenReview、frontier lab 技术报告与 system/model card、厂商安全博客、独立安全研究、OWASP、MITRE ATLAS | 新攻击机制、实验、incident、taxonomy、评测集、生产设计与 control 变化 | 按 source class 维护官方 index/版本；论文、厂商报告与独立研究分别保留 authority，分析形成可追溯 `Insight Candidate` |
-| normative / policy source | 国家网信办、国家标准平台、TC260、NIST、ISO、EUR-Lex 等官方来源 | 法规、标准、要求、适用范围、技术控制与治理框架 | 保存权威版本与状态，抽取 requirement/control，维护 jurisdiction、applicability、effective/superseded 关系 |
+| research / 洞察 source | arXiv、会议期刊、OpenReview、frontier lab 技术报告与 system/model card、厂商安全博客、独立安全研究、OWASP、MITRE ATLAS | 新攻击机制、实验、incident、分类体系、评测集、生产设计与 control 变化 | 按 source class 维护官方 index/版本；论文、厂商报告与独立研究分别保留权威，分析形成可追溯 `Insight Candidate` |
+| normative / policy source | 国家网信办、国家标准平台、TC260、NIST、ISO、EUR-Lex 等官方来源 | 法规、标准、要求、适用范围、技术控制与治理框架 | 保存权威版本与状态，抽取 requirement/control，维护 jurisdiction、适用性、effective/superseded 关系 |
 | Internet asset intelligence | Censys、Shodan、FOFA、ZoomEye 等 | 公网 host/service、端口、banner、证书、软件指纹与观测时间 | 在 M3 中把产品、版本与 fingerprint 映射到候选受影响资产，并保留查询条件与观测 |
 
-同一事件可以同时出现在多类来源。CVE 提供统一漏洞身份；NVD 在 CVE 基础上补充 CVSS、CWE、CPE 等信息；OSV 更接近 package/version/commit；CISA KEV 提供已知现实利用状态。GHSA、repo issue、PR 与 fix commit 补充受影响版本、真实修改边界和项目上下文。Vendor PSIRT 对自身产品版本与 patch 的判断通常具有更直接的 authority；论文与研究博客覆盖 prompt injection、memory poisoning、RAG poisoning、Agent tool misuse 等不一定进入 CVE 的风险。
+同一事件可以同时出现在多类来源。CVE 提供统一漏洞身份；NVD 在 CVE 基础上补充 CVSS、CWE、CPE 等信息；OSV 更接近 package/version/commit；CISA KEV 提供已知现实利用状态。GHSA、repo issue、PR 与 fix commit 补充受影响版本、真实修改边界和项目上下文。Vendor PSIRT 对自身产品版本与 patch 的判断通常具有更直接的权威；论文与研究博客覆盖 prompt injection、memory poisoning、RAG poisoning、Agent tool misuse 等不一定进入 CVE 的风险。
 
 来源事实保留来源链路。后出现的评分、分析或修复信息形成新的观测，不覆盖首次披露和历史证据。
 
@@ -30,20 +30,20 @@ M1 为每个来源维护 source registry。registry 描述“怎样发现变化�
 | 字段 | 语义 |
 |---|---|
 | `source_id` / `source_type` | 稳定来源身份与来源形态 |
-| authority | 该来源对哪些事实具有原始或二次 authority |
+| 权威 | 该来源对哪些事实具有原始或二次权威 |
 | access mode | API、Git、RSS、feed、Web crawl、search/query |
 | update semantics | append、mutable record、发布、delta、event-driven、periodic index |
 | time fields | publish/update/observed/fetched 等可用时间 |
 | auth / rate limit | 访问凭据与限流约束 |
 | schema / version | 外部格式及其版本 |
-| 保留模式 | pointer、快照、document、metadata-only |
+| 保留模式 | pointer、快照、document、元数据-only |
 | health state | 最近成功、失败原因、延迟、staleness |
 
 调度频率由 source registry 单独配置。成熟数据库优先使用 delta、API 或 Git 增量；GitHub 按 repo/advisory/发布/issue/PR/commit 的变化同步；博客、厂商公告和社区使用 RSS、API、页面更新时间或条件请求；论文平台按发布日期和索引增量更新。统一固定轮询周期无法表达这些来源的更新语义。
 
 ## 接入模式
 
-来源按外部结构进入四种接入模式。同一个来源可以同时使用多种模式，例如 GitHub repo metadata 走结构化索引，安全 issue 正文进入证据 store。
+来源按外部结构进入四种接入模式。同一个来源可以同时使用多种模式，例如 GitHub repo 元数据走结构化索引，安全 issue 正文进入证据 store。
 
 ### External query
 
@@ -53,7 +53,7 @@ CVE、NVD、OSV、KEV 等已经存在稳定外部数据库时，本地不维护�
 
 ### Structured index
 
-GitHub、package registry、model hub 等具有稳定 object identity 和关系的来源进入结构化索引。系统跟踪 repo、issue、PR、commit、发布、package、产物等对象的 ID、版本和关系，内容按需要抓取。
+GitHub、package registry、model hub 等具有稳定 object 身份和关系的来源进入结构化索引。系统跟踪 repo、issue、PR、commit、发布、package、产物等对象的 ID、版本和关系，内容按需要抓取。
 
 结构化索引用于回答“对象是否存在、当前版本是什么、哪个 PR 修复了哪个 issue、某发布包含什么”等确定性问题，也作为后续跨源实体对齐的锚点。
 
@@ -69,7 +69,7 @@ Internet asset intelligence、部分商业 threat intelligence 或高成本查�
 
 ## 本地数据层
 
-本地存储按照语义 ownership 分层。各层可以由不同数据库产品实现，需求阶段固定的是数据责任与可重建关系。
+本地存储按照语义归属分层。各层可以由不同数据库产品实现，需求阶段固定的是数据责任与可重建关系。
 
 | 数据层 | 保存内容 | 写入来源 | 主要消费者 |
 |---|---|---|---|
@@ -78,12 +78,12 @@ Internet asset intelligence、部分商业 threat intelligence 或高成本查�
 | object index | vulnerability、repo、product、version、package、产物、paper 等稳定对象 | M2 normalization | M2、M3、查询层 |
 | relation store | same-as、affected-by、fixed-by、contains、depends-on、published-by、references、integrates-with 等关系 | M2/M3 | M3、M4、M5、M6 |
 | document corpus | 博客、论文、厂商公告、分析文章等正文与切分 | managed-content 流水线 | 全文/语义检索、M5 |
-| derived retrieval index | full-text、vector、metadata filter、ranking features | index builder | M5、M6、交互检索 |
-| analysis / insight | 聚类、主题、攻击链、关联解释、周期分析产物 | M3 或离线 analyze | M4、M5、M6、M7 |
+| derived retrieval index | full-text、vector、元数据 filter、ranking features | index builder | M5、M6、交互检索 |
+| analysis / 洞察 | 聚类、主题、攻击链、关联解释、周期分析产物 | M3 或离线 analyze | M4、M5、M6、M7 |
 
 `observation / evidence` 是可追溯事实层。`object index` 和 `relation store` 保存系统规范化后的身份与关系。`derived retrieval index` 服务检索，能够从证据、object 和 document corpus 重建；向量数据库属于这一层，不承担原始证据的唯一存储职责。
 
-`analysis / insight` 保存经过加工的结果，并引用支撑它的证据与输入对象。模型输出本身不提升 authority；同一 insight 在输入来源变化后可以重新计算。
+`analysis / insight` 保存经过加工的结果，并引用支撑它的证据与输入对象。模型输出本身不提升权威；同一洞察在输入来源变化后可以重新计算。
 
 ## 证据版本管理
 
@@ -99,7 +99,7 @@ M2 为跨源对象建立稳定身份。CVE ID、GHSA ID、repo full name、packa
 
 同一个漏洞在 CVE、NVD、GHSA、vendor advisory 和 issue 中出现时，系统建立 `same-as` 或更具体的关系，不复制成互不关联的漏洞实体。无法确定同一性的记录保持分离，并保存候选匹配分数或待确认状态。
 
-来源冲突保留双方观测。CVSS、affected version、修复状态等字段可以存在多个来源值；normalized fact 记录采用了哪个值、理由和证据。高 authority 来源更新后触发受影响的 normalized fact、relation 和 derived index 重算。
+来源冲突保留双方观测。CVSS、affected version、修复状态等字段可以存在多个来源值；normalized fact 记录采用了哪个值、理由和证据。高权威来源更新后触发受影响的 normalized fact、relation 和 derived index 重算。
 
 ## 检索与路由
 
@@ -118,15 +118,15 @@ M2 为跨源对象建立稳定身份。CVE ID、GHSA ID、repo full name、packa
 | normalize | 识别漏洞、repo、产品、版本、论文等对象 | object index |
 | link | 建立同一性、引用、依赖、修复、上下游关系 | relation |
 | enrich | 补充 CVSS、PoC、论文、利用状态、资产等字段 | enriched facts / relations |
-| index | 构建全文、向量、metadata 与 ranking index | derived retrieval index |
-| analyze | 聚类、攻击链、主题和周期性 insight | analysis / insight |
+| index | 构建全文、向量、元数据与 ranking index | derived retrieval index |
+| analyze | 聚类、攻击链、主题和周期性洞察 | analysis / 洞察 |
 | serve | 为调查与问答组合结构化事实、关系和证据 | M4/M5/M6 输入 |
 
-任何派生层更新失败时，证据与 normalized object 保持可用；索引和 insight 可以从上游状态重建。该约束防止检索实现反向成为知识的 source of truth。
+任何派生层更新失败时，证据与 normalized object 保持可用；索引和洞察可以从上游状态重建。该约束防止检索实现反向成为知识的 source of truth。
 
 ## 风险分类导向的数据源补充
 
-通用数据源解决“从哪里持续发现和获取材料”。四类 AI 安全风险定义各自的 anchor object、专项 relation、风险 taxonomy 与评测集入口；各类共享 source registry、证据、object/relation 和 retrieval kernel。
+通用数据源解决“从哪里持续发现和获取材料”。四类 AI 安全风险定义各自的 anchor object、专项 relation、风险分类体系与评测集入口；各类共享 source registry、证据、object/relation 和 retrieval kernel。
 
 ### AI 基础设施 / 推理框架
 
@@ -150,7 +150,7 @@ AI 基础设施风险目前具有最清晰的结构化对象体系：公开 repo
 | `kvcache-ai/Mooncake` | 6.7k | distributed KV / transfer engine | 0 | network transport、KV state、RDMA/disaggregation、dependency | Extended |
 | `ai-dynamo/dynamo` | 8.2k | datacenter distributed inference | 0 | routing、distributed execution、multimodal、control plane | Extended |
 | `kserve/kserve` | 6.0k | Kubernetes inference control plane | 0 | RBAC、准入、routing、deployment config | Extended |
-| `safetensors/safetensors` | 3.9k | model 产物 format | 0 | parser / format boundary | Extended |
+| `safetensors/safetensors` | 3.9k | model 产物 format | 0 | parser / format 边界 | Extended |
 
 Hugging Face TGI 保留历史漏洞和上下游关系；其 repo 已进入 archive 状态，不进入当前 Core 监测集合。
 
@@ -187,26 +187,26 @@ AI Infra 以 repo 为 anchor 建立以下关系：
 
 ### 模型与数据层
 
-该类覆盖 prompt injection、system prompt leakage、data poisoning、model poisoning/backdoor、model extraction、privacy leakage 等对象和攻击方式。通用来源中的论文、研究博客、模型/数据平台、标准与安全社区已经进入 source registry；专项 taxonomy、文献证据链、评测集与研究监测对象见 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security)。
+该类覆盖 prompt injection、system prompt leakage、data poisoning、model poisoning/backdoor、model extraction、privacy leakage 等对象和攻击方式。通用来源中的论文、研究博客、模型/数据平台、标准与安全社区已经进入 source registry；专项分类体系、文献证据链、评测集与研究监测对象见 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security)。
 
 ### AI 应用与智能体
 
-该类覆盖 Agent tool use、permission、secret、memory/state、sandbox、browser/computer use、MCP/skill、多 Agent interaction 等风险。GitHub、厂商研究、论文、红队报告和应用安全材料继续复用通用数据层；专项 trust boundary、代表案例、事件 schema、安全测试对象和 Technical Design 预备约束见 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security)。
+该类覆盖 Agent tool use、permission、secret、memory/state、sandbox、browser/computer use、MCP/skill、多 Agent interaction 等风险。GitHub、厂商研究、论文、红队报告和应用安全材料继续复用通用数据层；专项 trust 边界、代表案例、事件 schema、安全测试对象和 Technical Design 预备约束见 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security)。
 
 ### 供应链
 
 供应链与前三类保持并列，关注 source、dependency、package、container、model/data 产物、plugin/skill、deployment 产物及其构建和分发关系。通用 object/relation 层表达 repo、commit、package、产物、dependency 和发布；当前范围覆盖 dependency、package、container image、model/data 产物、plugin/skill、build 与 deployment/distribution channel，传播 relation 与复用边界由 [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 持有。
 
-AI Infra repo 的 package、container 和 dependency relation 继续记录，因为它们描述该 repo 的真实发布和影响传播；供应链传播判断继续遵守 02 固定的 ownership。
+AI Infra repo 的 package、container 和 dependency relation 继续记录，因为它们描述该 repo 的真实发布和影响传播；供应链传播判断继续遵守 02 固定的归属。
 
 ## 受影响互联网资产
 
 赛题把受影响互联网资产列为 M3 富化维度。这里的资产指公网可观测的 host、service、Web application 或其他暴露端点。已知漏洞先解析受影响 product/version 与可识别 fingerprint，再通过 Internet asset intelligence 查找候选实例；结果记录观测时间、IP/domain、port、service、software/version、ASN/organization、region 与匹配依据。
 
-资产测绘结果属于时间相关观测。banner 缺失、版本隐藏、服务升级和 fingerprint 误判会降低确定性，因此 candidate affected asset 与经额外证据确认的 affected asset 分开记录。具体平台、查询语法、地域范围和验证方法进入后续调研与 probe。
+资产测绘结果属于时间相关观测。banner 缺失、版本隐藏、服务升级和 fingerprint 误判会降低确定性，因此 candidate affected asset 与经额外证据确认的 affected asset 分开记录。具体平台、查询语法、地域范围和验证方法进入后续调研与探针。
 
 ## 需求阶段固定项
 
-本报告固定以下 contract：通用数据源按照外部 authority 与本地责任接入；外部成熟数据库主要通过 query/index 复用，结构化平台维护 object/relation index，零散文档进入 managed content，高成本实时来源走 on-demand enrichment；本地证据、normalized object/relation 与 derived retrieval index 分层保存；任何回答和 insight 可以回到具体证据版本；全文和向量索引可以重建；跨源冲突保留来源差异；query layer 根据对象类型在结构化查询、relation、文档检索和外部 provider 之间路由。
+本报告固定以下 contract：通用数据源按照外部权威与本地责任接入；外部成熟数据库主要通过 query/index 复用，结构化平台维护 object/relation index，零散文档进入 managed content，高成本实时来源走 on-demand enrichment；本地证据、normalized object/relation 与 derived retrieval index 分层保存；任何回答和洞察可以回到具体证据版本；全文和向量索引可以重建；跨源冲突保留来源差异；query layer 根据对象类型在结构化查询、relation、文档检索和外部 provider 之间路由。
 
-风险分类导向的数据源补充保持四类并列。AI 基础设施 / 推理框架的 Core/Extended repo、L0-L5 功能层与 repo graph 已固定；模型/数据与 Agent/Application 的 taxonomy、监测对象和证据 strategy 已由 04 固定；供应链对象和传播关系由 02 固定。M3 的受影响互联网资产已经固定基本对象、provider 类型和证据语义，具体 query、fingerprint 与验证策略进入 Technical Design / Probe。
+风险分类导向的数据源补充保持四类并列。AI 基础设施 / 推理框架的 Core/Extended repo、L0-L5 功能层与 repo graph 已固定；模型/数据与 Agent/Application 的分类体系、监测对象和证据 strategy 已由 04 固定；供应链对象和传播关系由 02 固定。M3 的受影响互联网资产已经固定基本对象、provider 类型和证据语义，具体 query、fingerprint 与验证策略进入 Technical Design / Probe。

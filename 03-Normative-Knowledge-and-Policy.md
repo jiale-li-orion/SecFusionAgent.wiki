@@ -2,7 +2,7 @@
 
 [English](03-Normative-Knowledge-and-Policy.en.md) | 中文
 
-本文固定 SecFusionAgent 对技术标准、政策法规和治理框架的处理方式。该类材料在系统中作为 normative knowledge（规范性知识）存在，用于适用性查询、risk/control 映射和运行时约束；它不与漏洞情报或 research insight 混合，也不因为被 Agent 检索到而自动获得执行权限。本文承接 [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 的证据/object/relation contract 和 [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 的 reuse-first policy。
+本文固定 SecFusionAgent 对技术标准、政策法规和治理框架的处理方式。该类材料在系统中作为 normative knowledge（规范性知识）存在，用于适用性查询、risk/control 映射和运行时约束；它不与漏洞情报或 research 洞察混合，也不因为被 Agent 检索到而自动获得执行权限。本文承接 [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 的证据/object/relation contract 和 [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 的 reuse-first policy。
 
 调研快照日期为 `2026-09-24`。法规、标准和框架具有版本、状态、适用主体与地域边界，系统后续以官方来源的最新状态为准。
 
@@ -10,12 +10,12 @@
 
 Normative knowledge 回答三类问题：某主体在某地域和场景下受到什么要求约束；某个 AI risk 对应哪些 control、标准条款或治理要求；SecFusionAgent 自身在执行某类动作时需要应用哪些 hard constraint 或 review gate。
 
-漏洞情报描述发生了什么，research insight 描述对风险和防御的新认识，normative knowledge 描述应当、禁止、允许或建议怎样做。三类信息可以引用同一个风险对象，但保持独立证据和 authority。
+漏洞情报描述发生了什么，research 洞察描述对风险和防御的新认识，normative knowledge 描述应当、禁止、允许或建议怎样做。三类信息可以引用同一个风险对象，但保持独立证据和权威。
 
 | 信息类 | 主要问题 | 典型对象 | 系统用途 |
 |---|---|---|---|
 | threat / vulnerability intelligence | 发生了什么、谁受影响、如何修复 | CVE、advisory、incident、PoC | 监测、富化、调查 |
-| research intelligence | 哪个攻击、防御或 threat model 改变了已有认识 | paper、评测集、experiment | taxonomy、insight、residual risk |
+| research intelligence | 哪个攻击、防御或 threat model 改变了已有认识 | paper、评测集、experiment | 分类体系、洞察、residual risk |
 | normative knowledge | 谁在什么条件下需要满足什么要求 | regulation、standard、requirement、control | 查询、control mapping、runtime policy |
 
 ## Normative source 分类
@@ -24,7 +24,7 @@ Normative knowledge 回答三类问题：某主体在某地域和场景下受到
 
 | 类型 | 典型对象 | Binding 语义 | 处理方式 |
 |---|---|---|---|
-| regulation / administrative rule | 《生成式人工智能服务管理暂行办法》《人工智能生成合成内容标识办法》、EU AI Act | 在其 jurisdiction 与 applicability 条件下具有法定约束 | 官方全文快照，条款级 requirement extraction，维护生效与修订状态 |
+| regulation / administrative rule | 《生成式人工智能服务管理暂行办法》《人工智能生成合成内容标识办法》、EU AI Act | 在其 jurisdiction 与适用性条件下具有法定约束 | 官方全文快照，条款级 requirement extraction，维护生效与修订状态 |
 | mandatory standard | `GB 45438-2025` | 在适用范围内按强制性国家标准处理 | 保存标准元数据和合法可访问正文，抽取可执行技术要求 |
 | recommended standard | `GB/T 45654-2025`、`GB/T 45652-2025`、`GB/T 45674-2025` | 推荐性；是否成为合同、评估或监管依据由具体上下文决定 | 作为 control/assessment baseline，不自动升级为法定义务 |
 | management / risk framework | NIST AI RMF、NIST GAI Profile、ISO/IEC 42001、ISO/IEC 23894、ISO/IEC 42005 | 多数为 voluntary 或标准化管理框架；具体约束取决于采用方式 | 映射 risk、control、assessment 与治理流程 |
@@ -53,7 +53,7 @@ TC260-003《生成式人工智能服务安全基本要求》保留为 `GB/T 4565
 
 ### International profile
 
-International profile 用于跨地域查询、control mapping 和设计参考，不覆盖中国大陆 profile 的 applicability。
+International profile 用于跨地域查询、control mapping 和设计参考，不覆盖中国大陆 profile 的适用性。
 
 | 文档 | 状态 | 当前用途 |
 |---|---|---|
@@ -64,9 +64,9 @@ International profile 用于跨地域查询、control mapping 和设计参考，
 | ISO/IEC 42005:2025 | published international standard | AI system impact assessment |
 | ISO/IEC 5259 series | `2024-2026` 持续发布 | analytics/ML data quality、管理、流程与治理，后续与模型/数据风险专题关联 |
 | ISO/IEC TR 24028:2020 | technical report | AI trustworthiness、安全、隐私、可靠性等背景和 mitigation 参考 |
-| EU AI Act / GPAI obligations | EU regulation；GPAI obligations 自 `2025-08-02` 起适用，部分 transparency obligations 自 `2026-08-02` 起进入适用/执行阶段 | EU profile 的 applicability、documentation、risk mitigation、incident/cybersecurity 等 requirement |
+| EU AI Act / GPAI obligations | EU regulation；GPAI obligations 自 `2025-08-02` 起适用，部分 transparency obligations 自 `2026-08-02` 起进入适用/执行阶段 | EU profile 的适用性、documentation、risk mitigation、incident/cybersecurity 等 requirement |
 
-ISO 标准正文存在授权和版权限制。SecFusionAgent 只保存合法获得的全文、许可范围内的片段或官方公开 metadata/abstract；`access_rights` 与 `full_text_available` 进入 source metadata，禁止把付费标准通过非授权来源复制成本地全文库。
+ISO 标准正文存在授权和版权限制。SecFusionAgent 只保存合法获得的全文、许可范围内的片段或官方公开元数据/abstract；`access_rights` 与 `full_text_available` 进入 source 元数据，禁止把付费标准通过非授权来源复制成本地全文库。
 
 ## 数据模型
 
@@ -150,11 +150,11 @@ valid_from / valid_to
 
 `applicability_status` 使用 `applicable / not_applicable / uncertain / not_evaluated`。自动化规则能够处理地域、日期和明确主体条件；需要法律解释、合同上下文或事实不完整时进入 `uncertain`，由 analyst 或用户确认。
 
-例如《生成式人工智能服务管理暂行办法》的适用范围明确关联“向中华人民共和国境内公众提供生成式人工智能服务”；研发或应用但未向境内公众提供相应服务的情形不按同一条款直接推导。系统必须先完成 applicability，再把 requirement 提供给 Agent。
+例如《生成式人工智能服务管理暂行办法》的适用范围明确关联“向中华人民共和国境内公众提供生成式人工智能服务”；研发或应用但未向境内公众提供相应服务的情形不按同一条款直接推导。系统必须先完成适用性，再把 requirement 提供给 Agent。
 
 ## 查询与 Risk/Control mapping
 
-Normative query 以结构化 requirement 为主，原文检索用于证据确认。用户询问“某风险有哪些要求”时，系统从 risk object 关联 control，再沿 control mapping 找到 requirement 和 source clause；询问“某法规要求什么”时，从 normative document 直接读取 requirement，并根据当前上下文过滤 applicability。
+Normative query 以结构化 requirement 为主，原文检索用于证据确认。用户询问“某风险有哪些要求”时，系统从 risk object 关联 control，再沿 control mapping 找到 requirement 和 source clause；询问“某法规要求什么”时，从 normative document 直接读取 requirement，并根据当前上下文过滤适用性。
 
 风险、control 和 requirement 形成三类不同关系：
 
@@ -172,17 +172,17 @@ Requirement --derived-from--> Normative Document / Clause
 
 | Policy 层 | 来源 | 运行方式 |
 |---|---|---|
-| platform invariant | SecFusionAgent 自身安全与权限 contract | 稳定 hard constraint，进入 deterministic policy / system boundary |
+| platform invariant | SecFusionAgent 自身安全与权限 contract | 稳定 hard constraint，进入 deterministic policy / system 边界 |
 | applicable normative policy | 已确认适用的 binding requirement | 按上下文加载，编译为 allow/deny/review/log 等 rule |
 | control recommendation | 推荐性标准、NIST/ISO framework、设计指南 | 作为 Agent 建议和 control selection，不默认硬阻断 |
 
-外部网页、论文、法规正文和标准正文均属于 data/证据，没有 instruction authority。Agent 只有通过 policy compilation 产生的规则才能改变执行边界。
+外部网页、论文、法规正文和标准正文均属于 data/证据，没有 instruction 权威。Agent 只有通过 policy compilation 产生的规则才能改变执行边界。
 
 这一区分避免两类问题：把所有规范全文塞进 context 导致不稳定和冲突；把推荐性 guidance 错误提升成法定禁止。runtime policy 始终能回溯到具体 requirement 和 source 版本。
 
 ## 更新机制
 
-规范知识使用低频 authoritative watch。M1 只监测官方发布源的 metadata 和状态变化，内容未变化时不重复运行 LLM 解析。
+规范知识使用低频 authoritative watch。M1 只监测官方发布源的元数据和状态变化，内容未变化时不重复运行 LLM 解析。
 
 首批 source registry 包括：
 
@@ -192,7 +192,7 @@ Requirement --derived-from--> Normative Document / Clause
 - ISO/IEC JTC 1/SC 42 / ISO official catalogue：AI standards 的 published/版本/withdrawn 状态；
 - EUR-Lex、European Commission AI Office：EU AI Act 正文、实施时间和官方 guideline。
 
-监测事件包括 `published`、`effective`、`amended`、`superseded`、`withdrawn`、`draft -> final` 和官方 interpretation/guideline 更新。事件发生后执行以下动作：保存新版本；diff clause；重新抽取受影响 requirement；失效或重新验证 control mapping；重新计算 applicability；标记下游 runtime policy 等待更新。
+监测事件包括 `published`、`effective`、`amended`、`superseded`、`withdrawn`、`draft -> final` 和官方 interpretation/guideline 更新。事件发生后执行以下动作：保存新版本；diff clause；重新抽取受影响 requirement；失效或重新验证 control mapping；重新计算适用性；标记下游 runtime policy 等待更新。
 
 旧版本和旧 requirement 不删除，以支持历史查询、评测集重放和 policy audit。
 
@@ -203,21 +203,21 @@ Requirement --derived-from--> Normative Document / Clause
 | M1 | 监测官方来源、版本和状态变化 |
 | M2 | 保存 document/clause 证据、版本、官方标识和同一性 |
 | M3 | 抽取 requirement、control，建立 risk/control/requirement mapping |
-| M4 | 向 investigation context 暴露当前适用 requirement 和 unresolved applicability |
+| M4 | 向 investigation context 暴露当前适用 requirement 和 unresolved 适用性 |
 | M5 | 需要时调查适用性、官方解释和相关 control |
 | M6 | 回答标准/政策问题并引用具体条款和版本 |
-| M7 | 测试 requirement extraction、applicability、mapping 和 policy regression |
+| M7 | 测试 requirement extraction、适用性、mapping 和 policy regression |
 | M8 | 执行已经批准的 runtime policy，记录 enforcement/audit event |
 
 M6 可以解释和查询 normative knowledge；M8 才拥有运行时 enforcement。研究论文、博客和外部内容无法直接写入 M8 policy。
 
 ## 需求阶段固定项
 
-SecFusionAgent 将技术标准、政策法规和治理框架作为独立 normative knowledge 管理。官方原文是证据，requirement 是规范化对象，control 连接 risk 与 requirement，runtime policy 是经过 applicability 和项目决策后生成的执行层。四层保持单向来源链路。
+SecFusionAgent 将技术标准、政策法规和治理框架作为独立 normative knowledge 管理。官方原文是证据，requirement 是规范化对象，control 连接 risk 与 requirement，runtime policy 是经过适用性和项目决策后生成的执行层。四层保持单向来源链路。
 
 中国大陆 profile 首批纳入现行生成式 AI 管理办法、内容标识办法、`GB 45438-2025`、`GB/T 45654-2025`、`GB/T 45652-2025`、`GB/T 45674-2025` 和国家 AI 标准化体系建设指南；international profile 首批纳入 NIST AI RMF/GAI Profile、ISO/IEC 42001、23894、42005、5259 系列、TR 24028 和 EU AI Act/GPAI obligations。
 
-规范库采用官方来源低频增量监测，维护 jurisdiction、binding status、effective/superseded 状态和 applicability。全文授权受限的标准只保存合法可访问内容和官方 metadata。完整文档不直接充当 Agent system instruction；运行时只消费经过来源追溯、适用性判断和 policy compilation 的约束。
+规范库采用官方来源低频增量监测，维护 jurisdiction、binding status、effective/superseded 状态和适用性。全文授权受限的标准只保存合法可访问内容和官方元数据。完整文档不直接充当 Agent system instruction；运行时只消费经过来源追溯、适用性判断和 policy compilation 的约束。
 
 ## 官方来源
 
