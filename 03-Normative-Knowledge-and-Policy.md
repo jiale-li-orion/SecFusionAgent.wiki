@@ -18,9 +18,9 @@ Normative knowledge 回答三类问题：某主体在某地域和场景下受到
 | research intelligence | 哪个攻击、防御或 threat model 改变了已有认识 | paper、评测集、experiment | 分类体系、洞察、residual risk |
 | normative knowledge | 谁在什么条件下需要满足什么要求 | regulation、standard、requirement、control | 查询、control mapping、runtime policy |
 
-## Normative source 分类
+## Normative document 分类
 
-不同司法辖区和标准体系不能压成单一“权威分数”。系统记录文件类型、法律/标准状态、jurisdiction、binding status 和适用条件，并保留它与上位文件、实施标准和解释文件之间的关系。
+以下类型都属于 01 固定的产品 `normative` source category；这里进一步分类的是 normative document，不新增产品 source taxonomy。不同司法辖区和标准体系不能压成单一“权威分数”。系统记录文件类型、法律/标准状态、jurisdiction、binding status 和适用条件，并保留它与上位文件、实施标准和解释文件之间的关系。
 
 | 类型 | 典型对象 | Binding 语义 | 处理方式 |
 |---|---|---|---|
@@ -70,7 +70,7 @@ ISO 标准正文存在授权和版权限制。SecFusionAgent 只保存合法获�
 
 ## 数据模型
 
-规范知识由 `normative_document`、`requirement`、`control` 和 `runtime_policy` 四层构成。
+Normative knowledge 本身由 `normative_document → requirement → control` 三层构成。`runtime_policy` 是下游执行层从项目 invariant 与已确认 applicable requirement 编译出的 derived object，不属于 M3 normative knowledge storage，也不会由规范抽取模型直接生成。
 
 ### Normative document
 
@@ -129,7 +129,7 @@ control mapping 保存 `supports / implements / partially-satisfies / mitigates`
 
 ### Runtime policy
 
-`runtime_policy` 是从项目自身安全约束和已确认 applicable requirement 派生出的执行规则。它属于执行层，不等同于法规或标准原文。
+`runtime_policy` 是从项目自身安全约束和已确认 applicable requirement 派生出的执行规则。它属于 M8 / Execution Control Plane 的执行层，由批准后的 policy compilation 产生，不属于 M3 抽取结果，也不等同于法规或标准原文。
 
 ```text
 policy_id
@@ -146,9 +146,9 @@ valid_from / valid_to
 
 ## Applicability
 
-适用性是 normative knowledge 的独立问题。系统先判断 jurisdiction、主体类型、产品/服务类型、是否向公众提供、生命周期阶段和生效时间，再决定某条 requirement 是否进入当前上下文。
+适用性是 normative knowledge 与当前 investigation context 的连接问题。M3 抽取并保存 requirement 中明确写出的 jurisdiction、subject、condition、exception、valid time 等 applicability 条件，初始 contextual status 为 `not_evaluated`；M4/M5 在具体主体、产品/服务、地域、生命周期和时间上下文中评估它是否进入当前调查。
 
-`applicability_status` 使用 `applicable / not_applicable / uncertain / not_evaluated`。自动化规则能够处理地域、日期和明确主体条件；需要法律解释、合同上下文或事实不完整时进入 `uncertain`，由 analyst 或用户确认。
+`applicability_status` 使用 `applicable / not_applicable / uncertain / not_evaluated`。确定性规则可以处理地域、日期和明确主体条件；需要法律解释、合同上下文或事实不完整时保持 `uncertain`，进入 analyst/user review。M3 不因为抽取到了条款就把 requirement 自动判成 applicable。
 
 例如《生成式人工智能服务管理暂行办法》的适用范围明确关联“向中华人民共和国境内公众提供生成式人工智能服务”；研发或应用但未向境内公众提供相应服务的情形不按同一条款直接推导。系统必须先完成适用性，再把 requirement 提供给 Agent。
 
@@ -192,7 +192,7 @@ Requirement --derived-from--> Normative Document / Clause
 - ISO/IEC JTC 1/SC 42 / ISO official catalogue：AI standards 的 published/版本/withdrawn 状态；
 - EUR-Lex、European Commission AI Office：EU AI Act 正文、实施时间和官方 guideline。
 
-监测事件包括 `published`、`effective`、`amended`、`superseded`、`withdrawn`、`draft -> final` 和官方 interpretation/guideline 更新。事件发生后执行以下动作：保存新版本；diff clause；重新抽取受影响 requirement；失效或重新验证 control mapping；重新计算适用性；标记下游 runtime policy 等待更新。
+监测事件包括 `published`、`effective`、`amended`、`superseded`、`withdrawn`、`draft -> final` 和官方 interpretation/guideline 更新。事件发生后执行以下动作：保存新版本；diff clause；重新抽取受影响 requirement；失效或重新验证 control mapping；把依赖旧 requirement revision 的 contextual applicability 标记为待重评；标记下游 runtime policy 等待重新编译/批准。
 
 旧版本和旧 requirement 不删除，以支持历史查询、评测集重放和 policy audit。
 
@@ -213,7 +213,7 @@ M6 可以解释和查询 normative knowledge；M8 才拥有运行时 enforcement
 
 ## 需求阶段固定项
 
-SecFusionAgent 将技术标准、政策法规和治理框架作为独立 normative knowledge 管理。官方原文是证据，requirement 是规范化对象，control 连接 risk 与 requirement，runtime policy 是经过适用性和项目决策后生成的执行层。四层保持单向来源链路。
+SecFusionAgent 将技术标准、政策法规和治理框架作为独立 normative knowledge 管理。官方原文是证据，requirement 是规范化对象，control 连接 risk 与 requirement；三层形成 `NormativeDocument → Requirement → Control` 的 evidence-backed knowledge。`RuntimePolicy` 在确认适用性并经过项目 policy compilation/approval 后进入执行层，保持从规范证据到执行约束的单向来源链路。
 
 中国大陆 profile 首批纳入现行生成式 AI 管理办法、内容标识办法、`GB 45438-2025`、`GB/T 45654-2025`、`GB/T 45652-2025`、`GB/T 45674-2025` 和国家 AI 标准化体系建设指南；international profile 首批纳入 NIST AI RMF/GAI Profile、ISO/IEC 42001、23894、42005、5259 系列、TR 24028 和 EU AI Act/GPAI obligations。
 

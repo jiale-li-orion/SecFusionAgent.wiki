@@ -23,64 +23,64 @@ Incident Watch 的输入按 source role 管理，而不是把所有媒体当成�
 
 ## First-batch monitoring sources
 
-以下来源按第一版可用性和事件价值分层。接入方式只写已确认的公开能力；没有验证稳定 API/RSS 的来源先按 Web 适配器 / manual 探针处理。
+以下来源都服务于 01 的产品 `incidents` coverage；表内 `source_role` 与 `retention_mode` 对齐可执行 `SourceDefinition`，都是单值字段。一个 provider 同时承担 breaking、forensic、reference 等不同生命周期时，通过不同 source stream 或 promotion 表达，不在单个字段里写复合 mode。接入方式只写已确认的公开能力；动态/高风险 provider 的时点 reachability 由 module README 与本地决策记录维护。
 
 ### Web3 breaking and timeline
 
-| Source | Role | Access baseline | 价值 | Retention |
+| Source | `source_role` | Access baseline | 价值 | `retention_mode` |
 |---|---|---|---|---|
-| [BlockBeats 快讯](https://www.theblockbeats.info/newsflash/) | `signal/reference` | 公开快讯 Web 页面；第一版 HTML/list 适配器 | 中文 Web3 高频快讯、链上侦探转述、项目公告转述；适合早发现 | `incident_signal` |
-| [Foresight News Timeline](https://foresightnews.pro/timeline) | `signal/reference` | 公开 Timeline 页面 | 已有“安全事件追踪”产品形态，同一事件持续追加节点，适合时间线 watch | `incident_signal`；高价值节点晋升 |
-| [The Block Exploits](https://www.theblock.co/tag/exploits) | `signal/reference` | 公开标签/list 页面 | 全球 Web3 exploit、协议/交易所安全事件、后续资金和处置动态 | `incident_signal` |
+| [BlockBeats 快讯](https://www.theblockbeats.info/newsflash/) | `signal` | 公开快讯 Web 页面 | 中文 Web3 高频快讯、链上侦探转述、项目公告转述；适合早发现 | `incident_signal` |
+| [Foresight News Timeline](https://foresightnews.pro/timeline) | `signal` | 公开 Timeline 页面 | 同一事件持续追加节点，适合时间线 watch | `incident_signal` |
+| [The Block Exploits](https://www.theblock.co/tag/exploits) | `signal` | 公开标签/list 页面 | 全球 Web3 exploit、协议/交易所安全事件、后续资金和处置动态 | `incident_signal` |
 
 BlockBeats 与 Foresight News 适合发现中文 Web3 事件；The Block 补充英文全球 coverage。三者均属于 secondary 信号，技术结论继续回溯原始项目方、链上数据或 security vendor。
 
 ### On-chain and independent signals
 
-| Source | Role | Access baseline | 价值 | Retention |
+| Source | `source_role` | Access baseline | 价值 | `retention_mode` |
 |---|---|---|---|---|
-| Lookonchain | `telemetry/signal` | 社交平台公开披露；稳定自动化接口待探针 | attacker / whale address、token movement、资金兑换与跨链转移 | `incident_signal/time_bounded` |
-| PeckShieldAlert | `telemetry/forensic-signal` | 社交平台公开披露；稳定自动化接口待探针 | exploit alert、损失估算、资金路径、事件月度统计 | `incident_signal/time_bounded` |
-| ZachXBT | `signal/independent` | 社交平台公开披露；稳定自动化接口待探针 | 独立调查、地址关联、诈骗/攻击者线索 | `incident_signal`；重要证据晋升 |
+| Lookonchain | `telemetry` | 社交平台公开披露 | attacker / whale address、token movement、资金兑换与跨链转移 | `incident_signal` |
+| PeckShieldAlert | `telemetry` | 社交平台公开披露 | exploit alert、损失估算、资金路径、事件月度统计 | `incident_signal` |
+| ZachXBT | `signal` | 社交平台公开披露 | 独立调查、地址关联、诈骗/攻击者线索 | `incident_signal` |
 
-这一层发现速度很快，但平台接入稳定性和自动化权限可能变化，第一版不会把它设成唯一监测链。链上结论能直接回到 transaction / address 时，最终证据优先引用链上对象或后续 forensic report。
+这一层发现速度很快，但平台接入稳定性和自动化权限会变化，因此它保持为 signal path 之一，不成为唯一监测链。链上结论能直接回到 transaction / address 时，最终证据优先引用链上对象或后续 forensic report。
 
 ### Web3 forensic and incident databases
 
-| Source | Role | Access baseline | 价值 | Retention |
+| Source | `source_role` | Access baseline | 价值 | `retention_mode` |
 |---|---|---|---|---|
 | [CertiK Incident Analysis](https://www.certik.com/blog/research?tab=incident-analysis) | `forensic` | 公开 Incident Analysis 页面 | 独立事件复盘，包含漏洞机制、攻击路径、损失与后续 | `durable_managed` |
-| [CertiK Security Dashboard](https://www.certik.com/certik-report/dashboard) | `reference/forensic` | 公开 dashboard | 事件统计、损失、月度重大事件，可用于事件发现与评测集抽样 | `selective_index` |
-| [SlowMist Hacked / SlowMist](https://www.slowmist.com/) | `forensic/reference` | 官方公开说明存在 Hacked 事件库；实际抓取接口待探针 | Web3 攻击事件库、应急响应、链上/链下分析、资金追踪 | `selective_index/durable_managed` |
-| [SlowMist Reports](https://www.slowmist.com/report/) | `forensic/reference` | 公开报告 / PDF | 半年/年度事件统计、攻击类型与损失，用于长期趋势和 case sampling | `durable_managed` |
-| Cyvers | `forensic/telemetry` | 公开安全产品/研究内容；具体 feed/API 待探针 | 实时 Web3 security monitoring、事件/资金流分析 | 初期 `incident_signal`，provider 能力确认后再定 |
-| Chainalysis | `forensic/reference` | 公开研究/博客；商业能力另行评估 | 资金追踪、攻击/犯罪模式、跨事件关联与 post-incident analysis | `durable_managed` |
+| [CertiK Security Dashboard](https://www.certik.com/certik-report/dashboard) | `reference` | 公开 dashboard | 事件统计、损失、月度重大事件，可用于事件发现与评测集抽样 | `durable_managed` |
+| [SlowMist Hacked / SlowMist](https://www.slowmist.com/) | `forensic` | 官方公开 Hacked/事件材料 | Web3 攻击事件库、应急响应、链上/链下分析、资金追踪 | `incident_signal` |
+| [SlowMist Reports](https://www.slowmist.com/report/) | `forensic` | 公开报告 / PDF | 半年/年度事件统计、攻击类型与损失，用于长期趋势和 case sampling | `durable_managed` |
+| Cyvers | `forensic` | 公开安全产品/研究内容 | Web3 security monitoring、事件/资金流分析 | `durable_managed` |
+| Chainalysis | `forensic` | 公开研究/博客 | 资金追踪、攻击/犯罪模式、跨事件关联与 post-incident analysis | `durable_managed` |
 
 ### General cybersecurity breaking news
 
-| Source | Role | Access baseline | 价值 | Retention |
+| Source | `source_role` | Access baseline | 价值 | `retention_mode` |
 |---|---|---|---|---|
-| [BleepingComputer](https://www.bleepingcomputer.com/) | `signal/reference` | 官方提供 RSS | 数据泄露、ransomware、zero-day、供应链和厂商安全事件；适合自动监测 | `incident_signal` |
-| [SecurityWeek](https://www.securityweek.com/) | `signal/reference` | 公开栏目/list 页面 | breach、ransomware、ICS/OT、供应链、企业安全事故 | `incident_signal` |
+| [BleepingComputer](https://www.bleepingcomputer.com/) | `signal` | RSS / Web | 数据泄露、ransomware、zero-day、供应链和厂商安全事件 | `incident_signal` |
+| [SecurityWeek](https://www.securityweek.com/) | `signal` | 公开栏目/list 页面 | breach、ransomware、ICS/OT、供应链、企业安全事故 | `incident_signal` |
 
-第一版通用 cyber breaking source 优先选择有稳定 RSS/feed 的 BleepingComputer；其他媒体按 source diversity 和 coverage逐步加入，避免维护大量同质新闻适配器。
+通用 cyber breaking coverage 保持小而异质的来源组合；BleepingComputer 是稳定 RSS/Web signal source 之一，新增媒体按 source diversity 与 coverage 决定，不以适配器数量为目标。
 
 ### Threat intelligence and incident response research
 
-| Source | Role | Access baseline | 价值 | Retention |
+| Source | `source_role` | Access baseline | 价值 | `retention_mode` |
 |---|---|---|---|---|
-| [Google Threat Intelligence / Mandiant](https://cloud.google.com/blog/topics/threat-intelligence) | `forensic/threat-intel` | 公开 blog/index | incident investigation、campaign、TTP、供应链、AI 安全现实攻击 | `durable_managed` |
-| [Unit 42](https://unit42.paloaltonetworks.com/) | `forensic/threat-intel` | 公开 research index | high-profile threats、IR、active exploitation、AI/身份/supply-chain investigation | `durable_managed` |
-| [Cisco Talos Blog](https://blog.talosintelligence.com/) | `forensic/threat-intel` | 公开 blog/newsletter | threat research、campaign、malware、vulnerability exploitation | `durable_managed` |
+| [Google Threat Intelligence / Mandiant](https://cloud.google.com/blog/topics/threat-intelligence) | `forensic` | 公开 blog/index | incident investigation、campaign、TTP、供应链、AI 安全现实攻击 | `durable_managed` |
+| [Unit 42](https://unit42.paloaltonetworks.com/) | `forensic` | 公开 research index | high-profile threats、IR、active exploitation、AI/身份/supply-chain investigation | `durable_managed` |
+| [Cisco Talos Blog](https://blog.talosintelligence.com/) | `forensic` | 公开 blog/newsletter | threat research、campaign、malware、vulnerability exploitation | `durable_managed` |
 
 这类来源更新速度通常慢于 breaking news，但技术密度高。它们既可以把 Incident 从“发生了”富化到“怎样发生”，也可能在事件结束后进入 Insight Corpus。
 
 ### Primary and authoritative confirmation
 
-| Source | Role | Access baseline | 价值 | Retention |
+| Source | `source_role` | Access baseline | 价值 | `retention_mode` |
 |---|---|---|---|---|
-| 受影响项目/厂商 security blog、status page、incident report | `primary` | 每个项目按 source registry 接入 | 影响范围、处置、恢复、官方时间线 | 已晋升 incident 使用 `durable_managed` |
-| GitHub security advisory / issue / 发布 / commit | `primary/structured` | GitHub API/Git | fix、affected version、patch、公开 technical response | `selective_index` + 证据晋升 |
+| 受影响项目/厂商 security blog、status page、incident report | `primary` | 动态发现后形成 managed-content source stream | 影响范围、处置、恢复、官方时间线 | `durable_managed` |
+| GitHub security advisory / issue / release / commit | `primary` | GitHub API/Git | fix、affected version、patch、公开 technical response | `selective_index` |
 | [CISA Cybersecurity Alerts & Advisories](https://www.cisa.gov/news-events/cybersecurity-advisories) | `authority` | 公开 advisory list | ongoing/high-impact threats、known exploitation、IOC/TTP、mitigation | `durable_managed` |
 | CERT/CC 及国家/行业 CERT | `authority` | Web/feed 按具体 source 探针 | coordinated disclosure、alert、应急与 mitigation | `durable_managed` |
 
@@ -183,31 +183,20 @@ supersedes / corrects
 
 M4 将时间线与证据组织成 `confirmed / conflict / unknown`；M5 可以针对 unresolved question主动补 source；事件结束后的调查 trajectory进入 Experience Evolution。
 
-## Source onboarding priority
+## Coverage composition 与 source acceptance
 
-第一轮 Incident Watch 不追求 source 数量，先形成互补链：
+Incident Watch 的 source portfolio 追求角色互补，不以 source 数量本身作为质量目标。当前稳定 coverage 组合包括：中文 Web3 breaking/timeline、通用 cyber breaking、Web3 forensic、authority/primary confirmation、独立 threat-intelligence research，以及按需 telemetry/researcher signal。一个事件通常从 signal 进入，再由 forensic/primary/authority/direct evidence 提升事实强度。
 
-1. BlockBeats + Foresight News：中文 Web3 breaking / 时间线；
-2. BleepingComputer RSS：通用 cyber breaking；
-3. CertiK Incident Analysis：Web3 forensic；
-4. CISA Advisories：权威；
-5. affected project / GitHub：primary follow-up。
+每个进入 inventory 的 Incident source 都需要固定：access owner、单一 `source_role`、`source_family / upstream_source` 语义、单一 `retention_mode`、time/identity semantics、fixture、dedup/source-independence test，以及对应 downstream consumer。动态 source family 可以在事件后解析具体目标，但 dynamic resolution 本身不增加 source-category coverage。
 
-第二轮再增加 The Block、SlowMist Hacked/Reports、Unit 42、Mandiant、Talos，以及能稳定接入的 Lookonchain/PeckShield/Cyvers 等 telemetry source。
+source portfolio 的可达性会随网络、反爬、凭据和 rate limit 变化；这些时点状态通过 live probe / 工程记录维护，不从 05 的稳定 lifecycle contract 中推导。
 
-每新增一个 source，需要完成：access 探针、source role、upstream/citation semantics、保留模式、time/身份 semantics、fixture、去重 test 和一条真实 IncidentCandidate E2E。
+## Runtime contract
 
-### Implementation status — 2026-09-26
+Incident source onboarding 遵守 01 的 Source Definition / monitoring runtime 分离：`source_role` 表达 signal/telemetry/primary/forensic/authority/reference 的单一主要作用，`retention_mode` 选择单一 processing path。一个来源同时产生短期 signal 和长期 forensic material 时，使用不同 source stream；从 signal 到 durable Incident 使用 promotion，而不是给同一 SourceDefinition 写两个 retention mode。
 
-第一条 Web3 breaking path 已进入真实 M1–M3 runtime：`blockbeats-newsflash` 使用 `html_incident` adapter 发现 signal，M1 只规范化 title / URL / basic payload，CVE / GHSA / address / tx hash 等安全 anchor 继续由 M2 `GenericNewsSignalExtractor` 做 deterministic extraction。Incident adapter 现在必须注册 signal extractor；达到 promotion 条件后写入 durable `SecurityIncident`，后续 material signal 会继续追加 incident revision、timeline、source link 与 evidence，完全重复输入保持 replay。
+`incident_signal` path 固定为 `SignalItem → deterministic anchor extraction → IncidentCandidate → promotion`。达到 promotion 条件后形成 durable `SecurityIncident`，后续 material signal 继续追加 incident revision、timeline、source link 与 evidence；完全重复输入保持 replay。`durable_managed` forensic/authority/primary 文档先进入 Managed Content + EvidenceIngress，再作为 Incident enrichment/evidence 消费。
 
-Primary / forensic / authority source 已复用 Managed Content / EvidenceIngress 链路，动态 project/vendor/GitHub follow-up 仍由后续 M4/M5 investigation 选择。上一版 live probe 只作为 reachability snapshot：部分 HTML/RSS source 受反爬、地区网络、凭据或限流影响，这些状态不参与 Incident lifecycle ownership 验收。当前实现验收关注 source role、upstream-source dependency、signal extraction、promotion、material-update continuation、evidence binding 与 M3→M4 handoff。
+转载依赖通过 `source_family / upstream_source` 保留，independent corroboration 按独立上游来源围绕同一 strong anchor 计算。live reachability、反爬、地区网络、凭据、限流和 provider fallback 属于运行/工程状态，不改变 Incident taxonomy、source role 或 lifecycle contract；历史探针与实现决策保留在本地 Wiki 决策记录。
 
-## Open questions for probe
-
-- BlockBeats / Foresight / The Block 是否存在稳定 RSS/API，若没有，HTML 适配器的页面变化频率和反爬约束如何；
-- X/Telegram 等高时效研究员信号的稳定合法接入方式；
-- SlowMist Hacked、Cyvers、MistTrack 等公开/商业接口能提供到什么粒度；
-- IncidentCandidate clustering 中 deterministic anchor 与 semantic similarity 的权重；
-- 晋升后需要保留哪些 secondary news 快照，才能在来源链路与存储成本之间取得稳定边界；
-- adaptive follow-up 的 priority decay、polling cadence 和 stop condition。
+动态 project/vendor/GitHub follow-up 的目标发现属于后续 M4/M5 调查；一旦需要读取新外部内容，仍重新进入 Acquisition + Evidence boundary，不能从 Agent/tool output 直接写成 Incident fact。

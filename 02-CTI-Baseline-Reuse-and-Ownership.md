@@ -38,7 +38,7 @@ STIX Patterning 用于表示 indicator 对 observable 的匹配条件。已有 S
 
 ### OpenCTI
 
-OpenCTI 提供 STIX knowledge graph、connector framework、file import、去重、inference、enrichment、workbench 和 external integration，可作为 CTI kernel 的参考实现和底座候选。其 Community Edition 使用 Apache 2.0，官方 connector repository 同样提供大量可复用适配器。
+OpenCTI 提供 STIX knowledge graph、connector framework、file import、去重、inference、enrichment、workbench 和 external integration，是 CTI interoperability、connector 与 analyst workflow 的参考实现。SecFusionAgent 已采用自有轻量 Data Plane，因此不把 OpenCTI 作为内部 source of truth；其公开 connector 与工作流能力继续按需复用。
 
 OpenCTI connector 已覆盖 CVE、MISP 等来源。`cvelistV5` connector 的公开设计采用首次 clone CVE repo、后续按 Git 变更增量同步，再把 CVE record 映射为 STIX `Vulnerability`、`Software`、`Identity` 和相关 `Note`。这类能力直接进入复用候选，不在 SecFusionAgent 中重新实现一套等价 crawler。
 
@@ -72,6 +72,30 @@ MISP core 使用 AGPL-3.0。Technical Design 在代码复用时检查许可证�
 | 工作流 routing | filter、watch、playbook condition | 平台能力或 Technical Design 中的 deterministic orchestration |
 
 规则适合处理语法确定、身份确定和逻辑确定的问题。LLM 不承担 IP/hash 识别、确定性 ID 生成、版本比较、已知 schema mapping 等稳定规则已经覆盖的工作。
+
+
+### Enrichment rule baseline
+
+传统情报富化可以拆成一组有明确输入、判定规则和输出语义的 operator；它们构成 M3 的 deterministic baseline，也是后续 Agent/semantic enrichment 的对照组。
+
+| Operator | 输入 | 确定性语义 | 输出 |
+|---|---|---|---|
+| ExactIdentifierJoin | CVE/GHSA/OSV/CNVD/CNNVD/DOI/SHA | namespace normalization + exact match | alias / same-object / source record |
+| SchemaProjection | structured provider record | 固定 field/JSONPath mapping | CVSS、CWE、reference、时间等 claim |
+| VersionRangeEvaluate | product/package + version + source range | source-specific comparator | affected / not_affected / fixed / unknown |
+| ProductStatusResolve | vulnerability + product branch | CSAF/VEX status + justification | affected / not_affected / fixed / under_investigation |
+| CPE/PURLMatch | asset/package identity | CPE configuration、PURL/ecosystem/package identity | product/package/version relation |
+| GraphClosure | issue/PR/commit/release/repo | exact edge + ancestry/containment | fix/release relation |
+| ExternalExactLookup | canonical ID | provider exact query | KEV、EPSS、advisory metadata |
+| ObservationJoin | time-bounded asset observation | fingerprint/CPE/PURL/version + applicability evaluator | candidate affected asset |
+| EvidenceBind | mapped fact/relation | locator resolves to fixed source revision | EvidenceRef |
+| ConflictPreserve | same predicate/relation from several sources | source authority/time/independence comparison | parallel assertions + conflict |
+
+Version applicability follows the source semantics that produced the evidence. CVE Record Format 5.x uses `versionType`, interval bounds, changes and `defaultStatus`; OSV uses `SEMVER / ECOSYSTEM / GIT` ranges with `introduced / fixed / last_affected / limit`; NVD applicability keeps the CPE configuration tree and version bounds; CSAF/VEX contributes explicit affected/not-affected/fixed/under-investigation product status. GIT ranges require repository ancestry rather than string comparison. A missing match or an incomparable version remains `unknown`.
+
+Severity and exploitation signals remain separate. CVSS Base/Threat/Environmental describe different dimensions; CISA KEV means observed exploitation in the wild; a public PoC is a different fact; EPSS is a time-varying probability of observed exploitation. None of these fields substitutes for another or becomes an aggregate risk score without an explicit higher-level policy.
+
+deterministic baseline 只写已注册的 canonical term 或 provider 原生 source-specific 字段。Semantic processing 可以发现新的 evidence-backed relation，但未注册 term 保持 `exploratory`，不进入 versioned enrichment P/R denominator；只有经过 vocabulary review 晋级后才进入新的 canonical revision。
 
 ## LLM / Agent 自动化边界
 
@@ -112,11 +136,11 @@ SecFusionAgent 的 method 先继承传统 CTI baseline，再改进 analyst-heavy
 | AI 应用与智能体 | app、Agent、tool、MCP/skill、memory/state、permission | invokes、can-access、writes-state、delegates、trusts | repo/advisory 与研究材料并用，围绕执行权限、状态和工具关系组织 |
 | 供应链 | package、产物、image、dependency、build、distribution channel | depends-on、contains、built-from、published-as、distributed-as、deployed-with | CVE/OSV/GHSA、SBOM、lockfile、registry、container scan 等确定性数据优先 |
 
-前三类沿现有数据处理方式继续推进。AI Infra 依赖 repo graph；模型与数据层依赖 document/model/dataset graph；AI 应用与智能体依赖 app/tool/state/permission graph。它们继续复用通用 source registry、managed content、semantic extraction 和 relation store。
+前三类沿现有数据处理方式继续推进。AI Infra 依赖 repo graph；模型与数据层依赖 document/model/dataset graph；AI 应用与智能体依赖 app/tool/state/permission graph。它们继续复用通用 Source Definition、Managed Content、semantic extraction 与 Knowledge/structured relation graph。
 
 供应链多出一类明确的传播判断：上游 vulnerability 先映射到 affected package/version，再沿 dependency、产物、image 和 deployment 关系判断哪些下游对象真实包含该版本。CVE、OSV、GHSA、SBOM、lockfile、package registry 和 container scanner 已经能回答大量确定性问题，包括 affected version、direct/transitive dependency、产物 contents 和 fixed version。这些能力进入 baseline，由 graph traversal 完成影响传播。
 
-供应链 relation 采用成熟语义并补充项目需要的对象关系：`depends-on` 表示依赖，`contains` 表示发布/产物实际包含组件，`built-from` 表示制品来源，`published-as` 与 `distributed-as` 表示交付形态，`deployed-with` 表示部署组合，`affected-by` 与 `fixed-in` 连接 vulnerability 和具体版本。只有存在可验证的版本或产物传播边时，通用依赖漏洞才进入某个 AI 项目的供应链影响范围。
+供应链 relation 采用成熟语义并补充项目需要的对象关系：`depends-on` 表示依赖，`contains` 表示发布/产物实际包含组件，`built-from` 表示制品来源，`published-as` 与 `distributed-as` 表示交付形态，`deployed-with` 表示部署组合。漏洞与产品/包/版本的适用性统一使用 M3 canonical `applicability-status`，修复边界使用 `fixed-version / fixed-by`；供应链传播只在存在可验证的版本或产物传播边时成立，避免为供应链另造一套平行的漏洞适用性/修复 vocabulary。
 
 LLM/Agent 处理确定性供应链工具覆盖不到的边缘情况：声明依赖与真实 build 产物不一致、optional backend 是否进入特定发布、组件被 vendoring 或 copy-paste 引入、upstream 已修复而 downstream 未升级、漏洞只在特定配置或 connector 启用时成立、跨 repo integration 缺少稳定 machine-readable relation。LLM 输出候选 relation 和依据，最终关系继续遵守证据挂接与 exception routing。
 
@@ -141,16 +165,13 @@ SecFusionAgent 拥有 AI Security specialization。通用 CTI 基础能力优先
 
 以下能力归成熟标准与生态：STIX/TAXII 交换、通用 CVE/NVD ingestion、通用 IOC parser/correlation、确定性去重、公开分类体系/ATT&CK、Sigma/YARA/Suricata 规则语法与 validator。Technical Design 对每项能力先查可复用实现，存在成熟实现时记录集成方式；自研需要说明现有实现缺失的具体 contract。
 
-## Technical Design 预备决策
+## Reuse 决策
 
-进入 Technical Design 前需要通过小型探针决定 CTI kernel 的承载方式。候选路线包括：
+Technical Design 已结束“OpenCTI kernel 还是自有轻量数据层”的候选状态。SecFusionAgent 当前采用自有轻量 Data Plane：`packages/sources` 持有 provider/source contract，`packages/monitoring` 持有 acquisition lifecycle，`packages/intelligence` 持有 Evidence/Knowledge/Incident/Document 等 durable state，`packages/enrichment` 持有 AI Security enrichment。PostgreSQL/Redis/S3-compatible object storage 与 outbox/Celery 负责运行承载。
 
-1. 以 OpenCTI Community Edition 作为 CTI kernel，SecFusionAgent 在其 connector、knowledge graph 和 API 上增加 AI-specific processing、Agent 和前端。
-2. 使用自有轻量数据层，但兼容 STIX/TAXII，复用 OpenCTI connectors、MISP/OpenCTI 外部服务和现成 parser；内部只实现项目确有归属的对象与关系。
+STIX/TAXII、OpenCTI、MISP、TheHive/Cortex 继续作为互操作、connector/workflow 和 analyst baseline 的复用来源，而不是 SecFusionAgent 的内部 source of truth 或 runtime kernel。项目需要交换 CTI 时优先输出/输入成熟标准；需要 connector/parser 能力时优先复用或适配现成实现；内部对象、证据版本、AI-specific relation、evaluation isolation 与 Agent runtime contract 继续由 SecFusionAgent 自己持有。
 
-探针需要比较 source connector 复用成本、AI-specific schema 扩展、证据版本管理、relation 查询、Agent write-back、评测集隔离、部署复杂度和许可证边界。选择结果进入 DESIGN，并替换本文中的“底座候选”状态。
-
-无论最终使用哪条路线，reuse-first policy 保持不变：先定位标准、成熟平台和现成规则，再确定 SecFusionAgent 需要增加的 AI Security 语义与自动化能力。
+这个决策不改变 reuse-first policy：先定位标准、成熟平台和现成规则，再实现现有生态没有覆盖的 AI Security 语义与自动化 contract。后续局部 connector/parser 集成由 module README 维护；只有互操作边界或内部 ownership 发生变化时才重新打开本节。
 
 ## 参考实现与文档
 
@@ -162,6 +183,13 @@ SecFusionAgent 拥有 AI Security specialization。通用 CTI 基础能力优先
 - MISP license matrix: https://www.misp-project.org/license/
 - TheHive / Cortex analyzer 工作流: https://docs.strangebee.com/thehive/user-guides/analyst-corner/cases/observables/run-analyzers-on-an-observable/
 - OASIS STIX 2.1 / TAXII 2.1: https://www.oasis-open.org/standards/
+- CVE Record Format 5.x: https://cveproject.github.io/cve-schema/schema/docs/
+- OSV Schema: https://ossf.github.io/osv-schema/
+- NVD Product / CPE APIs: https://nvd.nist.gov/developers/products
+- CSAF / VEX 2.1: https://docs.oasis-open.org/csaf/csaf/v2.1/
+- CVSS v4.0: https://www.first.org/cvss/v4.0/specification-document
+- CISA KEV: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+- FIRST EPSS: https://www.first.org/epss/
 - Sigma rules: https://sigmahq.io/docs/basics/rules.html
 - YARA rules: https://yara.readthedocs.io/en/latest/writingrules.html
 - Suricata rules: https://docs.suricata.io/en/latest/rules/intro.html

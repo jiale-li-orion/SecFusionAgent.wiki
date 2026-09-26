@@ -2,7 +2,7 @@
 
 English | [中文](04-AI-Model-Data-and-Agent-Application-Security.md)
 
-This document fixes SecFusionAgent's risk taxonomy, evidence chains, continuous monitoring targets and Technical Design preparatory constraints for the model and data layer and the AI application and Agent layer. It follows the evidence/object/relation contract of [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing.en), the reuse-first policy of [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership.en), and the control / runtime policy relationship of [03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy.en). Package, artifact, image and dependency provenance in the supply chain remain owned by the supply chain topic.
+This document fixes SecFusionAgent's risk taxonomy, evidence chains, continuous monitoring targets and runtime security requirements for the model/data layer and the AI application/Agent layer. It follows the evidence/object/relation contract of [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing.en), the reuse-first policy of [02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership.en), and the control / runtime policy relationship of [03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy.en). Package, artifact, image and dependency provenance in the supply chain remain owned by the supply chain topic.
 
 The research snapshot date is `2026-09-24`. Stable knowledge cites surveys, top-tier conference papers, vendor security advisories, GHSA/CVE, OWASP and MITRE ATLAS first; 2026 arXiv preprints serve to discover frontier insight and retain `preprint` status. Attack, defense and residual risk are recorded separately, and an effective result in a defense paper does not upgrade directly into "the risk is resolved".
 
@@ -34,8 +34,9 @@ evaluation_condition
 adaptive_attack / known_bypass
 residual_risk
 
-source
-source_type
+source_id
+product_source_category
+source_role / evidence_maturity
 venue / vendor
 publication_or_disclosure_date
 revision
@@ -181,7 +182,7 @@ A change to a tool definition after first approval counts as a new revision; a c
 
 Multi-agent adds trust propagation that a single agent does not have: a wrong judgement by a low-privilege agent can influence a high-privilege executor through message, shared memory or orchestrator routing. The security boundary is established per agent identity/capability, and "comes from an internal agent" is not used as a basis for trust.
 
-Technical Design preparatory constraints include: every inter-agent message carries sender, task, provenance and message revision; delegation explicitly records the parent task and delegated scope; each agent's tool/credential is assigned by role; shared memory has writer and reader ACL; the executor redoes authorization for a high-impact action instead of reusing an upstream agent's natural-language "approved" conclusion.
+Runtime security requirements include: every inter-agent message carries sender, task, provenance and message revision; delegation explicitly records the parent task and delegated scope; each agent's tool/credential is assigned by role; shared memory has writer and reader ACL; the executor redoes authorization for a high-impact action instead of reusing an upstream agent's natural-language "approved" conclusion.
 
 The ACL 2026 conjunctive attack shows that multiple components that each look locally normal can form a malicious combination after routing, so boundary testing needs to cover star, chain, DAG and orchestrator/worker topologies rather than testing each agent independently.
 
@@ -197,20 +198,20 @@ Model/data and Agent/Application share one frontier security intelligence monito
 
 ### Source portfolio
 
-The source portfolio is maintained by information role. Fixed monitoring sources, on-demand search entry points, formal publication-resolution sources and dynamic discovery sources share the same source registry and evidence boundary; concrete URL, access method, revision and health status enter the source registry of 01.
+The `portfolio lane` below is an information-role grouping inside the models/data and Agent/Application topic; it does not create another product source taxonomy. Every lane maps explicitly to the eight-category taxonomy from 01. Fixed monitoring, on-demand scholarly search, publication resolution and dynamic discovery share the same Source Definition / Evidence boundary.
 
-| Source class | Sources / entry points | Main signals | Default handling |
-|---|---|---|---|
-| Academic research | arXiv, formal proceedings, `agent_search` scholarly search, seasonal community curation | attack/defense, benchmark, survey, adaptive evaluation | keep continuous monitoring on low-cost entry points; search large conference/journal spaces on demand, use formal paper pages for publication resolution, and use community curation for discovery only |
-| Frontier lab research | OpenAI Research/Security/System Cards, Anthropic Research/News/System Cards, Google DeepMind Responsibility & Safety, Meta AI safety/security | frontier capability, incident, prompt injection, agent control, model/system evaluation | retain the first-party property; technical claim and experimental result are extracted as evidence, and product marketing does not automatically promote into insight |
-| China frontier lab | ByteDance Seed Publications, Tech Blog, Model Cards | Agent/Coding/GUI, model/data, long-horizon evaluation, technical report | monitor publication, tech report, model card and major release; classify by security / capability / architecture relevance |
-| Platform / infra research | Microsoft Security Blog `AI and agents`, NVIDIA Technical Blog `Security for AI` / `AI Red Team`, AWS Security Bulletins | Agent framework CVE, MCP, identity, sandbox, network, runtime control | incident/advisory enters threat evidence; reference architecture and design guidance enter control/design evidence |
-| Independent security research | Trail of Bits, Wiz Research, HiddenLayer Research, Palo Alto Unit 42, Cisco Talos | MCP/tool poisoning, prompt injection, AI infra exploit, agent incident, red-team and telemetry | independent reproduction, telemetry and cross-product research serve to verify vendor claim and discover new attack pattern |
-| Operational taxonomy | OWASP GenAI / Agentic, MITRE ATLAS | technique, failure mode, control vocabulary | serve as taxonomy mapping; do not replace attack feasibility or defense effectiveness evidence |
+| Portfolio lane | Product taxonomy | Sources / entry points | Main signal | Default handling |
+|---|---|---|---|---|
+| Academic research | `academic` | arXiv, Crossref, OpenAlex, OpenReview, Semantic Scholar, formal proceedings, seasonal community curation | attack/defense, benchmark, survey, adaptive evaluation | persistent low-cost discovery; on-demand scholarly search narrows the space; formal paper/DOI owns publication resolution; community curation is discovery only |
+| Frontier lab research | `vendor` | OpenAI Research/Security/System Cards, Anthropic Research/News/System Cards, Google DeepMind Responsibility & Safety, Meta AI safety/security | frontier capability, incident, prompt injection, agent control, model/system evaluation | preserve first-party authority; extract technical claims/experiments as evidence; product promotion does not automatically become Insight |
+| China frontier lab | `vendor` | ByteDance Seed Publications, Tech Blog, Model Cards | Agent/Coding/GUI, model/data, long-horizon evaluation, technical reports | watch publication/report/card/major revision and classify by security/capability/architecture relevance |
+| Platform / infra research | `vendor` | Microsoft Security Blog, NVIDIA Security for AI / AI Red Team, AWS Security Bulletins | Agent framework CVE, MCP, identity, sandbox, network, runtime control | incident/advisory becomes threat evidence; reference architecture/design guidance becomes control/design evidence |
+| Independent security research | `independent` | Trail of Bits, Wiz, HiddenLayer, Unit 42, Talos | MCP/tool poisoning, prompt injection, AI-infra exploit, agent incident, red-team, telemetry | independent reproduction, telemetry and cross-product research validate vendor claims and reveal new attack patterns |
+| Operational taxonomy / community knowledge | `independent` | OWASP GenAI / Agentic, MITRE ATLAS | technique, failure mode, control vocabulary | taxonomy mapping only; does not replace attack-feasibility or defense-effectiveness evidence |
 
-ByteDance Seed currently maintains a public paper list, a Tech Blog and a Model Card page at the same time, and keeps publishing technical material on Agent, Coding, GUI and foundation models. Its value in entering watch is to supplement the production technical route and benchmark changes of a China frontier lab, not to wait for some paper to be hit by an arXiv keyword.
+ByteDance Seed maintains public paper lists, Tech Blog and Model Card pages and continuously publishes Agent, Coding, GUI and foundation-model technical material. Its value in the watch is to cover production technical direction and benchmark change from a Chinese frontier lab rather than waiting for an arXiv keyword hit.
 
-Sources such as OpenAI, Anthropic, Google DeepMind, Microsoft and NVIDIA follow the same principle: the system monitors the source page itself rather than relying on a general search engine for secondary discovery. In 2026 these sources keep publishing content on prompt injection, Agent runtime, MCP, identity, sandbox, computer-use, multi-agent and frontier cyber capability; such first-party report often appears earlier than a formal paper, and should become a fixed source of M1.
+OpenAI, Anthropic, Google DeepMind, Microsoft and NVIDIA follow the same rule: monitor their source streams directly instead of relying on secondary discovery by a general search engine. First-party reports often precede formal papers and remain fixed M1 sources. When the same content also carries incident value, the executable source stream may support the `incidents` coverage category as well without changing source authority.
 
 ### Discovery and update
 
@@ -219,7 +220,7 @@ Different sources use different discovery paths:
 | Source form | Discovery | Update semantics |
 |---|---|---|
 | arXiv | API / metadata query; `cs.CR + cs.CL + cs.AI + cs.LG + cs.IR` and keyword clusters | low-cost periodic discovery; check new versions for priority `arxiv_id` values |
-| `agent_search` scholarly search | Crossref, OpenAlex, OpenReview / Semantic Scholar when available, and general Web search | search on demand from M4/M5 investigation questions; prioritize DOI, venue, year, formal paper pages and candidate revisions without mirroring whole venues locally |
+| on-demand scholarly search | Crossref, OpenAlex, OpenReview / Semantic Scholar when available, and general Web search | search on demand from M4/M5 investigation questions; prioritize DOI, venue, year, formal paper pages and candidate revisions without mirroring whole venues locally |
 | conference proceedings | formal venue pages such as USENIX Security, IEEE S&P, CCS, NDSS, ACL Anthology and NeurIPS | resolve publication state after a candidate is found; acceptance, camera-ready and DOI changes update status |
 | conference curation | seasonal GitHub guides, categorized accepted-paper repositories and conference explorers | provide high-recall navigation, topical grouping and code/project links across thousands of papers; remain discovery hints rather than authority evidence |
 | vendor publication / blog | official index, RSS/Atom (where present), sitemap or list page diff | new article, technical report, system/model card, incident update; a content change at the same URL stores a new revision |
@@ -230,7 +231,7 @@ Web crawling records `canonical_url`, `published_at`, `updated_at`, author/team,
 
 ### Scholarly search boundary
 
-The academic paper space is much larger than vulnerability feeds and fixed vendor watches. Venues such as SaTML, ICML, ICLR, EMNLP, RAID, TDSC, TIFS, TSE and TOSEM belong to the search space of `agent_search`; SecFusionAgent does not create a dedicated full-volume continuous crawler for every venue. When M4/M5 needs to answer questions such as whether an attack has paper evidence, whether a defense has adaptive evaluation, or whether a recent conference introduced a new attack surface, the search tool constrains retrieval by keyword, venue, year, object and evidence type, then resolves candidate papers against formal sources.
+The academic paper space is much larger than vulnerability feeds and fixed vendor watches. Venues such as SaTML, ICML, ICLR, EMNLP, RAID, TDSC, TIFS, TSE and TOSEM belong to the search space of on-demand scholarly search; SecFusionAgent does not create a dedicated full-volume continuous crawler for every venue. When M4/M5 needs to answer questions such as whether an attack has paper evidence, whether a defense has adaptive evaluation, or whether a recent conference introduced a new attack surface, the search tool constrains retrieval by keyword, venue, year, object and evidence type, then resolves candidate papers against formal sources.
 
 The search chain has three layers:
 
@@ -248,11 +249,11 @@ Community curation answers discovery questions such as which papers appeared thi
 
 Useful seasonal forms include GitHub repositories that classify all accepted papers for one conference and topic-focused repositories that filter ICLR / ICML accepted-paper lists for Agent-related work. When registered, these sources use a `discovery / curation` role and never own peer-review status or experimental claims.
 
-API accessibility is a later `agent_search` provider-selection and fallback concern. A lightweight probe on 2026-09-26 observed structured responses from Crossref, usable OpenAlex responses with one connection timeout, and stable GitHub REST reads of conference curation repositories; the current runtime encountered challenge, throttling, bot-check or egress-compatibility issues with OpenReview, Semantic Scholar, DBLP and arXiv. These observations describe the current environment rather than a long-term source contract. Implementation needs provider-specific timeout, retry, cache, API-key and browser/manual fallback policies.
+API accessibility is a scholarly-search provider-selection and fallback concern. A lightweight probe on 2026-09-26 observed structured responses from Crossref, usable OpenAlex responses with one connection timeout, and stable GitHub REST reads of conference curation repositories; the current runtime encountered challenge, throttling, bot-check or egress-compatibility issues with OpenReview, Semantic Scholar, DBLP and arXiv. These observations describe the current environment rather than a long-term source contract. Implementation needs provider-specific timeout, retry, cache, API-key and browser/manual fallback policies.
 
 ### Query clusters
 
-Continuous academic discovery and `agent_search` share high-recall keyword clusters; vendor and independent research sources are first discovered in-site by source stream, then relevance-classified with the same taxonomy, to avoid missing important system design when a vendor title does not explicitly write `security`.
+Continuous academic discovery and on-demand scholarly search share high-recall keyword clusters; vendor and independent research sources are first discovered in-site by source stream, then relevance-classified with the same taxonomy, to avoid missing important system design when a vendor title does not explicitly write `security`.
 
 | Cluster | Query terms |
 |---|---|
@@ -300,7 +301,7 @@ A first-party incident report has high authority on "what this vendor observed a
 
 The front end can display `Latest AI Security Insights` and `What Changed Our Understanding`. Each card shows source type and evidence status at the same time, so that sources such as "USENIX peer-reviewed result", "arXiv preprint", "OpenAI/Anthropic first-party incident" and "Wiz/Trail of Bits independent research" do not lose their evidence boundary in the UI.
 
-## Technical Design preparation: Agent Security Control Plane
+## Agent Security Control Plane requirements
 
 The production design of Agent/Application adopts a control plane that separates model reasoning from real capability. The later DESIGN can start probing from the following logical components:
 
@@ -336,7 +337,7 @@ The concrete runtime selection is decided by the Technical Design probe; the doc
 
 [GitHub Agentic Workflows Security Architecture](https://github.github.com/gh-aw/introduction/architecture/) separates substrate isolation, declarative configuration, network firewall, API proxy, MCP Gateway and staged execution. The egress of its agent container is controlled through firewall/proxy, and the MCP server is managed by the gateway inside an isolated container; the document also makes explicit that an in-container identifier such as agent ID cannot be treated as a strong authentication boundary.
 
-This public design supports three Technical Design preparatory judgements: filesystem/process isolation and network egress are enforced separately; MCP/tool capability is carried by gateway/broker; the proposal/artifact generated by the Agent is separated from the privileged stage that actually writes an external system. SecFusionAgent can subsequently use a probe to decide which capabilities directly reuse an existing runtime and which need an own policy layer.
+This public design supports three runtime security requirements: filesystem/process isolation and network egress are enforced separately; MCP/tool capability is carried by a gateway/broker; the proposal/artifact generated by the Agent is separated from the privileged stage that actually writes an external system. Technical Design 2 preserves these enforcement seams, while implementation probes decide concrete runtime/provider reuse.
 
 ### NVIDIA OpenShell: runtime security boundary reference
 
@@ -380,7 +381,7 @@ For example, the `.mcp.json` case can be expressed as an attacker-controlled PR 
 | M2 | store the revision and authority of paper, technical report, system/model card, blog research, advisory, incident and repo evidence, and maintain same-work and subsequent publication/disclosure relations |
 | M3 | form risk, technique, control, benchmark, agent capability path and cross-layer relation |
 | M4 | store confirmed fact, conflict, unknown, residual risk and evidence chain in an investigation |
-| M5 | call `agent_search` for paper tracking, repo/advisory investigation and tool/Agent attack-chain completion; candidate papers return to formal sources for revision and publication-status resolution |
+| M5 | use on-demand scholarly search for paper tracking, repo/advisory investigation and tool/Agent attack-chain completion; candidate papers return to formal sources for revision and publication-status resolution |
 | M6 | answer attack feasibility, affected object, mitigation, known bypass and applicable control, citing concrete evidence |
 | M7 | maintain model/data benchmark, adaptive attack, Agent prompt-injection, tool, MCP, memory, multi-agent and sandbox regression case |
 | M8 | enforce SecFusionAgent's own capability, identity, sandbox, network, memory and audit control |
@@ -389,11 +390,11 @@ M7's Agent security testing covers single-Agent and multi-Agent topology, persis
 
 ## Items fixed at the requirements stage
 
-The model and data layer uses five groups of risk family, and retains a traceable evidence chain of attack, mitigation, adaptive bypass and residual risk. Model/data and Agent/Application share frontier security intelligence monitoring: low-cost academic discovery, on-demand scholarly search through `agent_search`, frontier lab technical report and system/model card, platform security research and independent security research all enter `Insight Candidate`; only content that changes an existing claim, threat model, control, telemetry or schema enters frontier insight display, and the evidence boundaries of preprint, peer-reviewed, first-party and independent research are retained. Seasonal community curation only assists discovery; formal venue / DOI / paper sources own publication state and revision resolution.
+The model and data layer uses five groups of risk family, and retains a traceable evidence chain of attack, mitigation, adaptive bypass and residual risk. Model/data and Agent/Application share frontier security intelligence monitoring: low-cost academic discovery, on-demand scholarly search, frontier lab technical report and system/model card, platform security research and independent security research all enter `Insight Candidate`; only content that changes an existing claim, threat model, control, telemetry or schema enters frontier insight display, and the evidence boundaries of preprint, peer-reviewed, first-party and independent research are retained. Seasonal community curation only assists discovery; formal venue / DOI / paper sources own publication state and revision resolution.
 
 The AI application and Agent layer uses six trust boundaries: goal/context, tool/action, identity/privilege, execution boundary, memory/state, and inter-agent/workflow. Classic cases rest mainly on vendor advisory, GHSA/CVE and public incident research, while multi-Agent and memory are currently supplemented by peer-reviewed research, MITRE ATLAS and frontier preprint, with evidence maturity explicitly retained.
 
-Technical Design preparation adopts the Agent Security Control Plane: context provenance, capability broker, identity broker, execution sandbox, network gateway, memory/state policy, side-effect gate and audit/telemetry are separated. DSec serves as reference for isolation class and large-scale sandbox infrastructure; GitHub Agentic Workflows serves as reference for firewall, MCP gateway, staged execution and substrate trust. The later DESIGN decides the concrete components and reuse boundary through a probe.
+Agent/Application runtime security fixes control-plane separation across context provenance, capability, identity, execution sandbox, network, memory/state, side effects and audit/telemetry. Technical Design 2 already carries these responsibilities in the Execution Control Plane. DSec, GitHub Agentic Workflows and OpenShell remain references for isolation/runtime/gateway enforcement, while the concrete Task/Tool/Policy closed set and provider reuse boundary are decided by TD2 review/probe.
 
 ## Main reference sources
 

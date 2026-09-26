@@ -10,80 +10,103 @@
 
 赛题要求持续监测 CVE/NVD、安全社区、厂商公告、安全博客，并同步采集 AI 安全论文、技术标准与政策法规；富化阶段继续关联论文、受影响互联网资产、PoC、CVSS 与影响评估。不同来源持有的事实和更新机制不同，系统按来源能力分配本地责任。
 
-| 来源形态 | 典型对象 | 外部持有的主要事实 | SecFusionAgent 的责任 |
+
+### 产品数据源 taxonomy 与处理路径是两个轴
+
+当前产品 source taxonomy 固定为八类，并与 Website / source inventory 使用同一顺序：
+
+1. `vulnerability`：漏洞数据库；
+2. `development`：代码与开发平台；
+3. `academic`：学术研究；
+4. `vendor`：厂商技术材料与项目公告；
+5. `independent`：独立安全研究与安全社区；
+6. `normative`：法规、标准与治理框架；
+7. `assets`：互联网资产情报；
+8. `incidents`：事件与新闻信号。
+
+八类描述产品需要覆盖的外部信息空间和 fact ownership，是 source inventory 的 coverage taxonomy，不等同于 `SourceDefinition.source_class` 的 runtime 细分类，也不要求 provider/source_id 一一互斥。一个 provider 可以产生多个 source stream；同一可执行 source stream 在确实承担多类信息职责时也可以支撑多个 coverage category。分类判断使用四项：**事实归属、变化频率、重取成本、本地长期价值**。例如 GitHub Global Advisory 支撑漏洞更新，而 target repo / PR / commit / release 支撑开发关系；Unit 42 一类独立研究源既可承担 `independent` research coverage，也可为 `incidents` 提供 forensic material。
+
+source taxonomy 与 processing path 正交。M1–M3 的外部数据进入四条主处理路径：Bug Stream、Structured Development Index、Insight Corpus、Incident Watch；互联网资产走 M3 on-demand side path。processing path 决定发现、版本、retention、promotion 和 rebuild 机制，不改变 source authority。多个 source stream 共享处理机制时，source role、upstream source、authority、evidence maturity、applicability 与 provenance 仍逐条保留。
+
+`access mode` 还是第三个独立属性，只描述 API/Git/RSS/Web/search/query 等“怎样拿到外部数据”。它不定义 source taxonomy，也不等同 processing path。Incident Watch 可以通过 RSS、Web、API 或 telemetry 接入；GitHub 的不同 source stream 可以共享 API access，却进入不同 processing path。
+
+因此 `assets` 同时满足两个描述：它是正式的第七类产品数据源；它的处理路径是 `time_bounded` 的 M3 on-demand side path。赛题要求覆盖 `≥7` 类来源，产品实际冻结八类。
+
+| Product category | 典型来源 / 对象 | 外部持有的主要事实 | SecFusionAgent 的责任 |
 |---|---|---|---|
-| canonical vulnerability database | CVE `cvelistV5`、NVD、OSV、CISA KEV、CNNVD/CNVD | 漏洞身份、评分、弱点、受影响 package/version、已利用状态 | 接入查询与增量变化；维护外部 ID、索引、关系和被系统消费的证据版本 |
-| structured development platform | GitHub repo、GHSA、issue、PR、commit、发布、package registry | repo、版本、变更、advisory、开发历史、发布 | 建立领域对象索引和跨对象关系，追踪新增与修改 |
-| vendor / community disclosure | Vendor PSIRT、CERT/CC、oss-security、Seebug、OSCS、bug bounty disclosure | 厂商影响判断、patch/workaround、协调披露、PoC、研究者分析 | 抓取被使用的实体内容，保留来源时间，抽取结构化事实并关联漏洞与产品 |
-| research / 洞察 source | arXiv、会议期刊、OpenReview、frontier lab 技术报告与 system/model card、厂商安全博客、独立安全研究、OWASP、MITRE ATLAS | 新攻击机制、实验、incident、分类体系、评测集、生产设计与 control 变化 | 按 source class 维护官方 index/版本；论文、厂商报告与独立研究分别保留权威，分析形成可追溯 `Insight Candidate` |
-| normative / policy source | 国家网信办、国家标准平台、TC260、NIST、ISO、EUR-Lex 等官方来源 | 法规、标准、要求、适用范围、技术控制与治理框架 | 保存权威版本与状态，抽取 requirement/control，维护 jurisdiction、适用性、effective/superseded 关系 |
-| Internet asset intelligence | Censys、Shodan、FOFA、ZoomEye 等 | 公网 host/service、端口、banner、证书、软件指纹与观测时间 | 在 M3 中把产品、版本与 fingerprint 映射到候选受影响资产，并保留查询条件与观测 |
+| `vulnerability` | CVE `cvelistV5`、NVD、OSV、CISA KEV、CNNVD/CNVD | 漏洞身份、评分、弱点、受影响 package/version、已利用状态 | 维护 provider identity、被消费的证据版本与 canonical/source-specific enrichment |
+| `development` | GitHub advisory、repo、issue、PR、commit、release、package registry | repo、版本、变更、advisory、开发历史、发布 | 建立稳定对象与开发关系，追踪新增、修改与 fix boundary |
+| `academic` | arXiv、Crossref、OpenAlex、OpenReview、Semantic Scholar、正式 proceedings | paper identity、版本、发表状态、实验与评测 | 低成本 discovery + publication resolution；实际消费版本进入 durable evidence |
+| `vendor` | frontier lab / vendor research、PSIRT、security bulletin、system/model card | 厂商观察、产品/模型版本、安全评测、patch/workaround | 保留 first-party authority 与版本，抽取证据支持的 claim/control |
+| `independent` | Trail of Bits、Wiz、Unit 42、Talos、CERT/CC、oss-security、OWASP、MITRE ATLAS 等 | 独立复现、telemetry、漏洞研究、分类体系与跨厂商观察 | 保留独立来源链路，用于 corroboration、conflict 与新 relation/Insight |
+| `normative` | 国家网信办、国家标准平台、TC260、NIST、ISO、EUR-Lex 等 | 法规、标准、requirement、control、适用条件与状态 | 保存官方版本，抽取 requirement/control 并维护 jurisdiction/binding/version |
+| `assets` | Censys、Shodan、FOFA、ZoomEye | 公网 host/service、端口、banner、证书、软件指纹与观测时间 | 以 query-bound `AssetObservation` 支撑受影响资产判断，保留 query 与 observed_at |
+| `incidents` | breaking news、telemetry、primary/forensic/authority source | 现实事件信号、时间线、直接证据、处置与后续变化 | 建立 Signal→Candidate→durable Incident 生命周期，保留 source independence 与 material update |
 
 同一事件可以同时出现在多类来源。CVE 提供统一漏洞身份；NVD 在 CVE 基础上补充 CVSS、CWE、CPE 等信息；OSV 更接近 package/version/commit；CISA KEV 提供已知现实利用状态。GHSA、repo issue、PR 与 fix commit 补充受影响版本、真实修改边界和项目上下文。Vendor PSIRT 对自身产品版本与 patch 的判断通常具有更直接的权威；论文与研究博客覆盖 prompt injection、memory poisoning、RAG poisoning、Agent tool misuse 等不一定进入 CVE 的风险。
 
 来源事实保留来源链路。后出现的评分、分析或修复信息形成新的观测，不覆盖首次披露和历史证据。
 
-## Source registry
+## Source definition 与 runtime state
 
-M1 为每个来源维护 source registry。registry 描述“怎样发现变化”和“怎样解释时间”，不承载漏洞业务数据。
+M1 把来源的静态能力定义与运行状态分开。source registry 持有“这个 source stream 是什么、怎样访问、怎样解释来源与时间”；cursor、next-due、failure/backoff 和 AcquisitionRun 属于 monitoring runtime state。
 
-| 字段 | 语义 |
+| Definition 字段 | 语义 |
 |---|---|
-| `source_id` / `source_type` | 稳定来源身份与来源形态 |
-| 权威 | 该来源对哪些事实具有原始或二次权威 |
-| access mode | API、Git、RSS、feed、Web crawl、search/query |
-| update semantics | append、mutable record、发布、delta、event-driven、periodic index |
-| time fields | publish/update/observed/fetched 等可用时间 |
-| auth / rate limit | 访问凭据与限流约束 |
-| schema / version | 外部格式及其版本 |
-| 保留模式 | pointer、快照、document、元数据-only |
-| health state | 最近成功、失败原因、延迟、staleness |
+| `source_id` / `adapter_type` | 稳定来源身份与 provider adapter 类型 |
+| `source_class` | runtime 细分类；不等同于八类 product coverage taxonomy |
+| `source_role` / `source_family` / `upstream_source` | primary/signal/forensic/authority 等作用、来源族与转载依赖 |
+| `access_mode` | API、Git、RSS/feed、Web、search/query 等访问方式 |
+| update / identity / time semantics | 如何发现变化、如何识别外部对象、如何解释 published/updated/observed/fetched time |
+| auth / rate limit / access rights | 凭据、限流与内容访问许可 |
+| `retention_mode` | 选择 `hot_window / selective_index / durable_managed / incident_signal / time_bounded` processing path |
+| `schedule_policy` | 是否进入周期调度及其 cadence；可 query 不等于必须 schedule |
 
-调度频率由 source registry 单独配置。成熟数据库优先使用 delta、API 或 Git 增量；GitHub 按 repo/advisory/发布/issue/PR/commit 的变化同步；博客、厂商公告和社区使用 RSS、API、页面更新时间或条件请求；论文平台按发布日期和索引增量更新。统一固定轮询周期无法表达这些来源的更新语义。
+运行状态单独保存 cursor、last attempt/success/change、`next_due_at`、failure/backoff/rate-limit state 和 durable `AcquisitionRun`。因此 live reachability、调度失败和 source taxonomy 不会混成同一个字段；禁用 scheduler 也不会取消 source 的 query capability。
 
-## 接入模式
+调度频率依据 update semantics 单独配置。成熟数据库优先使用 delta、API 或 Git 增量；GitHub 按 repo/advisory/release/issue/PR/commit 的变化同步；博客、厂商公告和社区使用 RSS、API、页面更新时间或条件请求；论文平台按发布日期和索引增量更新。统一固定轮询周期无法表达这些来源的更新语义。
 
-来源按外部结构进入四种接入模式。同一个来源可以同时使用多种模式，例如 GitHub repo 元数据走结构化索引，安全 issue 正文进入证据 store。
+## Processing path 与 access strategy
 
-### External query
+`access_mode` 描述如何取得外部数据；`retention_mode` 决定取得后进入哪条生命周期。最终 M1–M3 固定五种 processing path：
 
-CVE、NVD、OSV、KEV 等已经存在稳定外部数据库时，本地不维护完整镜像。系统保存外部对象 ID、关键索引字段、更新时间与必要关系，并通过统一 query layer 路由到对应 provider。外部 provider 继续持有完整 canonical record。
+### Hot Bug / `hot_window`
 
-某条外部记录参与富化、调查、回答或评测集后，系统保存本次实际消费的证据版本。这样能够在外部记录后续修改后复核历史结论。
+CVE/NVD 等高频 current vulnerability feed/query 进入可驱逐 working set。外部 canonical source 继续持有完整历史；被调查、引用、评测或形成长期 relation 的记录显式 promotion 到 durable Evidence/Knowledge。
 
-### Structured index
+### Structured Development Index / `selective_index`
 
-GitHub、package registry、model hub 等具有稳定 object 身份和关系的来源进入结构化索引。系统跟踪 repo、issue、PR、commit、发布、package、产物等对象的 ID、版本和关系，内容按需要抓取。
+GitHub repo、issue、PR、commit、release 等稳定对象持续同步结构化身份与关系，正文/附件按需要固定。该路径承担 repo graph、fix boundary 和 release containment 等确定性关系。
 
-结构化索引用于回答“对象是否存在、当前版本是什么、哪个 PR 修复了哪个 issue、某发布包含什么”等确定性问题，也作为后续跨源实体对齐的锚点。
+### Insight Corpus / `durable_managed`
 
-### Managed content
+厂商报告、博客、邮件列表、论文、规范文档和 forensic report 保存可复核原文/快照、元信息、content hash、解析结果与索引状态。正文语义变化产生新 revision；派生 chunk/embedding/semantic output 可以从固定版本重建。
 
-厂商报告、博客、邮件列表、论文、研究报告等内容进入 managed content。系统保存原文或可复核快照、元信息、content hash 和解析结果。页面发生变化时生成新的观测，并保留历史版本。
+### Incident Watch / `incident_signal`
 
-全文采集后执行文本清洗、章节切分、实体抽取、引用解析和关联。安全博客、研究报告和论文的更新频率低于结构化漏洞 feed，可以批量处理和周期 analyze；arXiv、公开安全博客等高频来源采用更短的发现周期，后续分析仍可批处理。
+breaking/telemetry/researcher signal 先进入短生命周期 Signal/IncidentCandidate；达到 promotion 条件后形成 durable Incident。转载依赖通过 `upstream_source` 折叠，后续 material signal 追加 revision/timeline/evidence。
 
-### On-demand enrichment
+### On-demand Observation / `time_bounded`
 
-Internet asset intelligence、部分商业 threat intelligence 或高成本查询源按具体漏洞和 investigation 触发。系统保存 query、provider、时间、过滤条件、返回对象及后续验证结果。该模式避免为了“完整镜像”长期保存高成本、快速过期的外部观测数据。
+Internet asset intelligence、部分高成本 provider query 按漏洞或调查需要触发。结果保存 query、provider、filter、`observed_at` 与返回对象；只有被引用、评测或形成长期关系的 observation 再显式 promotion。
+
+同一 provider 可以产生不同 source stream 并进入不同 path；单个 `SourceDefinition.retention_mode` 只选择一个 path，需要另一种生命周期时建立另一 source stream 或通过 promotion 转换状态。
 
 ## 本地数据层
 
-本地存储按照语义归属分层。各层可以由不同数据库产品实现，需求阶段固定的是数据责任与可重建关系。
+本地状态按照 authority 与可重建关系分层；数据库产品只是实现选择。
 
-| 数据层 | 保存内容 | 写入来源 | 主要消费者 |
-|---|---|---|---|
-| source registry | 来源能力、访问方式、更新语义、健康状态 | 配置与监测器 | M1、运维 |
-| 观测 / 证据 | 某来源在某时刻实际提供的原始字段、文档或快照 | M1、M5 investigation | M2、M3、M4、M6、M7 |
-| object index | vulnerability、repo、product、version、package、产物、paper 等稳定对象 | M2 normalization | M2、M3、查询层 |
-| relation store | same-as、affected-by、fixed-by、contains、depends-on、published-by、references、integrates-with 等关系 | M2/M3 | M3、M4、M5、M6 |
-| document corpus | 博客、论文、厂商公告、分析文章等正文与切分 | managed-content 流水线 | 全文/语义检索、M5 |
-| derived retrieval index | full-text、vector、元数据 filter、ranking features | index builder | M5、M6、交互检索 |
-| analysis / 洞察 | 聚类、主题、攻击链、关联解释、周期分析产物 | M3 或离线 analyze | M4、M5、M6、M7 |
+| 数据层 | 保存内容 | Authority / rebuild 语义 |
+|---|---|---|
+| Source Definition + runtime state | source capability、访问/时间/retention semantics；cursor、AcquisitionRun、health/backoff | M1 runtime authority；不承载安全事实 |
+| Observation / Evidence Artifact | 外部来源在某 revision 实际提供的字段、页面、文档或原始 bytes | 外部证据固定层；immutable after acceptance |
+| Canonical Knowledge | `Object / ExternalIdentifier / Claim / Relation` 与 Knowledge revision/change | 系统规范化事实与关系；每条 accepted assertion 回链 Evidence |
+| Specialized durable state | Managed Document、Normative Document/Requirement/Control、SecurityIncident/timeline 等 | 生命周期专用 durable state；不强塞进一个通用 object 表 |
+| Current Projection | current vulnerability/fix/repo/incident 等 read model | 从 durable state 可重建，不是 evidence authority |
+| Retrieval Index | full-text、dense vector、metadata/filter/index revision | 从 document/knowledge state 可重建 |
+| Insight / analysis | 主题、机制、攻击链、关联解释与 evidence-backed candidate | 派生结果，引用固定证据和输入 revision |
 
-`observation / evidence` 是可追溯事实层。`object index` 和 `relation store` 保存系统规范化后的身份与关系。`derived retrieval index` 服务检索，能够从证据、object 和 document corpus 重建；向量数据库属于这一层，不承担原始证据的唯一存储职责。
-
-`analysis / insight` 保存经过加工的结果，并引用支撑它的证据与输入对象。模型输出本身不提升权威；同一洞察在输入来源变化后可以重新计算。
+新外部读取无论由 M1 scheduler 还是 M3/M5 follow-up 触发，都重新进入 Acquisition + M2 Evidence boundary；M3/M5 不直接把 HTTP/tool output 写成事实。模型输出也不提升来源权威。
 
 ## 证据版本管理
 
@@ -95,17 +118,17 @@ Internet asset intelligence、部分商业 threat intelligence 或高成本查�
 
 ## Identity、去重与冲突
 
-M2 为跨源对象建立稳定身份。CVE ID、GHSA ID、repo full name、package ecosystem/name/version、commit SHA、DOI/arXiv ID 等外部标识保留原样，并通过 relation 映射到内部对象。
+M2 使用强 identifier 和可复现 deterministic cross-reference 建立跨源稳定身份。CVE/GHSA/OSV/CNVD/CNNVD ID、repo full name、package PURL 或 ecosystem+name、commit SHA、DOI/arXiv ID 等原样保留为 `ExternalIdentifier`；不同 namespace 只有在来源明确 cross-reference 或 deterministic mapping 能证明同一对象时才自动归并。
 
-同一个漏洞在 CVE、NVD、GHSA、vendor advisory 和 issue 中出现时，系统建立 `same-as` 或更具体的关系，不复制成互不关联的漏洞实体。无法确定同一性的记录保持分离，并保存候选匹配分数或待确认状态。
+名称/标题相似或 embedding proximity 只能形成 candidate，不能直接 merge durable object。无法确定同一性的记录保持分离，后续调查可以补证据再合并。
 
-来源冲突保留双方观测。CVSS、affected version、修复状态等字段可以存在多个来源值；normalized fact 记录采用了哪个值、理由和证据。高权威来源更新后触发受影响的 normalized fact、relation 和 derived index 重算。
+来源冲突保留平行 assertion。CVSS、applicability、fix status 等字段可以同时存在多个 source value；Current Projection 可以根据 authority/time 选择展示值，但不会删除或改写原 assertion。高权威来源更新后触发 projection、relation 与 derived index 重算。
 
 ## 检索与路由
 
-查询层先判断用户或内部任务需要的对象类型，再选择数据路径。精确 ID、repo、package、version 和发布查询优先使用结构化对象与外部 query；跨对象依赖和修复传播使用 relation store；博客、论文和长文中的机制解释使用全文与向量检索；需要最新外部状态或资产观测时触发 provider query。
+查询层先判断用户或内部任务需要的对象类型，再选择数据路径。精确 ID、repo、package、version 和发布查询优先使用结构化对象与外部 query；跨对象依赖和修复传播使用 canonical Knowledge relation / structured graph state；博客、论文和长文中的机制解释使用全文与向量检索；需要最新外部状态或资产观测时触发 provider query。
 
-一次查询可以合并多条路径。结构化结果负责确定对象和版本，文档检索补充解释与证据，relation store 连接上下游，外部 query 刷新高时效字段。最终回答引用证据观测，retrieval index 的命中结果本身不作为事实来源。
+一次查询可以合并多条路径。结构化结果负责确定对象和版本，文档检索补充解释与证据，canonical/structured relation 连接上下游，外部 query 刷新高时效字段。最终回答引用证据观测，retrieval index 的命中结果本身不作为事实来源。
 
 检索索引持有 `source_id`、object/relation ID、证据版本与 index version。embedding model、chunking 或 ranking 逻辑改变时可以重建索引，并保留评测集所需的 index version。
 
@@ -113,14 +136,14 @@ M2 为跨源对象建立稳定身份。CVE ID、GHSA ID、repo full name、packa
 
 | 阶段 | 系统行为 | 产物 |
 |---|---|---|
-| discover | 发现来源新增或修改对象 | source event / candidate |
-| observe | 获取原始字段、页面或文档并固定版本 | 观测 / 证据 |
-| normalize | 识别漏洞、repo、产品、版本、论文等对象 | object index |
-| link | 建立同一性、引用、依赖、修复、上下游关系 | relation |
-| enrich | 补充 CVSS、PoC、论文、利用状态、资产等字段 | enriched facts / relations |
-| index | 构建全文、向量、元数据与 ranking index | derived retrieval index |
-| analyze | 聚类、攻击链、主题和周期性洞察 | analysis / 洞察 |
-| serve | 为调查与问答组合结构化事实、关系和证据 | M4/M5/M6 输入 |
+| discover | 发现来源新增、修改或 query target | source ref / AcquisitionRun |
+| acquire | 获取外部 payload 并保留 source/object/revision identity | `IngestEnvelope` |
+| evidence | 固定 Observation / Artifact / locator | M2 Evidence |
+| normalize | 建立稳定 object/identifier 与 source-specific projection | canonical/specialized state |
+| link / enrich | 建立 evidence-backed claim/relation、applicability、fix、PoC、asset 等 | versioned Knowledge / specialized relation |
+| project / index | 构建 Current Projection、full-text/dense index | rebuildable read/index state |
+| analyze | 形成 evidence-backed Insight/cluster/机制解释 | derived analysis |
+| serve | 向 M4/M5/M6 暴露可追溯 current state、conflict、unknown 和 evidence | investigation / decision input |
 
 任何派生层更新失败时，证据与 normalized object 保持可用；索引和洞察可以从上游状态重建。该约束防止检索实现反向成为知识的 source of truth。
 
@@ -191,7 +214,7 @@ AI Infra 以 repo 为 anchor 建立以下关系：
 
 ### AI 应用与智能体
 
-该类覆盖 Agent tool use、permission、secret、memory/state、sandbox、browser/computer use、MCP/skill、多 Agent interaction 等风险。GitHub、厂商研究、论文、红队报告和应用安全材料继续复用通用数据层；专项 trust 边界、代表案例、事件 schema、安全测试对象和 Technical Design 预备约束见 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security)。
+该类覆盖 Agent tool use、permission、secret、memory/state、sandbox、browser/computer use、MCP/skill、多 Agent interaction 等风险。GitHub、厂商研究、论文、红队报告和应用安全材料继续复用通用数据层；专项 trust 边界、代表案例、事件 schema、安全测试对象和 runtime security requirements 见 [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security)。
 
 ### 供应链
 
@@ -207,6 +230,6 @@ AI Infra repo 的 package、container 和 dependency relation 继续记录，因
 
 ## 需求阶段固定项
 
-本报告固定以下 contract：通用数据源按照外部权威与本地责任接入；外部成熟数据库主要通过 query/index 复用，结构化平台维护 object/relation index，零散文档进入 managed content，高成本实时来源走 on-demand enrichment；本地证据、normalized object/relation 与 derived retrieval index 分层保存；任何回答和洞察可以回到具体证据版本；全文和向量索引可以重建；跨源冲突保留来源差异；query layer 根据对象类型在结构化查询、relation、文档检索和外部 provider 之间路由。
+本报告固定以下 contract：产品 source coverage 使用八类 taxonomy；runtime `source_class`、access mode 与 processing path 独立；每个 `SourceDefinition` 选择单一 `retention_mode`，processing path 固定为 `hot_window / selective_index / durable_managed / incident_signal / time_bounded`；Source Definition 与 monitoring runtime state 分离；任何外部读取进入 Acquisition + Evidence boundary；Evidence、Canonical Knowledge、specialized durable state、Current Projection 与 Retrieval Index 分层；索引/投影可重建，跨源冲突和历史 assertion 保留；后续查询与调查只消费可追溯 state/evidence。
 
 风险分类导向的数据源补充保持四类并列。AI 基础设施 / 推理框架的 Core/Extended repo、L0-L5 功能层与 repo graph 已固定；模型/数据与 Agent/Application 的分类体系、监测对象和证据 strategy 已由 04 固定；供应链对象和传播关系由 02 固定。M3 的受影响互联网资产已经固定基本对象、provider 类型和证据语义，具体 query、fingerprint 与验证策略进入 Technical Design / Probe。

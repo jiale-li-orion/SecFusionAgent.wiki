@@ -18,9 +18,9 @@ Vulnerability intelligence describes what happened, research insight describes n
 | research intelligence | which attack, defense or threat model changed existing understanding | paper, benchmark, experiment | taxonomy, insight, residual risk |
 | normative knowledge | who must satisfy what requirement under which conditions | regulation, standard, requirement, control | query, control mapping, runtime policy |
 
-## Normative source classification
+## Normative document classification
 
-Different jurisdictions and standards systems cannot be compressed into a single "authority score". The system records document type, legal/standards status, jurisdiction, binding status and applicability conditions, and preserves the relations a document has with parent documents, implementing standards and interpretive documents.
+All types below belong to the product `normative` source category fixed by 01; this section further classifies normative documents and does not create another product source taxonomy. Different jurisdictions and standards systems cannot be compressed into a single "authority score". The system records document type, legal/standards status, jurisdiction, binding status and applicability conditions, and preserves the relations a document has with parent documents, implementing standards and interpretive documents.
 
 | Type | Typical objects | Binding semantics | Handling |
 |---|---|---|---|
@@ -70,7 +70,7 @@ ISO standard texts carry licensing and copyright restrictions. SecFusionAgent st
 
 ## Data model
 
-Normative knowledge consists of four layers: `normative_document`, `requirement`, `control` and `runtime_policy`.
+Normative knowledge itself consists of three layers: `normative_document → requirement → control`. `runtime_policy` is a downstream execution object compiled from project invariants and confirmed applicable requirements; it is not part of M3 normative-knowledge storage and is never emitted directly by the normative extraction model.
 
 ### Normative document
 
@@ -129,7 +129,7 @@ Control mapping stores explicit relations such as `supports / implements / parti
 
 ### Runtime policy
 
-`runtime_policy` is an execution rule derived from the project's own security constraints and confirmed applicable requirements. It belongs to the execution layer and is not equivalent to a regulation or standard text.
+`runtime_policy` is an execution rule derived from the project's own security constraints and confirmed applicable requirements. It belongs to the M8 / Execution Control Plane and is produced by an approved policy-compilation step; it is not an M3 extraction result and is not equivalent to a regulation or standard text.
 
 ```text
 policy_id
@@ -146,9 +146,9 @@ After normative texts are updated, the corresponding runtime policy needs revali
 
 ## Applicability
 
-Applicability is an independent problem of normative knowledge. The system first judges jurisdiction, subject type, product/service type, whether the service is provided to the public, lifecycle stage and effective time, and then decides whether a given requirement enters the current context.
+Applicability connects normative knowledge with the current investigation context. M3 extracts and stores the jurisdiction, subject, condition, exception, valid time and other applicability conditions explicitly stated by a requirement; its initial contextual status is `not_evaluated`. M4/M5 evaluate whether it enters a concrete investigation for a particular subject, product/service, jurisdiction, lifecycle stage and time.
 
-`applicability_status` uses `applicable / not_applicable / uncertain / not_evaluated`. Automated rules handle geography, dates and explicit subject conditions; when legal interpretation, contractual context or incomplete facts are needed, the status becomes `uncertain` for an analyst or user to confirm.
+`applicability_status` uses `applicable / not_applicable / uncertain / not_evaluated`. Deterministic rules can handle geography, dates and explicit subject conditions; legal interpretation, contractual context or incomplete facts keep the status `uncertain` for analyst/user review. Extracting a clause in M3 never makes the requirement automatically applicable.
 
 For example, the applicable scope of the Interim Measures for the Management of Generative AI Services (《生成式人工智能服务管理暂行办法》) is explicitly tied to "providing generative AI services to the public within the territory of the People's Republic of China"; a case of research and development or application that does not provide the corresponding service to the domestic public is not derived directly from the same clause. The system must complete applicability before providing a requirement to an Agent.
 
@@ -192,7 +192,7 @@ The first-batch source registry includes:
 - ISO/IEC JTC 1/SC 42 / ISO official catalogue: published/revision/withdrawn status of AI standards;
 - EUR-Lex and the European Commission AI Office: EU AI Act text, application dates and official guidelines.
 
-Monitoring events include `published`, `effective`, `amended`, `superseded`, `withdrawn`, `draft -> final` and official interpretation/guideline updates. After an event occurs, the following actions are performed: store the new revision; diff clauses; re-extract affected requirements; invalidate or revalidate control mappings; recompute applicability; mark downstream runtime policies as awaiting update.
+Monitoring events include `published`, `effective`, `amended`, `superseded`, `withdrawn`, `draft -> final` and official interpretation/guideline updates. After an event occurs, the system stores the new revision, diffs clauses, re-extracts affected requirements, invalidates/revalidates control mappings, marks contextual applicability derived from the old requirement revision for re-evaluation, and marks downstream runtime policies for recompilation/reapproval.
 
 Old revisions and old requirements are not deleted, to support historical queries, benchmark replay and policy audit.
 
@@ -213,7 +213,7 @@ M6 can interpret and query normative knowledge; only M8 has runtime enforcement.
 
 ## Fixed items for the requirements phase
 
-SecFusionAgent manages technical standards, policy and regulation, and governance frameworks as independent normative knowledge. Official texts are evidence, requirements are normalized objects, controls connect risks with requirements, and runtime policy is the execution layer generated after applicability and project decisions. The four layers keep one-way provenance.
+SecFusionAgent manages technical standards, policies/regulations and governance frameworks as independent normative knowledge. Official texts are evidence, requirements are normalized objects, and controls connect risks with requirements; these form the evidence-backed `NormativeDocument → Requirement → Control` chain. `RuntimePolicy` enters the execution layer only after applicability is confirmed and project policy compilation/approval succeeds, preserving one-way provenance from normative evidence to execution constraints.
 
 The first batch of the mainland China profile includes the current administrative measures for generative AI, the measures for content labeling, `GB 45438-2025`, `GB/T 45654-2025`, `GB/T 45652-2025`, `GB/T 45674-2025` and the national AI standardization system construction guidelines; the first batch of the international profile includes NIST AI RMF/GAI Profile, ISO/IEC 42001, 23894, 42005, the 5259 series, TR 24028 and the EU AI Act/GPAI obligations.
 

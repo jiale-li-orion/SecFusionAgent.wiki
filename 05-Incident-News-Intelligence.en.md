@@ -23,64 +23,64 @@ Each `SourceDefinition` records `source_role`, `source_family` and `upstream_sou
 
 ## First-batch monitoring sources
 
-The following sources are layered by first-version availability and event value. The access method states only confirmed public capabilities; sources without a verified stable API/RSS are handled as a Web adapter / manual probe first.
+All sources below serve the product `incidents` coverage category from 01. Table fields `source_role` and `retention_mode` align with executable `SourceDefinition` and are single-valued. When one provider produces breaking, forensic and reference material with different lifecycles, those are represented as different source streams or by promotion rather than compound values in one field. Access columns describe the stable access baseline; point-in-time provider reachability belongs to module README/local decision records.
 
 ### Web3 breaking and timeline
 
-| Source | Role | Access baseline | Value | Retention |
+| Source | `source_role` | Access baseline | Value | `retention_mode` |
 |---|---|---|---|---|
-| [BlockBeats newsflash](https://www.theblockbeats.info/newsflash/) | `signal/reference` | public newsflash Web page; first version HTML/list adapter | high-frequency Chinese Web3 newsflashes, relayed on-chain sleuthing, relayed project announcements; suited to early discovery | `incident_signal` |
-| [Foresight News Timeline](https://foresightnews.pro/timeline) | `signal/reference` | public Timeline page | already has a "security incident tracking" product form, with nodes appended continuously to the same event, suited to timeline watch | `incident_signal`; high-value node promotion |
-| [The Block Exploits](https://www.theblock.co/tag/exploits) | `signal/reference` | public tag/list page | global Web3 exploits, protocol/exchange security incidents, subsequent fund and handling developments | `incident_signal` |
+| [BlockBeats newsflash](https://www.theblockbeats.info/newsflash/) | `signal` | public newsflash Web page | high-frequency Chinese Web3 newsflashes, relayed on-chain sleuthing and project announcements | `incident_signal` |
+| [Foresight News Timeline](https://foresightnews.pro/timeline) | `signal` | public Timeline page | continuously appended event nodes suited to timeline watch | `incident_signal` |
+| [The Block Exploits](https://www.theblock.co/tag/exploits) | `signal` | public tag/list page | global Web3 exploits, protocol/exchange security incidents and later fund/response developments | `incident_signal` |
 
 BlockBeats and Foresight News are suited to discovering Chinese Web3 events; The Block supplements English global coverage. All three are secondary signals, and technical conclusions continue to be traced back to the original project, on-chain data or security vendors.
 
 ### On-chain and independent signals
 
-| Source | Role | Access baseline | Value | Retention |
+| Source | `source_role` | Access baseline | Value | `retention_mode` |
 |---|---|---|---|---|
-| Lookonchain | `telemetry/signal` | public disclosure on social platforms; stable automated interface to be probed | attacker / whale address, token movement, fund swaps and cross-chain transfers | `incident_signal/time_bounded` |
-| PeckShieldAlert | `telemetry/forensic-signal` | public disclosure on social platforms; stable automated interface to be probed | exploit alerts, loss estimates, fund paths, monthly incident statistics | `incident_signal/time_bounded` |
-| ZachXBT | `signal/independent` | public disclosure on social platforms; stable automated interface to be probed | independent investigations, address links, scam/attacker leads | `incident_signal`; important evidence promotion |
+| Lookonchain | `telemetry` | public disclosure on social platforms | attacker / whale address, token movement, fund swaps and cross-chain transfers | `incident_signal` |
+| PeckShieldAlert | `telemetry` | public disclosure on social platforms | exploit alerts, loss estimates, fund paths and monthly incident statistics | `incident_signal` |
+| ZachXBT | `signal` | public disclosure on social platforms | independent investigations, address links and scam/attacker leads | `incident_signal` |
 
-This layer discovers events very fast, but platform access stability and automation permissions may change, so the first version does not make it the only monitoring chain. When an on-chain conclusion can be traced directly back to a transaction / address, the final evidence cites the on-chain object or a later forensic report with priority.
+This layer discovers events quickly, but platform access stability and automation permissions vary, so it remains one signal path rather than the sole monitoring chain. When an on-chain conclusion can be traced directly back to a transaction / address, the final evidence cites the on-chain object or a later forensic report with priority.
 
 ### Web3 forensic and incident databases
 
-| Source | Role | Access baseline | Value | Retention |
+| Source | `source_role` | Access baseline | Value | `retention_mode` |
 |---|---|---|---|---|
 | [CertiK Incident Analysis](https://www.certik.com/blog/research?tab=incident-analysis) | `forensic` | public Incident Analysis page | independent incident postmortems, covering vulnerability mechanics, attack paths, losses and follow-up | `durable_managed` |
-| [CertiK Security Dashboard](https://www.certik.com/certik-report/dashboard) | `reference/forensic` | public dashboard | incident statistics, losses, major monthly incidents, usable for incident discovery and benchmark sampling | `selective_index` |
-| [SlowMist Hacked / SlowMist](https://www.slowmist.com/) | `forensic/reference` | official public statements indicate a Hacked incident database exists; the actual crawl interface is to be probed | Web3 attack incident database, emergency response, on-chain/off-chain analysis, fund tracing | `selective_index/durable_managed` |
-| [SlowMist Reports](https://www.slowmist.com/report/) | `forensic/reference` | public reports / PDF | half-year and annual incident statistics, attack types and losses, used for long-term trends and case sampling | `durable_managed` |
-| Cyvers | `forensic/telemetry` | public security product/research content; the specific feed/API is to be probed | real-time Web3 security monitoring, incident/fund flow analysis | `incident_signal` initially, to be decided after provider capabilities are confirmed |
-| Chainalysis | `forensic/reference` | public research/blog; commercial capabilities assessed separately | fund tracing, attack/criminal patterns, cross-incident correlation and post-incident analysis | `durable_managed` |
+| [CertiK Security Dashboard](https://www.certik.com/certik-report/dashboard) | `reference` | public dashboard | incident statistics, losses and major monthly incidents usable for discovery/benchmark sampling | `durable_managed` |
+| [SlowMist Hacked / SlowMist](https://www.slowmist.com/) | `forensic` | public Hacked/incident material | Web3 attack incidents, emergency response, on-chain/off-chain analysis and fund tracing | `incident_signal` |
+| [SlowMist Reports](https://www.slowmist.com/report/) | `forensic` | public reports / PDF | half-year and annual incident statistics, attack types and losses for long-term trends/case sampling | `durable_managed` |
+| Cyvers | `forensic` | public security product/research content | Web3 security monitoring and incident/fund-flow analysis | `durable_managed` |
+| Chainalysis | `forensic` | public research/blog | fund tracing, attack/criminal patterns, cross-incident correlation and post-incident analysis | `durable_managed` |
 
 ### General cybersecurity breaking news
 
-| Source | Role | Access baseline | Value | Retention |
+| Source | `source_role` | Access baseline | Value | `retention_mode` |
 |---|---|---|---|---|
-| [BleepingComputer](https://www.bleepingcomputer.com/) | `signal/reference` | RSS provided officially | data breaches, ransomware, zero-day, supply chain and vendor security incidents; suited to automated monitoring | `incident_signal` |
-| [SecurityWeek](https://www.securityweek.com/) | `signal/reference` | public section/list pages | breach, ransomware, ICS/OT, supply chain, enterprise security incidents | `incident_signal` |
+| [BleepingComputer](https://www.bleepingcomputer.com/) | `signal` | RSS / Web | data breaches, ransomware, zero-day, supply-chain and vendor security incidents | `incident_signal` |
+| [SecurityWeek](https://www.securityweek.com/) | `signal` | public section/list pages | breach, ransomware, ICS/OT, supply-chain and enterprise security incidents | `incident_signal` |
 
-For the first version, general cyber breaking sources prioritize BleepingComputer, which has a stable RSS/feed; other media are added gradually according to source diversity and coverage, avoiding the maintenance of a large number of homogeneous news adapters.
+General cyber breaking coverage keeps a small heterogeneous set of sources; BleepingComputer is one stable RSS/Web signal source, while additional media are admitted by source diversity and coverage rather than adapter count.
 
 ### Threat intelligence and incident response research
 
-| Source | Role | Access baseline | Value | Retention |
+| Source | `source_role` | Access baseline | Value | `retention_mode` |
 |---|---|---|---|---|
-| [Google Threat Intelligence / Mandiant](https://cloud.google.com/blog/topics/threat-intelligence) | `forensic/threat-intel` | public blog/index | incident investigation, campaign, TTP, supply chain, real-world attacks on AI security | `durable_managed` |
-| [Unit 42](https://unit42.paloaltonetworks.com/) | `forensic/threat-intel` | public research index | high-profile threats, IR, active exploitation, AI/identity/supply-chain investigation | `durable_managed` |
-| [Cisco Talos Blog](https://blog.talosintelligence.com/) | `forensic/threat-intel` | public blog/newsletter | threat research, campaign, malware, vulnerability exploitation | `durable_managed` |
+| [Google Threat Intelligence / Mandiant](https://cloud.google.com/blog/topics/threat-intelligence) | `forensic` | public blog/index | incident investigation, campaign, TTP, supply chain and real-world AI-security attacks | `durable_managed` |
+| [Unit 42](https://unit42.paloaltonetworks.com/) | `forensic` | public research index | high-profile threats, IR, active exploitation and AI/identity/supply-chain investigation | `durable_managed` |
+| [Cisco Talos Blog](https://blog.talosintelligence.com/) | `forensic` | public blog/newsletter | threat research, campaign, malware and vulnerability exploitation | `durable_managed` |
 
 This class of source usually updates more slowly than breaking news but has high technical density. It can both enrich an Incident from "it happened" to "how it happened" and enter the Insight Corpus after the event ends.
 
 ### Primary and authoritative confirmation
 
-| Source | Role | Access baseline | Value | Retention |
+| Source | `source_role` | Access baseline | Value | `retention_mode` |
 |---|---|---|---|---|
-| Affected project/vendor security blog, status page, incident report | `primary` | each project onboarded through the source registry | impact scope, handling, recovery, official timeline | promoted incidents use `durable_managed` |
-| GitHub security advisory / issue / release / commit | `primary/structured` | GitHub API/Git | fix, affected version, patch, public technical response | `selective_index` + evidence promotion |
+| Affected project/vendor security blog, status page, incident report | `primary` | dynamically discovered managed-content source stream | impact scope, response, recovery and official timeline | `durable_managed` |
+| GitHub security advisory / issue / release / commit | `primary` | GitHub API/Git | fix, affected version, patch and public technical response | `selective_index` |
 | [CISA Cybersecurity Alerts & Advisories](https://www.cisa.gov/news-events/cybersecurity-advisories) | `authority` | public advisory list | ongoing/high-impact threats, known exploitation, IOC/TTP, mitigation | `durable_managed` |
 | CERT/CC and national/sector CERTs | `authority` | Web/feed probed per specific source | coordinated disclosure, alert, emergency response and mitigation | `durable_managed` |
 
@@ -183,31 +183,20 @@ Later enrichment of an event focuses on:
 
 M4 organizes the timeline and evidence into `confirmed / conflict / unknown`; M5 can actively supplement sources for an unresolved question; the investigation trajectory after the event ends enters Experience Evolution.
 
-## Source onboarding priority
+## Coverage composition and source acceptance
 
-The first round of Incident Watch does not pursue source quantity, and forms a complementary chain first:
+The Incident Watch source portfolio optimizes complementary roles rather than source count itself. Stable coverage now includes Chinese Web3 breaking/timeline, general cyber breaking, Web3 forensic material, authority/primary confirmation, independent threat-intelligence research, and on-demand telemetry/researcher signals. An event typically starts from signal evidence and gains factual strength through forensic/primary/authority/direct evidence.
 
-1. BlockBeats + Foresight News: Chinese Web3 breaking / timeline;
-2. BleepingComputer RSS: general cyber breaking;
-3. CertiK Incident Analysis: Web3 forensic;
-4. CISA Advisories: authority;
-5. affected project / GitHub: primary follow-up.
+Every Incident source admitted to the inventory must fix an access owner, one `source_role`, `source_family / upstream_source` semantics, one `retention_mode`, time/identity semantics, a fixture, dedup/source-independence tests, and a downstream consumer. A dynamic source family may resolve a concrete event-specific target later, but dynamic resolution does not increase source-category coverage by itself.
 
-The second round then adds The Block, SlowMist Hacked/Reports, Unit 42, Mandiant, Talos, and telemetry sources such as Lookonchain/PeckShield/Cyvers that can be onboarded stably.
+Source reachability changes with network conditions, anti-bot behavior, credentials and rate limits. Those point-in-time conditions are maintained through live probes/engineering records rather than inferred from the stable lifecycle contract in 05.
 
-Each newly added source needs to complete: access probe, source role, upstream/citation semantics, retention mode, time/identity semantics, fixture, dedup test and one real IncidentCandidate E2E.
+## Runtime contract
 
-### Implementation status — 2026-09-26
+Incident source onboarding follows the Source Definition / monitoring-runtime separation from 01. `source_role` expresses one primary role among signal/telemetry/primary/forensic/authority/reference, and `retention_mode` selects one processing path. When one provider emits both short-lived signals and long-lived forensic material, use separate source streams; Signal→durable Incident is a promotion transition rather than a compound retention mode.
 
-The first Web3 breaking path now runs through the real M1–M3 runtime: `blockbeats-newsflash` uses the `html_incident` adapter to discover signals, while M1 normalizes only title / URL / basic payload and M2 `GenericNewsSignalExtractor` performs deterministic extraction of security anchors such as CVE / GHSA / address / tx hash. Incident adapters are required to register a signal extractor. After promotion, durable `SecurityIncident` state continues to absorb later material signals into incident revisions, timeline events, source links and evidence, while exact duplicates remain replay.
+The `incident_signal` path is fixed as `SignalItem → deterministic anchor extraction → IncidentCandidate → promotion`. Promotion creates a durable `SecurityIncident`; later material signals append incident revisions, timeline events, source links and evidence, while exact duplicate input remains replay. `durable_managed` forensic/authority/primary documents pass through Managed Content + EvidenceIngress before becoming Incident enrichment/evidence.
 
-Primary / forensic / authority sources reuse the Managed Content / EvidenceIngress path, while dynamic project/vendor/GitHub follow-up remains a later M4/M5 investigation choice. The last live-probe run is retained only as a reachability snapshot: some HTML/RSS sources are affected by anti-bot controls, regional network conditions, credentials or rate limits, and those conditions are not part of Incident lifecycle-ownership acceptance. Current implementation acceptance focuses on source role, upstream-source dependency, signal extraction, promotion, material-update continuation, evidence binding and the M3→M4 handoff.
+Republication dependency is retained through `source_family / upstream_source`, and independent corroboration is counted by independent upstream sources around the same strong anchor. Live reachability, anti-bot behavior, regional networks, credentials, rate limits and provider fallback are runtime/engineering state and do not change Incident taxonomy, source role or lifecycle contracts; historical probes/implementation decisions remain in local Wiki decision records.
 
-## Open questions for probe
-
-- whether BlockBeats / Foresight / The Block have a stable RSS/API, and if not, what the page change frequency and anti-crawling constraints of an HTML adapter are;
-- stable and lawful access methods for high-timeliness researcher signals on X/Telegram and similar platforms;
-- what granularity public/commercial interfaces such as SlowMist Hacked, Cyvers and MistTrack can provide;
-- the weights of deterministic anchor and semantic similarity in IncidentCandidate clustering;
-- which secondary news snapshots must be retained after promotion in order to reach a stable boundary between provenance and storage cost;
-- priority decay, polling cadence and stop condition of adaptive follow-up.
+Dynamic project/vendor/GitHub follow-up target discovery belongs to later M4/M5 investigation. Any new external content read still re-enters Acquisition + Evidence and cannot become an Incident fact directly from Agent/tool output.

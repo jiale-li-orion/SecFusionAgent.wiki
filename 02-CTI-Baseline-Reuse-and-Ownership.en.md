@@ -38,7 +38,7 @@ STIX Patterning expresses the match conditions of an indicator against an observ
 
 ### OpenCTI
 
-OpenCTI provides a STIX knowledge graph, connector framework, file import, deduplication, inference, enrichment, workbench and external integration, and serves as a reference implementation and substrate candidate for the CTI kernel. Its Community Edition uses Apache 2.0, and the official connector repository likewise offers a large set of reusable adapters.
+OpenCTI provides a STIX knowledge graph, connector framework, file import, deduplication, inference, enrichment, workbench and external integration, and remains a reference implementation for CTI interoperability, connectors and analyst workflow. SecFusionAgent has selected its own lightweight Data Plane rather than OpenCTI as the internal source of truth; public connectors/workflow capabilities remain reusable where useful.
 
 OpenCTI connectors already cover sources such as CVE and MISP. The public design of the `cvelistV5` connector clones the CVE repo on first run, then synchronizes increments from Git changes, and maps CVE records to STIX `Vulnerability`, `Software`, `Identity` and related `Note`. Such capabilities enter the reuse candidates directly, and SecFusionAgent does not reimplement an equivalent crawler.
 
@@ -72,6 +72,30 @@ Traditional rule matching has several layers, and Technical Design reuses the co
 | workflow routing | filter, watch, playbook condition | platform capability or deterministic orchestration in Technical Design |
 
 Rules suit problems with determinate syntax, identity and logic. LLM does not take on work that stable rules already cover, such as IP/hash recognition, deterministic ID generation, version comparison and known schema mapping.
+
+
+### Enrichment rule baseline
+
+Traditional intelligence enrichment can be decomposed into operators with explicit input, decision semantics and output contracts. They form the deterministic M3 baseline and the comparison point for later Agent/semantic enrichment.
+
+| Operator | Input | Deterministic semantics | Output |
+|---|---|---|---|
+| ExactIdentifierJoin | CVE/GHSA/OSV/CNVD/CNNVD/DOI/SHA | namespace normalization + exact match | alias / same-object / source record |
+| SchemaProjection | structured provider record | fixed field/JSONPath mapping | CVSS, CWE, reference and time claims |
+| VersionRangeEvaluate | product/package + version + source range | source-specific comparator | affected / not_affected / fixed / unknown |
+| ProductStatusResolve | vulnerability + product branch | CSAF/VEX status + justification | affected / not_affected / fixed / under_investigation |
+| CPE/PURLMatch | asset/package identity | CPE configuration, PURL/ecosystem/package identity | product/package/version relation |
+| GraphClosure | issue/PR/commit/release/repo | exact edge + ancestry/containment | fix/release relation |
+| ExternalExactLookup | canonical ID | provider exact query | KEV, EPSS, advisory metadata |
+| ObservationJoin | time-bounded asset observation | fingerprint/CPE/PURL/version + applicability evaluator | candidate affected asset |
+| EvidenceBind | mapped fact/relation | locator resolves to a fixed source revision | EvidenceRef |
+| ConflictPreserve | same predicate/relation from several sources | source authority/time/independence comparison | parallel assertions + conflict |
+
+Version applicability follows the semantics of the evidence source. CVE Record Format 5.x uses `versionType`, interval bounds, changes and `defaultStatus`; OSV uses `SEMVER / ECOSYSTEM / GIT` ranges with `introduced / fixed / last_affected / limit`; NVD applicability preserves the CPE configuration tree and version bounds; CSAF/VEX contributes explicit affected/not-affected/fixed/under-investigation product status. GIT ranges require repository ancestry rather than string comparison. A missing match or incomparable version remains `unknown`.
+
+Severity and exploitation signals remain separate. CVSS Base/Threat/Environmental describe different dimensions; CISA KEV means observed exploitation in the wild; public PoC availability is a different fact; EPSS is a time-varying probability of observed exploitation. None substitutes for another or becomes an aggregate risk score without an explicit higher-level policy.
+
+The deterministic baseline emits only registered canonical terms or provider-native source-specific fields. Semantic processing may discover a new evidence-backed relation, but an unregistered term remains `exploratory` and is excluded from the versioned enrichment P/R denominator until vocabulary review promotes it.
 
 ## LLM / Agent automation boundary
 
@@ -112,11 +136,11 @@ The four risk categories share the evidence, object, relation and retrieval kern
 | AI applications and agents | app, Agent, tool, MCP/skill, memory/state, permission | invokes, can-access, writes-state, delegates, trusts | repo/advisory and research material together, organized around execution permission, state and tool relations |
 | Supply chain | package, artifact, image, dependency, build, distribution channel | depends-on, contains, built-from, published-as, distributed-as, deployed-with | deterministic data such as CVE/OSV/GHSA, SBOM, lockfile, registry and container scan first |
 
-The first three categories proceed along the existing data processing approach. AI Infra relies on the repo graph; the models and data layer relies on the document/model/dataset graph; AI applications and agents rely on the app/tool/state/permission graph. All three continue to reuse the general source registry, managed content, semantic extraction and relation store.
+The first three categories proceed along the existing data processing approach. AI Infra relies on the repo graph; the models and data layer relies on the document/model/dataset graph; AI applications and agents rely on the app/tool/state/permission graph. All three continue to reuse the general Source Definition, Managed Content, semantic extraction and Knowledge/structured relation graph.
 
 Supply chain adds one explicit class of propagation judgement: an upstream vulnerability maps to the affected package/version first, then dependency, artifact, image and deployment relations determine which downstream objects actually contain that version. CVE, OSV, GHSA, SBOM, lockfile, package registry and container scanner already answer many determinate questions, including affected version, direct/transitive dependency, artifact contents and fixed version. These capabilities enter the baseline, and graph traversal performs impact propagation.
 
-Supply chain relation adopts mature semantics and adds the object relations the project needs: `depends-on` means dependency, `contains` means a release/artifact actually contains a component, `built-from` means artifact origin, `published-as` and `distributed-as` mean delivery form, `deployed-with` means deployment combination, and `affected-by` and `fixed-in` connect a vulnerability to a specific version. A generic dependency vulnerability enters the supply chain impact scope of an AI project only when a verifiable version or artifact propagation edge exists.
+Supply-chain relations adopt mature semantics and add the object relations the project needs: `depends-on` means dependency, `contains` means a release/artifact actually contains a component, `built-from` means artifact origin, `published-as` and `distributed-as` mean delivery form, and `deployed-with` means deployment combination. Vulnerability applicability to product/package/version uses the M3 canonical `applicability-status`; fix boundaries use `fixed-version / fixed-by`. Supply-chain propagation is asserted only when a verifiable version/artifact propagation edge exists, avoiding a second supply-chain-specific vulnerability applicability/fix vocabulary.
 
 LLM/Agent handles the edge cases that deterministic supply chain tooling does not cover: a declared dependency that disagrees with the real build artifact, whether an optional backend enters a specific release, a component introduced by vendoring or copy-paste, an upstream fix that downstream does not upgrade to, a vulnerability that holds only under a specific configuration or an enabled connector, and a cross-repo integration that lacks a stable machine-readable relation. LLM outputs candidate relations and the basis, and final relations continue to follow evidence linking and exception routing.
 
@@ -141,16 +165,13 @@ SecFusionAgent owns the AI Security specialization. General CTI foundation capab
 
 The following capabilities belong to mature standards and the ecosystem: STIX/TAXII exchange, general CVE/NVD ingestion, general IOC parser/correlation, deterministic dedup, public taxonomy/ATT&CK, and Sigma/YARA/Suricata rule syntax and validator. For each capability, Technical Design checks for a reusable implementation first, and records the integration approach when a mature implementation exists; in-house development states the specific contract that existing implementations lack.
 
-## Technical Design preparatory decisions
+## Reuse decision
 
-Before entering Technical Design, a small probe decides how the CTI kernel is carried. Candidate routes include:
+Technical Design has closed the former “OpenCTI kernel or owned lightweight data layer” candidate state. SecFusionAgent now uses its own lightweight Data Plane: `packages/sources` owns provider/source contracts, `packages/monitoring` owns the acquisition lifecycle, `packages/intelligence` owns durable Evidence/Knowledge/Incident/Document state, and `packages/enrichment` owns AI Security enrichment. PostgreSQL/Redis/S3-compatible object storage and outbox/Celery provide the runtime substrate.
 
-1. OpenCTI Community Edition serves as the CTI kernel, and SecFusionAgent adds AI-specific processing, Agent and front end on top of its connector, knowledge graph and API.
-2. An owned lightweight data layer stays compatible with STIX/TAXII and reuses OpenCTI connectors, MISP/OpenCTI external services and off-the-shelf parser; internally it implements only the objects and relations the project genuinely owns.
+STIX/TAXII, OpenCTI, MISP and TheHive/Cortex remain reuse sources for interoperability, connectors/workflow and analyst baselines rather than SecFusionAgent's internal source of truth or runtime kernel. CTI exchange should use mature standards where possible; connector/parser capability should be reused or adapted where practical; internal object/evidence versioning, AI-specific relations, benchmark isolation and Agent runtime contracts remain owned by SecFusionAgent.
 
-The probe compares source connector reuse cost, AI-specific schema extension, evidence versioning, relation query, Agent write-back, benchmark isolation, deployment complexity and license boundary. The chosen result enters DESIGN and replaces the substrate candidate status in this document.
-
-Whichever route is used, the reuse-first policy stays: locate the standard, mature platform and off-the-shelf rule first, then determine the AI Security semantics and automation capabilities SecFusionAgent adds.
+The reuse-first policy remains unchanged: locate standards, mature platforms and existing rules before implementing the AI Security semantics and automation contracts the ecosystem does not provide. Local connector/parser integration is maintained in module README files; this section reopens only when interoperability boundaries or internal ownership changes.
 
 ## Reference implementations and documents
 
@@ -162,6 +183,13 @@ Whichever route is used, the reuse-first policy stays: locate the standard, matu
 - MISP license matrix: https://www.misp-project.org/license/
 - TheHive / Cortex analyzer workflow: https://docs.strangebee.com/thehive/user-guides/analyst-corner/cases/observables/run-analyzers-on-an-observable/
 - OASIS STIX 2.1 / TAXII 2.1: https://www.oasis-open.org/standards/
+- CVE Record Format 5.x: https://cveproject.github.io/cve-schema/schema/docs/
+- OSV Schema: https://ossf.github.io/osv-schema/
+- NVD Product / CPE APIs: https://nvd.nist.gov/developers/products
+- CSAF / VEX 2.1: https://docs.oasis-open.org/csaf/csaf/v2.1/
+- CVSS v4.0: https://www.first.org/cvss/v4.0/specification-document
+- CISA KEV: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+- FIRST EPSS: https://www.first.org/epss/
 - Sigma rules: https://sigmahq.io/docs/basics/rules.html
 - YARA rules: https://yara.readthedocs.io/en/latest/writingrules.html
 - Suricata rules: https://docs.suricata.io/en/latest/rules/intro.html

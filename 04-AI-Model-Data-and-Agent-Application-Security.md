@@ -2,7 +2,7 @@
 
 [English](04-AI-Model-Data-and-Agent-Application-Security.en.md) | 中文
 
-本文固定 SecFusionAgent 对模型与数据层、AI 应用与 Agent 层的风险分类、证据链、持续监测对象和 Technical Design 预备约束。本文承接 [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 的证据/object/relation contract、[02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 的 reuse-first policy，以及 [03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy) 的 control / runtime policy 关系。供应链中的 package、产物、image、dependency 来源链路仍由供应链专题持有。
+本文固定 SecFusionAgent 对模型与数据层、AI 应用与 Agent 层的风险分类、证据链、持续监测对象和 runtime security requirements。本文承接 [01-Data-Sources-and-Processing](01-Data-Sources-and-Processing) 的证据/object/relation contract、[02-CTI-Baseline-Reuse-and-Ownership](02-CTI-Baseline-Reuse-and-Ownership) 的 reuse-first policy，以及 [03-Normative-Knowledge-and-Policy](03-Normative-Knowledge-and-Policy) 的 control / runtime policy 关系。供应链中的 package、产物、image、dependency 来源链路仍由供应链专题持有。
 
 调研快照日期为 `2026-09-24`。稳定知识优先引用综述、顶会论文、厂商 security advisory、GHSA/CVE、OWASP 与 MITRE ATLAS；2026 年 arXiv 预印本用于发现前沿洞察，并保留 `preprint` 状态。攻击、防御与 residual risk 分开记录，防御论文的有效结果不直接升级为“风险已解决”。
 
@@ -34,8 +34,9 @@ evaluation_condition
 adaptive_attack / known_bypass
 residual_risk
 
-source
-source_type
+source_id
+product_source_category
+source_role / evidence_maturity
 venue / vendor
 publication_or_disclosure_date
 revision
@@ -181,7 +182,7 @@ human_approval_policy
 
 多 Agent 增加了单 Agent 不存在的 trust propagation：一个低权限 agent 的错误判断可能通过 message、shared memory 或 orchestrator routing 影响高权限 executor。安全边界以每个 agent 的身份/capability 为单位建立，不把“来自内部 agent”作为可信依据。
 
-Technical Design 预备约束包括：每条 inter-agent message 携带 sender、task、来源链路与 message 版本；delegation 显式记录父任务和 delegated scope；每个 agent 的 tool/credential 按 role 分配；shared memory 具有 writer 与 reader ACL；executor 对高影响 action 重新做 authorization，而不复用上游 agent 的自然语言“已批准”结论。
+runtime security requirements 包括：每条 inter-agent message 携带 sender、task、来源链路与 message 版本；delegation 显式记录父任务和 delegated scope；每个 agent 的 tool/credential 按 role 分配；shared memory 具有 writer 与 reader ACL；executor 对高影响 action 重新做 authorization，而不复用上游 agent 的自然语言“已批准”结论。
 
 ACL 2026 的 conjunctive attack 说明多个局部看似正常的 component 可以在 routing 后形成恶意组合，因此边界测试需要覆盖 star、chain、DAG 与 orchestrator/工作进程等 topology，而不是逐 agent 独立测试。
 
@@ -197,20 +198,20 @@ Computer-use policy 需要区分 read、navigate、download、upload、type、su
 
 ### Source portfolio
 
-Source portfolio 按信息作用维护。固定监测源、按需搜索入口、正式版本确认源和动态 discovery source 使用同一来源注册与证据边界；具体 URL、访问方式、版本和健康状态进入 01 的 source registry。
+本节的 `portfolio lane` 是模型/数据与 Agent/Application 专题内部的信息作用分组，不新增 01 的产品 source taxonomy。每个 lane 显式映射到八类 taxonomy；固定监测、按需 scholarly search、正式版本确认和动态 discovery 共用同一 Source Definition / Evidence 边界。
 
-| Source class | 来源 / 入口 | 主要信号 | 默认处理 |
-|---|---|---|---|
-| Academic research | arXiv、正式 proceedings、`agent_search` 学术搜索、会议季社区整理源 | attack/defense、评测集、survey、adaptive evaluation | 常驻监测保留低成本入口；大规模会议/期刊按调查问题搜索，正式论文页负责 publication resolution，社区整理源只负责 discovery |
-| Frontier lab research | OpenAI Research/Security/System Cards、Anthropic Research/News/System Cards、Google DeepMind Responsibility & Safety、Meta AI safety/security | frontier capability、incident、prompt injection、agent control、model/system evaluation | 保留 first-party 属性；技术 claim 与实验结果抽取为证据，产品宣传不自动晋级洞察 |
-| China frontier lab | ByteDance Seed Publications、Tech Blog、Model Cards | Agent/Coding/GUI、model/data、long-horizon evaluation、技术报告 | 监测 publication、tech report、model card 和重大版本；按 security / capability / architecture relevance 分类 |
-| Platform / infra research | Microsoft Security Blog `AI and agents`、NVIDIA Technical Blog `Security for AI` / `AI Red Team`、AWS Security Bulletins | Agent framework CVE、MCP、身份、sandbox、network、runtime control | incident/advisory 进入 threat 证据；reference architecture 和 design guidance 进入 control/design 证据 |
-| Independent security research | Trail of Bits、Wiz Research、HiddenLayer Research、Palo Alto Unit 42、Cisco Talos | MCP/tool poisoning、prompt injection、AI infra exploit、agent incident、red-team 与 telemetry | 独立复现、telemetry 和跨产品研究用于验证厂商 claim 与发现新 attack pattern |
-| Operational 分类体系 | OWASP GenAI / Agentic、MITRE ATLAS | technique、failure mode、control vocabulary | 作为分类体系 mapping；不替代 attack feasibility 或 defense effectiveness 证据 |
+| Portfolio lane | Product taxonomy | 来源 / 入口 | 主要信号 | 默认处理 |
+|---|---|---|---|---|
+| Academic research | `academic` | arXiv、Crossref、OpenAlex、OpenReview、Semantic Scholar、正式 proceedings、会议季社区整理源 | attack/defense、评测集、survey、adaptive evaluation | 常驻低成本 discovery；按需 scholarly search 缩小空间；正式论文页/DOI 负责 publication resolution；社区整理只做 discovery |
+| Frontier lab research | `vendor` | OpenAI Research/Security/System Cards、Anthropic Research/News/System Cards、Google DeepMind Responsibility & Safety、Meta AI safety/security | frontier capability、incident、prompt injection、agent control、model/system evaluation | 保留 first-party authority；技术 claim 与实验抽取为 evidence，产品宣传不自动晋级 Insight |
+| China frontier lab | `vendor` | ByteDance Seed Publications、Tech Blog、Model Cards | Agent/Coding/GUI、model/data、long-horizon evaluation、技术报告 | 监测 publication/tech report/model card/重大版本，按 security/capability/architecture relevance 分类 |
+| Platform / infra research | `vendor` | Microsoft Security Blog、NVIDIA Security for AI / AI Red Team、AWS Security Bulletins | Agent framework CVE、MCP、身份、sandbox、network、runtime control | incident/advisory 进入 threat evidence；reference architecture/design guidance 进入 control/design evidence |
+| Independent security research | `independent` | Trail of Bits、Wiz、HiddenLayer、Unit 42、Talos | MCP/tool poisoning、prompt injection、AI infra exploit、agent incident、red-team、telemetry | 独立复现、telemetry 与跨产品研究用于验证 vendor claim 与发现新 attack pattern |
+| Operational taxonomy / community knowledge | `independent` | OWASP GenAI / Agentic、MITRE ATLAS | technique、failure mode、control vocabulary | 用于分类体系 mapping；不替代 attack feasibility 或 defense effectiveness evidence |
 
 ByteDance Seed 当前同时维护公开论文列表、Tech Blog 与 Model Card 页面，并持续发布 Agent、Coding、GUI 和基础模型技术材料。它进入 watch 的价值是补充中国 frontier lab 的生产技术路线与评测集变化，而不是等待某篇论文被 arXiv keyword 命中。
 
-OpenAI、Anthropic、Google DeepMind、Microsoft、NVIDIA 等来源也采用相同原则：系统监测源页面本身，而不是依赖通用搜索引擎二次发现。2026 年这些来源已经持续发布 prompt injection、Agent runtime、MCP、身份、sandbox、computer-use、multi-agent、frontier cyber capability 等内容；这类 first-party report 往往早于正式论文出现，应当成为 M1 的固定 source。
+OpenAI、Anthropic、Google DeepMind、Microsoft、NVIDIA 等来源也采用相同原则：系统监测 source stream 本身，而不依赖通用搜索引擎二次发现。first-party report 往往早于正式论文出现，应当作为 M1 固定 source；当内容同时属于 incident 时，可以在 `incidents` coverage 中复用同一 source stream，但 source authority 不因多 category 计数而改变。
 
 ### Discovery 与更新
 
@@ -219,7 +220,7 @@ OpenAI、Anthropic、Google DeepMind、Microsoft、NVIDIA 等来源也采用相�
 | 来源形态 | Discovery | Update semantics |
 |---|---|---|
 | arXiv | API / 元数据 query；`cs.CR + cs.CL + cs.AI + cs.LG + cs.IR` 与关键词簇 | 低成本周期 discovery；重点 `arxiv_id` 检查新 version |
-| `agent_search` 学术搜索 | Crossref、OpenAlex、可用时的 OpenReview / Semantic Scholar、通用 Web 搜索 | M4/M5 按调查问题搜索；优先返回 DOI、venue、年份、正式页面与候选版本，不建立会议/期刊全量本地镜像 |
+| 按需 scholarly search | Crossref、OpenAlex、可用时的 OpenReview / Semantic Scholar、通用 Web 搜索 | M4/M5 按调查问题搜索；优先返回 DOI、venue、年份、正式页面与候选版本，不建立会议/期刊全量本地镜像 |
 | conference proceedings | USENIX Security、IEEE S&P、CCS、NDSS、ACL Anthology、NeurIPS 等正式 venue 页面 | Agent 命中候选论文后做 publication resolution；acceptance、camera-ready、正式 DOI 形成状态更新 |
 | conference curation | 会议季 GitHub 导读、分类仓库、accepted-paper explorer | 在数千篇论文中提供高召回导航、主题分类和 code/project link；作为 discovery hint，不提升证据权威 |
 | vendor publication / blog | 官方 index、RSS/Atom（存在时）、sitemap 或列表页 diff | 新文章、technical report、system/model card、incident update；同 URL 内容变化保存新版本 |
@@ -230,7 +231,7 @@ OpenAI、Anthropic、Google DeepMind、Microsoft、NVIDIA 等来源也采用相�
 
 ### 学术搜索边界
 
-学术论文的搜索空间远大于漏洞 feed 与固定厂商 watch。SaTML、ICML、ICLR、EMNLP、RAID、TDSC、TIFS、TSE、TOSEM 等 venue 进入 `agent_search` 的检索空间，不为每个 venue 建立独立全量常驻抓取器。M4/M5 遇到“某类攻击是否有论文证据”“某项 defense 是否经过 adaptive evaluation”“最近会议是否出现新的 attack surface”等问题时，由搜索工具按关键词、venue、年份、对象和证据类型约束检索，再把候选论文交给正式来源做版本确认。
+学术论文的搜索空间远大于漏洞 feed 与固定厂商 watch。SaTML、ICML、ICLR、EMNLP、RAID、TDSC、TIFS、TSE、TOSEM 等 venue 进入 按需 scholarly search 的检索空间，不为每个 venue 建立独立全量常驻抓取器。M4/M5 遇到“某类攻击是否有论文证据”“某项 defense 是否经过 adaptive evaluation”“最近会议是否出现新的 attack surface”等问题时，由搜索工具按关键词、venue、年份、对象和证据类型约束检索，再把候选论文交给正式来源做版本确认。
 
 搜索链分三层：
 
@@ -248,11 +249,11 @@ investigation question
 
 当前可以复用的会议季整理形态包括：按会议全部接收论文构建主题分类/中文导读的 GitHub 仓库，以及围绕 Agent 等专题从 ICLR / ICML 接收列表二次筛选的专题仓库。这类来源进入 source registry 时标记为 `discovery / curation`，不承担同行评审状态或实验结果的事实权威。
 
-接口可用性属于后续 `agent_search` provider 选择与 fallback 问题。2026-09-26 的轻量探针中，Crossref 连续返回结构化结果；OpenAlex 可返回结果但出现一次连接超时；GitHub REST 能稳定读取会议整理仓库；当前运行环境访问 OpenReview、Semantic Scholar、DBLP、arXiv 分别遇到 challenge、限流、bot check 或出口兼容问题。该结果只记录当前环境风险，不作为长期 source contract；实现阶段需要超时、重试、缓存、API key、浏览器/人工回退等 provider policy。
+接口可用性属于后续 scholarly-search provider 选择与 fallback 问题。2026-09-26 的轻量探针中，Crossref 连续返回结构化结果；OpenAlex 可返回结果但出现一次连接超时；GitHub REST 能稳定读取会议整理仓库；当前运行环境访问 OpenReview、Semantic Scholar、DBLP、arXiv 分别遇到 challenge、限流、bot check 或出口兼容问题。该结果只记录当前环境风险，不作为长期 source contract；实现阶段需要超时、重试、缓存、API key、浏览器/人工回退等 provider policy。
 
 ### Query clusters
 
-学术常驻 discovery 与 `agent_search` 共用高召回关键词簇；厂商与独立研究源在站内先按 source stream 发现，再用同一分类体系做 relevance classification，避免厂商标题没有显式写 `security` 时漏掉重要系统设计。
+学术常驻 discovery 与按需 scholarly search 共用高召回关键词簇；厂商与独立研究源在站内先按 source stream 发现，再用同一分类体系做 relevance classification，避免厂商标题没有显式写 `security` 时漏掉重要系统设计。
 
 | Cluster | Query terms |
 |---|---|
@@ -300,9 +301,9 @@ first-party incident report 对“该厂商观察到什么、采取了什么修�
 
 前端可以展示 `Latest AI Security Insights` 与 `What Changed Our Understanding`。每条卡片同时显示 source type 和证据 status，使“USENIX peer-reviewed result”“arXiv preprint”“OpenAI/Anthropic first-party incident”“Wiz/Trail of Bits independent research”等来源不会在 UI 上失去证据边界。
 
-## Technical Design 预备：Agent Security Control Plane
+## Agent Security Control Plane requirements
 
-Agent/Application 的生产设计采用 control plane 分离模型 reasoning 与真实 capability。后续 DESIGN 可以从下列逻辑组件开始探针：
+Agent/Application 的生产设计要求 control plane 分离模型 reasoning 与真实 capability。Technical Design 2 的 Execution Control Plane 承接这些安全接缝；Task/Tool/Policy 具体闭集与 provider 实现继续在 TD2 review/probe 中冻结：
 
 | Control 接缝 | 责任 |
 |---|---|
@@ -336,13 +337,13 @@ SecFusionAgent 的接口需要保留 isolation class，而不是单一 `sandbox=
 
 [GitHub Agentic Workflows Security Architecture](https://github.github.com/gh-aw/introduction/architecture/) 把 substrate isolation、declarative configuration、network firewall、API proxy、MCP Gateway 与 staged execution 分开。其 agent container 的 egress 通过 firewall/proxy 控制，MCP server 在隔离容器中由 gateway 管理；文档同时明确 agent ID 等容器内标识不能被当作强认证边界。
 
-这套公开设计支持三个 Technical Design 预备判断：filesystem/process isolation 与 network egress 分开 enforcement；MCP/tool capability 通过 gateway/broker 承载；Agent 生成的 proposal/产物与真正写外部系统的 privileged stage 分离。SecFusionAgent 后续可以用探针决定哪些能力直接复用现成 runtime，哪些需要自有 policy layer。
+这套公开设计支持三个 runtime security requirement：filesystem/process isolation 与 network egress 分开 enforcement；MCP/tool capability 通过 gateway/broker 承载；Agent 生成的 proposal/产物与真正写外部系统的 privileged stage 分离。Technical Design 2 保留这些 enforcement seam，具体 runtime/provider 通过实现 probe 决定。
 
 ### NVIDIA OpenShell：runtime security boundary 参考
 
 NVIDIA 2026 年公开的 Agent Security Stack / OpenShell 设计把 model、agent、harness 放在行为层，把 runtime、身份、policy、credential、network 和 audit 放在独立 security 边界以下。其公开设计要求 higher layer 只能提出 action，lower layer 决定是否执行；每个 external effect 都经过 policy，credential 使用 just-in-time scope，subagent 只能获得 delegated child runtime 且不能突破上级 ceiling。
 
-该设计与 DSec、GitHub 形成互补：DSec 提供多级 execution substrate；GitHub 展示 MCP/network/staged side effect 的生产 control plane；OpenShell 强化“policy 必须位于 Agent 无法自行绕过的 enforcement 边界”这一 contract。Technical Design 可以据此探针 `Capability Broker + Identity Broker + Sandbox + Network Gateway` 是否由现成 runtime 组合承担。
+该设计与 DSec、GitHub 形成互补：DSec 提供多级 execution substrate；GitHub 展示 MCP/network/staged side effect 的生产 control plane；OpenShell 强化“policy 位于 Agent 无法自行绕过的 enforcement 边界”这一 contract。Technical Design 2 据此固定 Execution Control Plane 的逻辑责任，具体 `Capability Broker + Identity Broker + Sandbox + Network Gateway` 由哪些 runtime/provider 组合承担继续通过实现 probe 决定。
 
 ## Agent 安全事件 schema
 
@@ -380,7 +381,7 @@ vendor_advisory / CVE / GHSA / paper
 | M2 | 保存 paper、technical report、system/model card、blog research、advisory、incident、repo 证据的版本与权威，维护同一 work 和后续 publication/disclosure 关系 |
 | M3 | 形成 risk、technique、control、评测集、agent capability path 和跨层 relation |
 | M4 | 保存调查中的 confirmed fact、conflict、unknown、residual risk 与证据 chain |
-| M5 | 对证据缺口调用 `agent_search` 执行论文追踪、repo/advisory 调查、tool/Agent attack-chain 补全；候选论文回正式来源做版本与发表状态确认 |
+| M5 | 对证据缺口使用按需 scholarly search 执行论文追踪、repo/advisory 调查、tool/Agent attack-chain 补全；候选论文回正式来源做版本与发表状态确认 |
 | M6 | 回答 attack feasibility、affected object、mitigation、known bypass 和适用控制，并引用具体证据 |
 | M7 | 维护 model/data 评测集、adaptive attack、Agent prompt-injection、tool、MCP、memory、multi-agent 与 sandbox regression case |
 | M8 | 执行 SecFusionAgent 自身的 capability、身份、sandbox、network、memory 与 audit control |
@@ -389,11 +390,11 @@ M7 的 Agent 安全测试覆盖单 Agent 与多 Agent topology、persistent memo
 
 ## 需求阶段固定项
 
-模型与数据层使用五组 risk family，并保留 attack、mitigation、adaptive bypass 与 residual risk 的可追溯证据链。模型/数据与 Agent/Application 共享前沿安全情报监测：低成本 academic discovery、`agent_search` 按需学术搜索、frontier lab 技术报告与 system/model card、平台安全研究、独立安全研究共同进入 `Insight Candidate`；只有改变已有 claim、threat model、control、telemetry 或 schema 的内容进入前沿洞察展示，并保留 preprint、peer-reviewed、first-party 与 independent research 的证据边界。会议季社区整理源只承担 discovery / curation，正式 venue / DOI / paper source 负责发表状态与版本确认。
+模型与数据层使用五组 risk family，并保留 attack、mitigation、adaptive bypass 与 residual risk 的可追溯证据链。模型/数据与 Agent/Application 共享前沿安全情报监测：低成本 academic discovery、按需 scholarly search、frontier lab 技术报告与 system/model card、平台安全研究、独立安全研究共同进入 `Insight Candidate`；只有改变已有 claim、threat model、control、telemetry 或 schema 的内容进入前沿洞察展示，并保留 preprint、peer-reviewed、first-party 与 independent research 的证据边界。会议季社区整理源只承担 discovery / curation，正式 venue / DOI / paper source 负责发表状态与版本确认。
 
 AI 应用与 Agent 层使用 goal/context、tool/action、身份/privilege、execution 边界、memory/state、inter-agent/工作流六类 trust 边界。经典案例以厂商 advisory、GHSA/CVE 和公开事故研究为主，多 Agent 与 memory 当前以同行评审研究、MITRE ATLAS 和前沿 preprint 补充，并显式保留证据 maturity。
 
-Technical Design 预备采用 Agent Security Control Plane：context 来源链路、capability broker、身份 broker、execution sandbox、network gateway、memory/state policy、side-effect gate 和 audit/telemetry 分离。DSec 用于 isolation class 与大规模 sandbox infrastructure 参考；GitHub Agentic Workflows 用于 firewall、MCP gateway、staged execution 和 substrate trust 参考。后续 DESIGN 通过探针决定具体组件与复用边界。
+Agent/Application runtime security 固定采用 control-plane separation：context provenance、capability、identity、execution sandbox、network、memory/state、side effect 与 audit/telemetry 分离。Technical Design 2 已把这些责任纳入 Execution Control Plane；DSec、GitHub Agentic Workflows、OpenShell 继续作为 isolation/runtime/gateway enforcement 参考，具体 Task/Tool/Policy 闭集与 provider 复用边界由 TD2 review/probe 决定。
 
 ## 主要参考来源
 

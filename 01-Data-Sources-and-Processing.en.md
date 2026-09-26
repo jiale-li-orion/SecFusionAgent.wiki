@@ -10,80 +10,103 @@ The problem statement (赛题) gives four reference categories of AI security ri
 
 The problem statement requires continuous monitoring of CVE/NVD, security communities, vendor announcements and security blogs, together with synchronized collection of AI security papers, technical standards, policies and regulations; the enrichment stage continues to correlate papers, affected internet assets, PoC, CVSS and impact assessment. Different sources hold different facts and update mechanisms, and the system assigns local responsibility by source capability.
 
-| Source form | Typical objects | Main facts held externally | SecFusionAgent responsibility |
+
+### Product source taxonomy and processing path are separate axes
+
+The product source taxonomy is fixed to eight classes and uses the same order as the Website and source inventory:
+
+1. `vulnerability`: vulnerability databases;
+2. `development`: code and development platforms;
+3. `academic`: academic research;
+4. `vendor`: vendor technical material and project advisories;
+5. `independent`: independent security research and community;
+6. `normative`: regulations, standards and governance;
+7. `assets`: internet asset intelligence;
+8. `incidents`: incident and news signals.
+
+These eight classes describe the external information space and fact ownership the product must cover. They are the source-inventory coverage taxonomy, not the runtime `SourceDefinition.source_class` enum, and they do not require providers/source IDs to be mutually exclusive. One provider may expose several source streams; one executable source stream may also support more than one coverage category when it genuinely carries both information roles. Classification uses **fact ownership, update rate, retrieval cost, and durable local value**. GitHub Global Advisories support vulnerability updates while target repositories/PRs/commits/releases support development relations; an independent source such as Unit 42 can support both `independent` research coverage and forensic material under `incidents`.
+
+Source taxonomy and processing path are orthogonal. External M1–M3 data enters four primary processing paths: Bug Stream, Structured Development Index, Insight Corpus, and Incident Watch; internet assets use an M3 on-demand side path. The processing path determines discovery, versioning, retention, promotion, and rebuild mechanics without changing source authority. When several source streams share processing mechanics, source role, upstream source, authority, evidence maturity, applicability, and provenance remain attached to each observation.
+
+`access mode` is a third independent property and only describes how external data is acquired through API/Git/RSS/Web/search/query. It defines neither source taxonomy nor processing path. Incident Watch may arrive through RSS, Web, API, or telemetry; different GitHub source streams can share API access while entering different processing paths.
+
+`assets` therefore has two simultaneous properties: it is the seventh first-class product source category, and its processing path is a `time_bounded` M3 on-demand side path. The competition requires coverage of `≥7` source categories; the product taxonomy freezes eight.
+
+| Product category | Typical sources / objects | Main facts held externally | SecFusionAgent responsibility |
 |---|---|---|---|
-| canonical vulnerability database | CVE `cvelistV5`, NVD, OSV, CISA KEV, CNNVD/CNVD | vulnerability identity, scoring, weakness, affected package/version, exploited status | ingest queries and incremental change; maintain external IDs, indexes, relations and the evidence revisions consumed by the system |
-| structured development platform | GitHub repo, GHSA, issue, PR, commit, release, package registry | repo, version, change, advisory, development history, release | build domain object indexes and cross-object relations, and track additions and modifications |
-| vendor / community disclosure | Vendor PSIRT, CERT/CC, oss-security, Seebug, OSCS, bug bounty disclosure | vendor impact judgement, patch/workaround, coordinated disclosure, PoC, researcher analysis | crawl the entity content in use, keep source timestamps, extract structured facts and link vulnerabilities to products |
-| research / insight source | arXiv, conference and journal papers, OpenReview, frontier lab technical reports and system/model cards, vendor security blogs, independent security research, OWASP, MITRE ATLAS | new attack mechanisms, experiments, incidents, taxonomy, benchmark, production design and control changes | maintain the official index/revision by source class; papers, vendor reports and independent research keep separate authority, and analysis produces a traceable `Insight Candidate` |
-| normative / policy source | official sources such as the Cyberspace Administration of China, the national standards platform, TC260, NIST, ISO and EUR-Lex | regulations, standards, requirements, scope of application, technical controls and governance frameworks | store authoritative versions and status, extract requirements/controls, and maintain jurisdiction, applicability and effective/superseded relations |
-| Internet asset intelligence | Censys, Shodan, FOFA, ZoomEye and similar | public host/service, port, banner, certificate, software fingerprint and observation time | map products, versions and fingerprints to candidate affected assets in M3, and keep the query conditions and observation |
+| `vulnerability` | CVE `cvelistV5`, NVD, OSV, CISA KEV, CNNVD/CNVD | vulnerability identity, score, weakness, affected package/version, exploitation status | retain provider identity, consumed evidence revisions and canonical/source-specific enrichment |
+| `development` | GitHub advisory, repo, issue, PR, commit, release, package registry | repo/version/change/advisory/development history/release | build stable development objects/relations and track changes/fix boundaries |
+| `academic` | arXiv, Crossref, OpenAlex, OpenReview, Semantic Scholar, formal proceedings | paper identity, revision/publication status, experiments and benchmarks | low-cost discovery + publication resolution; durable evidence for actually consumed revisions |
+| `vendor` | frontier-lab/vendor research, PSIRT, security bulletin, system/model card | vendor observations, product/model revisions, security evaluation, patch/workaround | retain first-party authority/revision and extract evidence-backed claims/controls |
+| `independent` | Trail of Bits, Wiz, Unit 42, Talos, CERT/CC, oss-security, OWASP, MITRE ATLAS, etc. | independent reproduction, telemetry, vulnerability research, taxonomy and cross-vendor observation | retain independent provenance for corroboration/conflict and new relations/Insight |
+| `normative` | CAC, national standards platform, TC260, NIST, ISO, EUR-Lex and other official sources | regulations, standards, requirements, controls, applicability conditions and status | retain official revisions and extract requirement/control with jurisdiction/binding/version |
+| `assets` | Censys, Shodan, FOFA, ZoomEye | public host/service, port, banner, certificate, software fingerprint and observation time | produce query-bound `AssetObservation` for affected-asset reasoning with query/observed_at |
+| `incidents` | breaking news, telemetry, primary/forensic/authority sources | real-world signals, timeline, direct evidence, response and later material change | manage Signal→Candidate→durable Incident with source independence/material updates |
 
 The same event can appear in several source forms at once. CVE provides the unified vulnerability identity; NVD adds CVSS, CWE, CPE and related information on top of CVE; OSV stays closer to package/version/commit; CISA KEV provides known exploited-in-the-wild status. GHSA, repo issues, PRs and fix commits add affected versions, the real change boundary and project context. Vendor PSIRT judgement on its own product versions and patches usually carries more direct authority; papers and research blogs cover risks such as prompt injection, memory poisoning, RAG poisoning and Agent tool misuse that do not necessarily enter CVE.
 
 Source facts keep their provenance. A later score, analysis or fix enters as a new observation and does not overwrite the first disclosure and historical evidence.
 
-## Source registry
+## Source definition and runtime state
 
-M1 maintains a source registry for each source. The registry describes how changes are discovered and how time is interpreted, and carries no vulnerability business data.
+M1 separates static source capability from runtime state. The source registry owns what a source stream is, how it is accessed, and how its provenance/time is interpreted; cursor, next-due, failure/backoff and AcquisitionRun belong to monitoring runtime state.
 
-| Field | Semantics |
+| Definition field | Semantics |
 |---|---|
-| `source_id` / `source_type` | stable source identity and source form |
-| authority | which facts this source holds primary or secondary authority over |
-| access mode | API, Git, RSS, feed, web crawl, search/query |
-| update semantics | append, mutable record, release, delta, event-driven, periodic index |
-| time fields | available times such as publish/update/observed/fetched |
-| auth / rate limit | access credentials and rate limit constraints |
-| schema / version | external format and its version |
-| retention mode | pointer, snapshot, document, metadata-only |
-| health state | last success, failure reason, latency, staleness |
+| `source_id` / `adapter_type` | stable source identity and provider-adapter type |
+| `source_class` | runtime fine-grained class; not the eight-category product coverage taxonomy |
+| `source_role` / `source_family` / `upstream_source` | primary/signal/forensic/authority role, family and republication dependency |
+| `access_mode` | API, Git, RSS/feed, Web, search/query |
+| update / identity / time semantics | change discovery, external-object identity and published/updated/observed/fetched interpretation |
+| auth / rate limit / access rights | credentials, throttling and content access permission |
+| `retention_mode` | selects `hot_window / selective_index / durable_managed / incident_signal / time_bounded` processing path |
+| `schedule_policy` | periodic scheduling/cadence; query capability does not imply scheduled collection |
 
-Schedule frequency is configured per source registry. Mature databases prefer delta, API or Git increments; GitHub synchronizes on changes to repo/advisory/release/issue/PR/commit; blogs, vendor announcements and communities use RSS, an API, page update time or conditional requests; paper platforms update by publication date and index increment. A single fixed polling interval cannot express the update semantics of these sources.
+Runtime state separately stores cursor, last attempt/success/change, `next_due_at`, failure/backoff/rate-limit state and durable `AcquisitionRun`. Live reachability, scheduler failure and source taxonomy therefore remain separate concerns; disabling scheduled collection does not remove query capability.
 
-## Access modes
+Scheduling cadence follows update semantics. Mature databases prefer delta/API/Git increments; GitHub synchronizes repo/advisory/release/issue/PR/commit changes; blogs/vendor/community sources use RSS/API/page update or conditional requests; paper sources update from publication/index deltas. One fixed polling interval cannot represent all source semantics.
 
-Sources enter one of four access modes according to their external structure. One source can use several modes at the same time: GitHub repo metadata goes to the structured index, and the body of a security issue enters the evidence store.
+## Processing paths and access strategy
 
-### External query
+`access_mode` describes how external data is acquired; `retention_mode` decides the lifecycle after acquisition. M1–M3 fixes five processing paths.
 
-Where a stable external database already exists, such as CVE, NVD, OSV or KEV, the local system keeps no full mirror. It stores the external object ID, key index fields, update time and necessary relations, and routes to the corresponding provider through a unified query layer. The external provider continues to hold the complete canonical record.
+### Hot Bug / `hot_window`
 
-Once an external record takes part in enrichment, investigation, an answer or a benchmark, the system stores the evidence revision actually consumed in that instance. This allows a historical conclusion to be re-checked after the external record changes later.
+High-frequency current vulnerability feed/query data enters an evictable working set. External canonical sources retain complete history; records used by investigation, citation, benchmark or durable relation are explicitly promoted into durable Evidence/Knowledge.
 
-### Structured index
+### Structured Development Index / `selective_index`
 
-Sources with stable object identity and relations, such as GitHub, package registries and model hubs, enter the structured index. The system tracks the ID, revision and relations of objects such as repo, issue, PR, commit, release, package and artifact, and crawls content as needed.
+Stable GitHub repository/issue/PR/commit/release identities and relations are synchronized continuously, with content/artifacts fixed on demand. This path owns deterministic repo graph, fix-boundary and release-containment state.
 
-The structured index answers determinate questions such as whether an object exists, what its current version is, which PR fixed which issue and what a release contains, and it serves as the anchor for later cross-source entity resolution.
+### Insight Corpus / `durable_managed`
 
-### Managed content
+Vendor reports, blogs, mailing lists, papers, normative documents and forensic reports retain re-checkable source revisions, metadata, content hash, parse state and index state. Semantic body changes create new revisions; chunks/embeddings/semantic output are rebuildable derivatives.
 
-Content such as vendor reports, blogs, mailing lists, papers and research reports enters managed content. The system stores the original text or a re-checkable snapshot, metadata, content hash and parse results. A page change produces a new observation, and historical versions are kept.
+### Incident Watch / `incident_signal`
 
-Full-text collection is followed by text cleaning, section splitting, entity extraction, citation parsing and linking. Security blogs, research reports and papers update less frequently than structured vulnerability feeds, so they can be processed in batches and analyzed periodically; high-frequency sources such as arXiv and public security blogs use a shorter discovery interval, while later analysis can still run in batches.
+Breaking/telemetry/researcher signals first enter short-lived Signal/IncidentCandidate state. Promotion creates a durable Incident. Republication dependency is collapsed through `upstream_source`, while later material signals append revisions/timeline/evidence.
 
-### On-demand enrichment
+### On-demand Observation / `time_bounded`
 
-Internet asset intelligence, some commercial threat intelligence and high-cost query sources are triggered by a specific vulnerability and investigation. The system stores the query, provider, time, filter conditions, returned objects and later verification results. This mode avoids retaining high-cost, fast-expiring external observation data long term for the sake of a complete mirror.
+Internet asset intelligence and other expensive provider queries are triggered by a vulnerability or investigation need. Results retain query/provider/filter/`observed_at` and returned objects; only cited/benchmarked/long-lived observations are explicitly promoted.
+
+One provider may produce source streams on different paths. One `SourceDefinition.retention_mode` selects one path; a different lifecycle uses a separate source stream or an explicit promotion transition.
 
 ## Local data layers
 
-Local storage is layered by semantic ownership. Different database products can implement each layer; what the requirements stage fixes is data responsibility and rebuild relationships.
+Local state is layered by authority and rebuild semantics; database products are implementation choices.
 
-| Data layer | Stored content | Write source | Main consumers |
-|---|---|---|---|
-| source registry | source capability, access mode, update semantics, health state | configuration and monitors | M1, operations |
-| observation / evidence | the raw fields, document or snapshot a source actually provides at a point in time | M1, M5 investigation | M2, M3, M4, M6, M7 |
-| object index | stable objects such as vulnerability, repo, product, version, package, artifact and paper | M2 normalization | M2, M3, query layer |
-| relation store | relations such as same-as, affected-by, fixed-by, contains, depends-on, published-by, references and integrates-with | M2/M3 | M3, M4, M5, M6 |
-| document corpus | body text and chunks of blogs, papers, vendor announcements and analysis articles | managed-content pipeline | full-text/semantic retrieval, M5 |
-| derived retrieval index | full-text, vector, metadata filter, ranking features | index builder | M5, M6, interactive retrieval |
-| analysis / insight | clusters, topics, attack chains, correlation explanations and periodic analysis products | M3 or offline analyze | M4, M5, M6, M7 |
+| Data layer | Stored content | Authority / rebuild semantics |
+|---|---|---|
+| Source Definition + runtime state | source capability/access/time/retention semantics; cursor, AcquisitionRun, health/backoff | M1 runtime authority; stores no security fact |
+| Observation / Evidence Artifact | fields/page/document/raw bytes actually supplied by an external source revision | pinned external evidence; immutable after acceptance |
+| Canonical Knowledge | `Object / ExternalIdentifier / Claim / Relation` plus Knowledge revision/change | normalized facts/relations; every accepted assertion resolves to Evidence |
+| Specialized durable state | Managed Document, Normative Document/Requirement/Control, SecurityIncident/timeline, etc. | lifecycle-specific durable state rather than forcing all domains into one generic object table |
+| Current Projection | current vulnerability/fix/repo/incident read models | rebuildable from durable state; not evidence authority |
+| Retrieval Index | full-text, dense vector, metadata/filter/index revision | rebuildable from document/knowledge state |
+| Insight / analysis | topics, mechanisms, attack chains, relation explanations and evidence-backed candidates | derived state referencing fixed evidence/input revisions |
 
-`observation / evidence` is the traceable fact layer. `object index` and `relation store` hold the identity and relations after system normalization. `derived retrieval index` serves retrieval and can be rebuilt from evidence, objects and the document corpus; the vector database belongs to this layer and does not carry the only storage responsibility for raw evidence.
-
-`analysis / insight` stores processed results and references the evidence and input objects that support them. Model output itself does not raise authority; the same insight can be recomputed after its input sources change.
+Every new external read, whether triggered by the M1 scheduler or M3/M5 follow-up, re-enters Acquisition + the M2 Evidence boundary; M3/M5 do not write HTTP/tool output directly as fact. Model output never raises source authority by itself.
 
 ## Evidence versioning
 
@@ -95,17 +118,17 @@ Repeated fetching of one source stays idempotent. The same external revision pro
 
 ## Identity, deduplication and conflicts
 
-M2 establishes stable identity for cross-source objects. External identifiers such as CVE ID, GHSA ID, repo full name, package ecosystem/name/version, commit SHA and DOI/arXiv ID stay as they are and map to internal objects through relations.
+M2 uses strong identifiers and reproducible deterministic cross-references to establish stable cross-source identity. CVE/GHSA/OSV/CNVD/CNNVD IDs, repository full name, package PURL or ecosystem+name, commit SHA and DOI/arXiv ID remain `ExternalIdentifier` values; different namespaces are merged automatically only when an explicit source cross-reference or deterministic mapping proves identity.
 
-When one vulnerability appears in CVE, NVD, GHSA, a vendor advisory and an issue, the system establishes a `same-as` or more specific relation and does not copy it into unrelated vulnerability entities. Records whose sameness cannot be determined stay separate, with candidate match scores or a pending-confirmation state stored.
+Name/title similarity or embedding proximity creates a candidate only and never directly merges durable objects. Ambiguous records remain separate until later evidence resolves identity.
 
-A source conflict keeps the observation from both sides. Fields such as CVSS, affected version and fix status can hold values from several sources; the normalized fact records which value is adopted, the reason and the evidence. An update from a high-authority source triggers recomputation of the affected normalized facts, relations and derived indexes.
+Source conflicts preserve parallel assertions. CVSS, applicability and fix status may simultaneously retain values from several sources. A Current Projection may select a display value according to authority/time, but it does not erase the underlying assertions. A higher-authority update triggers projection/relation/index recomputation.
 
 ## Retrieval and routing
 
-The query layer determines the object type the user or internal task needs first, then selects the data path. Exact ID, repo, package, version and release queries prefer structured objects and external query; cross-object dependency and fix propagation use the relation store; mechanism explanations in blogs, papers and long-form text use full-text and vector retrieval; a provider query is triggered when the latest external state or asset observation is needed.
+The query layer determines the object type the user or internal task needs first, then selects the data path. Exact ID, repo, package, version and release queries prefer structured objects and external query; cross-object dependency and fix propagation use canonical Knowledge relations / structured graph state; mechanism explanations in blogs, papers and long-form text use full-text and vector retrieval; a provider query is triggered when the latest external state or asset observation is needed.
 
-One query can combine several paths. Structured results settle the object and version, document retrieval adds explanation and evidence, the relation store connects upstream and downstream, and external query refreshes high-volatility fields. The final answer cites evidence observations; a retrieval index hit is not itself a fact source.
+One query can combine several paths. Structured results settle the object and version, document retrieval adds explanation and evidence, canonical/structured relations connect upstream and downstream, and external query refreshes high-volatility fields. The final answer cites evidence observations; a retrieval index hit is not itself a fact source.
 
 The retrieval index holds `source_id`, object/relation ID, evidence revision and index version. When the embedding model, chunking or ranking logic changes, the index can be rebuilt, and the index version a benchmark needs is kept.
 
@@ -113,14 +136,14 @@ The retrieval index holds `source_id`, object/relation ID, evidence revision and
 
 | Stage | System behavior | Product |
 |---|---|---|
-| discover | discover added or modified objects at a source | source event / candidate |
-| observe | fetch raw fields, page or document and pin the version | observation / evidence |
-| normalize | identify objects such as vulnerability, repo, product, version and paper | object index |
-| link | establish identity, citation, dependency, fix and upstream/downstream relations | relation |
-| enrich | add fields such as CVSS, PoC, papers, exploitation status and assets | enriched facts / relations |
-| index | build full-text, vector, metadata and ranking indexes | derived retrieval index |
-| analyze | clusters, attack chains, topics and periodic insight | analysis / insight |
-| serve | combine structured facts, relations and evidence for investigation and question answering | M4/M5/M6 input |
+| discover | discover new/changed objects or a query target | source ref / AcquisitionRun |
+| acquire | obtain external payload with source/object/revision identity | `IngestEnvelope` |
+| evidence | pin Observation / Artifact / locator | M2 Evidence |
+| normalize | build stable object/identifier and source-specific projection | canonical/specialized state |
+| link / enrich | create evidence-backed claims/relations, applicability, fix, PoC, asset relations | versioned Knowledge / specialized relation |
+| project / index | build Current Projection and full-text/dense index | rebuildable read/index state |
+| analyze | produce evidence-backed Insight/cluster/mechanism analysis | derived analysis |
+| serve | expose traceable current state, conflicts, unknowns and evidence to M4/M5/M6 | investigation / decision input |
 
 When any derived layer update fails, evidence and normalized objects stay available; indexes and insight can be rebuilt from upstream state. This constraint keeps the retrieval implementation from becoming the source of truth for knowledge.
 
@@ -191,7 +214,7 @@ This category covers objects and attack methods such as prompt injection, system
 
 ### AI applications and agents
 
-This category covers risks such as Agent tool use, permission, secret, memory/state, sandbox, browser/computer use, MCP/skill and multi-Agent interaction. GitHub, vendor research, papers, red team reports and application security material continue to reuse the general data layer; the specialized trust boundary, representative cases, incident schema, security testing objects and Technical Design preparatory constraints are in [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security.en).
+This category covers risks such as Agent tool use, permission, secret, memory/state, sandbox, browser/computer use, MCP/skill and multi-Agent interaction. GitHub, vendor research, papers, red team reports and application security material continue to reuse the general data layer; the specialized trust boundary, representative cases, incident schema, security testing objects and runtime security requirements are in [04-AI-Model-Data-and-Agent-Application-Security](04-AI-Model-Data-and-Agent-Application-Security.en).
 
 ### Supply chain
 
