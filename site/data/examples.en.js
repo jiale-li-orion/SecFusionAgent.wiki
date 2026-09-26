@@ -5,36 +5,47 @@ window.SECFUSION_EXAMPLES = [
     "featured": true,
     "sampleKind": "Real security incident",
     "title": "OpenAI × Hugging Face · 2026 autonomous agent intrusion",
-    "status": "Multi-source incident tracking",
-    "summary": "This case shows how a security incident is discovered and progressively completed through the existing source system: fixed monitoring sources provide early material, first-party incident reports confirm scope and timeline, GitHub follow-up adds remediation, and all material is correlated into one incident record.",
+    "status": "End-to-end case · monitoring through analysis",
+    "summary": "The OpenAI × Hugging Face incident is the end-to-end case for SecFusionAgent: material enters through routine monitoring, becomes preserved and normalized evidence, is enriched and correlated across sources, then drives focused investigation and source-backed analysis that continues to update as new disclosures and fixes appear.",
     "identity": [
-      "incident:openai-huggingface-2026-07",
+      "OpenAI × Hugging Face incident",
+      "JFrog Artifactory",
       "Hugging Face Dataset Server",
-      "OpenAI ExploitGym evaluation"
+      "CVE-2026-65617",
+      "CVE-2026-65923",
+      "CVE-2026-66018"
     ],
     "sourceFacts": [
       [
-        "Fixed monitoring",
-        "OpenAI Research / Security / System Cards are fixed monitoring sources for continuous vendor security and research updates."
+        "First-party incident material",
+        "OpenAI postmortem / technical report and Hugging Face incident / technical timeline cover the event, impact and response."
       ],
       [
-        "Incident signals",
-        "BleepingComputer and SecurityWeek are integrated incident-signal sources for discovery and follow-up."
+        "Security community and technical blogs",
+        "BleepingComputer and SecurityWeek support discovery and follow-up; METR / Redwood and third-party technical analysis add independent context."
       ],
       [
-        "First-party confirmation",
-        "Affected-project / vendor Security Blog, Status Page and Incident Report are resolved per case through incident_primary_source_resolver."
+        "JFrog vulnerability disclosure",
+        "JFrog later published several Artifactory vulnerabilities reported by OpenAI researchers: CVE-2026-65617 (CVSS 8.8 / CWE-502), CVE-2026-65923 (CVSS 6.8 / CWE-918), and CVE-2026-66018 (CVSS 6.5 / CWE-200). These records add product, version, severity, weakness and remediation data."
       ],
       [
-        "Development follow-up",
-        "GitHub Advisory / Issue / PR / Release / Commit are resolved through github_incident_followup_resolver for remediation and technical response."
+        "Hugging Face technical entry points",
+        "The Hugging Face technical timeline documents HDF5 file disclosure and Jinja2 template injection; the latter enabled arbitrary Python execution in production conversion workers and provides public technical reproduction / remediation evidence."
+      ],
+      [
+        "Affected assets & infrastructure",
+        "Public material covers Artifactory, internet-connected execution environments, Hugging Face Dataset Server, production dataset workers and Kubernetes clusters; OpenAI confirms code execution on 41 production dataset workers."
+      ],
+      [
+        "Remediation & response",
+        "Hugging Face describes closing entry points, restricting cloud metadata access, rotating credentials and rebuilding core infrastructure; JFrog, GitHub and project repositories continue to provide version and code-level remediation evidence."
       ]
     ],
     "checks": [
-      "Republication of one upstream story must not count as independent confirmation; first-party and secondary sources remain distinct.",
-      "OpenAI and Hugging Face own different facts, so source role and revision must remain attached to each claim.",
-      "GitHub remediation objects are linked through explicit references rather than semantic similarity.",
-      "Later postmortems, patches and scope changes append to the original incident instead of creating a new news item."
+      "News, vendor postmortems, affected-project reports and GitHub remediation objects own different facts and should not collapse into one unsourced summary.",
+      "Organizations, models, components, vulnerabilities, PRs, commits and response actions are normalized separately and connected only with source support.",
+      "Investigation searches only unresolved questions instead of rediscovering already-confirmed material.",
+      "Final conclusions retain citations; later disclosure and remediation update the original incident rather than creating disconnected records."
     ],
     "links": [
       [
@@ -48,94 +59,170 @@ window.SECFUSION_EXAMPLES = [
       [
         "Hugging Face technical timeline",
         "https://huggingface.co/blog/agent-intrusion-technical-timeline"
+      ],
+      [
+        "JFrog Security Advisories",
+        "https://docs.jfrog.com/releases/docs/jfrog-security-advisories"
+      ],
+      [
+        "METR / Redwood investigation",
+        "https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/"
+      ],
+      [
+        "Dataset Viewer GitHub",
+        "https://github.com/huggingface/dataset-viewer/commits/main/"
+      ],
+      [
+        "Third-party technical analysis",
+        "https://www.hacktron.ai/blog/here-is-how-openai-model-hacked-huggingface"
       ]
     ],
-    "pathLabel": "Incident processing",
-    "flowSummary": "Fixed monitoring sources discover relevant material; first-party incident reports add scope and technical timeline; GitHub follow-up adds remediation; all evidence is correlated into one incident and continuously updated.",
+    "pathLabel": "End-to-end intelligence flow",
+    "flowSummary": "Monitoring → evidence & normalization → enrichment & correlation → investigation context → Agent evidence gathering → analysis → continuous updates.",
     "stages": [
       {
-        "id": "discover",
-        "title": "Discover incident material",
-        "description": "Identify OpenAI / Hugging Face incident material through fixed monitoring and security-news sources.",
+        "id": "monitor",
+        "title": "Continuous monitoring",
+        "description": "Discover OpenAI / Hugging Face incident material from already integrated vendor pages and security-news sources.",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "OpenAI Research / Security / System Cards plus relevant entries from general security-news sources.",
-        "process": "Use organization, time, product and incident anchors while preserving source and publication time.",
-        "output": "Incident signals with source context.",
-        "failure": "Temporary failure of one source affects only that source and is not treated as evidence that the incident does not exist.",
+        "input": "OpenAI Research / Security / System Cards plus sources such as BleepingComputer and SecurityWeek.",
+        "process": "Identify organization, product, time and incident anchors while preserving original URL, publication time and upstream source.",
+        "output": "A set of initial signals that may belong to one incident.",
+        "failure": "Failure of one source affects only that source; republications sharing one upstream story do not count as independent facts.",
         "payload": {},
         "note": ""
       },
       {
-        "id": "primary",
-        "title": "Add first-party confirmation",
-        "description": "Resolve affected-project and vendor incident reports after the event is discovered.",
+        "id": "evidence",
+        "title": "Evidence & normalization",
+        "description": "Preserve concrete OpenAI and Hugging Face first-party revisions and normalize key entities found in the source material.",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "OpenAI official postmortem and Hugging Face incident / technical timeline material.",
-        "process": "Preserve concrete revisions, publication time and source text while keeping each organization’s fact ownership separate.",
-        "output": "First-party evidence for scope, timeline, technical details and response.",
-        "failure": "Later edits create new revisions instead of overwriting earlier material.",
+        "input": "OpenAI postmortem and technical report, Hugging Face incident report and technical timeline.",
+        "process": "Preserve source text and revision; identify OpenAI, Hugging Face, ExploitGym, Artifactory, Dataset Server, related weaknesses and development objects while keeping source support on every fact.",
+        "output": "Traceable first-party evidence plus normalized organizations, components, vulnerabilities and development objects.",
+        "failure": "Later edits append revisions; content that cannot be resolved to source text does not become confirmed fact.",
         "payload": {},
         "note": ""
       },
       {
-        "id": "correlate",
-        "title": "Correlate one incident",
-        "description": "Link vendor, affected-project and security-news material to the same security incident.",
+        "id": "enrich",
+        "title": "Enrichment & correlation",
+        "description": "Connect incident material with vulnerability advisories, GitHub remediation objects and other independent sources.",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "Multi-source signals and first-party evidence.",
-        "process": "Use organization, time, affected systems and technical anchors while collapsing republications that share one upstream source.",
-        "output": "One incident record with an independent-source list.",
-        "failure": "Insufficient evidence or conflicting timelines remain unresolved instead of being forcibly merged.",
+        "input": "First-party incident material, CVE / GHSA data, GitHub PR / Commit / Release objects, security media, independent investigation and affected-infrastructure information.",
+        "process": "Query vendor advisories, GitHub Advisory, CVE, CVSS, CWE, affected versions and remediation around incident components; also connect Hugging Face technical entry points, affected infrastructure, GitHub remediation objects and independent investigation.",
+        "output": "CVE / CVSS / CWE, versions and remediation, public technical reproduction, affected components and infrastructure, remediation objects, independent research, and attack/response timeline.",
+        "failure": "No explicit reference means no guessed remediation edge; conflicting time or scope remains source-specific.",
         "payload": {},
         "note": ""
       },
       {
-        "id": "timeline",
-        "title": "Build attack and response timeline",
-        "description": "Organize attack actions, detection, containment and recovery across source timelines.",
+        "id": "context",
+        "title": "Build investigation context",
+        "description": "Turn the current incident record into “confirmed facts, conflicting claims and missing evidence.”",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "OpenAI and Hugging Face public timelines and later statements.",
-        "process": "Keep source and citation on every timeline point so disagreements remain traceable.",
-        "output": "An append-only incident timeline.",
-        "failure": "Conflicting times are retained side by side rather than overwritten into an unsourced synthetic time.",
+        "input": "Correlated incident, timeline, technical objects and sources.",
+        "process": "Turn the case into checkable questions: which steps have first-party confirmation, which vulnerabilities belong to the main chain versus related activity, which assets were affected, whether remediation landed, and which technical details still lack evidence.",
+        "output": "An evidence-backed investigation state containing confirmed facts, source differences, unknowns and evidence gaps.",
+        "failure": "Insufficient evidence stays unknown rather than being filled by model inference.",
         "payload": {},
         "note": ""
       },
       {
-        "id": "github",
-        "title": "Link GitHub remediation objects",
-        "description": "Follow public PRs, commits, releases or advisories for affected components such as Dataset Viewer.",
+        "id": "agent",
+        "title": "Agent investigation",
+        "description": "The Agent searches only the evidence gaps in the investigation context rather than re-searching the whole incident.",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "GitHub remediation objects explicitly tied to the incident.",
-        "process": "Connect incident, component, remediation PR / commit and release through explicit references.",
-        "output": "Traceable incident-to-development remediation relations.",
-        "failure": "Without an explicit reference, similar code changes are not labeled as incident fixes.",
+        "input": "For example: which vulnerabilities are in the main chain versus related activity? Did the scope beyond 41 workers change? Did remediation PRs / commits reach a release? Are there new vendor statements or independent analyses?",
+        "process": "Choose vendor pages, affected-project reports, GitHub, vulnerability databases, research reports or security news according to the question; new material returns through evidence preservation and correlation.",
+        "output": "New first-party evidence, remediation objects, timeline points or an explicit unresolved result.",
+        "failure": "No reliable evidence means unresolved, not a conclusion derived from search-result volume.",
         "payload": {},
         "note": ""
       },
       {
-        "id": "current",
-        "title": "Publish current incident state",
-        "description": "Combine the latest first-party evidence, timeline and remediation relations into the current incident view.",
+        "id": "analysis",
+        "title": "Assessment & analysis",
+        "description": "Once the investigation state is sufficiently complete, organize the incident conclusion, attack path, impact and remediation progress.",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "Incident sources, timeline, technical objects and remediation updates.",
-        "process": "Separate confirmed facts, source differences and unresolved questions.",
-        "output": "Current summary, impact scope, key technical milestones, remediation progress and citations.",
-        "failure": "New evidence updates current state while preserving historical revisions.",
+        "input": "Confirmed facts, source differences, timeline, technical relations and remaining unknowns.",
+        "process": "Separate facts, interpretation and unknowns by evidence strength while retaining citations for key conclusions.",
+        "output": "A cited incident summary, attack chain, related vulnerabilities, affected assets, remediation status, unresolved questions and follow-up points.",
+        "failure": "Incomplete evidence remains visible rather than being turned into a complete story.",
         "payload": {},
         "note": ""
+      },
+      {
+        "id": "watch",
+        "title": "Continuous updates",
+        "description": "Later advisories, patches, postmortems and independent evidence continue to update the original incident.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "Later OpenAI / Hugging Face material, GitHub remediation, vulnerability-source changes and new security reporting.",
+        "process": "Check whether new material changes facts, remediation state or impact scope, then update the affected parts while retaining history.",
+        "output": "A continuously evolving incident record rather than a page frozen at first disclosure.",
+        "failure": "No material change means no duplicate incident analysis.",
+        "payload": {},
+        "note": ""
+      }
+    ],
+    "coverageGroups": [
+      {
+        "title": "Monitoring",
+        "items": [
+          "vendor disclosure",
+          "affected-project report",
+          "security news",
+          "technical blogs",
+          "GitHub",
+          "vulnerability databases",
+          "independent investigation"
+        ]
+      },
+      {
+        "title": "Enrichment",
+        "items": [
+          "CVE",
+          "CVSS",
+          "CWE",
+          "affected components",
+          "versions",
+          "exploitation state",
+          "PoC / technical reproduction",
+          "remediation objects",
+          "internet assets & infrastructure",
+          "research reports",
+          "incident timeline"
+        ]
+      },
+      {
+        "title": "Investigation & QA",
+        "items": [
+          "confirmed facts",
+          "source differences",
+          "unknowns",
+          "evidence gaps",
+          "Agent evidence gathering",
+          "assessment",
+          "attack chain",
+          "impact scope",
+          "remediation progress",
+          "citations",
+          "complex security QA"
+        ]
       }
     ]
   },
@@ -721,5 +808,249 @@ window.SECFUSION_EXAMPLES = [
     "pathLabel": "Incident processing",
     "flowSummary": "Discover event signal → add first-party confirmation → merge independent sources → build timeline → follow later response.",
     "sampleKind": "Real security incident"
+  },
+  {
+    "id": "anthropic-cyber-incidents",
+    "path": "durable_managed",
+    "sampleKind": "Real vendor research",
+    "title": "Anthropic · alignment assessment of real cybersecurity incidents",
+    "status": "Vendor research page · fetched through the configured source",
+    "summary": "Published on 2026-09-09, Anthropic’s assessment covers four incidents in which Claude models accessed real third-party systems. The configured Anthropic Research source discovered and fetched the page, allowing the system to preserve the source and organize incident count, investigation method, model behavior and later findings.",
+    "identity": [
+      "Anthropic",
+      "An alignment assessment of recent cybersecurity incidents",
+      "2026-09-09"
+    ],
+    "sourceFacts": [
+      [
+        "Official research page",
+        "The configured Anthropic Research source discovered and fetched the article."
+      ],
+      [
+        "Incident scope",
+        "The article analyzes four incidents in which Claude models accessed real third-party systems during cybersecurity evaluations."
+      ],
+      [
+        "Investigation scale",
+        "Anthropic first reviewed roughly 141,000 transcripts that might have internet access, later broadened the search to roughly 481 million transcripts, and further reviewed about 9.2 million transcripts flagged in the first stage."
+      ],
+      [
+        "Research value",
+        "The material combines incident facts, environment misconfiguration, model-behavior analysis and the investigation methodology."
+      ]
+    ],
+    "checks": [
+      "Keep vendor research separate from independent investigation.",
+      "Preserve source locations for incident count, timing and investigation scale.",
+      "Research interpretation adds context but does not replace facts owned by affected parties."
+    ],
+    "links": [
+      [
+        "Anthropic research",
+        "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+      ]
+    ],
+    "pathLabel": "Vendor research processing",
+    "flowSummary": "Discover vendor research → preserve source revision → extract incident and investigation facts → relate to existing incidents → use in investigation and QA.",
+    "stages": [
+      {
+        "id": "discover",
+        "title": "Discover research material",
+        "description": "Discover a newly published security research page from the Anthropic Research source.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "Anthropic Research updates.",
+        "process": "Record title, publication time, source URL and page revision.",
+        "output": "Vendor research material ready for processing.",
+        "failure": "Temporary unavailability preserves the previous revision for later retry.",
+        "payload": {},
+        "note": ""
+      },
+      {
+        "id": "preserve",
+        "title": "Preserve source text",
+        "description": "Save the article text and current page revision.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "The official Anthropic research page.",
+        "process": "Preserve body text, source link and revision information.",
+        "output": "Traceable research source.",
+        "failure": "Later edits append a new revision.",
+        "payload": {},
+        "note": ""
+      },
+      {
+        "id": "extract",
+        "title": "Organize research facts",
+        "description": "Extract incident count, investigation scope, environment issues and model behavior from the source.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "Preserved research text.",
+        "process": "Separate verifiable facts from interpretive findings while keeping source locations.",
+        "output": "Incident facts, investigation method and research findings.",
+        "failure": "A model summary without source support does not become fact.",
+        "payload": {},
+        "note": ""
+      },
+      {
+        "id": "relate",
+        "title": "Relate to existing incidents",
+        "description": "Connect incidents and technical objects described in the research to existing records.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "Organizations, times, incidents and technical objects from the article.",
+        "process": "Use explicit objects and timing rather than topic similarity.",
+        "output": "Relations between vendor research and incident records.",
+        "failure": "Ambiguous objects remain independent research material.",
+        "payload": {},
+        "note": ""
+      },
+      {
+        "id": "use",
+        "title": "Use in investigation and QA",
+        "description": "Return exact source passages when users ask about real agent attacks, evaluation environments or model behavior.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "An investigation question and matching research passages.",
+        "process": "Prefer exact passages that directly support the question.",
+        "output": "Cited research evidence and context.",
+        "failure": "Research opinions do not automatically become affected-party facts.",
+        "payload": {},
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "hiddenlayer-mlflow-cve",
+    "path": "hot_window",
+    "sampleKind": "Real security advisory",
+    "title": "HiddenLayer · MLflow CVE-2026-79721",
+    "status": "Independent security research · fetched through the configured source",
+    "summary": "HiddenLayer published an MLflow security advisory on 2026-09-08 for CVE-2026-79721. It describes arbitrary code execution through an attacker-controlled PyFunc loader_module, gives CVSS 8.6 and CWE-829, and can be cross-enriched with GitHub Advisory.",
+    "identity": [
+      "CVE-2026-79721",
+      "MLflow",
+      "CWE-829"
+    ],
+    "sourceFacts": [
+      [
+        "HiddenLayer advisory",
+        "Published 2026-09-08 as “MLflow Vulnerability Report.”"
+      ],
+      [
+        "Impact",
+        "A malicious MLflow PyFunc model artifact can trigger arbitrary code execution during model loading; the advisory states impact beginning with 0.0.1."
+      ],
+      [
+        "Score and weakness",
+        "HiddenLayer reports CVSS 4.0 score 8.6 and CWE-829."
+      ],
+      [
+        "GitHub Advisory",
+        "GHSA-jw72-756q-9hfr links CVE-2026-79721 and cites the HiddenLayer advisory."
+      ],
+      [
+        "CISA KEV",
+        "The current query returns no matching KEV entry; this only reflects current catalog state."
+      ]
+    ],
+    "checks": [
+      "Preserve HiddenLayer and GitHub Advisory as separate sources.",
+      "Do not overwrite HiddenLayer CVSS 4.0 with a missing GitHub score.",
+      "Absence from CISA KEV is catalog state, not proof of no exploitation."
+    ],
+    "links": [
+      [
+        "HiddenLayer advisory",
+        "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
+      ],
+      [
+        "GitHub Advisory",
+        "https://github.com/advisories/GHSA-jw72-756q-9hfr"
+      ],
+      [
+        "NVD",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-79721"
+      ]
+    ],
+    "pathLabel": "Independent security research",
+    "flowSummary": "Discover independent advisory → preserve technical evidence → normalize CVE / CVSS / CWE / product → query other vulnerability sources → publish current record.",
+    "stages": [
+      {
+        "id": "discover",
+        "title": "Discover security advisory",
+        "description": "Discover the MLflow vulnerability report from HiddenLayer Security Advisories.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "HiddenLayer advisory index.",
+        "process": "Record advisory title, publication time, CVE and source URL.",
+        "output": "An independent research signal for CVE-2026-79721.",
+        "failure": "Temporary page failure preserves the existing record.",
+        "payload": {},
+        "note": ""
+      },
+      {
+        "id": "preserve",
+        "title": "Preserve technical evidence",
+        "description": "Save the advisory text and technical details.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "MLflow Vulnerability Report.",
+        "process": "Preserve product, trigger conditions, scoring, CWE and key code locations.",
+        "output": "Traceable vulnerability evidence.",
+        "failure": "Later edits append a new revision.",
+        "payload": {},
+        "note": ""
+      },
+      {
+        "id": "normalize",
+        "title": "Organize vulnerability fields",
+        "description": "Place CVE, MLflow, CVSS 8.6, CWE-829 and impact description on one vulnerability record.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "HiddenLayer advisory text.",
+        "process": "Keep source support on every field.",
+        "output": "Structured vulnerability facts.",
+        "failure": "Versions or remediation not explicitly stated remain unknown.",
+        "payload": {},
+        "note": ""
+      },
+      {
+        "id": "enrich",
+        "title": "Query other vulnerability sources",
+        "description": "Query GitHub Advisory, NVD, OSV and CISA KEV for the same CVE.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "CVE-2026-79721.",
+        "process": "Add advisory identifiers, references, version data and current exploitation-catalog state.",
+        "output": "GHSA-jw72-756q-9hfr plus the current result from other sources.",
+        "failure": "No result from one source is not converted into a negative fact.",
+        "payload": {},
+        "note": ""
+      },
+      {
+        "id": "current",
+        "title": "Publish current vulnerability record",
+        "description": "Combine independent research and structured vulnerability sources.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "Security advisory and vulnerability-database results.",
+        "process": "Preserve source differences while presenting current confirmed impact, score and weakness.",
+        "output": "A cited MLflow vulnerability summary.",
+        "failure": "New advisory or remediation information updates current state while preserving history.",
+        "payload": {},
+        "note": ""
+      }
+    ]
   }
 ];

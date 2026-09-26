@@ -908,14 +908,14 @@ packages/intelligence/incident/contracts.py
     来源类别       8
     来源条目       99
     固定来源       63
-    真实案例       6
+    真实案例       8
     当前重点       调查状态 / 自动取证 / 情报问答
 
 来源目录对外只展示：来源 / 负责事实 / 处理路径 / 接入方式。内部 source_id 与 resolver ownership 不显示；固定接入、部分覆盖、按事件解析足以表达用户可理解的状态。
 
 ### 数据流样例：ownership 是“系统如何处理这类情报”
 
-样例页只使用真实公开对象和真实事件。当前为 **6 个真实案例**；fixture、文档保留 IP、虚构 CVE 和仅用于测试的固定文本全部留在 repo/tests，不进入 public surface。
+样例页只使用真实公开对象和真实事件。当前为 **8 个真实案例**；fixture、文档保留 IP、虚构 CVE 和仅用于测试的固定文本全部留在 repo/tests，不进入 public surface。
 
 样例详情只回答：
 
@@ -926,4 +926,4 @@ packages/intelligence/incident/contracts.py
 
 模块 owner、storage、内部类名、JSON payload 不进入公开案例 renderer。
 
-2026 年 7 月 OpenAI × Hugging Face 事件作为重点案例。案例必须真实使用已经存在的来源体系来解释处理过程：OpenAI 固定监测源、安全快讯、一手事故报告解析、GitHub 修复对象跟进，再归并为事件时间线和当前状态。官方归因继续严格区分 internal-only research model 与 GPT-5.6 Sol evaluation agents；页面重点是多源情报处理过程，不复刻 exploit 教程。
+2026 年 7 月 OpenAI × Hugging Face 事件作为贯穿案例，直接展示：持续监测 → 证据与规范化 → 富化与关联 → 调查上下文 → Agent 调查 → 研判分析 / 问答 → 持续更新。案例同时覆盖厂商公告、安全社区、技术博客、GitHub、漏洞库、独立调查，以及 CVE / CVSS / CWE、版本、PoC / 技术复现、修复对象、互联网资产 / 基础设施和研究报告等富化维度。事件与 CVE 的关系只按来源能够支持的粒度表达，不为了“覆盖维度”强行挂接。

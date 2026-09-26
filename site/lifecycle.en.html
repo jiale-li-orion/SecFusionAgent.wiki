@@ -7,7 +7,7 @@
 <title>Data Flow Samples · SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css?v=20260926d">
+<link rel="stylesheet" href="assets/experience.css?v=20260926f">
 </head>
 <body class="page-dense page-lifecycle">
 <header class="topbar">
@@ -25,14 +25,14 @@
 <main class="page">
   <section class="intro">
     <div>
-      <div class="hero-status">6 real cases · vulnerabilities, code, research, policy and incidents</div>
+      <div class="hero-status">8 real cases · vulnerabilities, code, research, policy, security advisories and incidents</div>
       <h1>Data Flow Samples</h1>
       <p class="lead">These real vulnerabilities, code fixes, research papers, normative documents and security incidents show what happens after information enters SecFusionAgent and what the user ultimately gets.</p>
     </div>
     <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="Example scope">
       <div class="summary-title">Scope</div>
-      <div class="summary-row"><span>Cases</span><strong>6</strong></div>
-      <div class="summary-row"><span>Coverage</span><strong>5 types</strong></div>
+      <div class="summary-row"><span>Cases</span><strong>8</strong></div>
+      <div class="summary-row"><span>Coverage</span><strong>7 types</strong></div>
       <div class="summary-row"><span>Data</span><strong>All real public sources</strong></div>
     </aside>
   </section>
@@ -41,7 +41,7 @@
     <div class="featured-case-copy">
       <div class="featured-case-kicker">Featured case · 2026-07</div>
       <h2 id="featured-case-title">OpenAI × Hugging Face incident</h2>
-      <p>The incident can be followed through existing source coverage: OpenAI security and research pages provide first-party vendor material, the affected project report provides scope and technical timeline, GitHub remediation objects record fixes, and security news provides early signals and background. The system correlates these into one incident and maintains its timeline and technical relations.</p>
+      <p>This case spans the full workflow: existing monitoring sources discover the incident; OpenAI and Hugging Face first-party material is preserved; vulnerability advisories, GitHub remediation, security community reporting, independent investigation and affected infrastructure are added; the resulting context drives focused Agent evidence gathering and source-backed analysis.</p>
       <div class="featured-case-actions">
         <a class="ui-button ui-button--primary ui-button--sm" href="#example=huggingface-agent-intrusion">Open case flow</a>
         <a class="ui-button ui-button--outline ui-button--sm" href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noreferrer">OpenAI postmortem</a>
@@ -54,8 +54,13 @@
       <div><strong>≈4.5 days</strong><span>public incident timeline</span></div>
       <div><strong>2</strong><span>initial confirmed entry points</span></div>
     </div>
-    <div class="featured-case-chain" aria-label="Case sources and processing flow">
-      <span>OpenAI first-party material</span><i>→</i><span>Hugging Face incident report</span><i>→</i><span>GitHub remediation records</span><i>→</i><span>security news</span><i>→</i><span>one incident</span><i>→</i><span>timeline and updates</span>
+    <div class="featured-case-coverage" aria-label="Featured case capability coverage">
+      <div><strong>Monitoring</strong><div class="featured-case-tags"><span>vendor disclosure</span><span>project report</span><span>security news</span><span>technical blogs</span><span>GitHub</span><span>vulnerability databases</span><span>independent investigation</span></div></div>
+      <div><strong>Enrichment</strong><div class="featured-case-tags"><span>CVE</span><span>CVSS</span><span>CWE</span><span>versions</span><span>exploitation state</span><span>PoC / technical reproduction</span><span>remediation objects</span><span>internet assets &amp; infrastructure</span><span>research reports</span></div></div>
+      <div><strong>Investigation &amp; QA</strong><div class="featured-case-tags"><span>confirmed facts</span><span>source differences</span><span>unknowns</span><span>Agent evidence gathering</span><span>assessment</span><span>attack chain</span><span>impact scope</span><span>remediation progress</span><span>citations</span><span>complex security QA</span></div></div>
+    </div>
+    <div class="featured-case-chain" aria-label="End-to-end intelligence flow">
+      <span>Monitoring</span><i>→</i><span>Evidence &amp; normalization</span><i>→</i><span>Enrichment &amp; correlation</span><i>→</i><span>Investigation context</span><i>→</i><span>Agent investigation</span><i>→</i><span>Analysis</span><i>→</i><span>Continuous updates</span>
     </div>
   </section>
 
@@ -85,7 +90,7 @@
 <footer><div class="footer-row"><span>SecFusionAgent · from real sources to continuously updated security intelligence</span></div></footer>
 <script src="data/examples.en.js"></script>
 <script src="assets/ui.js"></script>
-<script src="assets/lifecycle.js?v=20260926d"></script>
-<script src="assets/examples.js?v=20260926d"></script>
+<script src="assets/lifecycle.js?v=20260926f"></script>
+<script src="assets/examples.js?v=20260926f"></script>
 </body>
 </html>

@@ -119,6 +119,42 @@
   font-size: .68rem;
   line-height: 1.45;
 }
+.featured-case-coverage {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: .58rem;
+  padding: .9rem 1.15rem;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.featured-case-coverage > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: .65rem;
+  align-items: start;
+}
+.featured-case-coverage strong {
+  padding-top: .28rem;
+  color: var(--fg);
+  font-size: .72rem;
+  font-weight: 740;
+}
+.featured-case-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .32rem;
+}
+.featured-case-coverage span {
+  display: inline-flex;
+  padding: .28rem .48rem;
+  border: 1px solid color-mix(in srgb, #cf4656 11%, var(--line));
+  border-radius: 7px;
+  background: color-mix(in srgb, #cf4656 2.6%, var(--panel));
+  color: var(--muted);
+  font-size: .67rem;
+  font-weight: 620;
+  line-height: 1.25;
+}
 
 .processing-grid-v6 {
   display: grid;
@@ -1271,6 +1307,8 @@ body.page-lifecycle[data-sample="vllm-pr"] { --sample-accent: #7557d8; }
 body.page-lifecycle[data-sample="skillsecurer"] { --sample-accent: #ad730a; }
 body.page-lifecycle[data-sample="nist-ai-rmf"] { --sample-accent: #388a62; }
 body.page-lifecycle[data-sample="bitget-incident"] { --sample-accent: #cf4656; }
+body.page-lifecycle[data-sample="anthropic-cyber-incidents"] { --sample-accent: #8c5d32; }
+body.page-lifecycle[data-sample="hiddenlayer-mlflow-cve"] { --sample-accent: #0f8295; }
 body.page-lifecycle { --ui-primary: var(--sample-accent); }
 
 .example-button[data-example="huggingface-agent-intrusion"] { --item-accent: #cf4656; }
@@ -1279,6 +1317,8 @@ body.page-lifecycle { --ui-primary: var(--sample-accent); }
 .example-button[data-example="skillsecurer"] { --item-accent: #ad730a; }
 .example-button[data-example="nist-ai-rmf"] { --item-accent: #388a62; }
 .example-button[data-example="bitget-incident"] { --item-accent: #cf4656; }
+.example-button[data-example="anthropic-cyber-incidents"] { --item-accent: #8c5d32; }
+.example-button[data-example="hiddenlayer-mlflow-cve"] { --item-accent: #0f8295; }
 .example-button::before {
   border-color: color-mix(in srgb, var(--item-accent, var(--sample-accent)) 44%, var(--line-strong));
 }
@@ -1444,6 +1484,7 @@ body.page-lifecycle .example-path .ui-badge-dot { color: var(--sample-accent); }
   .featured-case-copy { padding: 1.1rem; }
   .featured-case-metrics { grid-template-columns: 1fr 1fr; }
   .featured-case-actions .ui-button { width: 100%; justify-content: center; }
+  .featured-case-coverage > div { grid-template-columns: 1fr; gap: .25rem; }
   .featured-case-chain { align-items: stretch; }
   .featured-case-chain span { flex: 1 1 44%; text-align: center; }
   .featured-case-chain i { display: none; }
@@ -1504,6 +1545,49 @@ body.page-lifecycle .example-path .ui-badge-dot { color: var(--sample-accent); }
 .example-panel h3 { font-size: clamp(1.45rem, 2.6vw, 1.9rem); }
 .step-panel h2 { font-size: clamp(1.55rem, 2.8vw, 2rem); }
 .example-route-summary { color: var(--ink-soft); }
+
+.example-coverage {
+  display: grid;
+  gap: .55rem;
+  margin: 1rem 0 1.15rem;
+  padding: .8rem .85rem;
+  border: 1px solid color-mix(in srgb, var(--sample-accent) 13%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sample-accent) 2.8%, var(--panel));
+}
+.example-coverage-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: .65rem;
+  align-items: start;
+}
+.example-coverage-row > strong {
+  padding-top: .22rem;
+  color: var(--ink);
+  font-size: .72rem;
+  font-weight: 720;
+}
+.example-coverage-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .34rem;
+}
+.example-coverage-row span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: .24rem .48rem;
+  border: 1px solid color-mix(in srgb, var(--sample-accent) 11%, var(--line));
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: .68rem;
+  font-weight: 610;
+  line-height: 1.25;
+}
+@media (max-width: 620px) {
+  .example-coverage-row { grid-template-columns: 1fr; gap: .3rem; }
+}
 
 .ui-table {
   overflow: hidden;

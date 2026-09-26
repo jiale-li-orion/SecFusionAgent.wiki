@@ -59,6 +59,12 @@
       return '<a class="ui-link-chip" href="' + escapeHtml(link[1]) + '" target="_blank" rel="noreferrer">' + escapeHtml(link[0]) +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>';
     }).join('');
+    var coverage = (item.coverageGroups || []).map(function (group) {
+      var chips = (group.items || []).map(function (value) {
+        return '<span>' + escapeHtml(value) + '</span>';
+      }).join('');
+      return '<div class="example-coverage-row"><strong>' + escapeHtml(group.title) + '</strong><div>' + chips + '</div></div>';
+    }).join('');
 
     panel.innerHTML =
       '<div class="example-path"><span class="ui-badge ui-badge--primary">' + escapeHtml(item.pathLabel || item.path) + '</span>' +
@@ -68,6 +74,7 @@
       '<p>' + escapeHtml(item.summary) + '</p>' +
       '<div class="example-identities">' + identities + '</div>' +
       '<p class="example-route-summary">' + escapeHtml(item.flowSummary || '') + '</p>' +
+      (coverage ? '<div class="example-coverage">' + coverage + '</div>' : '') +
       '<table class="reference-table ui-table"><tbody>' + facts + '</tbody></table>' +
       '<h4>' + (document.documentElement.lang === 'en' ? 'Processing focus' : '处理重点') + '</h4>' +
       '<ul class="example-checks">' + checks + '</ul>' +

@@ -7,7 +7,7 @@
 <title>数据流样例 · SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css?v=20260926d">
+<link rel="stylesheet" href="assets/experience.css?v=20260926f">
 </head>
 <body class="page-dense page-lifecycle">
 <header class="topbar">
@@ -25,14 +25,14 @@
 <main class="page">
   <section class="intro">
     <div>
-      <div class="hero-status">6 个真实案例 · 覆盖漏洞、代码、研究、规范与安全事件</div>
+      <div class="hero-status">8 个真实案例 · 覆盖漏洞、代码、研究、规范、安全公告与安全事件</div>
       <h1>数据流样例</h1>
       <p class="lead">这里选取真实漏洞、代码修复、研究论文、规范文件和安全事件，直接展示这些信息进入 SecFusionAgent 后会经历什么处理，以及用户最后能看到什么。</p>
     </div>
     <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="示例说明">
       <div class="summary-title">范围</div>
-      <div class="summary-row"><span>案例</span><strong>6</strong></div>
-      <div class="summary-row"><span>覆盖类型</span><strong>5 类</strong></div>
+      <div class="summary-row"><span>案例</span><strong>8</strong></div>
+      <div class="summary-row"><span>覆盖类型</span><strong>7 类</strong></div>
       <div class="summary-row"><span>数据来源</span><strong>全部真实公开</strong></div>
     </aside>
   </section>
@@ -41,7 +41,7 @@
     <div class="featured-case-copy">
       <div class="featured-case-kicker">重点案例 · 2026-07</div>
       <h2 id="featured-case-title">OpenAI × Hugging Face 事件</h2>
-      <p>该事件可由现有来源体系持续跟踪：OpenAI 安全与研究页面提供厂商一手材料，受影响项目事故报告补充影响范围和技术时间线，GitHub 后续对象记录修复过程，安全媒体提供早期发现与背景。系统把这些材料归并为同一事件，并持续维护时间线和技术关系。</p>
+      <p>这个案例贯穿整套处理流程：从现有监测源发现事件，保存 OpenAI 与 Hugging Face 一手材料，再补充漏洞公告、GitHub 修复、安全社区、独立调查和受影响基础设施信息；系统把这些材料组织成调查上下文，继续由 Agent 补证，最后形成带来源的事件研判。</p>
       <div class="featured-case-actions">
         <a class="ui-button ui-button--primary ui-button--sm" href="#example=huggingface-agent-intrusion">进入案例数据流</a>
         <a class="ui-button ui-button--outline ui-button--sm" href="https://openai.com/zh-Hans-CN/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noreferrer">OpenAI 官方复盘</a>
@@ -54,8 +54,13 @@
       <div><strong>约 4.5 天</strong><span>公开事件时间线跨度</span></div>
       <div><strong>2 个</strong><span>最初确认的入侵入口</span></div>
     </div>
-    <div class="featured-case-chain" aria-label="案例来源与处理路径">
-      <span>OpenAI 官方材料</span><i>→</i><span>Hugging Face 事故报告</span><i>→</i><span>GitHub 修复记录</span><i>→</i><span>安全快讯</span><i>→</i><span>归并同一事件</span><i>→</i><span>时间线与后续更新</span>
+    <div class="featured-case-coverage" aria-label="核心案例能力覆盖">
+      <div><strong>情报监测</strong><div class="featured-case-tags"><span>厂商公告</span><span>项目复盘</span><span>安全快讯</span><span>技术博客</span><span>GitHub</span><span>漏洞库</span><span>独立调查</span></div></div>
+      <div><strong>情报富化</strong><div class="featured-case-tags"><span>CVE</span><span>CVSS</span><span>CWE</span><span>版本</span><span>利用状态</span><span>PoC / 技术复现</span><span>修复对象</span><span>互联网资产 / 基础设施</span><span>研究报告</span></div></div>
+      <div><strong>调查与问答</strong><div class="featured-case-tags"><span>已确认事实</span><span>来源差异</span><span>未知项</span><span>Agent 补证</span><span>研判分析</span><span>攻击链</span><span>影响范围</span><span>修复进展</span><span>引用</span><span>复杂安全问答</span></div></div>
+    </div>
+    <div class="featured-case-chain" aria-label="完整情报处理流程">
+      <span>持续监测</span><i>→</i><span>证据与规范化</span><i>→</i><span>富化与关联</span><i>→</i><span>调查上下文</span><i>→</i><span>Agent 调查</span><i>→</i><span>研判分析</span><i>→</i><span>持续更新</span>
     </div>
   </section>
 
@@ -85,7 +90,7 @@
 <footer><div class="footer-row"><span>SecFusionAgent · 从真实来源到持续更新的安全情报</span></div></footer>
 <script src="data/examples.zh.js"></script>
 <script src="assets/ui.js"></script>
-<script src="assets/lifecycle.js?v=20260926d"></script>
-<script src="assets/examples.js?v=20260926d"></script>
+<script src="assets/lifecycle.js?v=20260926f"></script>
+<script src="assets/examples.js?v=20260926f"></script>
 </body>
 </html>
