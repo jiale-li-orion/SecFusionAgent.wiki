@@ -12,15 +12,36 @@ Requirements 持有“系统需要做什么”；[01-Data-Sources-and-Processing
 
 ### 实现状态 — 2026-09-26
 
-M1–M3 Data Plane 已进入 **M3→M4 handoff 已验证 / source lifecycle compatibility 收口**。四种 retention path 都已有 executable path：`hot_window` 由 NVD + Redis Hot Bug 工作集承载；`durable_managed` 由 managed document revision/chunk、PostgreSQL FTS、provider-neutral dense embedding 与 evidence-gated semantic extraction承载；`selective_index` 已从 GitHub repo metadata扩展到 Issue / PullRequest / Commit / Release 一等对象和显式 reference graph；`incident_signal` 已有 SignalItem / IncidentCandidate / durable Incident timeline。Hot Bug promotion与 provider enrichment继续经过 `AcquisitionRun → EvidenceIngress → evidence-backed knowledge writer`。
+M1–M3 Data Plane 已进入 **M3→M4 storage/read handoff 已验证 / semantic enrichment contract 已冻结 / source lifecycle compatibility 收口**。四种 retention path 都已有 executable path：`hot_window` 由 NVD + Redis Hot Bug 工作集承载；`durable_managed` 由 managed document revision/chunk、PostgreSQL FTS、provider-neutral dense embedding 与 evidence-gated semantic extraction承载；`selective_index` 已从 GitHub repo metadata扩展到 Issue / PullRequest / Commit / Release 一等对象和显式 reference graph；`incident_signal` 已有 SignalItem / IncidentCandidate / durable Incident timeline。Hot Bug promotion与 provider enrichment继续经过 `AcquisitionRun → EvidenceIngress → evidence-backed knowledge writer`。
 
-M3→M4 的 read boundary也已经落地：knowledge read返回 claim/relation对应的 `EvidenceRef`；Current Projection包含 `current_vulnerability_view`、`current_affected_versions`、`current_fix_status`、`current_repo_security_state` 和 `current_incident_view`。Document semantic processor要求模型 proposal携带原文 verbatim quote，quote无法在 chunk中定位时拒绝写入；dense vector已经进入 pgvector列，OpenAI-compatible model/embedding provider与 worker wiring已经落地。ANN index、Query Planner、hybrid fusion和rerank继续留给下一阶段。
+M3→M4 的 storage/read boundary 已经落地：knowledge read 返回 claim/relation 对应的 `EvidenceRef`；Current Projection 包含 `current_vulnerability_view`、`current_affected_versions`、`current_fix_status`、`current_repo_security_state` 和 `current_incident_view`。本轮 Review 进一步冻结 `enrichment-v1` vocabulary、八类产品数据源 coverage contract、monitoring latency sample 与 evidence-aware enrichment scorer；deterministic/source-asserted write 会拒绝未注册 vocabulary，semantic 未注册结果标记为 exploratory。Document semantic processor 仍要求 proposal 携带原文 verbatim quote，quote 无法在 chunk 中定位时拒绝写入。canonical CWE relation mapping、统一 applicability evaluator、PoC/EPSS、asset applicability join 与 paper/incident benchmark 继续作为显式 M3 backlog；ANN index、Query Planner、hybrid fusion 和 rerank 留给后续阶段。
 
-当前 fast gate 为 `ruff + mypy + pytest`：**97 passed，6 个 infrastructure test 默认 skip**。`make integration-core` 在真实 PostgreSQL 16 + pgvector 0.8.6 + PostgreSQL FTS、隔离 Redis Broker/Hot Cache、`outbox → Redis broker → Celery → current projection`、duplicate-delivery crash window和 M3 handoff上 **5/5 通过**；`make integration-object-store` 使用固定版本 LocalStack Community 4.14.0 对真实 S3-compatible `ArtifactStore` 做 put/get/content-addressing，**1/1 通过**。Data Source 侧由 `config/source-inventory.json` 把 website 的 **99/99 concrete source commitment** 映射到 fixed/grouped source owner 或 executable dynamic resolver；当前主仓库有 **63 个 SourceDefinition**，63/63 都有 live-probe owner并已同步进真实 PostgreSQL。上一版 live probe 快照为 **41 OK / 10 provider-blocked / 5 transient failures / 1 rate-limited / 7 auth-required**；它仅作为时点连通性报告，不作为 M3 验收条件。反爬、网络、限流和凭据问题保留为后续 provider hardening，不与 source ownership 混淆。当前环境没有模型端点/凭据，因此 live semantic+dense provider E2E仍未执行。
+当前 fast gate 为 `ruff + mypy + pytest`：**119 passed，6 个 infrastructure test 默认 skip**。`make integration-core` 在真实 PostgreSQL 16 + pgvector 0.8.6 + PostgreSQL FTS、隔离 Redis Broker/Hot Cache、`outbox → Redis broker → Celery → current projection`、duplicate-delivery crash window和 M3 handoff上 **5/5 通过**；`make integration-object-store` 使用固定版本 LocalStack Community 4.14.0 对真实 S3-compatible `ArtifactStore` 做 put/get/content-addressing，**1/1 通过**。Data Source 侧由 `config/source-inventory.json` 把 website 的 **99/99 concrete source commitment** 映射到 fixed/grouped source owner 或 executable dynamic resolver；当前主仓库有 **63 个 SourceDefinition**，63/63 都有 live-probe owner并已同步进真实 PostgreSQL。上一版 live probe 快照为 **41 OK / 10 provider-blocked / 5 transient failures / 1 rate-limited / 7 auth-required**；它仅作为时点连通性报告，不作为 M3 验收条件。反爬、网络、限流和凭据问题保留为后续 provider hardening，不与 source ownership 混淆。当前环境没有模型端点/凭据，因此 live semantic+dense provider E2E仍未执行。
 
 这轮 compatibility closeout 进一步把配置声明变成 runtime invariant：`SourceModel.enabled` 表示 source capability，`schedule_policy.enabled` 只控制 scheduler；`time_bounded` source 必须有 downstream consumer，Hot Bug adapter 必须同时具备 hot / durable normalizer，Incident adapter 必须有 signal extractor。Shodan / Censys / FOFA / ZoomEye 在 provider 边界统一为 `AssetObservation`；CVE Program/cvelistV5 已闭合 Hot→durable canonical promotion；durable Incident 在首次 promotion 后继续吸收 material signal并追加 revision/timeline/evidence；Managed HTML content 使用 bounded revalidation；`EvidenceIngress` 对“同 provider revision / idempotency key、不同 content hash”保留 revision-collision Observation。以上变化不扩大 M3→M4 边界，只保证交给 M4 的世界状态具有可执行、可追溯的生命周期。
 
 ## 架构
+
+SecFusionAgent 的 Data Plane 同时存在三个不同的分类轴，不能互相替代：
+
+- **Source taxonomy**：八类外部来源，回答“谁对什么事实负责”；
+- **Processing path**：Bug Stream、Structured Development Index、Insight Corpus、Incident Watch 四条主路径，加 Internet Asset on-demand side path，回答“这条 source stream 怎样发现、处理、留存和晋升”；
+- **Durable value/state family**：Knowledge、Incident、Insight、Experience，回答“系统长期积累什么”。
+
+同一个 provider 可以产生多条 source stream，同一 source class 也可以根据对象/内容进入不同 processing path。processing convergence 只复用 runtime/retention 机制，不合并 source authority 或 provenance。Website 的“八类来源 → 四条主处理路径 + asset side path”与本设计使用同一语义。
+
+
+`SourceDefinition.retention_mode` 是 processing path 的可执行编码，不再增加第二套枚举：
+
+| Processing path | `RetentionMode` | 典型行为 |
+|---|---|---|
+| Bug Stream | `hot_window` | 高频 current working set，按需 promotion |
+| Structured Development Index | `selective_index` | 稳定对象/关系持续同步，正文按需固定 |
+| Insight Corpus | `durable_managed` | 原始版本、投影、切块、semantic/index 长期保存 |
+| Incident Watch | `incident_signal` | 短 TTL signal/candidate，promotion 后进入 durable Incident |
+| On-demand observation side path | `time_bounded` | query-bound observation，带 observed_at，必要时 promotion |
+
+同一 taxonomy category 可以出现多个 retention mode；retention mode 不反向决定 category。`durable_promoted` 是运行时晋升后的状态，不是第六种 source processing path。
 
 SecFusionAgent 按 workload 设计数据生命周期。当前有四类需要长期区分的情报工作负载：
 
@@ -357,9 +378,9 @@ Canonical knowledge 的每次事务创建单调递增 `knowledge_revision`。`Ob
 
 ### Object, Claim, Relation
 
-`Object` 表示具有稳定身份的实体：`Vulnerability`、`Product`、`SoftwareVersion`、`Repository`、`Issue`、`Commit`、`Release`、`Package`、`Artifact`、`Model`、`Dataset`、`Agent`、`Tool`、`Paper`、`NormativeDocument`、`Requirement`、`Control`、`InternetAsset` 等。领域语义由 01–04 持有，数据库通过 `object_type + properties JSONB` 承载稀疏扩展字段，强身份进入 `external_identifiers`。
+`Object` 表示具有稳定身份的实体。当前已落入通用 Knowledge runtime 的 canonical object type 包括 `Vulnerability`、`Repo`、`Issue`、`PullRequest`、`Commit`、`Release`、`Package`、`ResearchWork` 与 `Document`；`Product`、`SoftwareVersion`、`InternetAsset`、`Weakness`、`ExploitArtifact` 等是 `enrichment-v1` 已冻结但 processor 仍可能待实现的 domain type。`NormativeDocument / Requirement / Control` 与 Incident 专用对象继续由对应领域模型持有。数据库通过 `object_type + properties JSONB` 承载稀疏扩展字段，强身份进入 `external_identifiers`。
 
-`Claim` 保存 scalar 或 structured literal，例如 CVSS、known-exploited、attack condition、适用性、residual risk。`Relation` 连接两个已有 object，例如 vulnerability `affected-by` software version、`fixed-by` commit、package `contains` component、control `mitigates` risk technique。version range、time range、role、scope 等 edge-local 条件进入 relation qualifier。
+`Claim` 保存 scalar 或 structured literal，例如 CVSS、known-exploited、attack condition、适用性。`Relation` 使用 versioned vocabulary 连接两个 object，例如 `Vulnerability --affects-package→ Package`、`Vulnerability --fixed-by→ Commit`、`ResearchWork --discusses-vulnerability→ Vulnerability`。version range、time range、role、scope 等 edge-local 条件进入 relation qualifier；进入正式 enrichment P/R 的 canonical relation 还必须满足 registry 冻结的 subject/target shape。
 
 每条 claim/relation 都有 `origin = source_asserted | deterministic_derived | semantic_derived` 和生命周期。M2/M3 的 `accepted` 表示写入门禁已通过；M4 后续维护 confirmed fact、conflict 与 unknown。来源冲突表现为同一 predicate 的多条证据支撑的 claim，M2/M3 保留差异。
 
@@ -433,6 +454,13 @@ class SourceAdapter(Protocol):
 `AcquisitionRun` 记录 `success/no_change/rate_limited/auth_failed/schema_changed/fetch_failed`。HTTP 超时、5xx、rate limit 使用适配器特定的有界重试；认证失败和 schema change 直接进入终态并等待配置或 mapper 修复。一个 source 的失败不会阻塞其他 source queue。
 
 M1/M7 分开记录 provider fetch latency 与 monitoring latency。比赛 monitoring latency 使用 `published_at → M2 available_at`：热漏洞以 `HotNormalizationResult.available_at` 为终点，durable source 以 `NormalizationResult.committed_at` 为终点。这样可以分别定位来源发现、网络获取、热接入和 durable 处理的延迟。
+
+
+### M1 评测契约
+
+`config/source-inventory.json` 同时承担产品来源清单与 source-category coverage denominator。当前 portfolio 固定为八类：`vulnerability / development / academic / vendor / independent / normative / assets / incidents`，八类全部计入 category coverage；比赛要求是 `≥7` 类。`assets` 虽然通过 M3 on-demand enrichment side path 获取，但仍是正式数据源类别。类别只有存在 `coverage=owned` 的 fixed/grouped owner 且 runtime adapter factory 可构造时才计 supported，dynamic resolver、partial ownership 和一次 live probe 成功都不增加类别数。
+
+`packages/evaluation/m1_m3.py` 分开计算 `category_coverage` 与 `source_delivery_coverage`：后者对固定 source/window 冻结 `SourceDeliveryKey(source_id, external_object_id, external_revision | content_hash)`，记录 expected、accepted、missed 与 unexpected，防止动态来源数或额外噪声抬高 coverage。监测 latency sample 只对有可靠 `published_at` 的记录计算到 M2 `available_at/committed_at`；无可靠发布时间的记录不进入 latency 数值分母，同时进入 `latency_evaluable_coverage` 的分母。内部回归报告 `p50 / p95 / max / ≤6h pass-rate`，固定评测集保存逐样本值；live reachability 只记录环境状态。
 
 ## M2 证据留存与规范化
 
@@ -523,6 +551,13 @@ NormalizationResult
 
 `HotNormalizationResult` 驱动 Bug Stream 的 priority/enrichment；`IncidentSignalResult` 驱动 Incident Watch 的聚类/follow-up；`NormalizationResult + KnowledgeChange` 与 incident 版本/发件箱驱动 durable M3、当前投影与索引器。Requirements 的 monitoring latency 使用对应生命周期的 `available_at/committed_at`。
 
+
+### M2 质量契约
+
+M2 的自动 identity merge 只接受强 identifier 或可复现的 deterministic cross-reference。CVE/GHSA/OSV/CNVD/CNNVD、DOI/arXiv、GitHub repo full name、package PURL 或 ecosystem+name、commit SHA 可以作为强标识；名称相似、标题相似和 embedding proximity 只能形成 candidate，不直接合并 object。
+
+每个 accepted claim/relation 必须解析回固定 Observation / Artifact 和 locator。structured mapper 的 locator 要落在支持该字段/关系的 source revision；semantic extraction 额外要求 verbatim quote 是固定 chunk 的真实 substring。M7 将 parser field accuracy、replay suppression、entity-resolution precision/recall、evidence correctness、conflict preservation 分开记录，因此“值正确但引用错误”不会被 M3 P/R 掩盖。
+
 ## M3 情报富化与关联
 
 M3 由 `packages/enrichment` 持有，输入可以是 Redis 中的 `HotBugRecord/HotNormalizationResult`、`IncidentCandidate/IncidentSignalResult`，也可以是 PostgreSQL 中的 durable object/证据。热漏洞 enrichment 回写当前投影；Incident enrichment 更新 unresolved questions、source follow-up 与晋升状态；需要长期引用时先调用 `PromotionService`，再写 durable claim/relation/时间线。M3 新增外部材料统一调用 `AcquisitionService`。
@@ -573,6 +608,25 @@ M3 的共享流水线根据 01–04 加载领域处理器：AI Infra 沿 repo/co
 paper、vendor report、system/model card、独立研究先作为证据/object 进入 M2。M3 根据 04 的晋升 criteria 生成 `InsightCandidate`，记录它支持、反驳或扩展的既有 claim、证据成熟度、what changed 与处理版本；source 权威继续由原观测持有。
 
 Knowledge commit 后发出 `KnowledgeChange`。索引器对新增/变更 document/object 构建切块、元数据和 embedding；旧 index entry 按上游版本失效。M4–M6 可以立即读取 canonical knowledge，semantic retrieval 读取对应 `indexed_revision`；M7 评测集固定 knowledge/index 版本以保证可复现。
+
+
+### Vocabulary 与富化闭集
+
+M3 的正式 enrichment vocabulary 由 `packages/intelligence/knowledge/vocabulary.py` 持有，当前版本为 `enrichment-v1`。term 分为 `canonical / source_specific / exploratory` 三种 scope；canonical claim/relation 可以固定允许的 subject/target object type 和 `benchmarked` 标记。Knowledge Writer 使用真实 root object 检查 shape：deterministic/source-asserted 写入未注册 term 或违反 canonical shape 时直接失败；semantic 的未知 term 或非 canonical shape 保留为 exploratory。这样既阻止模型自由字符串悄悄改变 benchmark，也保留开放语义发现。
+
+`enrichment-v1` 固定十二个 dimension：identity、severity、weakness、product/package、version applicability、fix/remediation、exploit state、exploit likelihood、advisory/reference、asset exposure、research/paper、incident context。Identity 主要服务 M2 normalization diagnostic；repository 内部 graph edge 与开放 research/incident relation 可以属于 canonical vocabulary 但标记 `benchmarked=False`。provider-native `github_* / osv_* / kev_* / cnvd_* / cnnvd_*` 与 NVD/CVE 原始字段继续保留，不因存在于 Knowledge 就自动进入比赛 denominator。PoC benchmark 使用 `Vulnerability --has-poc→ ExploitArtifact`，`poc_available` 是派生投影；research/paper v1 只评测稳定的 `ResearchWork/Document --discusses-vulnerability→ Vulnerability` association，更开放的 supports/contradicts/evaluates relation 在 object model 与 gold protocol 冻结前不进入正式 P/R。`workaround / mitigation / attack_condition` 这类开放文本同样保留为 canonical evidence-backed knowledge，但 v1 标记 `benchmarked=False`，直到 normalized schema 冻结。`release-contains-commit`、`asset-runs-product`、`asset-version` 等支撑推导的 graph edge 也保持 canonical/non-benchmarked；v1 的 affected-asset 正式输出以 `InternetAsset --asset-potentially-affected→ Vulnerability` 为 gold，避免把推导中间边重复计入比赛 denominator。
+
+产品/版本适用状态统一为 `affected / not_affected / fixed / under_investigation / unknown`。统一输出不是挂在 Vulnerability 上的裸 claim，而是 scoped `Vulnerability --applicability-status→ Product|Package|SoftwareVersion` relation，qualifier 至少包含 `state` 与 `source_semantics`，并可附 version range / justification。CVE Record 5.x、OSV、NVD CPE configuration、CSAF/VEX 各自保留 source-specific range/status semantics，由 evaluator 映射到统一状态；GIT range 依赖真实 repo ancestry。query miss、source miss 或版本不可比较都保持 `unknown`，只有结构化状态、确定性规则或 VEX justification 才能产生 `not_affected`。
+
+当前代码已经覆盖 CVSS/CWE 原始字段、CVEList affected product、CISA KEV、GHSA/OSV package range、GitHub development/fix graph、CNVD/CNNVD identity、AssetObservation 与 evidence-gated document semantics。统一 applicability evaluator、PoC canonical relation、EPSS point-in-time claim、AssetObservation→applicability join、paper canonical relation benchmark、Incident→Vulnerability benchmark 仍属于 M3 implementation backlog；闭集冻结不代表这些 processor 已完成。
+
+### M3→M4 semantic handoff 与 M7 enrichment score
+
+storage/read handoff 已由真实 PostgreSQL integration gate 验证。semantic handoff 额外要求 M3 使用同一 vocabulary 描述每个 canonical dimension 当前是 resolved、conflict、unknown 或 missing；M4 后续只能基于这些 gap 规划调查，不能另建一套 enrichment ontology。
+
+M7 的最小 gold 单元由 `packages/evaluation/m1_m3.py` 中的 `EnrichmentFactKey` 固定：stable root object key/type、vocabulary revision、dimension、claim/relation kind、predicate/relation type、normalized value/target、target object type、qualifier keys + normalized qualifier 与 temporal scope。gold 自身使用同一 registry 校验 subject/target shape、`benchmarked` 与 required qualifier。TP 同时要求 tuple、entity/version scope 和 EvidenceRef 正确；错值、错实体/版本、错 relation、将 unknown 推成 not_affected、无证据 accepted fact 计 FP，gold 缺失计 FN。正式比赛报告使用 micro precision/recall，内部同时报告 dimension-macro P/R 与 M2 diagnostics。
+
+benchmark case 固定 world snapshot、source availability、source revision、vocabulary revision 与 evaluator revision。structured-only、multi-source conflict、CVE/OSV/NVD/CSAF applicability、KEV/PoC、time-bounded asset、paper relation、Incident strong-anchor、alias ambiguity 与 wrong-version trap 都需要进入固定样例；开放式 semantic relation 不通过同一 closed-set scorer 强行打分。
 
 ## 端到端路径
 

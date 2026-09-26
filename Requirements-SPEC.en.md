@@ -123,11 +123,40 @@ Acceptance: containerized deployment runs repeatably; `CI/CD`, logs, monitoring 
 
 The development order is `SPEC → Requirements Review → DESIGN → Technical Review → PROBE → module implementation → integration testing / system evaluation → Release → Deploy → Operate → Incident / Feedback → next iteration`. **Probe** answers only high-risk technical questions: whether a source can be collected reliably, whether the vulnerability samples of a certain kind of repo support a benchmark, whether an evaluation method can distinguish good from bad. The probe conclusion returns to the formal design.
 
+
+## M1–M3 Review Addendum — 2026-09-26
+
+This Requirements Review Addendum does not change M1–M8, C1–C3, or the competition excellence targets. It fixes the previously open coverage denominator, evidence-quality semantics and enrichment P/R unit for M1–M3. The initial-round rubric specifies enrichment accuracy only, while the finals rubric specifies both precision and recall; the project continues to develop against the finals excellence target of `precision ≥95%` and `recall ≥95%`, and the initial-round report can reuse precision from the same benchmark.
+
+### M1 coverage and latency
+
+The product source taxonomy is fixed to eight categories: `vulnerability`, `development`, `academic`, `vendor`, `independent`, `normative`, `assets`, and `incidents`. All eight count toward source-category coverage; the competition requires coverage of `≥7` categories, so the current product target exceeds that threshold. `assets` uses an M3 on-demand enrichment side path, but its processing lifecycle does not remove it from the source taxonomy. A category is supported only when the source inventory contains a `coverage=owned` fixed/grouped executable owner and the runtime adapter can be constructed; `partial`, `dynamic_resolution`, and point-in-time live reachability do not increase the category count.
+
+`category_coverage` and `source_delivery_coverage` are separate metrics. The former is the supported-category count above. The latter freezes `SourceDeliveryKey(source_id, external_object_id, external_revision | content_hash)` gold keys for a source/window and measures the proportion of unique revisions that enter the corresponding accepted M1/M2 lifecycle, while also reporting missed and unexpected keys. Unexpected items do not increase the coverage numerator.
+
+A monitoring-latency sample is defined as reliable `published_at → M2 available_at/committed_at`. Samples without reliable publication time are excluded from the latency-value denominator, while `latency_evaluable_coverage` is reported alongside the metric. The fixed evaluation report preserves per-sample results and internal regression also reports `p50 / p95 / max / ≤6h pass-rate`. Live-source probes remain point-in-time reachability reports rather than coverage or latency-correctness acceptance gates.
+
+### M2 identity and evidence quality
+
+Cross-source identity prefers strong identifiers: CVE/GHSA/OSV/CNVD/CNNVD, DOI/arXiv, GitHub repository full name, package PURL or ecosystem+name, and commit SHA. Different namespaces are automatically merged only when an explicit source cross-reference or deterministic mapping proves identity; name similarity alone does not trigger an object merge.
+
+An `accepted` claim/relation must resolve to an Observation / Artifact and locator. A structured-mapping locator must support the field or relation, and semantic extraction additionally requires quoted text to exist in the fixed source revision. M7 records parser-field accuracy, entity-resolution precision/recall, evidence correctness, replay suppression and conflict preservation separately; these diagnostic metrics are not mixed into competition M3 enrichment P/R.
+
+### M3 closed set and M7 enrichment metric
+
+M3 vocabulary has three scopes: `canonical / source_specific / exploratory`. A canonical term enters formal enrichment P/R only when its registered subject/target shape also matches and the term is marked `benchmarked`; provider-native fields remain source-specific state. If semantic extraction uses a canonical name with a non-canonical shape, the result remains evidence-backed exploratory state; deterministic/source-asserted shape violations are rejected. Unregistered semantic terms likewise remain exploratory until vocabulary review creates a new revision.
+
+`enrichment-v1` fixes twelve dimensions: identity, severity, weakness, product/package, version applicability, fix/remediation, exploit state, exploit likelihood, advisory/reference, asset exposure, research/paper, and incident context. The competition examples CVSS, PoC, affected internet assets and paper association are all inside this closed set. PoC gold uses the canonical `Vulnerability --has-poc→ ExploitArtifact` relation; `poc_available` is only a derived convenience projection. Paper association v1 benchmarks `ResearchWork/Document --discusses-vulnerability→ Vulnerability`; deeper research relations remain non-benchmarked until their object model and gold protocol are frozen. Product/version applicability uses `affected / not_affected / fixed / under_investigation / unknown` and is represented by the scoped `Vulnerability --applicability-status→ Product|Package|SoftwareVersion` relation whose qualifier contains at least `state` and `source_semantics`. A query miss or incomparable version yields `unknown`, while `not_affected` requires a structured status, rule, or VEX justification. Open-text `workaround / mitigation / attack_condition` may remain canonical evidence-backed knowledge in v1, but they are `benchmarked=False` until a normalized schema is frozen and therefore stay out of closed-set P/R.
+
+The minimum gold unit is `EnrichmentFactKey(stable root object key/type, vocabulary revision, dimension, claim|relation kind, predicate/relation, normalized value/target, target object type, qualifier keys + normalized qualifier, temporal scope)`. A TP requires the tuple, entity/version scope, and EvidenceRef to be correct together. Wrong values, wrong entity/version binding, wrong relations, converting unknown to not_affected, and accepted facts without evidence are FP; missing gold is FN. The gold item itself must pass the same vocabulary subject/target-shape and required-qualifier checks. The primary report uses micro precision/recall for the competition thresholds and also reports dimension-macro P/R so high-frequency simple fields cannot hide weak PoC, asset, or paper-relation recall.
+
+The storage/read M3→M4 handoff has passed its executable gate. This addendum fixes the input semantics of the semantic enrichment handoff: M3 can expose resolved/conflict/unknown/missing state over canonical dimensions. How M4 turns those gaps into Task / Tool / Policy behavior remains a later Technical Design 2 review and does not redefine the M3 vocabulary or gold unit.
+
 ## Acceptance Criteria
 
 The excellent-tier numbers are the goal of this stage: data source coverage `≥7` categories; monitoring latency `≤6h`; enrichment `precision` and `recall` both `≥95%`; QA `accuracy` `≥95%`, including multi-hop reasoning and explanation of key evidence relations; ordinary interactive QA `≤5s`. Every number is submitted together with the fixed benchmark, gold, computation method and raw results.
 
-Timeliness is measured from the first public disclosure of a source to the point where M2 forms a usable record, and the computation range is limited to samples with a reliable publication time. The score structure of the competition scoring criteria determines the order of investment: in the preliminary round the functional metrics and optimization metrics total 70 points and the performance metrics total 15 points; in the final round the functional metrics and optimization metrics total 55 points, the performance metrics are 20 points while question answering quality alone is 10 points. Enrichment precision reaches the excellent-tier ceiling at 95%, and further improvement changes intelligence quality; the Agent architecture is worth 6 points from "basic use of an Agent framework" to "multi-role Agent collaboration and autonomous orchestration", and system automation is worth 2 points from "with exception handling" to "with self-healing". The score details and the deliverable list are in [Topic 9 original text](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现).
+Timeliness is measured from the first public disclosure of a source to the point where M2 forms a usable record, and the computation range is limited to samples with a reliable publication time. The score structure of the competition scoring criteria determines the order of investment: in the preliminary round the functional metrics and optimization metrics total 70 points and the performance metrics total 15 points; in the final round the functional metrics and optimization metrics total 55 points, the performance metrics are 20 points while question answering quality alone is 10 points. In the preliminary round enrichment accuracy reaches the excellent tier at 95%; in the finals both enrichment precision and recall must reach 95%. Beyond the scoring threshold, further improvement changes intelligence quality; the Agent architecture is worth 6 points from "basic use of an Agent framework" to "multi-role Agent collaboration and autonomous orchestration", and system automation is worth 2 points from "with exception handling" to "with self-healing". The score details and the deliverable list are in [Topic 9 original text](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现).
 
 ## Competition Scoring Criteria Coverage
 
@@ -149,7 +178,7 @@ The table below maps the scoring items of the competition scoring criteria to th
 
 ## Requirements Review Conclusions and Design Handover
 
-The Requirements Review is complete. The former T0–T4 all no longer block Technical Design:
+The Requirements Review is complete. The 2026-09-26 M1–M3 addendum additionally freezes the monitoring/enrichment evaluation semantics without changing module responsibilities. The former T0–T4 all no longer block Technical Design:
 
 | Item | Frozen conclusion | Subsequent ownership |
 |---|---|---|

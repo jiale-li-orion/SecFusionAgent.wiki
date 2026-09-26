@@ -123,11 +123,40 @@ Agent/Application 以 goal/context、tool/action、身份/privilege、execution 
 
 开发顺序是 `SPEC → 需求评审 → DESIGN → 技术评审 → PROBE → 模块实现 → 集成测试 / 系统评测 → Release → Deploy → Operate → Incident / Feedback → 下一轮迭代`。**探针** 只回答高风险技术问题：某来源能否稳定采集、某类 repo 的漏洞样本是否支撑评测集、某评测方法能否区分好坏。探针结论回到正式设计。
 
+
+## M1–M3 Review Addendum — 2026-09-26
+
+本次 Requirements Review Addendum 不改变 M1–M8、C1–C3 或赛题优秀档目标，只把 M1–M3 之前未固定的 coverage denominator、证据质量和富化 P/R 计算对象落成可重复口径。赛题初赛的富化性能只规定准确率阈值，决赛同时规定准确率与召回率；本项目继续按决赛优秀档 `precision ≥95%`、`recall ≥95%` 开发，初赛报告直接复用同一评测集的 precision。
+
+### M1 coverage 与时效
+
+产品数据源 taxonomy 固定为八类：`vulnerability`、`development`、`academic`、`vendor`、`independent`、`normative`、`assets`、`incidents`。这八类全部进入 source-category coverage；比赛要求是覆盖 `≥7` 类，因此产品当前目标高于最低优秀/功能门槛。`assets` 的生命周期属于 M3 on-demand enrichment side path，但处理方式不改变它作为第七类数据源的 taxonomy 身份。某类别只有在 source inventory 中存在 `coverage=owned` 的 fixed/grouped executable owner，且 runtime adapter 可以构造时才算 supported；`partial`、`dynamic_resolution` 和某次 live reachability 不增加类别数。
+
+`category_coverage` 与 `source_delivery_coverage` 分开统计。前者是上述 supported category 数；后者在固定 source/window 中，以预先冻结的 `SourceDeliveryKey(source_id, external_object_id, external_revision | content_hash)` gold key 为分母，统计进入对应 M1/M2 accepted lifecycle 的唯一 revision 比例，同时报告 missed 与 unexpected key。unexpected item 不进入 coverage 分子。
+
+监测 latency 的单样本定义为可靠 `published_at → M2 available_at/committed_at`。没有可靠发布时间的样本不进入 latency 数值分母，但必须同时报告 `latency_evaluable_coverage`；固定评测报告保存逐样本结果，内部回归同时报告 `p50 / p95 / max / ≤6h pass-rate`。live source probe 继续作为时点 reachability report，不承担 coverage 或 latency correctness 的验收职责。
+
+### M2 identity 与 evidence quality
+
+Cross-source identity 优先使用强标识：CVE/GHSA/OSV/CNVD/CNNVD、DOI/arXiv、GitHub repo full name、package PURL 或 ecosystem+name、commit SHA。不同 namespace 只有在来源明确 cross-reference 或确定性 mapping 能证明同一对象时才自动合并；名称相似不足以触发 object merge。
+
+`accepted` claim/relation 必须能解析到 Observation / Artifact 与 locator。structured mapping 的 locator 必须支持该字段或关系；semantic extraction 还要求引用文本真实存在于固定 source revision。M7 单独统计 parser field accuracy、entity-resolution precision/recall、evidence correctness、replay suppression 与 conflict preservation，这些 diagnostic metric 不混入比赛的 M3 enrichment P/R。
+
+### M3 closed set 与 M7 enrichment metric
+
+M3 vocabulary 分为 `canonical / source_specific / exploratory`。canonical term 只有在注册的 subject/target shape 同样匹配且标记为 `benchmarked` 时才进入正式 enrichment P/R；provider 原始字段继续保存为 source-specific state。semantic extraction 如果使用 canonical 名称但 shape 不满足 canonical contract，结果保留为 evidence-backed exploratory state；deterministic/source-asserted 的 shape 违规直接拒绝。未注册 semantic term 同样保持 exploratory，经过 vocabulary review 后才能进入新的 canonical revision。
+
+`enrichment-v1` 固定十二个 dimension：identity、severity、weakness、product/package、version applicability、fix/remediation、exploit state、exploit likelihood、advisory/reference、asset exposure、research/paper、incident context。比赛点名的 CVSS、PoC、受影响互联网资产、论文关联都在该闭集内。PoC gold 使用 canonical `Vulnerability --has-poc→ ExploitArtifact` relation，`poc_available` 只作为派生便利投影；论文关联 v1 评测 `ResearchWork/Document --discusses-vulnerability→ Vulnerability`，更开放的 research relation 在 object model 与 gold protocol 冻结前不进入正式 P/R。产品/版本适用状态固定为 `affected / not_affected / fixed / under_investigation / unknown`，并通过 scoped `Vulnerability --applicability-status→ Product|Package|SoftwareVersion` relation 表达；qualifier 至少包含 `state` 与 `source_semantics`。query miss 或不可比较版本只能得到 `unknown`，`not_affected` 必须有结构化状态、规则或 VEX justification 支撑。`workaround / mitigation / attack_condition` 等开放文本在 v1 可以作为 canonical、evidence-backed knowledge 保存，但在形成 normalized schema 前标记 `benchmarked=False`，不进入 closed-set P/R。
+
+正式 gold 的最小单元是 `EnrichmentFactKey(stable root object key/type, vocabulary revision, dimension, claim|relation kind, predicate/relation, normalized value/target, target object type, qualifier keys + normalized qualifier, temporal scope)`。TP 要求 tuple、实体/版本 scope 与 EvidenceRef 同时正确；错值、错实体、错版本、错 relation、把 unknown 推成 not_affected、无证据 accepted fact 都计 FP，gold 缺失计 FN。gold 本身必须通过同一 vocabulary 的 subject/target shape 与 required qualifier 校验。主报告给出 micro precision/recall 以对齐赛题阈值，同时给出 dimension-macro P/R 防止高频简单字段掩盖 PoC、asset、paper relation 等维度。
+
+M3→M4 的 storage/read handoff 已通过 executable gate；本 addendum 冻结 semantic enrichment handoff 的输入语义：M3 能报告 canonical dimension 的 resolved/conflict/unknown/missing 状态。M4 如何把这些 gap 转成 Task / Tool / Policy 属于 Technical Design 2 的后续评审，不改变 M3 的 vocabulary 与 gold definition。
+
 ## 验收口径
 
 优秀档数字是本阶段目标：数据源覆盖 `≥7` 类；监测延迟 `≤6h`；富化 `precision` 与 `recall` 均 `≥95%`；QA `accuracy` `≥95%`，含多跳推理与关键证据关系解释；普通交互式 QA `≤5s`。每个数字与固定评测集、人工裁定真值、计算方法、原始结果一同提交。
 
-时效从来源首次公开计到 M2 形成可用记录，计算范围限定在有可靠发布时间的样本。命题标准的分值结构决定投入顺序：初赛的功能指标与优化指标合计 70 分，性能指标合计 15 分；决赛的功能指标与优化指标合计 55 分，性能指标 20 分而问答质量独占 10 分。富化准确率在 95% 处到达优秀档封顶，继续提升改变的是情报质量；智能体架构从“基本使用 Agent 框架”到“Agent 多角色协作与自主编排”值 6 分，系统自动化从“含异常处理”到“含自愈”值 2 分。分值明细与交付物清单见[赛题九原文](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现)。
+时效从来源首次公开计到 M2 形成可用记录，计算范围限定在有可靠发布时间的样本。命题标准的分值结构决定投入顺序：初赛的功能指标与优化指标合计 70 分，性能指标合计 15 分；决赛的功能指标与优化指标合计 55 分，性能指标 20 分而问答质量独占 10 分。初赛富化准确率达到 95% 进入优秀档；决赛要求 enrichment precision 与 recall 均达到 95%。超过评分阈值后的继续提升体现为情报质量增益；智能体架构从“基本使用 Agent 框架”到“Agent 多角色协作与自主编排”值 6 分，系统自动化从“含异常处理”到“含自愈”值 2 分。分值明细与交付物清单见[赛题九原文](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现)。
 
 ## 命题标准覆盖
 
@@ -149,7 +178,7 @@ Agent/Application 以 goal/context、tool/action、身份/privilege、execution 
 
 ## 需求评审结论与设计移交
 
-Requirements Review 已完成。原 T0–T4 均不再阻塞 Technical Design：
+Requirements Review 已完成。2026-09-26 的 M1–M3 addendum 进一步冻结监测/富化评测语义，不改变模块职责。原 T0–T4 均不再阻塞 Technical Design：
 
 | 项目 | 冻结结论 | 后续归属 |
 |---|---|---|
