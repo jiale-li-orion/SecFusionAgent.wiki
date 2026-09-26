@@ -2,38 +2,52 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "SecFusionAgent Technical Design 2：调查与执行平面",
+    "title": "SecFusionAgent Technical Design 2：任务、调查与执行平面",
     "locale": "zh-CN",
     "output": "site/diagrams/tech-design-lower.zh.html",
     "quality_profile": "showcase",
     "viewBox": [
-      1380,
-      720
+      1280,
+      570
     ],
     "views": [
       {
         "id": "fast-path",
-        "label": "直接查询路径",
+        "label": "快速查询路径",
         "focus": [
           "entry",
-          "routing",
+          "task",
+          "context",
           "perception",
           "state",
           "decision"
         ],
-        "note": "DIRECT / RETRIEVE 完成查询、感知、轻量状态与研判，不启动多轮 Agent 调查。"
+        "note": "DIRECT / RETRIEVE 通过 TaskContract、ContextManifest、受控感知与 M4 只读 ContextView 完成查询；默认不建立持久 Case，也不启动多轮 Agent。"
       },
       {
-        "id": "investigation-loop",
-        "label": "有界调查循环",
+        "id": "canonical-multi-agent",
+        "label": "标准多 Agent 工作负载",
         "focus": [
-          "routing",
+          "task",
+          "enrichment",
           "investigation",
           "perception",
           "state",
+          "event"
+        ],
+        "note": "M3 Enrichment Role 与 M5 Investigation Role 共享 Task Runtime 和 Event Plane，但持有不同 domain state 与完成条件。"
+      },
+      {
+        "id": "case-loop",
+        "label": "持续 Case 调查",
+        "focus": [
+          "investigation",
+          "perception",
+          "state",
+          "decision",
           "skills"
         ],
-        "note": "VERIFY / INVESTIGATE / WATCH 通过 EvidenceNeed、Skill 与 PerceptionRequest 迭代状态。"
+        "note": "VERIFY / INVESTIGATE / WATCH 围绕 Case、EvidenceNeed 和显式调查状态运行；M6 只读当前状态，不直接补证。"
       },
       {
         "id": "evidence-perception",
@@ -43,17 +57,18 @@
           "perception",
           "state"
         ],
-        "note": "Evidence World 持有事实与来源版本；Percept 只表示本轮运行时实际暴露给 Agent 的信息切片。"
+        "note": "Evidence World 保存长期事实与来源版本；Perception Runtime 选择 exact / structured / lexical / dense / graph / evidence 等最窄读取路径。"
       },
       {
         "id": "control-plane",
         "label": "执行控制面",
         "focus": [
-          "perception",
+          "enrichment",
           "investigation",
+          "perception",
           "control"
         ],
-        "note": "Capability、Policy、Identity、Budget、Network、Sandbox 与 Side-effect Gate 限制实际执行。"
+        "note": "Capability、Policy、Budget、Identity、Network、Sandbox 与 Side-effect Gate 共同限制真实动作；Role 和 prompt 不能越权。"
       }
     ]
   },
@@ -63,187 +78,284 @@
       "type": "external",
       "label": "任务入口",
       "sublabel": "用户 · 事件 · Watch",
-      "tag": "请求 / 唤醒",
+      "tag": "TaskIntent",
       "pos": [
-        30,
-        280
+        15,
+        250
       ],
       "size": [
         140,
-        72
+        84
       ]
     },
     {
-      "id": "routing",
+      "id": "task",
       "type": "backend",
-      "label": "任务与查询路由",
-      "sublabel": "TaskSpec · Profile · Query",
-      "tag": "DIRECT → WATCH",
+      "label": "共享任务运行时",
+      "sublabel": "契约 · 运行 · 角色",
+      "tag": "TaskContract / TaskRun",
       "pos": [
-        220,
-        280
+        185,
+        250
       ],
       "size": [
-        175,
-        72
+        180,
+        86
+      ]
+    },
+    {
+      "id": "context",
+      "type": "backend",
+      "label": "上下文与交接",
+      "sublabel": "引用 · 版本 · 最小作用域",
+      "tag": "ContextManifest",
+      "pos": [
+        395,
+        250
+      ],
+      "size": [
+        165,
+        86
       ]
     },
     {
       "id": "perception",
       "type": "backend",
-      "label": "Perception Runtime",
-      "sublabel": "检索 · 下钻 · 外部观测",
+      "label": "受控感知运行时",
+      "sublabel": "精确 · 结构 · 检索 · 外部",
       "tag": "Request → Percept",
       "pos": [
-        460,
-        280
+        595,
+        250
       ],
       "size": [
-        180,
-        72
+        190,
+        86
       ]
     },
     {
       "id": "state",
       "type": "database",
-      "label": "M4 调查状态",
-      "sublabel": "confirmed · conflict · unknown",
-      "tag": "Event + Materialized View",
+      "label": "M4 上下文 / 状态",
+      "sublabel": "ContextView · Case · EvidenceNeed",
+      "tag": "只读 / 持久",
       "pos": [
-        790,
-        280
+        820,
+        250
       ],
       "size": [
-        200,
-        76
+        190,
+        86
       ]
     },
     {
       "id": "decision",
       "type": "backend",
-      "label": "M6 研判输出",
-      "sublabel": "Decision · Citation · Unknown",
-      "tag": "回答 / 决策",
+      "label": "M6 研判运行时",
+      "sublabel": "结论 · 引用 · 未知项",
+      "tag": "DecisionResult",
       "pos": [
-        1050,
-        280
+        1045,
+        250
       ],
       "size": [
         190,
-        76
+        86
       ]
     },
     {
-      "id": "evidence",
-      "type": "database",
-      "label": "M1–M3 Evidence World",
-      "sublabel": "知识 · 事件 · 文档 · 证据",
-      "tag": "事实与来源版本",
+      "id": "enrichment",
+      "type": "backend",
+      "label": "M3 富化角色",
+      "sublabel": "富化状态 · 算子",
+      "tag": "后台 / 委派",
       "pos": [
-        460,
-        500
+        395,
+        465
       ],
       "size": [
         190,
-        76
+        86
       ]
     },
     {
       "id": "investigation",
       "type": "backend",
-      "label": "M5 调查运行时",
-      "sublabel": "Need · Planner · Bounded Loop",
-      "tag": "Agent escalation",
+      "label": "M5 调查角色",
+      "sublabel": "缺口 · 规划 · 有界循环",
+      "tag": "VERIFY / INVESTIGATE / WATCH",
       "pos": [
-        790,
-        70
+        670,
+        55
       ],
       "size": [
-        200,
-        76
+        210,
+        86
       ]
     },
     {
       "id": "skills",
       "type": "backend",
       "label": "Skill / Experience",
-      "sublabel": "Procedure · Failure · Fallback",
+      "sublabel": "步骤 · 保护 · 回退",
       "tag": "程序性经验",
       "pos": [
-        1050,
-        70
+        930,
+        55
       ],
       "size": [
         190,
-        76
+        86
+      ]
+    },
+    {
+      "id": "evidence",
+      "type": "database",
+      "label": "M1–M3 Evidence World",
+      "sublabel": "事实 · 关系 · 事件 · 文档",
+      "tag": "原始证据",
+      "pos": [
+        620,
+        465
+      ],
+      "size": [
+        210,
+        86
+      ]
+    },
+    {
+      "id": "event",
+      "type": "messagebus",
+      "label": "异步事件平面",
+      "sublabel": "事件日志 · Redis Streams",
+      "tag": "唤醒 / 刷新",
+      "pos": [
+        185,
+        465
+      ],
+      "size": [
+        180,
+        86
       ]
     },
     {
       "id": "control",
       "type": "security",
-      "label": "Execution Control Plane",
-      "sublabel": "Capability · Budget · Policy",
-      "tag": "Identity · Network · Sandbox · Audit",
+      "label": "执行控制面",
+      "sublabel": "能力 · 策略 · 预算 · 身份",
+      "tag": "网络 · 沙箱 · 审计",
       "pos": [
-        790,
-        500
+        870,
+        465
       ],
       "size": [
         220,
-        76
+        86
       ]
     }
   ],
   "boundaries": [
     {
       "kind": "region",
-      "label": "M4–M6 调查 / 感知 / 研判运行时",
+      "label": "M4–M6 调查 / 感知 / 研判平面",
       "wraps": [
-        "routing",
         "perception",
         "state",
         "decision",
         "investigation",
-        "skills",
-        "control"
+        "skills"
       ],
       "pad": 18
-    },
-    {
-      "kind": "security-group",
-      "label": "受控执行边界",
-      "wraps": [
-        "perception",
-        "investigation",
-        "control"
-      ],
-      "pad": 14
     }
   ],
   "connections": [
     {
-      "id": "entry-routing",
+      "id": "entry-task",
       "from": "entry",
-      "to": "routing",
-      "variant": "emphasis"
+      "to": "task",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
-      "id": "routing-perception",
-      "from": "routing",
+      "id": "task-context",
+      "from": "task",
+      "to": "context",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "context-perception",
+      "from": "context",
       "to": "perception",
-      "variant": "emphasis"
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "perception-state",
       "from": "perception",
       "to": "state",
-      "variant": "emphasis"
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "state-decision",
       "from": "state",
       "to": "decision",
-      "variant": "emphasis"
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "task-investigation",
+      "from": "task",
+      "to": "investigation",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "investigation-perception",
+      "from": "investigation",
+      "to": "perception",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "investigation-state",
+      "from": "investigation",
+      "to": "state",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "skills-investigation",
+      "from": "skills",
+      "to": "investigation",
+      "variant": "default",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "task-enrichment",
+      "from": "task",
+      "to": "enrichment",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "enrichment-evidence",
+      "from": "enrichment",
+      "to": "evidence",
+      "variant": "default",
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "evidence-perception",
@@ -254,59 +366,37 @@
       "toSide": "bottom"
     },
     {
-      "id": "routing-investigation",
-      "from": "routing",
-      "to": "investigation",
-      "variant": "dashed"
-    },
-    {
-      "id": "state-investigation",
-      "from": "state",
-      "to": "investigation",
-      "variant": "dashed"
-    },
-    {
-      "id": "investigation-perception",
-      "from": "investigation",
-      "to": "perception",
-      "variant": "emphasis"
-    },
-    {
-      "id": "skills-investigation",
-      "from": "skills",
-      "to": "investigation",
-      "variant": "default"
+      "id": "event-task",
+      "from": "event",
+      "to": "task",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom"
     },
     {
       "id": "control-perception",
       "from": "control",
       "to": "perception",
-      "variant": "security"
+      "variant": "security",
+      "fromSide": "top",
+      "toSide": "bottom"
     }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "Fast path 与 Agent escalation",
+      "title": "Task / Context / 双 Role",
       "items": [
-        "DIRECT / RETRIEVE 到 M6 前不启动多轮 Agent loop",
-        "VERIFY / INVESTIGATE / WATCH 才由 M5 在预算和停止条件内持续感知"
-      ]
-    },
-    {
-      "dot": "violet",
-      "title": "Evidence World、Percept 与 State 分离",
-      "items": [
-        "M1–M3 保存事实、关系、来源版本与原始证据",
-        "外部 tool output 先作为 observation；固定为 EvidenceRef 后才能支撑 confirmed state"
+        "TaskIntent → TaskContract → TaskRun；Role 是运行配置，持续 Case 跨多个短 TaskRun",
+        "ContextManifest 只交接引用与 revision；M3 富化与 M5 调查共享 Task Runtime，但 state / completion 分离"
       ]
     },
     {
       "dot": "rose",
-      "title": "Execution Control Plane",
+      "title": "Evidence / State / Control",
       "items": [
-        "Agent 只能使用当前 Eligible Capability，不能直接访问数据库凭据或任意网络端点",
-        "绝对 deadline、层级 budget、policy、identity、network、sandbox 与 side-effect gate 共同约束执行"
+        "Evidence World 保存长期事实；Percept 是本轮切片；M4 区分只读 ContextView 与持久 Case / EvidenceNeed",
+        "Capability、Policy、Budget、Identity、Network、Sandbox 与副作用门禁约束真实动作"
       ]
     }
   ]
