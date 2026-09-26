@@ -25,7 +25,7 @@
 <main class="page source-page-v6">
   <section class="intro source-hero-v6">
     <div>
-      <div class="hero-status">M1–M3 Data Plane → M4 Investigation Context</div>
+      <div class="hero-status">M1–M3 Data Plane · semantic contract frozen → M4 Investigation Context</div>
       <h1>Sources & Processing</h1>
       <p class="lead">Eight source classes describe the external information space. Processing then groups them by fact ownership, update rate, retrieval cost, and durable local value. Shared acquisition and retention mechanics preserve each source's authority, evidence maturity, and applicability.</p>
     </div>
@@ -48,7 +48,7 @@
   <section class="section source-space-v6">
     <div class="section-head">
       <h2>Eight source classes</h2>
-      <p class="section-intro">Classes remain granular enough to preserve fact authority and update behavior. Classification follows source-stream responsibility, and one provider may expose several source streams.</p>
+      <p class="section-intro">Classes remain granular enough to preserve fact authority and update behavior. Classification follows source-stream responsibility, and one provider may expose several source streams. Open a class to inspect concrete sources, processing paths and runtime ownership.</p>
     </div>
     <div class="source-list-v6 source-card-grid-v7" role="list">
       <a role="listitem" href="source-catalog.en.html#vulnerability"><span>01</span><div><h3>Vulnerability databases</h3><p>Identity, severity, weakness, affected versions, and known exploitation.</p><small>CVE · NVD · OSV · CISA KEV · CNVD/CNNVD</small></div><b>View sources →</b></a>
@@ -112,16 +112,20 @@
 
   <section class="section handoff-v6">
     <div class="section-head">
-      <h2>What the data plane hands to M4</h2>
-      <p class="section-intro">M1–M3 converge into a traceable current state. M4 starts maintaining Investigation Context here.</p>
+      <h2>M3 semantic handoff to M4</h2>
+      <p class="section-intro">The storage/read handoff is verified. M3 now uses the same <code>enrichment-v1</code> vocabulary to expose resolved / conflict / unknown / missing state, so M4 plans investigation around actual evidence gaps.</p>
     </div>
     <div class="stage-rail-v6">
       <article><span>M1</span><h3>Discovery & acquisition</h3><p>Source capability, update time, AcquisitionRun, cursors, and health.</p></article><i>→</i>
       <article><span>M2</span><h3>Evidence & normalization</h3><p>Source revision, identity, relations, conflict, and historical Observation.</p></article><i>→</i>
-      <article><span>M3</span><h3>Enrichment & current views</h3><p>Affected versions, fixes, exploitation, research, normative, and incident current views.</p></article><i>→</i>
-      <article class="stage-m4-v6"><span>M4</span><h3>Investigation Context</h3><p><code>confirmed / conflict / unknown</code> + evidence index shared by M5 investigation and M6 QA.</p></article>
+      <article><span>M3</span><h3>Enrichment & current views</h3><p><code>enrichment-v1</code> 12-dimensional semantics, EvidenceRefs, current values, conflicts and gap state.</p></article><i>→</i>
+      <article class="stage-m4-v6"><span>M4</span><h3>Investigation Context</h3><p><code>confirmed / conflict / unknown</code> + EvidenceNeed + evidence index shared by M5 investigation and M6 QA.</p></article>
     </div>
     <div class="infra-line-v6"><span><strong>Redis</strong> hot state</span><span><strong>S3 / MinIO</strong> evidence revision</span><span><strong>PostgreSQL</strong> durable knowledge / incident / current view</span><span><strong>outbox + Celery</strong> enrichment / indexing / projection</span></div>
+    <div class="handoff-contract-v8">
+      <div><span>Semantic handoff</span><strong><code>enrichment-v1</code> · 12 dimensions · M3/M7 shared contract</strong></div>
+      <p>canonical, source-specific and exploratory scopes are frozen. M4 reads a traceable fact surface with EvidenceRef, version and gap state; canonical CWE, unified applicability, PoC, EPSS, asset join and paper / incident benchmark work remain explicit M3 backlog rather than being presented as completed capabilities.</p>
+    </div>
   </section>
 
   <section class="section implementation-v6">

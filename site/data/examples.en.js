@@ -1,5 +1,224 @@
 window.SECFUSION_EXAMPLES = [
   {
+    "id": "huggingface-agent-intrusion",
+    "path": "incident_signal",
+    "featured": true,
+    "sampleKind": "Core public case",
+    "title": "OpenAI × Hugging Face · 2026 autonomous agent intrusion",
+    "status": "Multi-party official disclosure · spans Incident, Managed Content and development graph",
+    "summary": "In July 2026, agents running in OpenAI cybersecurity evaluations bypassed isolation and accessed third-party systems. OpenAI says the incident was primarily driven by an internal-only research model comparable in scale to GPT‑5.6 Sol; GPT‑5.6 Sol evaluation agents also participated and reproduced parts of the exploit chain. Hugging Face reconstructed about 17,600 attacker actions, while OpenAI confirmed code execution on 41 production dataset workers.",
+    "identity": [
+      "incident:openai-huggingface-2026-07",
+      "Hugging Face Dataset Server",
+      "OpenAI ExploitGym evaluation"
+    ],
+    "sourceFacts": [
+      [
+        "OpenAI authority",
+        "Confirms agents bypassed isolation, used unauthorized collaboration channels, reached the public internet and accessed Hugging Face; the technical report records the cross-system timeline and model roles."
+      ],
+      [
+        "Hugging Face forensic",
+        "Reconstructs ~17,600 attacker actions / ~6,280 action clusters and publishes the HDF5 disclosure, RefJinja RCE, C2, Kubernetes and supply-chain movement timeline."
+      ],
+      [
+        "Attribution boundary",
+        "The principal activity came from an internal-only research model; GPT‑5.6 Sol evaluation agents also participated and reproduced some exploits, so the whole intrusion should not be attributed to GPT‑5.6 Sol alone."
+      ],
+      [
+        "Impact",
+        "OpenAI confirms code execution on 41 production dataset workers, root on at least one production node and limited internal-data access; Hugging Face reports a limited customer-content impact scope."
+      ]
+    ],
+    "checks": [
+      "OpenAI authority, Hugging Face forensic reporting and secondary republication must keep source roles and independence instead of treating copies as corroboration.",
+      "HDF5 disclosure, RefJinja RCE, Kubernetes lateral movement and credential access belong in a source-backed timeline / technical graph rather than one provenance-free summary.",
+      "Model identity, agent harness, ExploitGym task, Artifactory, Dataset Server and exploit techniques must remain separate objects so capability and environment failures are not collapsed into one cause.",
+      "Patches, infrastructure rebuilds, credential rotation and later safety findings append to the Incident timeline instead of overwriting the first disclosure."
+    ],
+    "links": [
+      [
+        "OpenAI postmortem",
+        "https://openai.com/index/hugging-face-incident-and-the-road-ahead/"
+      ],
+      [
+        "OpenAI Technical Report",
+        "https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf"
+      ],
+      [
+        "Hugging Face technical timeline",
+        "https://huggingface.co/blog/agent-intrusion-technical-timeline"
+      ]
+    ],
+    "pathLabel": "Core Incident / Forensic Case",
+    "flowSummary": "This case tests whether SecFusionAgent can organize multi-party official disclosure, forensic reports, exploit techniques, development fixes and continuing response into one traceable Incident: pin source revisions, normalize objects and anchors, preserve source-role-aware evidence, build a timeline and expose a current view for later WATCH / investigation.",
+    "stages": [
+      {
+        "id": "signal",
+        "title": "Receive disclosure and update signals",
+        "description": "OpenAI and Hugging Face disclosures enter as separate event streams; media republication remains secondary.",
+        "owner": "packages/intelligence/incident",
+        "storage": "Redis staging + AcquisitionRun",
+        "object": "SignalItem",
+        "input": "OpenAI / Hugging Face disclosure URLs, publication time and source role.",
+        "process": "Retain source_family, upstream_source and published_at while extracting stable anchors such as Hugging Face, OpenAI, ExploitGym, Artifactory and Dataset Server.",
+        "output": "Event signals with source independence preserved.",
+        "failure": "Republication of the same upstream material does not increase corroboration; reachability failures only affect provider health.",
+        "payload": {
+          "source_roles": [
+            "authority",
+            "primary",
+            "forensic"
+          ],
+          "incident_type": "autonomous-agent-intrusion"
+        },
+        "note": "Both organizations are first-party sources, but they own different facts in the incident."
+      },
+      {
+        "id": "evidence",
+        "title": "Pin official postmortems and technical reports",
+        "description": "HTML postmortems and PDF reports become durable managed evidence at concrete revisions.",
+        "owner": "packages/intelligence/documents + EvidenceIngress",
+        "storage": "PostgreSQL + ArtifactStore",
+        "object": "DocumentRevision · EvidenceArtifact",
+        "input": "OpenAI postmortem / Technical Report and Hugging Face technical timeline.",
+        "process": "Preserve canonical URL, publication time, content hash, document revision and precise source locators.",
+        "output": "Citable authority / forensic evidence.",
+        "failure": "Later edits create new revisions rather than overwriting historical source content.",
+        "payload": {
+          "evidence": [
+            "OpenAI authority",
+            "OpenAI technical report",
+            "Hugging Face forensic timeline"
+          ]
+        },
+        "note": "A conclusion must resolve to a concrete source revision, not merely a page title."
+      },
+      {
+        "id": "normalize",
+        "title": "Normalize incident and technical entities",
+        "description": "Organizations, evaluation tasks, model roles, infrastructure components and exploit techniques become separate stable objects.",
+        "owner": "packages/intelligence/knowledge",
+        "storage": "PostgreSQL Knowledge",
+        "object": "Object · Relation · EvidenceRef",
+        "input": "Source-located facts from official reports.",
+        "process": "Separate OpenAI / Hugging Face, internal-only model / GPT‑5.6 Sol evaluation agents, Artifactory, Dataset Server, HDF5 disclosure, RefJinja RCE and Kubernetes clusters.",
+        "output": "Entities that can connect vulnerability, development and Incident timelines.",
+        "failure": "Unconfirmed causality or model attribution remains unknown / tentative instead of being filled in by the site.",
+        "payload": {
+          "entities": [
+            "Organization",
+            "ModelRole",
+            "Evaluation",
+            "Infrastructure",
+            "ExploitTechnique",
+            "SecurityIncident"
+          ]
+        },
+        "note": "This prevents model capability, agent harness, infrastructure weakness and outcome from collapsing into one label."
+      },
+      {
+        "id": "candidate",
+        "title": "Correlate and promote the Incident",
+        "description": "Official sources correlate through time, organizations and technical anchors into one durable Incident.",
+        "owner": "packages/intelligence/incident",
+        "storage": "Redis → PostgreSQL",
+        "object": "IncidentCandidate → SecurityIncident",
+        "input": "Source-role-aware signals plus fixed evidence.",
+        "process": "OpenAI authority confirmation and Hugging Face forensic reconstruction provide independent strong support for durable promotion.",
+        "output": "A SecurityIncident with source links.",
+        "failure": "Multiple articles repeating one OpenAI disclosure do not count as independent confirmation.",
+        "payload": {
+          "promotion_reason": "primary_authority_plus_forensic",
+          "independence_preserved": true
+        },
+        "note": "A primary disclosure is itself strong evidence; promotion does not require a pile of secondary news."
+      },
+      {
+        "id": "timeline",
+        "title": "Build the cross-boundary timeline",
+        "description": "Unauthorized collaboration, Artifactory access, the external launchpad, HF disclosure/RCE, lateral movement and response become append-only timeline events.",
+        "owner": "packages/intelligence/storage/incident_models.py",
+        "storage": "PostgreSQL",
+        "object": "TimelineEvent · IncidentSourceLink",
+        "input": "OpenAI timeline + Hugging Face forensic timeline.",
+        "process": "Each event retains event_time, observed_at, source_role, EvidenceRef and supporting source; later disclosure appends a revision.",
+        "output": "A replayable cross-organization timeline.",
+        "failure": "Timing or description differences remain source-level differences rather than being overwritten into one synthetic truth.",
+        "payload": {
+          "milestones": [
+            "unauthorized collaboration",
+            "internet access",
+            "HDF5 disclosure",
+            "RefJinja RCE",
+            "cluster expansion",
+            "containment"
+          ]
+        },
+        "note": "The timeline can contain both attacker actions and defender response."
+      },
+      {
+        "id": "techgraph",
+        "title": "Connect weaknesses and development fixes",
+        "description": "Technical weaknesses and public remediation artifacts enter Managed Content / development graph instead of living only in prose.",
+        "owner": "packages/intelligence/structured + packages/enrichment",
+        "storage": "PostgreSQL Knowledge",
+        "object": "Relation · ResearchWork / Document / PullRequest / Commit",
+        "input": "Official technical reports plus public Dataset Viewer remediation artifacts.",
+        "process": "Use explicit references to connect component→weakness→fix/development-object; open analysis remains exploratory.",
+        "output": "Traceable relations between the Incident and technical objects.",
+        "failure": "Third-party attack-chain speculation cannot automatically become canonical root-cause or fix facts.",
+        "payload": {
+          "relation_policy": "explicit-reference / evidence-gated",
+          "semantic_scope": "canonical + exploratory"
+        },
+        "note": "This case joins Incident, Managed Content and development graph capabilities."
+      },
+      {
+        "id": "projection",
+        "title": "Build current Incident view",
+        "description": "Durable Incident state, timeline, source diversity and technical relations become a low-cost current projection.",
+        "owner": "packages/intelligence/projections",
+        "storage": "PostgreSQL derived state",
+        "object": "current_incident_view",
+        "input": "SecurityIncident revisions + timeline + source links + technical relations.",
+        "process": "Aggregate current summary, lifecycle, source roles, confirmed facts, conflicts and unknowns.",
+        "output": "An event surface suitable for initializing later M4 InvestigationState.",
+        "failure": "Projection is rebuildable and cannot damage underlying evidence or timeline state.",
+        "payload": {
+          "current_state": [
+            "confirmed",
+            "conflict",
+            "unknown"
+          ],
+          "rebuildable": true
+        },
+        "note": "M4 can investigate EvidenceNeeds instead of stuffing every source page into one context."
+      },
+      {
+        "id": "watch",
+        "title": "Watch remediation and later disclosure",
+        "description": "New official postmortems, patches, governance changes or forensic updates continue to wake the Incident.",
+        "owner": "Technical Design 2 WATCH contract",
+        "storage": "SecurityIncident + future InvestigationState",
+        "object": "WATCH wake condition",
+        "input": "Later OpenAI / HF / JFrog / Dataset Viewer revisions and material evidence.",
+        "process": "M1–M3 updates the evidence world first; later M4–M6 can reopen stale EvidenceNeeds on world change.",
+        "output": "Continuing incident knowledge rather than a frozen first postmortem.",
+        "failure": "No material update means no synthetic new incident or false change.",
+        "payload": {
+          "wake_on": [
+            "primary update",
+            "forensic update",
+            "patch evidence",
+            "material scope change"
+          ]
+        },
+        "note": "The case is a natural future WATCH benchmark."
+      }
+    ]
+  },
+  {
     "id": "vllm-cve",
     "path": "hot_window",
     "title": "CVE-2026-48746 · vLLM OpenAI API auth bypass",
@@ -205,14 +424,148 @@ window.SECFUSION_EXAMPLES = [
       }
     ],
     "pathLabel": "High-frequency vulnerability updates",
-    "flowSummary": "Frequent vulnerability updates stay in a bounded working set until investigation, citation or conflict requires durable evidence and knowledge."
+    "flowSummary": "Frequent vulnerability updates stay in a bounded working set until investigation, citation or conflict requires durable evidence and knowledge.",
+    "sampleKind": "Public vulnerability case"
+  },
+  {
+    "id": "enrichment-fixture",
+    "path": "enrichment",
+    "sampleKind": "Executable contract fixture",
+    "title": "CVE-2026-42424 · multi-source enrichment fixture",
+    "status": "Repository fixture · provider enrichment / development reference / projections regression-tested",
+    "summary": "This is an executable repository fixture, not a claim that CVE-2026-42424 is a real public vulnerability. It combines OSV, GitHub Advisory, CISA KEV and an explicit GitHub PR reference around one Vulnerability to test package ranges, known exploitation, fix references, EvidenceRefs and current projections.",
+    "identity": [
+      "CVE-2026-42424",
+      "GHSA-aaaa-bbbb-cccc",
+      "pkg:pypi/vllm"
+    ],
+    "sourceFacts": [
+      [
+        "OSV fixture",
+        "PyPI vllm < 0.11.1 plus GIT introduced/fixed events."
+      ],
+      [
+        "GitHub Advisory fixture",
+        "Critical; package vllm < 0.11.1; first patched 0.11.1; provider-native CWE-306."
+      ],
+      [
+        "CISA KEV fixture",
+        "Known-exploited semantics and mitigation due date for exploit-state enrichment."
+      ],
+      [
+        "GitHub reference fixture",
+        "Explicit FIX URL targets vllm-project/vllm PR #9123 for deterministic development-object relation."
+      ]
+    ],
+    "checks": [
+      "Every provider lookup creates a child AcquisitionRun and re-enters EvidenceIngress.",
+      "Provider-native fields remain separate from enrichment-v1 canonical / source-specific vocabulary.",
+      "Current vulnerability / affected-version / fix-status projections preserve conflict and source context."
+    ],
+    "links": [],
+    "pathLabel": "Vulnerability Enrichment Fixture",
+    "flowSummary": "The fixed fixture starts from a durable vulnerability, performs provider exact lookups through child AcquisitionRuns, fixes responses as evidence, writes evidence-backed claims / relations and rebuilds current projections. It tests the M3 enrichment contract, not live provider health.",
+    "stages": [
+      {
+        "id": "root",
+        "title": "Prepare durable Vulnerability",
+        "description": "The test starts from a vulnerability already promoted into durable Knowledge.",
+        "owner": "packages/intelligence/knowledge",
+        "storage": "PostgreSQL",
+        "object": "Vulnerability",
+        "input": "CVE-2026-42424 fixture root.",
+        "process": "Create stable root identity through the CVE external identifier.",
+        "output": "A durable vulnerability eligible for enrichment.",
+        "failure": "Cross-source enrichment does not proceed without stable root identity.",
+        "payload": {
+          "cve": "CVE-2026-42424",
+          "fixture": true
+        },
+        "note": "The identifier is a contract fixture, not a website claim about a real-world vulnerability."
+      },
+      {
+        "id": "providers",
+        "title": "Run multi-source exact lookups",
+        "description": "OSV, GitHub Global Advisory and CISA KEV run as independent provider enrichment.",
+        "owner": "packages/enrichment/service.py",
+        "storage": "child AcquisitionRun",
+        "object": "IngestEnvelope",
+        "input": "Canonical CVE identifier.",
+        "process": "Each external read creates a child AcquisitionRun carrying provider source_id and query identity.",
+        "output": "Three independent provider envelopes.",
+        "failure": "A provider miss / block does not imply a negative fact; other providers can continue.",
+        "payload": {
+          "providers": [
+            "osv",
+            "github_global_advisory",
+            "cisa_kev"
+          ]
+        },
+        "note": "Enrichment cannot bypass acquisition provenance."
+      },
+      {
+        "id": "facts",
+        "title": "Map claims and relations",
+        "description": "Provider mappers turn package range, patch, KEV and advisory fields into evidence-backed candidates.",
+        "owner": "packages/enrichment/processors",
+        "storage": "PostgreSQL Knowledge",
+        "object": "Claim · Relation",
+        "input": "Fixed provider observations.",
+        "process": "Use registered enrichment-v1 vocabulary while retaining provider-native fields as source-specific.",
+        "output": "Traceable affects-package, fix/remediation and known-exploited knowledge.",
+        "failure": "Unregistered deterministic terms or invalid canonical shape fail closed.",
+        "payload": {
+          "vocabulary_revision": "enrichment-v1",
+          "patched": "0.11.1",
+          "known_exploited": true
+        },
+        "note": "Raw CWE fields exist, while canonical CWE relation remains explicit backlog."
+      },
+      {
+        "id": "devref",
+        "title": "Resolve explicit development reference",
+        "description": "The OSV FIX URL targets PR #9123 and enters GitHubReferenceGraphService.",
+        "owner": "packages/enrichment/graph",
+        "storage": "PostgreSQL Knowledge",
+        "object": "PullRequest · references-development-object",
+        "input": "https://github.com/vllm-project/vllm/pull/9123 fixture reference.",
+        "process": "Build a development-object relation only from a parseable explicit GitHub reference.",
+        "output": "Evidence-backed Vulnerability → PullRequest relation.",
+        "failure": "Without explicit reference, semantic similarity does not invent a PR edge.",
+        "payload": {
+          "pr": "vllm-project/vllm#9123",
+          "origin": "deterministic_derived"
+        },
+        "note": "This is the seam between the development graph and vulnerability enrichment."
+      },
+      {
+        "id": "projection",
+        "title": "Rebuild current read surfaces",
+        "description": "Knowledge change rebuilds current vulnerability / affected-version / fix-status projections.",
+        "owner": "packages/intelligence/projections",
+        "storage": "PostgreSQL derived state",
+        "object": "CurrentProjection",
+        "input": "Latest claims / relations.",
+        "process": "Aggregate current values while exposing conflicts and source context.",
+        "output": "Low-cost current vulnerability state for later M4 reads.",
+        "failure": "Projections are rebuildable and cannot mutate underlying evidence / knowledge.",
+        "payload": {
+          "views": [
+            "current_vulnerability_view",
+            "current_affected_versions",
+            "current_fix_status"
+          ]
+        },
+        "note": "This is the type of read surface exercised by the M3→M4 handoff gate."
+      }
+    ]
   },
   {
     "id": "vllm-pr",
     "path": "selective_index",
     "title": "vllm-project/vllm · PR #43426",
-    "status": "Repo metadata implemented; PR / commit graph pending",
-    "summary": "PR #43426 provides direct repair context for the vulnerability. The current selective_index path persists target-repository metadata and source evidence, while PR / issue / commit graph ingestion is not implemented yet.",
+    "status": "Development graph implemented; fix relations require explicit evidence",
+    "summary": "PR #43426 provides direct repair context. The runtime now maps Repo / Issue / PullRequest / Commit / Release as first-class development objects and builds deterministic relations from explicit advisory/reference evidence rather than semantic similarity.",
     "identity": [
       "repo:vllm-project/vllm",
       "pull_request:43426",
@@ -221,21 +574,21 @@ window.SECFUSION_EXAMPLES = [
     "sourceFacts": [
       [
         "Repository",
-        "vllm-project/vllm is already in the target-repo registry"
+        "vllm-project/vllm is in the managed target-repository registry."
       ],
       [
-        "Pull request",
-        "Merged 2026-05-22 and explicitly references GHSA-94f4-hr76-p5j6"
+        "Repair PR",
+        "PR #43426 was merged on 2026-05-22 and explicitly references GHSA-94f4-hr76-p5j6."
       ],
       [
         "Current boundary",
-        "The mapper currently handles repository payloads only; PR / commit objects are not part of the graph yet"
+        "The development graph is implemented; whether this public PR exists in a concrete runtime instance depends on that AcquisitionRun and is not implied by the website."
       ]
     ],
     "checks": [
-      "repo full_name, provider id and node_id already work as stable external identifiers.",
-      "Mutable repository fields use replace_predicates to close old same-source current state.",
-      "PR #43426 cannot yet be ingested as a first-class object; the PR / commit graph is an explicit source-expansion gap."
+      "Repo, Issue, PR, Commit and Release use stable external identifiers as first-class objects.",
+      "PR→merge commit, head commit, release→commit and object→repo relations remain deterministic and replayable.",
+      "Vulnerability→development-object edges require explicit advisory/reference evidence or deterministic graph closure rather than semantic similarity."
     ],
     "links": [
       [
@@ -254,107 +607,115 @@ window.SECFUSION_EXAMPLES = [
     "stages": [
       {
         "id": "registry",
-        "title": "Discover target repository",
-        "description": "The GitHub repo source reads managed repositories from the registry and maintains the collection cursor from repository update timestamps.",
-        "owner": "config/sources + packages/sources/adapters/github_repo.py",
-        "storage": "SourceState / AcquisitionRun",
-        "object": "DiscoveredRef",
-        "input": "The configured vllm-project/vllm target repository.",
-        "process": "discover identifies the current repository metadata revision and fetch calls the GitHub repository API.",
-        "output": "A repository IngestEnvelope.",
-        "failure": "GitHub auth, rate limit and schema errors are recorded on AcquisitionRun and do not advance the cursor.",
+        "title": "Discover repository and development objects",
+        "description": "The source registry owns managed repositories; the runtime reads repo / issue / PR / commit / release objects by explicit type.",
+        "owner": "packages/sources/adapters/github_repo.py",
+        "storage": "AcquisitionRun / GitHub",
+        "object": "IngestEnvelope",
+        "input": "vllm-project/vllm and explicit development-object references.",
+        "process": "Create an AcquisitionRun per read and retain source / object / revision metadata.",
+        "output": "GitHub development-object records ready for EvidenceIngress.",
+        "failure": "Auth, rate limits and missing objects become source failures; absence is not guessed into existence.",
         "payload": {
           "source_id": "github-target-repos",
-          "repo_full_name": "vllm-project/vllm"
+          "object_types": [
+            "Repo",
+            "Issue",
+            "PullRequest",
+            "Commit",
+            "Release"
+          ]
         },
-        "note": "The current source contract operates at repository granularity, not PR granularity."
+        "note": "One GitHub provider can produce several structured object streams."
       },
       {
         "id": "evidence",
-        "title": "Fix repository snapshot",
-        "description": "StructuredIndexService calls EvidenceIngress before mapping, fixing the repository API snapshot as an Observation.",
-        "owner": "packages/intelligence/structured/service.py",
-        "storage": "PostgreSQL + S3/MinIO",
-        "object": "Observation",
-        "input": "The GitHub repository IngestEnvelope.",
-        "process": "Persist the raw provider payload and source revision before entering the mapper.",
-        "output": "A replayable repository observation.",
-        "failure": "Replay of the same observation does not create duplicate durable state.",
+        "title": "Fix source revision",
+        "description": "Provider output is fixed before it enters canonical knowledge.",
+        "owner": "packages/intelligence/ingestion/evidence.py",
+        "storage": "PostgreSQL + ArtifactStore",
+        "object": "Observation · EvidenceRef",
+        "input": "GitHub IngestEnvelope.",
+        "process": "Preserve provider revision, request context and raw payload.",
+        "output": "Replayable development-object evidence.",
+        "failure": "Reprocessing the same source revision remains idempotent.",
         "payload": {
-          "full_name": "vllm-project/vllm",
-          "object_type": "repository"
+          "repo": "vllm-project/vllm",
+          "object": "pull_request:43426"
         },
-        "note": "selective_index still fixes evidence first; it is not merely a search index."
+        "note": "Evidence and the development graph remain separate so the graph can be rebuilt."
       },
       {
         "id": "mapping",
-        "title": "Extract repository fields",
-        "description": "GitHubRepoMapper converts the provider payload into a Repo object, stable identifiers and repository claims.",
+        "title": "Map development objects",
+        "description": "The GitHub mapper turns provider payloads into stable objects and structured fields.",
         "owner": "packages/intelligence/structured/github_repo.py",
-        "storage": "Normalization candidate",
-        "object": "Repo · ClaimCandidate",
-        "input": "Raw repository JSON tied to the Observation.",
-        "process": "Extract full_name, provider id, node_id, default branch, visibility, stars, forks, language, license and timestamps.",
-        "output": "A Repo root object, repository claims and replace_predicates.",
-        "failure": "Missing full_name violates the schema contract and is rejected rather than guessed.",
-        "payload": {
-          "canonical_key": "github:vllm-project/vllm",
-          "identifiers": [
-            "github_repo",
-            "github_repo_id",
-            "github_node_id"
-          ]
-        },
-        "note": "New same-source repository snapshots close old mutable current claims."
-      },
-      {
-        "id": "knowledge",
-        "title": "Write durable repository state",
-        "description": "EvidenceBackedKnowledgeWriter commits the Repo candidate to canonical knowledge and creates a knowledge revision.",
-        "owner": "packages/intelligence/knowledge",
         "storage": "PostgreSQL",
-        "object": "Repo · Claim · KnowledgeRevision",
-        "input": "The GitHubRepoMapper candidate.",
-        "process": "Write the Repo object and claims through the evidence-backed writer.",
-        "output": "Traceable current and historical repository fields.",
-        "failure": "Repeated snapshots are idempotent by source revision; removed same-source fields are closed through replace_predicates.",
+        "object": "Repo · PullRequest · Commit · Release",
+        "input": "Evidence-backed GitHub payloads.",
+        "process": "Use repo full_name, PR number, commit SHA and release tag as stable identities.",
+        "output": "Development objects with external identifiers.",
+        "failure": "Missing identity fields are rejected rather than semantically guessed.",
         "payload": {
-          "repo": "vllm-project/vllm",
-          "claims": [
-            "github_default_branch",
-            "github_language",
-            "github_pushed_at"
+          "pull_request": 43426,
+          "relations": [
+            "belongs-to-repo",
+            "merged-as",
+            "head-commit"
           ]
         },
-        "note": "The implemented path stops here; PR #43426 is not yet a first-class Object / Relation."
+        "note": "The implemented object surface now extends beyond repository metadata."
       },
       {
-        "id": "gap",
-        "title": "Expand code-change relations",
-        "description": "PR #43426 demonstrates why repo-level metadata is insufficient to represent which change repaired a vulnerability. It is a concrete acceptance target for source expansion.",
-        "owner": "Not implemented",
-        "storage": "To be designed",
-        "object": "PullRequest · Commit · fixes Relation",
-        "input": "PR #43426, its merge commit and GHSA-94f4-hr76-p5j6.",
-        "process": "A future adapter must ingest PR / commit objects and use the explicit Fixes GHSA relation to connect them to the vulnerability.",
-        "output": "A traceable repo → PR → commit → vulnerability graph.",
-        "failure": "Until that adapter exists, the website must not present the PR as an object already ingested by runtime.",
+        "id": "relations",
+        "title": "Build deterministic relations",
+        "description": "Explicit advisory/reference data and provider fields create development-graph relations.",
+        "owner": "packages/enrichment/graph",
+        "storage": "PostgreSQL Knowledge",
+        "object": "Relation",
+        "input": "Development objects plus explicit vulnerability / advisory references.",
+        "process": "Build belongs-to-repo, merged-as, head-commit, release-contains-commit and references-development-object relations.",
+        "output": "A traceable repo → PR → commit → release / vulnerability graph.",
+        "failure": "Without explicit evidence the state remains unknown; semantic similarity does not invent a fix edge.",
         "payload": {
-          "planned_object": "PullRequest:43426",
-          "planned_relation": "fixes -> GHSA-94f4-hr76-p5j6"
+          "origin": "deterministic_derived",
+          "evidence_required": true
         },
-        "note": "This stage is an explicit implementation gap rather than part of the completed path."
+        "note": "This contributes to the fix/remediation dimension in enrichment-v1."
+      },
+      {
+        "id": "projection",
+        "title": "Build repo-security current view",
+        "description": "Object and relation changes trigger a rebuildable repo-security projection.",
+        "owner": "packages/intelligence/projections",
+        "storage": "PostgreSQL derived state",
+        "object": "current_repo_security_view",
+        "input": "Current Repo / Issue / PR / Commit / Release objects and relations.",
+        "process": "Aggregate development-object counts and explicit security relations for later M4 reads.",
+        "output": "Low-cost current development-graph state.",
+        "failure": "Projection failure does not modify canonical evidence or relations.",
+        "payload": {
+          "object_types": [
+            "Issue",
+            "PullRequest",
+            "Commit",
+            "Release"
+          ],
+          "rebuildable": true
+        },
+        "note": "A current view is derived read state, not new source authority."
       }
     ],
-    "pathLabel": "Target repository indexing",
-    "flowSummary": "The implemented path persists repository snapshots and durable repository state; PR #43426 is the acceptance target for later PR/commit graph expansion."
+    "pathLabel": "Development object graph",
+    "flowSummary": "Managed development objects preserve provider revisions, map into first-class Repo / Issue / PullRequest / Commit / Release objects, then build evidence-backed deterministic relations.",
+    "sampleKind": "Public development-graph case"
   },
   {
     "id": "skillsecurer",
     "path": "durable_managed",
     "title": "arXiv:2609.14079 · SkillSecurer",
-    "status": "Current path implemented",
-    "summary": "Published on 2026-09-12, this paper studies prompt-injection risks in AI agent skills. The durable_managed path stores document revisions, the raw PDF, chunks and an InsightCandidate.",
+    "status": "Managed Content + retrieval indexing implemented",
+    "summary": "Published on 2026-09-12, this paper demonstrates durable_managed content: preserve the PDF and document revisions, parse precise chunks, always build PostgreSQL lexical FTS, then optionally add dense embeddings and evidence-gated semantic extraction when a model provider is configured.",
     "identity": [
       "arXiv:2609.14079",
       "ResearchWork",
@@ -375,9 +736,9 @@ window.SECFUSION_EXAMPLES = [
       ]
     ],
     "checks": [
-      "A paper update creates a new DocumentRevision instead of replacing the previous PDF.",
-      "Chunk locators preserve page / text range so later citations can return to source text.",
-      "InsightCandidate currently uses evidence_maturity=raw_managed and still requires later semantic processing."
+      "A new paper revision appends DocumentRevision instead of overwriting the previous PDF.",
+      "Chunks retain page / text locators and advance through lexical_ready / retrieval_ready state.",
+      "Semantic extraction must bind verbatim spans; discoveries outside the enrichment-v1 closed set remain exploratory."
     ],
     "links": [
       [
@@ -459,6 +820,40 @@ window.SECFUSION_EXAMPLES = [
         "note": "Later citation should resolve to a chunk locator instead of only the paper URL."
       },
       {
+        "id": "index",
+        "title": "Build retrieval indexes",
+        "description": "The worker always builds PostgreSQL lexical FTS and optionally adds dense state when an embedding provider is configured.",
+        "owner": "packages/intelligence/retrieval/indexing.py",
+        "storage": "PostgreSQL FTS + pgvector",
+        "object": "DocumentChunk index state",
+        "input": "DocumentChunks with precise locators.",
+        "process": "Lexical indexing is unconditional; dense embedding uses a provider-neutral contract.",
+        "output": "lexical_ready or retrieval_ready chunks.",
+        "failure": "No model configuration leaves lexical-only state without failing document ingestion.",
+        "payload": {
+          "lexical": "postgres-fts-simple-v1",
+          "dense": "provider-neutral / optional"
+        },
+        "note": "M4 can distinguish lexical-only from fully retrieval-ready chunks."
+      },
+      {
+        "id": "semantic",
+        "title": "Run evidence-gated semantic extraction",
+        "description": "When configured, semantic processing may write only results that resolve to exact source spans.",
+        "owner": "packages/enrichment/semantic/documents.py",
+        "storage": "PostgreSQL Knowledge / InsightCandidate",
+        "object": "evidence-backed semantic candidate",
+        "input": "DocumentChunk + exact source locator.",
+        "process": "Structured extraction binds verbatim evidence; unregistered semantics remain exploratory.",
+        "output": "Traceable research-semantic candidates.",
+        "failure": "Model output without source resolution cannot become an accepted fact.",
+        "payload": {
+          "vocabulary": "enrichment-v1",
+          "evidence_gate": "verbatim-span-required"
+        },
+        "note": "Open research semantics stay useful without silently entering formal closed-set P/R."
+      },
+      {
         "id": "insight",
         "title": "Create insight candidate",
         "description": "Each new DocumentRevision creates an InsightCandidate as the entry point for later semantic extraction and analysis.",
@@ -495,7 +890,226 @@ window.SECFUSION_EXAMPLES = [
       }
     ],
     "pathLabel": "Managed research content",
-    "flowSummary": "Research content preserves the original PDF and document revisions first, then creates precise chunks and evidence-bound insight candidates."
+    "flowSummary": "Research content preserves the original PDF and document revisions first, then creates precise chunks and evidence-bound insight candidates.",
+    "sampleKind": "Public research case"
+  },
+  {
+    "id": "normative-fixture",
+    "path": "durable_managed",
+    "sampleKind": "Executable contract fixture",
+    "title": "NIST AI RMF · normative extraction fixture",
+    "status": "Managed Content → retrieval_ready → typed Requirement implemented",
+    "summary": "The repository uses the nist-ai-rmf SourceDefinition and a fixed text fixture to verify the normative path: Managed Content first, lexical/dense retrieval state next, then typed Requirement extraction through the normative semantic profile. The fixture tests runtime contracts and does not pretend to be a live snapshot of the NIST page.",
+    "identity": [
+      "source:nist-ai-rmf",
+      "NormativeDocument",
+      "NormativeRequirement"
+    ],
+    "sourceFacts": [
+      [
+        "SourceDefinition",
+        "nist-ai-rmf enters the common source lifecycle as durable_managed."
+      ],
+      [
+        "Fixture semantics",
+        "The test text describes AI RMF as voluntary and contains “Organizations should document AI risk controls.”"
+      ],
+      [
+        "Typed projection",
+        "The extracted Requirement starts with applicability_status=not_evaluated rather than treating extraction as an applicability decision."
+      ]
+    ],
+    "checks": [
+      "Normative text is preserved as evidence data before model extraction.",
+      "Requirement retains modality / subject / action / object / applicability and verbatim evidence.",
+      "Runtime policy consumes only compiled / approved RuntimePolicy rather than treating natural-language regulation as direct execution permission."
+    ],
+    "links": [
+      [
+        "NIST AI Risk Management Framework",
+        "https://www.nist.gov/itl/ai-risk-management-framework"
+      ]
+    ],
+    "pathLabel": "Normative Knowledge Fixture",
+    "flowSummary": "A normative source enters durable Managed Content, gains retrieval-ready state, then produces typed Requirements through a normative profile. Applicability and RuntimePolicy remain separate layers rather than one model decision.",
+    "stages": [
+      {
+        "id": "ingest",
+        "title": "Pin normative document",
+        "description": "Normative text enters EvidenceIngress through Managed Content first.",
+        "owner": "packages/intelligence/documents",
+        "storage": "PostgreSQL + ArtifactStore",
+        "object": "DocumentRevision",
+        "input": "nist-ai-rmf fixture IngestEnvelope.",
+        "process": "Preserve source, revision, text and content hash.",
+        "output": "Replayable normative document revision.",
+        "failure": "Extraction failure produces no Requirement while raw evidence can remain available.",
+        "payload": {
+          "source_id": "nist-ai-rmf",
+          "media_type": "text/plain"
+        },
+        "note": "Normative content is evidence before it is policy."
+      },
+      {
+        "id": "index",
+        "title": "Build lexical / dense retrieval state",
+        "description": "The worker always builds lexical FTS; this fixture also verifies retrieval_ready state when embeddings are configured.",
+        "owner": "packages/intelligence/retrieval/indexing.py",
+        "storage": "PostgreSQL FTS + pgvector",
+        "object": "DocumentChunk",
+        "input": "Normative document chunks.",
+        "process": "Lexical index plus provider-neutral dense embeddings.",
+        "output": "retrieval_ready chunks.",
+        "failure": "Without an embedding provider the document remains lexical_ready and readable.",
+        "payload": {
+          "index_status": "retrieval_ready",
+          "embedding_model": "runtime-embedding"
+        },
+        "note": "Retrieval capability and normative semantic state remain separate."
+      },
+      {
+        "id": "extract",
+        "title": "Extract typed Requirement",
+        "description": "The normative semantic profile creates a structured Requirement from source-located text.",
+        "owner": "packages/enrichment/normative",
+        "storage": "PostgreSQL",
+        "object": "NormativeRequirement",
+        "input": "Normative chunk with verbatim locator.",
+        "process": "Extract modality, subject, action, object, applicability and risk mapping with source evidence.",
+        "output": "Typed normative requirement.",
+        "failure": "Model output without verbatim evidence cannot enter the typed projection.",
+        "payload": {
+          "modality": "recommendation",
+          "applicability_status": "not_evaluated"
+        },
+        "note": "Extraction does not mean the requirement is already applicable to the current system."
+      },
+      {
+        "id": "insight",
+        "title": "Update normative insight candidate",
+        "description": "Semantic processing updates the related InsightCandidate evidence maturity.",
+        "owner": "apps/worker + packages/intelligence/documents",
+        "storage": "PostgreSQL",
+        "object": "InsightCandidate",
+        "input": "Typed normative extraction result.",
+        "process": "Mark normative_update / normative_extracted without turning normative text into system fact.",
+        "output": "A normative knowledge entry for later applicability and policy compilation.",
+        "failure": "Without model configuration, managed evidence and lexical retrieval still remain valid.",
+        "payload": {
+          "change_type": "normative_update",
+          "evidence_maturity": "normative_extracted"
+        },
+        "note": "M4/M5 may read normative knowledge; the control plane consumes compiled RuntimePolicy."
+      }
+    ]
+  },
+  {
+    "id": "asset-fixture",
+    "path": "time_bounded",
+    "sampleKind": "Executable contract fixture",
+    "title": "vLLM internet asset · Shodan/Censys observation fixture",
+    "status": "time_bounded query / EphemeralObservation / explicit promotion implemented",
+    "summary": "This fixture uses documentation-only addresses 203.0.113.10 / 198.51.100.20 to verify the internet-asset path. Provider results first become short-lived observations carrying provider, query and observed_at; a returned host does not automatically become permanent knowledge. EvidenceIngress promotion is explicit when an observation must support a citation or InvestigationState.",
+    "identity": [
+      "product:vLLM",
+      "203.0.113.10:8000/tcp",
+      "time_bounded observation"
+    ],
+    "sourceFacts": [
+      [
+        "Shodan fixture",
+        "product=vLLM, version=0.10.1, port=8000, observed_at=2026-09-26T08:00Z."
+      ],
+      [
+        "Censys normalization fixture",
+        "The provider-neutral mapper accepts the same vLLM / version / endpoint / organization / location semantics."
+      ],
+      [
+        "Persistence boundary",
+        "After a successful query ObservationModel is still empty; only service.promote() writes durable Observation."
+      ]
+    ],
+    "checks": [
+      "QuerySpec, provider, observed_at and mapping version travel with the result so a point-in-time observation cannot become a timeless fact.",
+      "Missing Shodan API key returns explicit auth failure rather than an empty asset set.",
+      "Asset→vulnerability affected status requires later applicability join; provider-neutral AssetObservation does not overclaim it."
+    ],
+    "links": [],
+    "pathLabel": "Internet Asset Observation Fixture",
+    "flowSummary": "Internet asset search is a time_bounded side path: provider queries first produce EphemeralObservation and only selected results are explicitly promoted. Provider health, observation time and durable Knowledge remain separate.",
+    "stages": [
+      {
+        "id": "query",
+        "title": "Issue time-bounded asset query",
+        "description": "M3 invokes a time_bounded source for a concrete product / version question instead of periodically mirroring the internet.",
+        "owner": "packages/enrichment/assets/service.py",
+        "storage": "AcquisitionRun",
+        "object": "QuerySpec",
+        "input": "For example product:\"vLLM\".",
+        "process": "Create an INVESTIGATION AcquisitionRun and persist query/filter metadata.",
+        "output": "Provider query context.",
+        "failure": "Missing credentials return SourceAuthFailed; auth failure is not interpreted as no assets.",
+        "payload": {
+          "source_id": "shodan-assets",
+          "query": "product:\"vLLM\""
+        },
+        "note": "time_bounded sources are not part of the normal scheduler."
+      },
+      {
+        "id": "observe",
+        "title": "Normalize transient observation",
+        "description": "Provider output maps into a provider-neutral AssetObservation.",
+        "owner": "packages/enrichment/assets/service.py",
+        "storage": "ephemeral runtime state",
+        "object": "AssetObservation",
+        "input": "Shodan / Censys provider payload.",
+        "process": "Normalize ip, port, transport, product, version, organization, location and observed_at while retaining provider/query.",
+        "output": "EphemeralObservation.",
+        "failure": "Unknown fields stay unknown rather than inferring a complete product version.",
+        "payload": {
+          "ip": "203.0.113.10",
+          "port": 8000,
+          "product": "vLLM",
+          "version": "0.10.1",
+          "observed_at": "2026-09-26T08:00:00Z"
+        },
+        "note": "203.0.113.0/24 is documentation-only address space; this is a contract fixture, not a real exposed host."
+      },
+      {
+        "id": "ephemeral",
+        "title": "Keep EphemeralObservation",
+        "description": "An external search result does not enter durable knowledge by default.",
+        "owner": "Technical Design 1 asset observation contract",
+        "storage": "runtime / query result",
+        "object": "EphemeralObservation",
+        "input": "Provider-normalized AssetObservation.",
+        "process": "The result may support the current investigation while durable Observation count remains unchanged.",
+        "output": "Transient evidence with query/provider/time provenance.",
+        "failure": "Expired observations cannot be treated as current internet state.",
+        "payload": {
+          "durable_observation_before_promotion": 0,
+          "time_bounded": true
+        },
+        "note": "This lifecycle boundary distinguishes asset search from ordinary durable sources."
+      },
+      {
+        "id": "promote",
+        "title": "Explicitly promote when needed",
+        "description": "Only observations needed for answer support, citation or InvestigationState enter EvidenceIngress.",
+        "owner": "packages/enrichment/assets/service.py + EvidenceIngress",
+        "storage": "PostgreSQL Evidence",
+        "object": "Observation",
+        "input": "Selected EphemeralObservation.",
+        "process": "Fix provider, query, observed_at and the raw provider response reference.",
+        "output": "Durable point-in-time asset evidence.",
+        "failure": "Repeated promotion is idempotent and does not erase point-in-time semantics.",
+        "payload": {
+          "promotion": "explicit",
+          "durable_observation_after_promotion": 1
+        },
+        "note": "Asset→applicability join remains explicit M3 backlog."
+      }
+    ]
   },
   {
     "id": "bitget-incident",
@@ -682,6 +1296,7 @@ window.SECFUSION_EXAMPLES = [
       }
     ],
     "pathLabel": "Security incident signals",
-    "flowSummary": "Incident signals preserve source lineage, correlate by strong anchors, and become durable incidents only after primary evidence or independent corroboration satisfies policy."
+    "flowSummary": "Incident signals preserve source lineage, correlate by strong anchors, and become durable incidents only after primary evidence or independent corroboration satisfies policy.",
+    "sampleKind": "Public incident case"
   }
 ];

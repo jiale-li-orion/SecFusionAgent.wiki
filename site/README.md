@@ -12,7 +12,7 @@
 
 1. 让第一次进入项目的人快速理解项目定位、当前阶段和主要数据路径。
 2. 展示 Requirements / Technical Design，而不是复制 Wiki 正文。
-3. 用真实公开样例解释当前数据平面的处理过程。
+3. 用公开案例 + executable contract fixture 解释当前数据平面的处理过程，并明确区分“现实事实”与“运行时 contract”。
 4. 让实现边界、未实现能力、证据来源和长期状态之间的关系可视化。
 
 因此它不是 SaaS 营销首页，也不是后台管理系统，更不是把 Markdown 换成 HTML。
@@ -899,11 +899,17 @@ packages/intelligence/incident/contracts.py
 当前采用的 project pulse 结构：
 
 ```text
-当前阶段       M1–M3 / M3→M4 handoff 已验证
-覆盖范围       8 类外部来源
+当前阶段       M1–M3 / storage-read handoff verified / semantic contract frozen
+fast gate      119 passed + 6 infra skipped
 目录归属       99/99 website entries
-固定定义       63 个 SourceDefinition
-下一阶段       M4–M6 技术评审与首轮实现
+语义闭集       enrichment-v1 / 12 dimensions
+当前推进       M4–M6 Task / Tool / Policy Technical Review
 ```
 
 来源目录统一表达 runtime ownership：固定 / 分组来源、部分覆盖、调查时动态解析。live reachability 与产品完成度分离，反爬、网络、限流和凭据只进入手动时点报告。数据库 migration、commit SHA 等版本元数据继续由页面底部构建快照承担，不重复占据 hero 注意力。
+
+### 数据流样例：公开案例与 contract fixture 分层
+
+数据流页当前不再限制为“四条 retention path 各一个 demo”。主 repo 的能力面已经超过这个粒度，因此页面使用 **8 个样例**：5 个公开案例用于验证真实来源、时间、身份与证据语义，3 个 executable contract fixture 用于固定 provider enrichment、normative extraction 与 time-bounded asset observation 等不适合每次发布都联网重跑的能力。
+
+2026 年 7 月 OpenAI × Hugging Face 自主 Agent 入侵事件作为核心案例。UI 必须使用 OpenAI / Hugging Face 官方披露的归因口径，明确区分 internal-only research model 与 GPT‑5.6 Sol evaluation agents；案例展示重点放在 source role、timeline、Incident / Managed Content / development graph 的联合表达，而不是复刻可操作 exploit 教程。

@@ -25,7 +25,7 @@
 <main class="page source-page-v6">
   <section class="intro source-hero-v6">
     <div>
-      <div class="hero-status">M1–M3 数据平面 → M4 调查上下文</div>
+      <div class="hero-status">M1–M3 数据平面 · semantic contract 已冻结 → M4 调查上下文</div>
       <h1>数据源与处理</h1>
       <p class="lead">八类来源描述系统面对的外部信息空间。数据进入系统后，根据事实归属、更新频率、重新获取成本和本地长期价值归并处理；共享采集与留存机制的同时，来源权威、证据成熟度和适用范围持续保留。</p>
     </div>
@@ -48,7 +48,7 @@
   <section class="section source-space-v6">
     <div class="section-head">
       <h2>外部来源目录</h2>
-      <p class="section-intro">分类粒度保留到能够区分事实权威和更新行为。类别由来源流承担的信息责任决定，同一个数据提供方可以产生多个来源流。点击类别查看已经确定的具体来源与接入状态。</p>
+      <p class="section-intro">分类粒度保留到能够区分事实权威和更新行为。类别由来源流承担的信息责任决定，同一个数据提供方可以产生多个来源流。点击类别查看已经确定的具体来源、处理路径与运行归属。</p>
     </div>
     <div class="source-list-v6 source-card-grid-v7" role="list">
       <a role="listitem" href="source-catalog.html#vulnerability"><span>01</span><div><h3>漏洞数据库</h3><p>漏洞身份、评分、弱点、受影响版本与已知利用状态。</p><small>CVE · NVD · OSV · CISA KEV · CNVD/CNNVD</small></div><b>查看来源 →</b></a>
@@ -112,16 +112,20 @@
 
   <section class="section handoff-v6">
     <div class="section-head">
-      <h2>M1–M3 到 M4 的交付边界</h2>
-      <p class="section-intro">M1–M3 最终形成可追溯的当前状态，M4 从这里开始维护调查上下文。</p>
+      <h2>M3 semantic handoff 到 M4</h2>
+      <p class="section-intro">storage/read handoff 已经真实验证；现在 M3 还用同一套 <code>enrichment-v1</code> vocabulary 标记 resolved / conflict / unknown / missing，使 M4 后续围绕真实证据缺口规划调查。</p>
     </div>
     <div class="stage-rail-v6">
       <article><span>M1</span><h3>发现与采集</h3><p>来源能力、更新时间、采集运行、游标与健康状态。</p></article><i>→</i>
       <article><span>M2</span><h3>证据与规范化</h3><p>来源版本、对象同一性、关系、冲突与历史观测。</p></article><i>→</i>
-      <article><span>M3</span><h3>富化与当前投影</h3><p>影响版本、修复、利用、研究、规范与事件当前投影。</p></article><i>→</i>
-      <article class="stage-m4-v6"><span>M4</span><h3>调查上下文</h3><p><code>confirmed / conflict / unknown</code> + evidence index，供 M5 调查与 M6 问答共享。</p></article>
+      <article><span>M3</span><h3>富化与当前投影</h3><p><code>enrichment-v1</code> 12 维语义、EvidenceRef、当前值、冲突与缺口状态。</p></article><i>→</i>
+      <article class="stage-m4-v6"><span>M4</span><h3>调查上下文</h3><p><code>confirmed / conflict / unknown</code> + EvidenceNeed + evidence index，供 M5 调查与 M6 问答共享。</p></article>
     </div>
     <div class="infra-line-v6"><span><strong>Redis</strong> 热状态</span><span><strong>S3 / MinIO</strong> 证据版本</span><span><strong>PostgreSQL</strong> 长期知识 / 事件 / 当前投影</span><span><strong>outbox + Celery</strong> 富化 / 索引 / 投影重建</span></div>
+    <div class="handoff-contract-v8">
+      <div><span>Semantic handoff</span><strong><code>enrichment-v1</code> · 12 dimensions · M3/M7 shared contract</strong></div>
+      <p>canonical、source-specific 与 exploratory 分层已经冻结。M4 读取的是带 EvidenceRef、版本与缺口状态的可追溯事实面；canonical CWE、统一 applicability、PoC、EPSS、asset join、paper / incident benchmark 继续作为显式 M3 backlog，不会被网站写成已完成能力。</p>
+    </div>
   </section>
 
   <section class="section implementation-v6">

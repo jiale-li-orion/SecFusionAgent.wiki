@@ -61,7 +61,9 @@
     }).join('');
 
     panel.innerHTML =
-      '<div class="example-path"><span class="ui-badge ui-badge--primary">' + escapeHtml(item.pathLabel || item.path) + '</span><span class="ui-badge ui-badge-dot">' + escapeHtml(item.status) + '</span></div>' +
+      '<div class="example-path"><span class="ui-badge ui-badge--primary">' + escapeHtml(item.pathLabel || item.path) + '</span>' +
+      (item.sampleKind ? '<span class="ui-badge example-kind-badge">' + escapeHtml(item.sampleKind) + '</span>' : '') +
+      '<span class="ui-badge ui-badge-dot">' + escapeHtml(item.status) + '</span></div>' +
       '<h3>' + escapeHtml(item.title) + '</h3>' +
       '<p>' + escapeHtml(item.summary) + '</p>' +
       '<div class="example-identities">' + identities + '</div>' +
@@ -109,7 +111,9 @@
 
   nav.innerHTML = data.map(function (item, index) {
     return '<button class="example-button rail-item" role="tab" data-example="' + escapeHtml(item.id) + '"' + (index === 0 ? ' aria-current="true" aria-selected="true"' : ' aria-selected="false"') + '>' +
-      '<span class="example-kind">' + escapeHtml(item.pathLabel || item.path) + '</span><span class="example-title">' + escapeHtml(item.title) + '</span></button>';
+      '<span class="example-kind">' + escapeHtml(item.pathLabel || item.path) + '</span>' +
+      (item.sampleKind ? '<span class="example-origin">' + escapeHtml(item.sampleKind) + '</span>' : '') +
+      '<span class="example-title">' + escapeHtml(item.title) + '</span></button>';
   }).join('');
 
   var buttons = Array.from(nav.querySelectorAll('button'));

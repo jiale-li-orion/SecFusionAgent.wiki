@@ -87,8 +87,21 @@
     update();
   }
 
+  function bindDiagramSwitcher() {
+    document.querySelectorAll('.diagram-switcher').forEach(function (switcher) {
+      var links = Array.from(switcher.querySelectorAll('a[target]'));
+      links.forEach(function (link) {
+        link.addEventListener('click', function () {
+          links.forEach(function (item) { item.removeAttribute('aria-current'); });
+          link.setAttribute('aria-current', 'page');
+        });
+      });
+    });
+  }
+
   window.SecFusionUI = { enhance: enhance, reveal: reveal, bindSpotlight: bindSpotlight };
   enhance(document);
   bindSpotlight(document);
   bindScrollProgress();
+  bindDiagramSwitcher();
 })();

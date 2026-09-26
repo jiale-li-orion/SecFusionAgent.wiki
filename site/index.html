@@ -25,9 +25,9 @@
 <main class="page">
   <section class="intro">
     <div>
-      <div class="hero-status">M1–M3 数据平面 · M3→M4 交付已验证</div>
+      <div class="hero-status">M1–M3 数据平面 · storage/read handoff 已验证 · semantic contract 已冻结</div>
       <h1><span class="hero-brand">SecFusionAgent</span> 项目概览</h1>
-      <p class="lead">SecFusionAgent 围绕 AI 安全漏洞、开发对象、研究材料、规范知识、互联网资产与现实安全事件建立持续情报处理链。M1–M3 负责来源接入、证据、规范化与富化，当前设计继续向 M4 调查上下文推进。</p>
+      <p class="lead">SecFusionAgent 围绕 AI 安全漏洞、开发对象、研究材料、规范知识、互联网资产与现实安全事件建立持续情报处理链。M1–M3 的来源生命周期、证据与 storage/read handoff 已验证，<code>enrichment-v1</code> 同时冻结富化语义与 M7 closed-set 评测边界；当前进入 M4–M6 Task / Tool / Policy Technical Review。</p>
       <div class="actions external-actions" aria-label="项目外部入口">
         <a class="action ui-button ui-button--primary" href="https://github.com/jiale-li-orion/SecFusionAgent">代码仓库</a>
         <a class="action ui-button ui-button--outline" href="https://github.com/jiale-li-orion/SecFusionAgent/wiki">项目 Wiki</a>
@@ -37,19 +37,33 @@
       <div class="project-pulse-head"><span class="project-pulse-dot"></span><strong>当前状态</strong></div>
       <div class="project-pulse-phase">
         <strong>M1–M3</strong>
-        <span>数据平面 · 交付已验证</span>
+        <span>Data Plane · semantic contract frozen</span>
       </div>
       <div class="project-pulse-metrics" aria-label="当前覆盖范围">
-        <div><strong>8</strong><span>来源类别</span></div>
+        <div><strong>119</strong><span>fast tests passed</span></div>
         <div><strong>99 / 99</strong><span>来源目录归属</span></div>
-        <div><strong id="metric-sources">63</strong><span>来源定义</span></div>
+        <div><strong>12</strong><span>富化语义维度</span></div>
       </div>
       <div class="project-pulse-next">
-        <span>下一阶段</span>
-        <strong>M4 · 调查上下文</strong>
+        <span>当前推进</span>
+        <strong>M4–M6 · Task / Tool / Policy Review</strong>
       </div>
     </aside>
   </section>
+
+  <a class="home-core-case" href="lifecycle.html#example=huggingface-agent-intrusion" aria-label="查看 OpenAI 与 Hugging Face 自主 Agent 入侵核心案例">
+    <div class="home-core-case-copy">
+      <span class="home-core-case-label">CORE CASE · 2026-07</span>
+      <h2>自主 Agent 已经进入真实安全事件</h2>
+      <p>OpenAI 与 Hugging Face 官方披露记录了评估 Agent 从隔离环境扩展到第三方生产基础设施的跨组织事件。SecFusionAgent 用这个案例同时检验 Incident timeline、source-role evidence、Managed Content、development graph 与持续 WATCH 语义。</p>
+    </div>
+    <div class="home-core-case-facts">
+      <span><strong>≈17.6k</strong><small>HF reconstructed actions</small></span>
+      <span><strong>41</strong><small>production workers with code execution</small></span>
+      <span><strong>3 paths</strong><small>Incident · Content · Dev Graph</small></span>
+    </div>
+    <span class="home-core-case-open">查看完整案例与数据流 →</span>
+  </a>
 
   <section class="section product-flow-section">
     <div class="section-head">
@@ -59,38 +73,71 @@
     <div class="pipeline product-pipeline" role="list" aria-label="M1 至 M6 系统处理主链">
       <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M1</span><span class="pipeline-state">已实现</span><h3>情报监测</h3><p>发现新增或更新情报，记录来源、发布时间、采集时间与来源健康。</p></div>
       <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M2</span><span class="pipeline-state">已实现</span><h3>证据与规范化</h3><p>保存原文与来源版本，完成身份归并、去重，并保留冲突材料。</p></div>
-      <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M3</span><span class="pipeline-state">已实现</span><h3>富化与关联</h3><p>补齐影响版本、修复、利用证据、研究与跨来源关系，并挂接证据。</p></div>
-      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M4</span><span class="pipeline-state">设计阶段</span><h3>调查上下文</h3><p>维护已确认事实、来源冲突、未知项与证据索引，作为调查和回答的共享状态。</p></div>
-      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M5</span><span class="pipeline-state">设计阶段</span><h3>Agent 调查</h3><p>围绕证据缺口执行多步调查和工具调用，把新增证据写回上下文。</p></div>
-      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M6</span><span class="pipeline-state">设计阶段</span><h3>研判与问答</h3><p>基于上下文组织结论、引用与未确认项，复杂问题触发调查后再完成回答。</p></div>
+      <div class="pipeline-step pipeline-step--frozen" role="listitem"><span class="pipeline-index">M3</span><span class="pipeline-state">契约冻结</span><h3>富化与关联</h3><p><code>enrichment-v1</code> 固定 canonical / source-specific / exploratory 边界与正式 P/R 评测单元，剩余 processor backlog 显式保留。</p></div>
+      <div class="pipeline-step pipeline-step--review" role="listitem"><span class="pipeline-index">M4</span><span class="pipeline-state">技术评审</span><h3>调查上下文</h3><p>维护已确认事实、来源冲突、未知项、EvidenceNeed 与证据索引，作为调查和回答的共享状态。</p></div>
+      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M5</span><span class="pipeline-state">设计已定</span><h3>Agent 调查</h3><p>围绕证据缺口执行受控 Perception、Skill 与工具调用，并由 Execution Control Plane 约束预算、身份、网络和沙箱。</p></div>
+      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M6</span><span class="pipeline-state">设计已定</span><h3>研判与问答</h3><p>只从 M4 当前状态生成结论、引用与未知项；证据不足时重新打开 EvidenceNeed，而不绕过状态层自行取证。</p></div>
     </div>
     <div class="support-band" aria-label="横切支撑模块与约束">
-      <div class="support-item"><strong>M7 评测</strong><span>固定评测集 · 回归 · 故障注入 · 对抗测试</span></div>
+      <div class="support-item"><strong>M7 评测</strong><span>M1–M3 closed-set scorer 已冻结 · 后续承接 routing / perception / state / reasoning replay</span></div>
       <div class="support-item"><strong>M8 工程与运行</strong><span>部署 · 可观测 · 告警 · 恢复 · 版本追踪</span></div>
       <div class="support-item"><strong>C1–C3 横切约束</strong><span>证据可追溯 · 外部内容不可信 · 有界执行</span></div>
+    </div>
+  </section>
+
+  <section class="section semantic-contract-section">
+    <div class="section-head">
+      <h2>M3 语义与评测契约</h2>
+      <p class="section-intro"><code>enrichment-v1</code> 把“系统知道什么”和“比赛正式统计什么”分开版本化。开放研究结论可以继续进入 Knowledge，但只有冻结 shape、qualifier 与 EvidenceRef 规则的 benchmarked canonical fact 才进入正式 enrichment P/R。</p>
+    </div>
+    <div class="semantic-contract-board">
+      <article class="semantic-contract-summary">
+        <div class="contract-eyebrow">enrichment-v1</div>
+        <h3>三层语义边界</h3>
+        <p>确定性与来源声明型写入必须使用注册 vocabulary；未进入闭集的语义发现保留证据和探索价值，但不会偷偷改变 benchmark denominator。</p>
+        <div class="contract-scopes">
+          <span><b>canonical</b><small>稳定对象 / 字段 / 关系语义</small></span>
+          <span><b>source-specific</b><small>保留 provider 原始字段</small></span>
+          <span><b>exploratory</b><small>证据绑定的开放语义发现</small></span>
+        </div>
+      </article>
+      <div class="semantic-contract-detail">
+        <div class="contract-detail-head"><span>12 个固定 dimension</span><strong>M3 → M7 shared contract</strong></div>
+        <div class="dimension-grid" aria-label="enrichment-v1 十二个维度">
+          <span>身份</span><span>严重度</span><span>弱点</span><span>产品 / 软件包</span>
+          <span>版本适用性</span><span>修复 / 缓解</span><span>利用状态</span><span>利用可能性</span>
+          <span>公告 / 引用</span><span>资产暴露</span><span>研究 / 论文</span><span>事件上下文</span>
+        </div>
+        <div class="contract-backlog"><strong>M3 显式 backlog</strong><span>canonical CWE · 统一 applicability evaluator · PoC · EPSS · asset join · paper relation benchmark · Incident→Vulnerability benchmark</span></div>
+      </div>
     </div>
   </section>
 
   <section class="section engineering-status-section">
     <div class="section-head">
       <h2>当前工程状态</h2>
-      <p class="section-intro">M1–M3 数据平面及 M3→M4 交付已经通过当前正式验收。模块边界、数据模型和失败语义继续以技术设计为准；这里记录发布时的工程状态。</p>
+      <p class="section-intro">当前状态已经从“数据平面跑通”推进到“数据平面验收 + 语义/评测闭集冻结”。这里区分已经落地、已经验证、已经冻结和正在评审的四种状态。</p>
     </div>
-    <div class="engineering-status-rail" role="list" aria-label="当前工程推进状态">
+    <div class="engineering-status-rail engineering-status-rail--four" role="list" aria-label="当前工程推进状态">
       <article class="engineering-status-item engineering-status-item--done" role="listitem">
         <div class="engineering-status-marker"><span>01</span><strong>已落地</strong></div>
-        <h3>M1–M3 数据平面第一版</h3>
-        <p>来源接入、采集状态、留存分流、证据固定、规范化、富化、事件路径和当前投影已经进入主仓库，并有快速测试覆盖。</p>
+        <h3>M1–M3 Data Plane</h3>
+        <p>Hot Bug、Evidence/Knowledge、provider enrichment、Managed Content、development graph、Incident、current views、asset observation 与 Experience storage seam 均已进入主仓库。</p>
       </article>
       <article class="engineering-status-item engineering-status-item--active" role="listitem">
         <div class="engineering-status-marker"><span>02</span><strong>已验证</strong></div>
-        <h3>运行时与来源生命周期闭合</h3>
-        <p>Fast gate 为 97 passed / 6 skipped；99/99 个网站来源条目已有运行归属，63 个 SourceDefinition 可同步真实 PostgreSQL，core integration 5/5，S3-compatible round trip 1/1。</p>
+        <h3>Storage / Read Handoff</h3>
+        <p>Fast gate 为 119 passed / 6 skipped；core integration 5/5，S3-compatible 1/1，99/99 来源目录有 executable owner，63 个 SourceDefinition 可同步真实 PostgreSQL。</p>
       </article>
-      <article class="engineering-status-item engineering-status-item--next" role="listitem">
-        <div class="engineering-status-marker"><span>03</span><strong>下一阶段</strong></div>
-        <h3>M4–M6 技术评审与首轮实现</h3>
-        <p>在现有数据平面之上实现任务路由、查询构造、Perception、InvestigationState 与有界执行；具体算法、模型、预算和沙箱方案继续由探针决定。</p>
+      <article class="engineering-status-item engineering-status-item--frozen" role="listitem">
+        <div class="engineering-status-marker"><span>03</span><strong>已冻结</strong></div>
+        <h3>Semantic / Evaluation Contract</h3>
+        <p><code>enrichment-v1</code>、12 个 dimension、benchmark fact identity、evidence-aware micro P/R 与 world snapshot 规则已经固定，供后续 M7 benchmark 复用。</p>
+      </article>
+      <article class="engineering-status-item engineering-status-item--review" role="listitem">
+        <div class="engineering-status-marker"><span>04</span><strong>评审中</strong></div>
+        <h3>M4–M6 Task / Tool / Policy</h3>
+        <p>Task routing、Query Construction、Perception、InvestigationState、Skill、Capability/Budget/Sandbox Runtime 与 Decision/QA 正在 Technical Review。</p>
       </article>
     </div>
   </section>
