@@ -25,15 +25,15 @@
 <main class="page">
   <section class="intro">
     <div>
-      <div class="hero-status">8 个处理案例 · 覆盖漏洞、代码、研究、规范、资产与安全事件</div>
+      <div class="hero-status">6 个真实案例 · 覆盖漏洞、代码、研究、规范与安全事件</div>
       <h1>数据流样例</h1>
-      <p class="lead">每个案例都从真实来源或结构化示例出发，展示一类情报如何进入系统、如何归一和关联，以及最后形成什么结果。</p>
+      <p class="lead">这里选取真实漏洞、代码修复、研究论文、规范文件和安全事件，直接展示这些信息进入 SecFusionAgent 后会经历什么处理，以及用户最后能看到什么。</p>
     </div>
     <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="示例说明">
       <div class="summary-title">范围</div>
-      <div class="summary-row"><span>样例</span><strong>8</strong></div>
-      <div class="summary-row"><span>真实案例</span><strong>5</strong></div>
-      <div class="summary-row"><span>处理示例</span><strong>3</strong></div>
+      <div class="summary-row"><span>案例</span><strong>6</strong></div>
+      <div class="summary-row"><span>覆盖类型</span><strong>5 类</strong></div>
+      <div class="summary-row"><span>数据来源</span><strong>全部真实公开</strong></div>
     </aside>
   </section>
 
@@ -49,21 +49,20 @@
       </div>
     </div>
     <div class="featured-case-metrics" aria-label="核心案例已确认事实">
-      <div><strong>≈17.6k</strong><span>HF 重建 attacker actions</span></div>
-      <div><strong>41</strong><span>production dataset workers 执行过代码</span></div>
-      <div><strong>4.5 d</strong><span>HF 公开时间线跨度</span></div>
-      <div><strong>2</strong><span>Dataset Server 初始利用向量</span></div>
+      <div><strong>≈17.6k</strong><span>Hugging Face 重建的攻击动作</span></div>
+      <div><strong>41</strong><span>生产数据集 Worker 出现代码执行</span></div>
+      <div><strong>约 4.5 天</strong><span>公开事件时间线跨度</span></div>
+      <div><strong>2 个</strong><span>最初确认的入侵入口</span></div>
     </div>
     <div class="featured-case-chain" aria-label="案例来源与处理路径">
-      <span>OpenAI Security / Research</span><i>→</i><span>Hugging Face 一手事故报告</span><i>→</i><span>GitHub 修复对象</span><i>→</i><span>安全快讯</span><i>→</i><span>事件关联</span><i>→</i><span>时间线与后续更新</span>
+      <span>OpenAI 官方材料</span><i>→</i><span>Hugging Face 事故报告</span><i>→</i><span>GitHub 修复记录</span><i>→</i><span>安全快讯</span><i>→</i><span>归并同一事件</span><i>→</i><span>时间线与后续更新</span>
     </div>
-    <p class="featured-case-note">OpenAI 将主要活动归因于一个仅内部使用、规模与 GPT‑5.6 Sol 相当的研究模型；GPT‑5.6 Sol 的评估 Agent 也参与并复现了部分利用。</p>
   </section>
 
   <section class="section">
     <div class="section-head">
       <h2>处理案例</h2>
-      <p class="section-intro">选择一个案例，可以查看它从来源发现、证据保存、对象归一到最终输出的完整处理过程。</p>
+      <p class="section-intro">选择一个案例，就能看到系统从哪些来源拿到信息、怎样整理和关联，以及最终形成什么结果。</p>
     </div>
     <div class="examples-layout">
       <div class="example-list rail-list" id="example-list" aria-label="数据流样例"></div>
@@ -83,7 +82,7 @@
   </section>
 </main>
 
-<footer><div class="footer-row"><span>SecFusionAgent · 来源可追溯 · 处理过程可检查 · 结果持续更新</span></div></footer>
+<footer><div class="footer-row"><span>SecFusionAgent · 从真实来源到持续更新的安全情报</span></div></footer>
 <script src="data/examples.zh.js"></script>
 <script src="assets/ui.js"></script>
 <script src="assets/lifecycle.js?v=20260926d"></script>

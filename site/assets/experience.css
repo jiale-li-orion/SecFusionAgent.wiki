@@ -1267,21 +1267,17 @@ main.page { counter-reset: secfusion-section; }
 /* Lifecycle sample tones */
 body.page-lifecycle[data-sample="huggingface-agent-intrusion"] { --sample-accent: #cf4656; }
 body.page-lifecycle[data-sample="vllm-cve"] { --sample-accent: #1769e0; }
-body.page-lifecycle[data-sample="enrichment-fixture"] { --sample-accent: #0f9e91; }
 body.page-lifecycle[data-sample="vllm-pr"] { --sample-accent: #7557d8; }
 body.page-lifecycle[data-sample="skillsecurer"] { --sample-accent: #ad730a; }
-body.page-lifecycle[data-sample="normative-fixture"] { --sample-accent: #388a62; }
-body.page-lifecycle[data-sample="asset-fixture"] { --sample-accent: #1686a8; }
+body.page-lifecycle[data-sample="nist-ai-rmf"] { --sample-accent: #388a62; }
 body.page-lifecycle[data-sample="bitget-incident"] { --sample-accent: #cf4656; }
 body.page-lifecycle { --ui-primary: var(--sample-accent); }
 
 .example-button[data-example="huggingface-agent-intrusion"] { --item-accent: #cf4656; }
 .example-button[data-example="vllm-cve"] { --item-accent: #1769e0; }
-.example-button[data-example="enrichment-fixture"] { --item-accent: #0f9e91; }
 .example-button[data-example="vllm-pr"] { --item-accent: #7557d8; }
 .example-button[data-example="skillsecurer"] { --item-accent: #ad730a; }
-.example-button[data-example="normative-fixture"] { --item-accent: #388a62; }
-.example-button[data-example="asset-fixture"] { --item-accent: #1686a8; }
+.example-button[data-example="nist-ai-rmf"] { --item-accent: #388a62; }
 .example-button[data-example="bitget-incident"] { --item-accent: #cf4656; }
 .example-button::before {
   border-color: color-mix(in srgb, var(--item-accent, var(--sample-accent)) 44%, var(--line-strong));
@@ -1438,16 +1434,6 @@ body.page-lifecycle .example-path .ui-badge-dot { color: var(--sample-accent); }
   color: var(--faint);
   font-style: normal;
   font-size: .7rem;
-}
-.featured-case-note {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: .72rem 1.15rem .82rem;
-  border-top: 1px solid var(--line);
-  background: color-mix(in srgb, #7557d8 3.5%, var(--panel));
-  color: var(--faint);
-  font-size: .72rem;
-  line-height: 1.58;
 }
 @media (max-width: 860px) {
   .featured-case { grid-template-columns: 1fr; }
