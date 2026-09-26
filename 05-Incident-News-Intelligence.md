@@ -199,9 +199,9 @@ M4 将时间线与证据组织成 `confirmed / conflict / unknown`；M5 可以�
 
 ### Implementation status — 2026-09-26
 
-第一条 Web3 breaking path 已从设计进入真实 source：`blockbeats-newsflash` 使用 `html_incident` adapter 从 BlockBeats 公开快讯页发现 signal，真实 live probe 当前可返回快讯；M1 adapter 只规范化 title/URL/basic payload，CVE/GHSA/address/tx hash 等安全 anchor 由 M2 `GenericNewsSignalExtractor` 继续做 deterministic extraction，避免 provider-specific spider拥有安全语义。RSS incident adapter 与 fixture path仍保留，但 BleepingComputer 当前环境返回 HTTP 403，被标为 `provider_blocked`。
+第一条 Web3 breaking path 已进入真实 M1–M3 runtime：`blockbeats-newsflash` 使用 `html_incident` adapter 发现 signal，M1 只规范化 title / URL / basic payload，CVE / GHSA / address / tx hash 等安全 anchor 继续由 M2 `GenericNewsSignalExtractor` 做 deterministic extraction。Incident adapter 现在必须注册 signal extractor；达到 promotion 条件后写入 durable `SecurityIncident`，后续 material signal 会继续追加 incident revision、timeline、source link 与 evidence，完全重复输入保持 replay。
 
-Primary/forensic/authority 的通用 managed-content 入口也已经有真实 HTML representative source：AWS Security Bulletins（primary）、Trail of Bits（forensic/independent research）、NIST AI RMF（authority/normative）均完成 discover+fetch live probe。这些 source目前证明的是 source role、HTML acquisition、durable managed-content 与 evidence pipeline可运行；它们尚未自动成为某个 `IncidentCandidate` 的 follow-up evidence，Incident-specific source routing仍在后续 M4/M5 investigation设计中承接。CISA Cybersecurity Advisories HTML在当前环境返回 403，继续作为 provider access blocker；Lookonchain/PeckShield/Cyvers 等 on-chain/telemetry source仍待接入。
+Primary / forensic / authority source 已复用 Managed Content / EvidenceIngress 链路，动态 project/vendor/GitHub follow-up 仍由后续 M4/M5 investigation 选择。上一版 live probe 只作为 reachability snapshot：部分 HTML/RSS source 受反爬、地区网络、凭据或限流影响，这些状态不参与 Incident lifecycle ownership 验收。当前实现验收关注 source role、upstream-source dependency、signal extraction、promotion、material-update continuation、evidence binding 与 M3→M4 handoff。
 
 ## Open questions for probe
 

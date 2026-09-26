@@ -197,6 +197,12 @@ The second round then adds The Block, SlowMist Hacked/Reports, Unit 42, Mandiant
 
 Each newly added source needs to complete: access probe, source role, upstream/citation semantics, retention mode, time/identity semantics, fixture, dedup test and one real IncidentCandidate E2E.
 
+### Implementation status — 2026-09-26
+
+The first Web3 breaking path now runs through the real M1–M3 runtime: `blockbeats-newsflash` uses the `html_incident` adapter to discover signals, while M1 normalizes only title / URL / basic payload and M2 `GenericNewsSignalExtractor` performs deterministic extraction of security anchors such as CVE / GHSA / address / tx hash. Incident adapters are required to register a signal extractor. After promotion, durable `SecurityIncident` state continues to absorb later material signals into incident revisions, timeline events, source links and evidence, while exact duplicates remain replay.
+
+Primary / forensic / authority sources reuse the Managed Content / EvidenceIngress path, while dynamic project/vendor/GitHub follow-up remains a later M4/M5 investigation choice. The last live-probe run is retained only as a reachability snapshot: some HTML/RSS sources are affected by anti-bot controls, regional network conditions, credentials or rate limits, and those conditions are not part of Incident lifecycle-ownership acceptance. Current implementation acceptance focuses on source role, upstream-source dependency, signal extraction, promotion, material-update continuation, evidence binding and the M3→M4 handoff.
+
 ## Open questions for probe
 
 - whether BlockBeats / Foresight / The Block have a stable RSS/API, and if not, what the page change frequency and anti-crawling constraints of an HTML adapter are;
