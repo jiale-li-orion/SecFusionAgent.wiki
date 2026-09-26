@@ -20,7 +20,13 @@
   <span class="spacer"></span>
   <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="tech-design.html">中文</a>
 </header>
-<div class="diagram-shell"><iframe title="Technical Design view" src="diagrams/tech-design.en.html"></iframe></div>
+<div class="diagram-shell diagram-shell--switchable">
+  <nav class="diagram-switcher" aria-label="Technical architecture diagrams">
+    <a href="diagrams/tech-design.en.html" target="tech-design-frame"><strong>Technical Design 1</strong><span>M1–M3 Data Plane</span></a>
+    <a href="diagrams/tech-design-lower.en.html" target="tech-design-frame"><strong>Technical Design 2</strong><span>M4–M6 Investigation &amp; Execution Plane</span></a>
+  </nav>
+  <iframe name="tech-design-frame" title="Technical Design view" src="diagrams/tech-design.en.html"></iframe>
+</div>
 <script src="assets/ui.js"></script>
 </body>
 </html>
