@@ -501,7 +501,7 @@ window.SECFUSION_EXAMPLES = [
     "id": "bitget-incident",
     "path": "incident_signal",
     "title": "Bitget 热钱包安全事件 · 2026-09-25",
-    "status": "事件处理模型已实现；BlockBeats 与链上数据接入待补",
+    "status": "事件来源归属与生命周期已闭合；在线可达性按手动报告处理",
     "summary": "BlockBeats 快讯转述 Lookonchain：约 3.516 亿美元资产被盗，攻击者把 EVM 链上大部分资金兑换为 67,982 ETH。Bitget 官方公告独立确认安全事件、约 3.516 亿美元受影响并暂停提现。",
     "identity": [
       "Bitget notice 12560603896024",
@@ -519,14 +519,14 @@ window.SECFUSION_EXAMPLES = [
       ],
       [
         "当前实现边界",
-        "事件信号、事件关联和长期保存策略已经实现；BlockBeats 与链上监测数据还没有进入正式数据源配置。"
+        "事件信号、事件关联、晋升和长期保存策略已经实现；BlockBeats、Lookonchain 等来源已有显式 runtime owner，一手来源可由调查时 resolver 继续解析。"
       ]
     ],
     "checks": [
       "转载关系必须折叠到共同上游来源；BlockBeats 与 Lookonchain 不能重复计数。",
       "地址、交易哈希和公告编号等强关联信息可以用于事件关联；金额接近本身不能独立触发合并。",
       "Bitget 官方公告可以确认事件发生和影响范围，但不会自动确认 Lookonchain 提到的 67,982 ETH 这一链上细节。",
-      "当前明确的数据源缺口是 Web3 快讯和链上监测数据接入。"
+      "发布验收只检查来源归属、生命周期和证据语义；在线可达性、反爬、限流与凭据状态由单独的手动时点报告记录。"
     ],
     "links": [
       [
@@ -545,21 +545,21 @@ window.SECFUSION_EXAMPLES = [
     "stages": [
       {
         "id": "source-gap",
-        "title": "接入事件来源",
-        "description": "系统已经具备事件信号处理能力，但 BlockBeats、Lookonchain 和链上监测数据还没有正式接入数据源配置。",
+        "title": "解析事件来源归属",
+        "description": "BlockBeats 与 Lookonchain 已有固定运行归属；受影响项目或厂商公告等一手来源在事件发生后由调查时 resolver 解析，并继续进入统一采集与证据链。",
         "owner": "packages/sources + config/sources",
         "storage": "外部来源 / PostgreSQL",
         "object": "IngestEnvelope（适配后）",
         "input": "BlockBeats 快讯、Lookonchain 上游监测和 Bitget 官方公告。",
-        "process": "正式接入时需要保留原始链接、发布时间、上游来源、来源角色和可以用于事件关联的强关联信息。",
+        "process": "采集继续保留原始链接、发布时间、上游来源、来源角色和可以用于事件关联的强关联信息；是否此刻在线可达不改变来源归属。",
         "output": "符合事件处理接口的统一采集记录。",
-        "failure": "适配器尚未实现时，这个页面只能用于验证数据源和字段设计，不能声称系统已经真实采集了这些记录。",
+        "failure": "提供方被反爬、限流、网络或凭据阻断时记录为 live reachability 状态，不把一次连接失败改写成生命周期未实现。",
         "payload": {
           "source_role": "signal / primary",
           "upstream_source": "Lookonchain",
-          "adapter_status": "pending"
+          "runtime_ownership": "fixed_or_dynamic"
         },
-        "note": "这个真实样例直接暴露了下一步需要补充的数据源。"
+        "note": "这个样例展示来源角色与事件生命周期；发布时不重新请求外部 URL 验证在线状态。"
       },
       {
         "id": "signal",

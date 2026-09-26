@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SecFusionAgent · Source Catalog & Integration Status</title>
-<meta name="description" content="Concrete source catalog, fact ownership, processing paths and integration status across eight SecFusionAgent source classes.">
+<title>SecFusionAgent · Source Catalog & Runtime Ownership</title>
+<meta name="description" content="Concrete source catalog, fact ownership, processing paths and runtime ownership across eight SecFusionAgent source classes.">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
 <link rel="stylesheet" href="assets/experience.css">
@@ -26,13 +26,13 @@
   <section class="catalog-hero">
     <div>
       <a class="catalog-back" href="sources.en.html">← Back to Sources & Processing</a>
-      <h1>Source Catalog & Integration Status</h1>
-      <p>This page lists the concrete sources, fact ownership, processing path and current code status fixed across the eight source classes.</p>
+      <h1>Source Catalog & Runtime Ownership</h1>
+      <p>This page lists concrete sources, fact ownership, processing paths and executable runtime ownership. Publication status follows the deterministic inventory/runtime contract; live reachability, anti-bot behavior, rate limits and credentials remain a separate point-in-time probe report.</p>
     </div>
-    <div class="catalog-progress" aria-label="Source integration progress">
+    <div class="catalog-progress" aria-label="Source runtime ownership">
       <div><strong>8</strong><span>source classes</span></div>
-      <div><strong>4 / 8</strong><span>with first code integration</span></div>
-      <div><strong id="metric-sources">7</strong><span>source definitions</span></div>
+      <div><strong>99 / 99</strong><span>catalog entries owned</span></div>
+      <div><strong id="metric-sources">63</strong><span>source definitions</span></div>
     </div>
   </section>
 
@@ -41,17 +41,16 @@
       <div class="catalog-sidebar-title">Source catalog</div>
       <nav data-source-catalog-nav aria-label="Source classes"></nav>
       <div class="catalog-legend">
-        <span><i class="catalog-dot catalog-dot--implemented"></i>Implemented</span>
-        <span><i class="catalog-dot catalog-dot--planned"></i>Pending</span>
-        <span><i class="catalog-dot catalog-dot--probe"></i>Probe required</span>
-        <span><i class="catalog-dot catalog-dot--dynamic"></i>Discovered per case</span>
+        <span><i class="catalog-dot catalog-dot--owned"></i>Fixed / grouped owner</span>
+        <span><i class="catalog-dot catalog-dot--partial"></i>Partial coverage</span>
+        <span><i class="catalog-dot catalog-dot--dynamic"></i>Resolved per case</span>
       </div>
     </aside>
     <div class="catalog-content" data-source-catalog></div>
   </div>
 </main>
 
-<footer><div class="footer-row"><span>Source class → processing path → integration status</span></div></footer>
+<footer><div class="footer-row"><span>Source class · processing path · runtime ownership</span></div></footer>
 <script src="data/source-catalog.en.js"></script>
 <script src="assets/source-catalog.js"></script>
 <script src="assets/site.js"></script>

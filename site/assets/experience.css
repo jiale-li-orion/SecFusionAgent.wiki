@@ -653,9 +653,8 @@
   border-radius: 50%;
   background: var(--faint);
 }
-.catalog-dot--implemented { background: var(--signal-2); }
-.catalog-dot--planned { background: var(--signal); }
-.catalog-dot--probe { background: var(--source-amber); }
+.catalog-dot--owned { background: var(--signal-2); }
+.catalog-dot--partial { background: var(--source-amber); }
 .catalog-dot--dynamic { background: var(--violet); }
 
 .catalog-content { min-width: 0; }
@@ -794,17 +793,12 @@
   font-size: .69rem;
   font-weight: 680;
 }
-.catalog-status--implemented {
+.catalog-status--owned {
   border-color: color-mix(in srgb, var(--signal-2) 24%, var(--line));
   color: color-mix(in srgb, var(--signal-2) 80%, var(--fg));
   background: color-mix(in srgb, var(--signal-2) 5%, var(--panel));
 }
-.catalog-status--planned {
-  border-color: color-mix(in srgb, var(--signal) 20%, var(--line));
-  color: color-mix(in srgb, var(--signal) 78%, var(--fg));
-  background: color-mix(in srgb, var(--signal) 4%, var(--panel));
-}
-.catalog-status--probe {
+.catalog-status--partial {
   border-color: color-mix(in srgb, var(--source-amber) 28%, var(--line));
   color: color-mix(in srgb, var(--source-amber) 78%, var(--fg));
   background: color-mix(in srgb, var(--source-amber) 5%, var(--panel));
@@ -3123,7 +3117,7 @@ footer::before {
   }
   .page-source-catalog .catalog-sidebar nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .page-source-catalog .catalog-nav-link + .catalog-nav-link { margin-top: 0; }
-  .page-source-catalog .catalog-legend { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .page-source-catalog .catalog-legend { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .page-source-catalog .catalog-source-columns,
   .page-source-catalog .catalog-source-row {
     grid-template-columns: minmax(160px,.72fr) minmax(0,1.28fr) minmax(135px,.6fr);
@@ -3140,7 +3134,7 @@ footer::before {
 @media (max-width: 680px) {
   .page-source-catalog .catalog-page { width: min(100% - 1.5rem, 1320px) !important; }
   .page-source-catalog .catalog-sidebar nav { grid-template-columns: 1fr; }
-  .page-source-catalog .catalog-legend { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .page-source-catalog .catalog-legend { grid-template-columns: 1fr; }
   .page-source-catalog .catalog-category { padding: 1.05rem .95rem 1.15rem; }
   .page-source-catalog .catalog-category-head { grid-template-columns: 38px minmax(0,1fr); gap: .65rem; }
   .page-source-catalog .catalog-category-no { width: 30px; height: 30px; }

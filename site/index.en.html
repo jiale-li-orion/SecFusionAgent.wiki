@@ -25,7 +25,7 @@
 <main class="page">
   <section class="intro">
     <div>
-      <div class="hero-status">M1–M3 Data Plane · Integration Validation</div>
+      <div class="hero-status">M1–M3 Data Plane · M3→M4 handoff verified</div>
       <h1><span class="hero-brand">SecFusionAgent</span> Project Overview</h1>
       <p class="lead">SecFusionAgent builds a continuous intelligence chain across AI vulnerabilities, development objects, research, normative knowledge, internet assets, and real-world incidents. M1–M3 handle acquisition, evidence, normalization, and enrichment; current design continues into M4 Investigation Context.</p>
       <div class="actions external-actions" aria-label="External project links">
@@ -37,12 +37,12 @@
       <div class="project-pulse-head"><span class="project-pulse-dot"></span><strong>Current status</strong></div>
       <div class="project-pulse-phase">
         <strong>M1–M3</strong>
-        <span>Data Plane · Integration Validation</span>
+        <span>Data Plane · handoff verified</span>
       </div>
       <div class="project-pulse-metrics" aria-label="Current coverage">
         <div><strong>8</strong><span>Source classes</span></div>
-        <div><strong id="metric-sources">7</strong><span>Integrated sources</span></div>
-        <div><strong>4</strong><span>Processing paths</span></div>
+        <div><strong>99 / 99</strong><span>Catalog ownership</span></div>
+        <div><strong id="metric-sources">63</strong><span>Source definitions</span></div>
       </div>
       <div class="project-pulse-next">
         <span>Next phase</span>
@@ -74,7 +74,7 @@
   <section class="section engineering-status-section">
     <div class="section-head">
       <h2>Current Engineering Status</h2>
-      <p class="section-intro">The current phase validates M1–M3 data-plane behavior in the real runtime stack. Module boundaries, data models and failure semantics remain defined by Technical Design; this section records engineering progress only.</p>
+      <p class="section-intro">M1–M3 and the M3→M4 handoff have passed the current release gate. Module boundaries, data models and failure semantics remain defined by Technical Design; this section records the publication-time engineering state.</p>
     </div>
     <div class="engineering-status-rail" role="list" aria-label="Current engineering progress">
       <article class="engineering-status-item engineering-status-item--done" role="listitem">
@@ -83,14 +83,14 @@
         <p>Source acquisition, acquisition state, retention routing, evidence fixation, normalization, enrichment, incident paths and current projections are in the main repository with fast-test coverage.</p>
       </article>
       <article class="engineering-status-item engineering-status-item--active" role="listitem">
-        <div class="engineering-status-marker"><span>02</span><strong>Under validation</strong></div>
-        <h3>Real infrastructure semantics</h3>
-        <p>Validate PostgreSQL, Redis, MinIO, Celery and the transaction outbox together, covering persistence, task delivery, object storage and cross-process state.</p>
+        <div class="engineering-status-marker"><span>02</span><strong>Verified</strong></div>
+        <h3>Runtime and source lifecycle closure</h3>
+        <p>The fast gate is 97 passed / 6 skipped; 99/99 website source entries have runtime ownership, 63 SourceDefinition records sync to real PostgreSQL, core integration is 5/5, and the S3-compatible round trip is 1/1.</p>
       </article>
       <article class="engineering-status-item engineering-status-item--next" role="listitem">
-        <div class="engineering-status-marker"><span>03</span><strong>Next gate</strong></div>
-        <h3>End-to-end path and failure recovery</h3>
-        <p>Exercise source sync → hot state → promotion → enrichment → current projection, then add replay, recovery and real integration tests.</p>
+        <div class="engineering-status-marker"><span>03</span><strong>Next phase</strong></div>
+        <h3>M4–M6 technical review and first implementation</h3>
+        <p>Build task routing, query construction, Perception, InvestigationState and bounded execution on the verified data plane; concrete algorithms, models, budgets and sandbox choices remain probe-driven.</p>
       </article>
     </div>
   </section>

@@ -501,7 +501,7 @@ window.SECFUSION_EXAMPLES = [
     "id": "bitget-incident",
     "path": "incident_signal",
     "title": "Bitget hot-wallet security incident · 2026-09-25",
-    "status": "Incident model implemented; BlockBeats / on-chain adapters pending",
+    "status": "Incident source ownership and lifecycle closed; live reachability is reported separately",
     "summary": "A BlockBeats newsflash relayed Lookonchain’s report of the theft and 67,982 ETH conversion. Bitget independently confirmed the security incident, approximately $351.6M affected and withdrawals paused.",
     "identity": [
       "Bitget notice 12560603896024",
@@ -519,14 +519,14 @@ window.SECFUSION_EXAMPLES = [
       ],
       [
         "Current boundary",
-        "IncidentSignal / Correlator / Promotion exist; BlockBeats and on-chain telemetry adapters are not yet in the source registry"
+        "Signal extraction, correlation, promotion and durable incident handling are implemented; BlockBeats and Lookonchain have explicit runtime owners, while primary sources can be resolved during investigation"
       ]
     ],
     "checks": [
       "Reprints must collapse through upstream_source; BlockBeats + Lookonchain are not two independent sources.",
       "Strong anchors such as address / advisory_id drive correlation; approximate amount alone must not merge incidents.",
       "Bitget as a primary source can trigger promotion without automatically confirming Lookonchain’s 67,982 ETH claim.",
-      "The current explicit source gap is Web3 breaking-news and on-chain telemetry adapters."
+      "Release acceptance checks source ownership, lifecycle and evidence semantics; live reachability, anti-bot behavior, rate limits and credentials are tracked in a separate manual snapshot."
     ],
     "links": [
       [
@@ -545,21 +545,21 @@ window.SECFUSION_EXAMPLES = [
     "stages": [
       {
         "id": "source-gap",
-        "title": "Connect incident sources",
-        "description": "The runtime supports incident_signal, but the current source registry only contains already-integrated RSS incident sources. BlockBeats / Lookonchain / on-chain telemetry remain an explicit integration gap.",
+        "title": "Resolve incident source ownership",
+        "description": "BlockBeats and Lookonchain have fixed runtime owners. Affected-project or vendor primary material is resolved per incident and then enters the same acquisition and evidence path.",
         "owner": "packages/sources + config/sources",
         "storage": "External sources / SourceState",
         "object": "IngestEnvelope after adapter support",
         "input": "BlockBeats newsflash, Lookonchain upstream monitoring and Bitget primary notice.",
-        "process": "A future adapter must preserve canonical_url, published_at, upstream_source, anchors and source role.",
+        "process": "Acquisition preserves canonical_url, published_at, upstream_source, anchors and source role; current network reachability does not redefine runtime ownership.",
         "output": "An incident envelope matching the GenericNewsSignalExtractor schema.",
-        "failure": "Until the adapter exists, this sample is source validation rather than a claim that runtime already ingested it.",
+        "failure": "Provider blocking, rate limits, network failures or missing credentials are recorded as live reachability state rather than being conflated with lifecycle implementation.",
         "payload": {
           "source_role": "signal / primary",
           "upstream_source": "Lookonchain",
-          "adapter_status": "pending"
+          "runtime_ownership": "fixed_or_dynamic"
         },
-        "note": "This is a source-expansion TODO exposed directly by the real example."
+        "note": "This sample explains source roles and incident lifecycle; publication does not re-request external URLs to prove current reachability."
       },
       {
         "id": "signal",
