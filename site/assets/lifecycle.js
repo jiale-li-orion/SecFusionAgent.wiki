@@ -35,19 +35,12 @@
       panel.innerHTML =
         '<h2>' + escapeHtml(stage.title) + '</h2>' +
         '<p>' + escapeHtml(stage.description) + '</p>' +
-        '<div class="detail-grid ui-data-list">' +
-          row(document.documentElement.lang === 'en' ? 'Owner' : '负责模块', '<code>' + escapeHtml(stage.owner) + '</code>') +
-          row(document.documentElement.lang === 'en' ? 'Storage' : '状态位置', '<code>' + escapeHtml(stage.storage) + '</code>') +
-          row(document.documentElement.lang === 'en' ? 'Primary object' : '主要对象', '<code>' + escapeHtml(stage.object) + '</code>') +
-        '</div>' +
         '<div class="stage-facts ui-data-list">' +
           row(document.documentElement.lang === 'en' ? 'Input' : '输入', escapeHtml(stage.input)) +
           row(document.documentElement.lang === 'en' ? 'Processing' : '处理', escapeHtml(stage.process)) +
           row(document.documentElement.lang === 'en' ? 'Output' : '输出', escapeHtml(stage.output)) +
-          row(document.documentElement.lang === 'en' ? 'Failure / replay' : '失败与重放', escapeHtml(stage.failure)) +
-        '</div>' +
-        '<pre class="payload">' + escapeHtml(JSON.stringify(stage.payload, null, 2)) + '</pre>' +
-        '<div class="note">' + escapeHtml(stage.note) + '</div>';
+          row(document.documentElement.lang === 'en' ? 'Boundary / exception' : '边界与异常', escapeHtml(stage.failure)) +
+        '</div>';
       if (window.SecFusionUI) {
         window.SecFusionUI.enhance(panel);
         window.SecFusionUI.reveal(panel);

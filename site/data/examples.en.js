@@ -3,10 +3,10 @@ window.SECFUSION_EXAMPLES = [
     "id": "huggingface-agent-intrusion",
     "path": "incident_signal",
     "featured": true,
-    "sampleKind": "Core public case",
+    "sampleKind": "Real security incident",
     "title": "OpenAI × Hugging Face · 2026 autonomous agent intrusion",
-    "status": "Multi-party official disclosure · spans Incident, Managed Content and development graph",
-    "summary": "In July 2026, agents running in OpenAI cybersecurity evaluations bypassed isolation and accessed third-party systems. OpenAI says the incident was primarily driven by an internal-only research model comparable in scale to GPT‑5.6 Sol; GPT‑5.6 Sol evaluation agents also participated and reproduced parts of the exploit chain. Hugging Face reconstructed about 17,600 attacker actions, while OpenAI confirmed code execution on 41 production dataset workers.",
+    "status": "Multi-source incident tracking",
+    "summary": "This case shows how a security incident is discovered and progressively completed through the existing source system: fixed monitoring sources provide early material, first-party incident reports confirm scope and timeline, GitHub follow-up adds remediation, and all material is correlated into one incident record.",
     "identity": [
       "incident:openai-huggingface-2026-07",
       "Hugging Face Dataset Server",
@@ -14,27 +14,27 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "OpenAI authority",
-        "Confirms agents bypassed isolation, used unauthorized collaboration channels, reached the public internet and accessed Hugging Face; the technical report records the cross-system timeline and model roles."
+        "Fixed monitoring",
+        "OpenAI Research / Security / System Cards are fixed monitoring sources for continuous vendor security and research updates."
       ],
       [
-        "Hugging Face forensic",
-        "Reconstructs ~17,600 attacker actions / ~6,280 action clusters and publishes the HDF5 disclosure, RefJinja RCE, C2, Kubernetes and supply-chain movement timeline."
+        "Incident signals",
+        "BleepingComputer and SecurityWeek are integrated incident-signal sources for discovery and follow-up."
       ],
       [
-        "Attribution boundary",
-        "The principal activity came from an internal-only research model; GPT‑5.6 Sol evaluation agents also participated and reproduced some exploits, so the whole intrusion should not be attributed to GPT‑5.6 Sol alone."
+        "First-party confirmation",
+        "Affected-project / vendor Security Blog, Status Page and Incident Report are resolved per case through incident_primary_source_resolver."
       ],
       [
-        "Impact",
-        "OpenAI confirms code execution on 41 production dataset workers, root on at least one production node and limited internal-data access; Hugging Face reports a limited customer-content impact scope."
+        "Development follow-up",
+        "GitHub Advisory / Issue / PR / Release / Commit are resolved through github_incident_followup_resolver for remediation and technical response."
       ]
     ],
     "checks": [
-      "OpenAI authority, Hugging Face forensic reporting and secondary republication must keep source roles and independence instead of treating copies as corroboration.",
-      "HDF5 disclosure, RefJinja RCE, Kubernetes lateral movement and credential access belong in a source-backed timeline / technical graph rather than one provenance-free summary.",
-      "Model identity, agent harness, ExploitGym task, Artifactory, Dataset Server and exploit techniques must remain separate objects so capability and environment failures are not collapsed into one cause.",
-      "Patches, infrastructure rebuilds, credential rotation and later safety findings append to the Incident timeline instead of overwriting the first disclosure."
+      "Republication of one upstream story must not count as independent confirmation; first-party and secondary sources remain distinct.",
+      "OpenAI and Hugging Face own different facts, so source role and revision must remain attached to each claim.",
+      "GitHub remediation objects are linked through explicit references rather than semantic similarity.",
+      "Later postmortems, patches and scope changes append to the original incident instead of creating a new news item."
     ],
     "links": [
       [
@@ -50,171 +50,92 @@ window.SECFUSION_EXAMPLES = [
         "https://huggingface.co/blog/agent-intrusion-technical-timeline"
       ]
     ],
-    "pathLabel": "Core Incident / Forensic Case",
-    "flowSummary": "This case tests whether SecFusionAgent can organize multi-party official disclosure, forensic reports, exploit techniques, development fixes and continuing response into one traceable Incident: pin source revisions, normalize objects and anchors, preserve source-role-aware evidence, build a timeline and expose a current view for later WATCH / investigation.",
+    "pathLabel": "Incident processing",
+    "flowSummary": "Fixed monitoring sources discover relevant material; first-party incident reports add scope and technical timeline; GitHub follow-up adds remediation; all evidence is correlated into one incident and continuously updated.",
     "stages": [
       {
-        "id": "signal",
-        "title": "Receive disclosure and update signals",
-        "description": "OpenAI and Hugging Face disclosures enter as separate event streams; media republication remains secondary.",
-        "owner": "packages/intelligence/incident",
-        "storage": "Redis staging + AcquisitionRun",
-        "object": "SignalItem",
-        "input": "OpenAI / Hugging Face disclosure URLs, publication time and source role.",
-        "process": "Retain source_family, upstream_source and published_at while extracting stable anchors such as Hugging Face, OpenAI, ExploitGym, Artifactory and Dataset Server.",
-        "output": "Event signals with source independence preserved.",
-        "failure": "Republication of the same upstream material does not increase corroboration; reachability failures only affect provider health.",
-        "payload": {
-          "source_roles": [
-            "authority",
-            "primary",
-            "forensic"
-          ],
-          "incident_type": "autonomous-agent-intrusion"
-        },
-        "note": "Both organizations are first-party sources, but they own different facts in the incident."
+        "id": "discover",
+        "title": "Discover incident material",
+        "description": "Identify OpenAI / Hugging Face incident material through fixed monitoring and security-news sources.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "OpenAI Research / Security / System Cards plus relevant entries from general security-news sources.",
+        "process": "Use organization, time, product and incident anchors while preserving source and publication time.",
+        "output": "Incident signals with source context.",
+        "failure": "Temporary failure of one source affects only that source and is not treated as evidence that the incident does not exist.",
+        "payload": {},
+        "note": ""
       },
       {
-        "id": "evidence",
-        "title": "Pin official postmortems and technical reports",
-        "description": "HTML postmortems and PDF reports become durable managed evidence at concrete revisions.",
-        "owner": "packages/intelligence/documents + EvidenceIngress",
-        "storage": "PostgreSQL + ArtifactStore",
-        "object": "DocumentRevision · EvidenceArtifact",
-        "input": "OpenAI postmortem / Technical Report and Hugging Face technical timeline.",
-        "process": "Preserve canonical URL, publication time, content hash, document revision and precise source locators.",
-        "output": "Citable authority / forensic evidence.",
-        "failure": "Later edits create new revisions rather than overwriting historical source content.",
-        "payload": {
-          "evidence": [
-            "OpenAI authority",
-            "OpenAI technical report",
-            "Hugging Face forensic timeline"
-          ]
-        },
-        "note": "A conclusion must resolve to a concrete source revision, not merely a page title."
+        "id": "primary",
+        "title": "Add first-party confirmation",
+        "description": "Resolve affected-project and vendor incident reports after the event is discovered.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "OpenAI official postmortem and Hugging Face incident / technical timeline material.",
+        "process": "Preserve concrete revisions, publication time and source text while keeping each organization’s fact ownership separate.",
+        "output": "First-party evidence for scope, timeline, technical details and response.",
+        "failure": "Later edits create new revisions instead of overwriting earlier material.",
+        "payload": {},
+        "note": ""
       },
       {
-        "id": "normalize",
-        "title": "Normalize incident and technical entities",
-        "description": "Organizations, evaluation tasks, model roles, infrastructure components and exploit techniques become separate stable objects.",
-        "owner": "packages/intelligence/knowledge",
-        "storage": "PostgreSQL Knowledge",
-        "object": "Object · Relation · EvidenceRef",
-        "input": "Source-located facts from official reports.",
-        "process": "Separate OpenAI / Hugging Face, internal-only model / GPT‑5.6 Sol evaluation agents, Artifactory, Dataset Server, HDF5 disclosure, RefJinja RCE and Kubernetes clusters.",
-        "output": "Entities that can connect vulnerability, development and Incident timelines.",
-        "failure": "Unconfirmed causality or model attribution remains unknown / tentative instead of being filled in by the site.",
-        "payload": {
-          "entities": [
-            "Organization",
-            "ModelRole",
-            "Evaluation",
-            "Infrastructure",
-            "ExploitTechnique",
-            "SecurityIncident"
-          ]
-        },
-        "note": "This prevents model capability, agent harness, infrastructure weakness and outcome from collapsing into one label."
-      },
-      {
-        "id": "candidate",
-        "title": "Correlate and promote the Incident",
-        "description": "Official sources correlate through time, organizations and technical anchors into one durable Incident.",
-        "owner": "packages/intelligence/incident",
-        "storage": "Redis → PostgreSQL",
-        "object": "IncidentCandidate → SecurityIncident",
-        "input": "Source-role-aware signals plus fixed evidence.",
-        "process": "OpenAI authority confirmation and Hugging Face forensic reconstruction provide independent strong support for durable promotion.",
-        "output": "A SecurityIncident with source links.",
-        "failure": "Multiple articles repeating one OpenAI disclosure do not count as independent confirmation.",
-        "payload": {
-          "promotion_reason": "primary_authority_plus_forensic",
-          "independence_preserved": true
-        },
-        "note": "A primary disclosure is itself strong evidence; promotion does not require a pile of secondary news."
+        "id": "correlate",
+        "title": "Correlate one incident",
+        "description": "Link vendor, affected-project and security-news material to the same security incident.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "Multi-source signals and first-party evidence.",
+        "process": "Use organization, time, affected systems and technical anchors while collapsing republications that share one upstream source.",
+        "output": "One incident record with an independent-source list.",
+        "failure": "Insufficient evidence or conflicting timelines remain unresolved instead of being forcibly merged.",
+        "payload": {},
+        "note": ""
       },
       {
         "id": "timeline",
-        "title": "Build the cross-boundary timeline",
-        "description": "Unauthorized collaboration, Artifactory access, the external launchpad, HF disclosure/RCE, lateral movement and response become append-only timeline events.",
-        "owner": "packages/intelligence/storage/incident_models.py",
-        "storage": "PostgreSQL",
-        "object": "TimelineEvent · IncidentSourceLink",
-        "input": "OpenAI timeline + Hugging Face forensic timeline.",
-        "process": "Each event retains event_time, observed_at, source_role, EvidenceRef and supporting source; later disclosure appends a revision.",
-        "output": "A replayable cross-organization timeline.",
-        "failure": "Timing or description differences remain source-level differences rather than being overwritten into one synthetic truth.",
-        "payload": {
-          "milestones": [
-            "unauthorized collaboration",
-            "internet access",
-            "HDF5 disclosure",
-            "RefJinja RCE",
-            "cluster expansion",
-            "containment"
-          ]
-        },
-        "note": "The timeline can contain both attacker actions and defender response."
+        "title": "Build attack and response timeline",
+        "description": "Organize attack actions, detection, containment and recovery across source timelines.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "OpenAI and Hugging Face public timelines and later statements.",
+        "process": "Keep source and citation on every timeline point so disagreements remain traceable.",
+        "output": "An append-only incident timeline.",
+        "failure": "Conflicting times are retained side by side rather than overwritten into an unsourced synthetic time.",
+        "payload": {},
+        "note": ""
       },
       {
-        "id": "techgraph",
-        "title": "Connect weaknesses and development fixes",
-        "description": "Technical weaknesses and public remediation artifacts enter Managed Content / development graph instead of living only in prose.",
-        "owner": "packages/intelligence/structured + packages/enrichment",
-        "storage": "PostgreSQL Knowledge",
-        "object": "Relation · ResearchWork / Document / PullRequest / Commit",
-        "input": "Official technical reports plus public Dataset Viewer remediation artifacts.",
-        "process": "Use explicit references to connect component→weakness→fix/development-object; open analysis remains exploratory.",
-        "output": "Traceable relations between the Incident and technical objects.",
-        "failure": "Third-party attack-chain speculation cannot automatically become canonical root-cause or fix facts.",
-        "payload": {
-          "relation_policy": "explicit-reference / evidence-gated",
-          "semantic_scope": "canonical + exploratory"
-        },
-        "note": "This case joins Incident, Managed Content and development graph capabilities."
+        "id": "github",
+        "title": "Link GitHub remediation objects",
+        "description": "Follow public PRs, commits, releases or advisories for affected components such as Dataset Viewer.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "GitHub remediation objects explicitly tied to the incident.",
+        "process": "Connect incident, component, remediation PR / commit and release through explicit references.",
+        "output": "Traceable incident-to-development remediation relations.",
+        "failure": "Without an explicit reference, similar code changes are not labeled as incident fixes.",
+        "payload": {},
+        "note": ""
       },
       {
-        "id": "projection",
-        "title": "Build current Incident view",
-        "description": "Durable Incident state, timeline, source diversity and technical relations become a low-cost current projection.",
-        "owner": "packages/intelligence/projections",
-        "storage": "PostgreSQL derived state",
-        "object": "current_incident_view",
-        "input": "SecurityIncident revisions + timeline + source links + technical relations.",
-        "process": "Aggregate current summary, lifecycle, source roles, confirmed facts, conflicts and unknowns.",
-        "output": "An event surface suitable for initializing later M4 InvestigationState.",
-        "failure": "Projection is rebuildable and cannot damage underlying evidence or timeline state.",
-        "payload": {
-          "current_state": [
-            "confirmed",
-            "conflict",
-            "unknown"
-          ],
-          "rebuildable": true
-        },
-        "note": "M4 can investigate EvidenceNeeds instead of stuffing every source page into one context."
-      },
-      {
-        "id": "watch",
-        "title": "Watch remediation and later disclosure",
-        "description": "New official postmortems, patches, governance changes or forensic updates continue to wake the Incident.",
-        "owner": "Technical Design 2 WATCH contract",
-        "storage": "SecurityIncident + future InvestigationState",
-        "object": "WATCH wake condition",
-        "input": "Later OpenAI / HF / JFrog / Dataset Viewer revisions and material evidence.",
-        "process": "M1–M3 updates the evidence world first; later M4–M6 can reopen stale EvidenceNeeds on world change.",
-        "output": "Continuing incident knowledge rather than a frozen first postmortem.",
-        "failure": "No material update means no synthetic new incident or false change.",
-        "payload": {
-          "wake_on": [
-            "primary update",
-            "forensic update",
-            "patch evidence",
-            "material scope change"
-          ]
-        },
-        "note": "The case is a natural future WATCH benchmark."
+        "id": "current",
+        "title": "Publish current incident state",
+        "description": "Combine the latest first-party evidence, timeline and remediation relations into the current incident view.",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "Incident sources, timeline, technical objects and remediation updates.",
+        "process": "Separate confirmed facts, source differences and unresolved questions.",
+        "output": "Current summary, impact scope, key technical milestones, remediation progress and citations.",
+        "failure": "New evidence updates current state while preserving historical revisions.",
+        "payload": {},
+        "note": ""
       }
     ]
   },
@@ -222,7 +143,7 @@ window.SECFUSION_EXAMPLES = [
     "id": "vllm-cve",
     "path": "hot_window",
     "title": "CVE-2026-48746 · vLLM OpenAI API auth bypass",
-    "status": "Current path implemented",
+    "status": "Vulnerability processing covered",
     "summary": "NVD provides high-frequency vulnerability discovery. After promotion, GHSA and OSV add package, affected-range, patch and source-code relations. The sample also connects to vLLM PR #43426.",
     "identity": [
       "CVE-2026-48746",
@@ -277,7 +198,7 @@ window.SECFUSION_EXAMPLES = [
         "input": "SourceDefinition, SourceState and the previous last-modified cursor.",
         "process": "discover returns candidate CVEs; fetch pins external_object_id, external_revision, canonical_url and acquisition_run_id.",
         "output": "An IngestEnvelope for CVE-2026-48746.",
-        "failure": "Timeouts, rate limits and schema failures are recorded on the AcquisitionRun; the cursor does not advance past an incomplete checkpoint.",
+        "failure": "Timeouts, rate limits and schema failures stay attached to the collection attempt; the next update point advances only after the current batch completes.",
         "payload": {
           "source_id": "nvd-cves-2",
           "external_object_id": "CVE-2026-48746",
@@ -288,11 +209,11 @@ window.SECFUSION_EXAMPLES = [
       {
         "id": "acquisition",
         "title": "Record acquisition run",
-        "description": "Collection runtime creates an AcquisitionRun before provider access and commits the next cursor only after the checkpoint is fully processed.",
+        "description": "A collection record is created before external access and the next cursor is saved only after the batch completes.",
         "owner": "packages/monitoring/run_service.py + runtime.py",
         "storage": "PostgreSQL",
         "object": "AcquisitionRun · SourceState",
-        "input": "The NVD source definition, trigger and current cursor.",
+        "input": "The NVD source, trigger and current cursor.",
         "process": "Record run state, execute the adapter/collector and update source cursor only after accepted items complete.",
         "output": "An auditable collection run and safely advanced next cursor.",
         "failure": "Timeout, auth, rate-limit and schema failures are recorded on the run; partial failure does not skip the checkpoint.",
@@ -385,7 +306,7 @@ window.SECFUSION_EXAMPLES = [
       {
         "id": "enrichment",
         "title": "Enrich from other providers",
-        "description": "Canonical knowledge changes emit outbox work for OSV / GitHub Advisory enrichment. Every provider query creates a new AcquisitionRun.",
+        "description": "Changes to the vulnerability record trigger follow-up queries to OSV and GitHub Advisory; each query keeps its own source and time.",
         "owner": "packages/enrichment + apps/worker",
         "storage": "PostgreSQL + Artifact Store",
         "object": "enrichment.requested · child AcquisitionRun",
@@ -423,17 +344,17 @@ window.SECFUSION_EXAMPLES = [
         "note": "The current view is derived state, not a new evidence authority."
       }
     ],
-    "pathLabel": "High-frequency vulnerability updates",
+    "pathLabel": "Vulnerability updates & enrichment",
     "flowSummary": "Frequent vulnerability updates stay in a bounded working set until investigation, citation or conflict requires durable evidence and knowledge.",
-    "sampleKind": "Public vulnerability case"
+    "sampleKind": "Real vulnerability case"
   },
   {
     "id": "enrichment-fixture",
     "path": "enrichment",
-    "sampleKind": "Executable contract fixture",
-    "title": "CVE-2026-42424 · multi-source enrichment fixture",
-    "status": "Repository fixture · provider enrichment / development reference / projections regression-tested",
-    "summary": "This is an executable repository fixture, not a claim that CVE-2026-42424 is a real public vulnerability. It combines OSV, GitHub Advisory, CISA KEV and an explicit GitHub PR reference around one Vulnerability to test package ranges, known exploitation, fix references, EvidenceRefs and current projections.",
+    "sampleKind": "Structured processing example",
+    "title": "CVE-2026-42424 · multi-source vulnerability processing example",
+    "status": "Shows how several vulnerability sources converge on one record",
+    "summary": "This is a structured example, not a claim that CVE-2026-42424 is a real public vulnerability. It combines OSV, GitHub Advisory, CISA KEV and an explicit GitHub PR reference to show how affected versions, known exploitation and remediation relations are completed across sources.",
     "identity": [
       "CVE-2026-42424",
       "GHSA-aaaa-bbbb-cccc",
@@ -441,30 +362,30 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "OSV fixture",
-        "PyPI vllm < 0.11.1 plus GIT introduced/fixed events."
+        "OSV example",
+        "PyPI vllm < 0.11.1 plus GIT introduced / fixed events."
       ],
       [
-        "GitHub Advisory fixture",
-        "Critical; package vllm < 0.11.1; first patched 0.11.1; provider-native CWE-306."
+        "GitHub Advisory example",
+        "Critical; vllm < 0.11.1; first patched 0.11.1; includes CWE-306."
       ],
       [
-        "CISA KEV fixture",
-        "Known-exploited semantics and mitigation due date for exploit-state enrichment."
+        "CISA KEV example",
+        "Known-exploited status and mitigation due date."
       ],
       [
-        "GitHub reference fixture",
-        "Explicit FIX URL targets vllm-project/vllm PR #9123 for deterministic development-object relation."
+        "GitHub remediation reference",
+        "Explicit FIX URL points to vllm-project/vllm PR #9123."
       ]
     ],
     "checks": [
-      "Every provider lookup creates a child AcquisitionRun and re-enters EvidenceIngress.",
-      "Provider-native fields remain separate from enrichment-v1 canonical / source-specific vocabulary.",
-      "Current vulnerability / affected-version / fix-status projections preserve conflict and source context."
+      "Facts from different sources keep their source and observation time.",
+      "Version range, severity, exploitation status and remediation objects remain separate facts.",
+      "GitHub remediation relations require explicit references rather than text similarity."
     ],
     "links": [],
-    "pathLabel": "Vulnerability Enrichment Fixture",
-    "flowSummary": "The fixed fixture starts from a durable vulnerability, performs provider exact lookups through child AcquisitionRuns, fixes responses as evidence, writes evidence-backed claims / relations and rebuilds current projections. It tests the M3 enrichment contract, not live provider health.",
+    "pathLabel": "Multi-source vulnerability enrichment",
+    "flowSummary": "Start from a stable vulnerability identity, query OSV, GitHub Advisory and CISA KEV separately, preserve each source, then merge version, exploitation and remediation facts into the current vulnerability record.",
     "stages": [
       {
         "id": "root",
@@ -473,7 +394,7 @@ window.SECFUSION_EXAMPLES = [
         "owner": "packages/intelligence/knowledge",
         "storage": "PostgreSQL",
         "object": "Vulnerability",
-        "input": "CVE-2026-42424 fixture root.",
+        "input": "CVE-2026-42424 example vulnerability record.",
         "process": "Create stable root identity through the CVE external identifier.",
         "output": "A durable vulnerability eligible for enrichment.",
         "failure": "Cross-source enrichment does not proceed without stable root identity.",
@@ -491,7 +412,7 @@ window.SECFUSION_EXAMPLES = [
         "storage": "child AcquisitionRun",
         "object": "IngestEnvelope",
         "input": "Canonical CVE identifier.",
-        "process": "Each external read creates a child AcquisitionRun carrying provider source_id and query identity.",
+        "process": "Query each external source separately and retain source, time and query context.",
         "output": "Three independent provider envelopes.",
         "failure": "A provider miss / block does not imply a negative fact; other providers can continue.",
         "payload": {
@@ -511,7 +432,7 @@ window.SECFUSION_EXAMPLES = [
         "storage": "PostgreSQL Knowledge",
         "object": "Claim · Relation",
         "input": "Fixed provider observations.",
-        "process": "Use registered enrichment-v1 vocabulary while retaining provider-native fields as source-specific.",
+        "process": "Map provider fields into a common vulnerability record while keeping source-specific fields.",
         "output": "Traceable affects-package, fix/remediation and known-exploited knowledge.",
         "failure": "Unregistered deterministic terms or invalid canonical shape fail closed.",
         "payload": {
@@ -528,7 +449,7 @@ window.SECFUSION_EXAMPLES = [
         "owner": "packages/enrichment/graph",
         "storage": "PostgreSQL Knowledge",
         "object": "PullRequest · references-development-object",
-        "input": "https://github.com/vllm-project/vllm/pull/9123 fixture reference.",
+        "input": "https://github.com/vllm-project/vllm/pull/9123 example remediation reference.",
         "process": "Build a development-object relation only from a parseable explicit GitHub reference.",
         "output": "Evidence-backed Vulnerability → PullRequest relation.",
         "failure": "Without explicit reference, semantic similarity does not invent a PR edge.",
@@ -564,7 +485,7 @@ window.SECFUSION_EXAMPLES = [
     "id": "vllm-pr",
     "path": "selective_index",
     "title": "vllm-project/vllm · PR #43426",
-    "status": "Development graph implemented; fix relations require explicit evidence",
+    "status": "GitHub remediation relations are part of the processing flow",
     "summary": "PR #43426 provides direct repair context. The runtime now maps Repo / Issue / PullRequest / Commit / Release as first-class development objects and builds deterministic relations from explicit advisory/reference evidence rather than semantic similarity.",
     "identity": [
       "repo:vllm-project/vllm",
@@ -581,8 +502,8 @@ window.SECFUSION_EXAMPLES = [
         "PR #43426 was merged on 2026-05-22 and explicitly references GHSA-94f4-hr76-p5j6."
       ],
       [
-        "Current boundary",
-        "The development graph is implemented; whether this public PR exists in a concrete runtime instance depends on that AcquisitionRun and is not implied by the website."
+        "Processing boundary",
+        "The public PR illustrates development-object relations; whether a concrete runtime has collected it depends on the actual collection record."
       ]
     ],
     "checks": [
@@ -613,7 +534,7 @@ window.SECFUSION_EXAMPLES = [
         "storage": "AcquisitionRun / GitHub",
         "object": "IngestEnvelope",
         "input": "vllm-project/vllm and explicit development-object references.",
-        "process": "Create an AcquisitionRun per read and retain source / object / revision metadata.",
+        "process": "Read repository and development objects while preserving source, object identity and revision.",
         "output": "GitHub development-object records ready for EvidenceIngress.",
         "failure": "Auth, rate limits and missing objects become source failures; absence is not guessed into existence.",
         "payload": {
@@ -706,15 +627,15 @@ window.SECFUSION_EXAMPLES = [
         "note": "A current view is derived read state, not new source authority."
       }
     ],
-    "pathLabel": "Development object graph",
+    "pathLabel": "Development-object relations",
     "flowSummary": "Managed development objects preserve provider revisions, map into first-class Repo / Issue / PullRequest / Commit / Release objects, then build evidence-backed deterministic relations.",
-    "sampleKind": "Public development-graph case"
+    "sampleKind": "Real development-object case"
   },
   {
     "id": "skillsecurer",
     "path": "durable_managed",
     "title": "arXiv:2609.14079 · SkillSecurer",
-    "status": "Managed Content + retrieval indexing implemented",
+    "status": "Paper revisions, content and retrieval are part of the processing flow",
     "summary": "Published on 2026-09-12, this paper demonstrates durable_managed content: preserve the PDF and document revisions, parse precise chunks, always build PostgreSQL lexical FTS, then optionally add dense embeddings and evidence-gated semantic extraction when a model provider is configured.",
     "identity": [
       "arXiv:2609.14079",
@@ -738,7 +659,7 @@ window.SECFUSION_EXAMPLES = [
     "checks": [
       "A new paper revision appends DocumentRevision instead of overwriting the previous PDF.",
       "Chunks retain page / text locators and advance through lexical_ready / retrieval_ready state.",
-      "Semantic extraction must bind verbatim spans; discoveries outside the enrichment-v1 closed set remain exploratory."
+      "Model-extracted findings must resolve to exact source text; results without a source span remain unconfirmed."
     ],
     "links": [
       [
@@ -827,7 +748,7 @@ window.SECFUSION_EXAMPLES = [
         "storage": "PostgreSQL FTS + pgvector",
         "object": "DocumentChunk index state",
         "input": "DocumentChunks with precise locators.",
-        "process": "Lexical indexing is unconditional; dense embedding uses a provider-neutral contract.",
+        "process": "Build lexical search first; add semantic retrieval when an embedding model is configured.",
         "output": "lexical_ready or retrieval_ready chunks.",
         "failure": "No model configuration leaves lexical-only state without failing document ingestion.",
         "payload": {
@@ -889,17 +810,17 @@ window.SECFUSION_EXAMPLES = [
         "note": "The page does not pretend that later M4-M6 reasoning is already implemented."
       }
     ],
-    "pathLabel": "Managed research content",
+    "pathLabel": "Research material processing",
     "flowSummary": "Research content preserves the original PDF and document revisions first, then creates precise chunks and evidence-bound insight candidates.",
-    "sampleKind": "Public research case"
+    "sampleKind": "Real research case"
   },
   {
     "id": "normative-fixture",
     "path": "durable_managed",
-    "sampleKind": "Executable contract fixture",
-    "title": "NIST AI RMF · normative extraction fixture",
-    "status": "Managed Content → retrieval_ready → typed Requirement implemented",
-    "summary": "The repository uses the nist-ai-rmf SourceDefinition and a fixed text fixture to verify the normative path: Managed Content first, lexical/dense retrieval state next, then typed Requirement extraction through the normative semantic profile. The fixture tests runtime contracts and does not pretend to be a live snapshot of the NIST page.",
+    "sampleKind": "Structured processing example",
+    "title": "NIST AI RMF · normative document processing example",
+    "status": "Shows how normative documents become queryable requirements",
+    "summary": "This structured example shows how a normative document such as NIST AI RMF enters the system: preserve the document revision, build text retrieval, then organize requirements, subject, action and applicability from the source text. The example text explains the processing flow and is not a live snapshot of the NIST page.",
     "identity": [
       "source:nist-ai-rmf",
       "NormativeDocument",
@@ -911,8 +832,8 @@ window.SECFUSION_EXAMPLES = [
         "nist-ai-rmf enters the common source lifecycle as durable_managed."
       ],
       [
-        "Fixture semantics",
-        "The test text describes AI RMF as voluntary and contains “Organizations should document AI risk controls.”"
+        "Example text",
+        "The example describes AI RMF as a voluntary framework and contains “Organizations should document AI risk controls.”"
       ],
       [
         "Typed projection",
@@ -930,7 +851,7 @@ window.SECFUSION_EXAMPLES = [
         "https://www.nist.gov/itl/ai-risk-management-framework"
       ]
     ],
-    "pathLabel": "Normative Knowledge Fixture",
+    "pathLabel": "Normative knowledge processing",
     "flowSummary": "A normative source enters durable Managed Content, gains retrieval-ready state, then produces typed Requirements through a normative profile. Applicability and RuntimePolicy remain separate layers rather than one model decision.",
     "stages": [
       {
@@ -940,7 +861,7 @@ window.SECFUSION_EXAMPLES = [
         "owner": "packages/intelligence/documents",
         "storage": "PostgreSQL + ArtifactStore",
         "object": "DocumentRevision",
-        "input": "nist-ai-rmf fixture IngestEnvelope.",
+        "input": "NIST AI RMF example text.",
         "process": "Preserve source, revision, text and content hash.",
         "output": "Replayable normative document revision.",
         "failure": "Extraction failure produces no Requirement while raw evidence can remain available.",
@@ -953,12 +874,12 @@ window.SECFUSION_EXAMPLES = [
       {
         "id": "index",
         "title": "Build lexical / dense retrieval state",
-        "description": "The worker always builds lexical FTS; this fixture also verifies retrieval_ready state when embeddings are configured.",
+        "description": "Build full-text retrieval for the document; semantic retrieval can be added when embeddings are configured.",
         "owner": "packages/intelligence/retrieval/indexing.py",
         "storage": "PostgreSQL FTS + pgvector",
         "object": "DocumentChunk",
         "input": "Normative document chunks.",
-        "process": "Lexical index plus provider-neutral dense embeddings.",
+        "process": "Build full-text search and optional vector indexing.",
         "output": "retrieval_ready chunks.",
         "failure": "Without an embedding provider the document remains lexical_ready and readable.",
         "payload": {
@@ -1006,10 +927,10 @@ window.SECFUSION_EXAMPLES = [
   {
     "id": "asset-fixture",
     "path": "time_bounded",
-    "sampleKind": "Executable contract fixture",
-    "title": "vLLM internet asset · Shodan/Censys observation fixture",
-    "status": "time_bounded query / EphemeralObservation / explicit promotion implemented",
-    "summary": "This fixture uses documentation-only addresses 203.0.113.10 / 198.51.100.20 to verify the internet-asset path. Provider results first become short-lived observations carrying provider, query and observed_at; a returned host does not automatically become permanent knowledge. EvidenceIngress promotion is explicit when an observation must support a citation or InvestigationState.",
+    "sampleKind": "Structured processing example",
+    "title": "vLLM internet asset · Shodan/Censys query example",
+    "status": "Shows on-demand asset queries and point-in-time observations",
+    "summary": "This structured example uses documentation-only addresses 203.0.113.10 / 198.51.100.20 to show internet-asset queries. Results retain provider, query and observation time; only observations needed for durable citation are preserved as evidence.",
     "identity": [
       "product:vLLM",
       "203.0.113.10:8000/tcp",
@@ -1017,12 +938,12 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "Shodan fixture",
+        "Shodan example",
         "product=vLLM, version=0.10.1, port=8000, observed_at=2026-09-26T08:00Z."
       ],
       [
-        "Censys normalization fixture",
-        "The provider-neutral mapper accepts the same vLLM / version / endpoint / organization / location semantics."
+        "Censys example",
+        "The same flow organizes product, version, endpoint, organization and location fields."
       ],
       [
         "Persistence boundary",
@@ -1032,10 +953,10 @@ window.SECFUSION_EXAMPLES = [
     "checks": [
       "QuerySpec, provider, observed_at and mapping version travel with the result so a point-in-time observation cannot become a timeless fact.",
       "Missing Shodan API key returns explicit auth failure rather than an empty asset set.",
-      "Asset→vulnerability affected status requires later applicability join; provider-neutral AssetObservation does not overclaim it."
+      "Whether an asset is affected by a vulnerability requires a separate product/version decision; a search result alone does not prove impact."
     ],
     "links": [],
-    "pathLabel": "Internet Asset Observation Fixture",
+    "pathLabel": "Internet asset query",
     "flowSummary": "Internet asset search is a time_bounded side path: provider queries first produce EphemeralObservation and only selected results are explicitly promoted. Provider health, observation time and durable Knowledge remain separate.",
     "stages": [
       {
@@ -1046,7 +967,7 @@ window.SECFUSION_EXAMPLES = [
         "storage": "AcquisitionRun",
         "object": "QuerySpec",
         "input": "For example product:\"vLLM\".",
-        "process": "Create an INVESTIGATION AcquisitionRun and persist query/filter metadata.",
+        "process": "Record query, provider and observation time before running the asset search.",
         "output": "Provider query context.",
         "failure": "Missing credentials return SourceAuthFailed; auth failure is not interpreted as no assets.",
         "payload": {
@@ -1058,7 +979,7 @@ window.SECFUSION_EXAMPLES = [
       {
         "id": "observe",
         "title": "Normalize transient observation",
-        "description": "Provider output maps into a provider-neutral AssetObservation.",
+        "description": "Normalize results from different asset-search providers into one set of fields.",
         "owner": "packages/enrichment/assets/service.py",
         "storage": "ephemeral runtime state",
         "object": "AssetObservation",
@@ -1115,7 +1036,7 @@ window.SECFUSION_EXAMPLES = [
     "id": "bitget-incident",
     "path": "incident_signal",
     "title": "Bitget hot-wallet security incident · 2026-09-25",
-    "status": "Incident source ownership and lifecycle closed; live reachability is reported separately",
+    "status": "Signals, first-party confirmation and timeline updates",
     "summary": "A BlockBeats newsflash relayed Lookonchain’s report of the theft and 67,982 ETH conversion. Bitget independently confirmed the security incident, approximately $351.6M affected and withdrawals paused.",
     "identity": [
       "Bitget notice 12560603896024",
@@ -1132,8 +1053,8 @@ window.SECFUSION_EXAMPLES = [
         "Detected abnormal transfers at 18:31 UTC; about $351.6M affected; cold wallets unaffected; withdrawals paused"
       ],
       [
-        "Current boundary",
-        "Signal extraction, correlation, promotion and durable incident handling are implemented; BlockBeats and Lookonchain have explicit runtime owners, while primary sources can be resolved during investigation"
+        "Processing status",
+        "BlockBeats and Lookonchain can enter incident processing directly; affected-project or vendor first-party material is added when the event is investigated."
       ]
     ],
     "checks": [
@@ -1160,12 +1081,12 @@ window.SECFUSION_EXAMPLES = [
       {
         "id": "source-gap",
         "title": "Resolve incident source ownership",
-        "description": "BlockBeats and Lookonchain have fixed runtime owners. Affected-project or vendor primary material is resolved per incident and then enters the same acquisition and evidence path.",
+        "description": "Discover incident signals from sources such as BlockBeats and Lookonchain, then add project or vendor first-party material.",
         "owner": "packages/sources + config/sources",
         "storage": "External sources / SourceState",
         "object": "IngestEnvelope after adapter support",
         "input": "BlockBeats newsflash, Lookonchain upstream monitoring and Bitget primary notice.",
-        "process": "Acquisition preserves canonical_url, published_at, upstream_source, anchors and source role; current network reachability does not redefine runtime ownership.",
+        "process": "Preserve original URL, publication time, upstream source and source role before incident correlation.",
         "output": "An incident envelope matching the GenericNewsSignalExtractor schema.",
         "failure": "Provider blocking, rate limits, network failures or missing credentials are recorded as live reachability state rather than being conflated with lifecycle implementation.",
         "payload": {
@@ -1295,8 +1216,8 @@ window.SECFUSION_EXAMPLES = [
         "note": "Later M4 conflict handling can continue from these source-level facts."
       }
     ],
-    "pathLabel": "Security incident signals",
+    "pathLabel": "Incident processing",
     "flowSummary": "Incident signals preserve source lineage, correlate by strong anchors, and become durable incidents only after primary evidence or independent corroboration satisfies policy.",
-    "sampleKind": "Public incident case"
+    "sampleKind": "Real security incident"
   }
 ];

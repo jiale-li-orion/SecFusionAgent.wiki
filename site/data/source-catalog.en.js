@@ -1,11 +1,10 @@
 window.SOURCE_CATALOG = {
-  columnLabels: ["Source", "Evidence role", "Processing", "Integration"],
+  columnLabels: ["Source", "Fact ownership", "Processing path", "Integration mode"],
   countLabel: "items",
   statusLabels: {
-    implemented: "Implemented",
-    planned: "Pending",
-    probe: "Probe required",
-    dynamic: "Discovered per case"
+    owned: "Fixed source",
+    partial: "Partial coverage",
+    dynamic: "Resolved per case"
   },
   categories: [
     {
@@ -20,13 +19,13 @@ window.SOURCE_CATALOG = {
       ],
       groups: [
         {
-          title: "Fixed sources",
-          note: "Document 01 groups these sources as canonical vulnerability databases. They enrich the same vulnerability identity with different source-owned facts.",
+          title: "Primary vulnerability sources",
+          note: "These sources enrich the same vulnerability identity with different source-owned facts such as identity, severity, versions and real-world exploitation.",
           items: [
             { name: "CVE Program / cvelistV5", kind: "vulnerability identity", role: "CVE ID, CNA description, references and affected information; acts as the identity anchor.", path: "external query / delta", status: "owned", impl: "owner: cve-program-cvelist-v5" },
-            { name: "NVD", kind: "vulnerability enrichment", role: "CVSS, CWE, references, publication time and last-modified time.", path: "hot_window", status: "owned", impl: "owner: nvd-cves-2" },
-            { name: "OSV", kind: "package & version", role: "Package, affected versions, references and modification time aligned with package ecosystems.", path: "time_bounded", status: "owned", impl: "owner: osv-vulnerabilities" },
-            { name: "CISA KEV", kind: "real-world exploitation", role: "Known exploitation, date added, required actions and ransomware-use state.", path: "time_bounded", status: "owned", impl: "owner: cisa-kev" },
+            { name: "NVD", kind: "vulnerability enrichment", role: "CVSS, CWE, references, publication time and last-modified time.", path: "frequent monitoring", status: "owned", impl: "owner: nvd-cves-2" },
+            { name: "OSV", kind: "package & version", role: "Package, affected versions, references and modification time aligned with package ecosystems.", path: "on-demand query", status: "owned", impl: "owner: osv-vulnerabilities" },
+            { name: "CISA KEV", kind: "real-world exploitation", role: "Known exploitation, date added, required actions and ransomware-use state.", path: "on-demand query", status: "owned", impl: "owner: cisa-kev" },
             { name: "CNNVD", kind: "China vulnerability system", role: "Domestic vulnerability identity, classification and advisory context.", path: "external query", status: "owned", impl: "owner: cnnvd-vulnerabilities" },
             { name: "CNVD", kind: "China vulnerability system", role: "Domestic vulnerability sharing, advisories and AI-sector vulnerability information.", path: "external query", status: "owned", impl: "owner: cnvd-vulnerabilities" }
           ]
@@ -34,7 +33,7 @@ window.SOURCE_CATALOG = {
       ],
       decision: {
         title: "Processing decision",
-        text: "High-frequency vulnerability streams are not fully mirrored locally. Recently created, recently modified, frequently accessed and active-workflow objects occupy the Redis working set. Revisions used by investigation, QA, evaluation, durable relations or source-conflict handling are promoted to durable evidence."
+        text: "High-frequency vulnerability history is not fully mirrored locally. The system prioritizes new, changed and actively used records; concrete revisions used by investigation, QA or durable relations are preserved as evidence."
       }
     },
     {
@@ -52,35 +51,35 @@ window.SOURCE_CATALOG = {
           title: "GitHub source streams",
           note: "The same platform enters different paths according to object semantics.",
           items: [
-            { name: "GitHub Global Advisories", kind: "vulnerability enrichment stream", role: "GHSA, package, affected versions, severity, CWE and references.", path: "time_bounded", status: "owned", impl: "owner: github-global-advisories" },
-            { name: "GitHub Target Repositories", kind: "development-object stream", role: "Repository identity, state, default branch and archive state, with later Issue / PR / Commit / Release graph expansion.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" }
+            { name: "GitHub Global Advisories", kind: "vulnerability enrichment stream", role: "GHSA, package, affected versions, severity, CWE and references.", path: "on-demand query", status: "owned", impl: "owner: github-global-advisories" },
+            { name: "GitHub Target Repositories", kind: "development-object stream", role: "Repository identity, state, default branch and archive state, with later Issue / PR / Commit / Release graph expansion.", path: "selective index", status: "owned", impl: "owner: github-target-repos" }
           ]
         },
         {
           title: "Core repositories",
-          note: "Document 01 fixes these as Core; all eight are already present in github-target-repos.",
+          note: "Core repositories are continuously tracked for repository state, issues, pull requests, commits and releases.",
           items: [
-            { name: "vllm-project/vllm", kind: "inference engine / server", role: "Resource exhaustion, input validation, deserialization, SSRF, cache, multimodal and distributed serving.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" },
-            { name: "sgl-project/sglang", kind: "LLM/VLM serving framework", role: "API/control plane, deserialization, auth, cache, PD/KV and profiling.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" },
-            { name: "ggml-org/llama.cpp", kind: "native inference runtime", role: "Parser, memory safety, GGUF, RPC and model loading.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" },
-            { name: "ollama/ollama", kind: "local model runtime", role: "Model pull/create, SSRF, model artifacts and API exposure.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" },
-            { name: "BerriAI/litellm", kind: "LLM gateway / proxy", role: "Auth, SSRF, credentials, MCP, SQL injection, sandbox and command execution.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" },
-            { name: "huggingface/transformers", kind: "model loader / runtime interface", role: "Malicious model/config, remote code, checkpoints and path boundaries.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" },
-            { name: "triton-inference-server/server", kind: "production model server", role: "Backend/plugin, model repository, network API and native runtime.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" },
-            { name: "NVIDIA/TensorRT-LLM", kind: "optimized inference runtime", role: "Native runtime, containers, dependencies and distributed serving.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" }
+            { name: "vllm-project/vllm", kind: "inference engine / server", role: "Resource exhaustion, input validation, deserialization, SSRF, cache, multimodal and distributed serving.", path: "selective index", status: "owned", impl: "owner: github-target-repos" },
+            { name: "sgl-project/sglang", kind: "LLM/VLM serving framework", role: "API/control plane, deserialization, auth, cache, PD/KV and profiling.", path: "selective index", status: "owned", impl: "owner: github-target-repos" },
+            { name: "ggml-org/llama.cpp", kind: "native inference runtime", role: "Parser, memory safety, GGUF, RPC and model loading.", path: "selective index", status: "owned", impl: "owner: github-target-repos" },
+            { name: "ollama/ollama", kind: "local model runtime", role: "Model pull/create, SSRF, model artifacts and API exposure.", path: "selective index", status: "owned", impl: "owner: github-target-repos" },
+            { name: "BerriAI/litellm", kind: "LLM gateway / proxy", role: "Auth, SSRF, credentials, MCP, SQL injection, sandbox and command execution.", path: "selective index", status: "owned", impl: "owner: github-target-repos" },
+            { name: "huggingface/transformers", kind: "model loader / runtime interface", role: "Malicious model/config, remote code, checkpoints and path boundaries.", path: "selective index", status: "owned", impl: "owner: github-target-repos" },
+            { name: "triton-inference-server/server", kind: "production model server", role: "Backend/plugin, model repository, network API and native runtime.", path: "selective index", status: "owned", impl: "owner: github-target-repos" },
+            { name: "NVIDIA/TensorRT-LLM", kind: "optimized inference runtime", role: "Native runtime, containers, dependencies and distributed serving.", path: "selective index", status: "owned", impl: "owner: github-target-repos" }
           ]
         },
         {
           title: "Extended repositories",
-          note: "Document 01 fixes these as Extended; they now share the github-target-repos runtime owner.",
+          note: "Extended repositories enter development-object tracking when a related vulnerability or investigation requires them.",
           items: [
-            { name: "ray-project/ray", kind: "distributed runtime", role: "Deserialization, dashboard/auth and distributed control plane.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" },
-            { name: "bentoml/BentoML", kind: "packaging / serving / deployment", role: "Build pipeline, Dockerfile, archive, path and deserialization.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" },
-            { name: "LMCache/LMCache", kind: "KV cache layer", role: "Cache integrity, isolation, hashing and connectors.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" },
-            { name: "kvcache-ai/Mooncake", kind: "distributed KV / transfer", role: "Network transport, KV state, RDMA/disaggregation and dependencies.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" },
-            { name: "ai-dynamo/dynamo", kind: "datacenter distributed inference", role: "Routing, distributed execution, multimodal and control-plane behavior.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" },
-            { name: "kserve/kserve", kind: "Kubernetes inference control plane", role: "RBAC, admission, routing and deployment configuration.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" },
-            { name: "safetensors/safetensors", kind: "model artifact format", role: "Parser and model-format boundary.", path: "selective_index", status: "owned", impl: "owner: github-target-repos" }
+            { name: "ray-project/ray", kind: "distributed runtime", role: "Deserialization, dashboard/auth and distributed control plane.", path: "selective index", status: "owned", impl: "owner: github-target-repos" },
+            { name: "bentoml/BentoML", kind: "packaging / serving / deployment", role: "Build pipeline, Dockerfile, archive, path and deserialization.", path: "selective index", status: "owned", impl: "owner: github-target-repos" },
+            { name: "LMCache/LMCache", kind: "KV cache layer", role: "Cache integrity, isolation, hashing and connectors.", path: "selective index", status: "owned", impl: "owner: github-target-repos" },
+            { name: "kvcache-ai/Mooncake", kind: "distributed KV / transfer", role: "Network transport, KV state, RDMA/disaggregation and dependencies.", path: "selective index", status: "owned", impl: "owner: github-target-repos" },
+            { name: "ai-dynamo/dynamo", kind: "datacenter distributed inference", role: "Routing, distributed execution, multimodal and control-plane behavior.", path: "selective index", status: "owned", impl: "owner: github-target-repos" },
+            { name: "kserve/kserve", kind: "Kubernetes inference control plane", role: "RBAC, admission, routing and deployment configuration.", path: "selective index", status: "owned", impl: "owner: github-target-repos" },
+            { name: "safetensors/safetensors", kind: "model artifact format", role: "Parser and model-format boundary.", path: "selective index", status: "owned", impl: "owner: github-target-repos" }
           ]
         }
       ],
@@ -93,7 +92,7 @@ window.SOURCE_CATALOG = {
       id: "academic",
       no: "03",
       title: "Academic research",
-      summary: "Track attacks, defenses, evaluation methods, experiments and peer-reviewed evidence. Low-cost sources handle continuous discovery; large conference and journal spaces are searched on demand through agent_search, and candidate papers resolve back to formal paper pages, DOI or author projects.",
+      summary: "Track attacks, defenses, evaluation methods, experiments and peer-reviewed evidence. Low-cost sources handle continuous discovery; large conference and journal spaces are searched on demand through scholarly search services, and candidate papers resolve back to formal paper pages, DOI or author projects.",
       meta: [
         { label: "Fact ownership", value: "methods / experiments / evaluations / peer review" },
         { label: "Discovery", value: "low-cost watch + investigation search + seasonal curation" },
@@ -104,27 +103,27 @@ window.SOURCE_CATALOG = {
           title: "Continuous discovery",
           note: "Continuous monitoring stays small and low-cost, providing high-recall discovery and revision tracking.",
           items: [
-            { name: "arXiv", url: "https://arxiv.org/", kind: "preprint discovery", role: "Discover papers from cs.CR / cs.CL / cs.AI / cs.LG / cs.IR and keyword clusters; track revision IDs.", path: "durable_managed", status: "owned", impl: "owner: arxiv-ai-security" }
+            { name: "arXiv", url: "https://arxiv.org/", kind: "preprint discovery", role: "Discover papers from cs.CR / cs.CL / cs.AI / cs.LG / cs.IR and keyword clusters; track revision IDs.", path: "versioned content", status: "owned", impl: "owner: arxiv-ai-security" }
           ]
         },
         {
-          title: "agent_search scholarly search",
+          title: "Scholarly search services",
           note: "Search candidate papers from an investigation question. This layer provides recall and does not own peer-review status or experimental claims.",
           items: [
-            { name: "Crossref", url: "https://www.crossref.org/documentation/retrieve-metadata/rest-api/", kind: "structured scholarly search", role: "Search by title, DOI, publication and year; resolve DOI and formal publication metadata.", path: "agent_search", status: "owned", impl: "owner: crossref-search" },
-            { name: "OpenAlex", url: "https://docs.openalex.org/", kind: "structured scholarly search", role: "Expand candidates by topic, author, venue, citation and open-access metadata.", path: "agent_search", status: "owned", impl: "owner: openalex-search" },
-            { name: "OpenReview", url: "https://openreview.net/", kind: "submission & review search", role: "Resolve forum, submission state, acceptance and camera-ready status when accessible.", path: "agent_search", status: "owned", impl: "owner: openreview-search" },
-            { name: "Semantic Scholar", url: "https://www.semanticscholar.org/product/api", kind: "paper & citation search", role: "Candidate-paper discovery, citation expansion and related-work search.", path: "agent_search", status: "owned", impl: "owner: semantic-scholar-search" }
+            { name: "Crossref", url: "https://www.crossref.org/documentation/retrieve-metadata/rest-api/", kind: "structured scholarly search", role: "Search by title, DOI, publication and year; resolve DOI and formal publication metadata.", path: "search discovery", status: "owned", impl: "owner: crossref-search" },
+            { name: "OpenAlex", url: "https://docs.openalex.org/", kind: "structured scholarly search", role: "Expand candidates by topic, author, venue, citation and open-access metadata.", path: "search discovery", status: "owned", impl: "owner: openalex-search" },
+            { name: "OpenReview", url: "https://openreview.net/", kind: "submission & review search", role: "Resolve forum, submission state, acceptance and camera-ready status when accessible.", path: "search discovery", status: "owned", impl: "owner: openreview-search" },
+            { name: "Semantic Scholar", url: "https://www.semanticscholar.org/product/api", kind: "paper & citation search", role: "Candidate-paper discovery, citation expansion and related-work search.", path: "search discovery", status: "owned", impl: "owner: semantic-scholar-search" }
           ]
         },
         {
           title: "Formal publication resolution",
           note: "After a candidate is found, formal sources resolve title, authors, acceptance state, revision and DOI. These are not full-volume per-venue crawlers.",
           items: [
-            { name: "USENIX Security proceedings", kind: "formal proceedings", role: "Formal security-paper version and author/conference metadata.", path: "publication_resolution", status: "dynamic", impl: "resolver: publication_resolver" },
-            { name: "IEEE S&P / ACM CCS / NDSS", kind: "formal proceedings", role: "Formal publication state and version resolution for security research.", path: "publication_resolution", status: "dynamic", impl: "resolver: publication_resolver" },
-            { name: "ACL Anthology", kind: "formal paper entry", role: "Formal versions, authors, venues and persistent links for NLP/LLM security papers.", path: "publication_resolution", status: "dynamic", impl: "resolver: publication_resolver" },
-            { name: "ICLR / ICML / NeurIPS and other venue pages", kind: "formal proceedings", role: "Acceptance state and formal paper entry for model security, Agent, evaluation and data research.", path: "publication_resolution", status: "dynamic", impl: "resolver: publication_resolver" }
+            { name: "USENIX Security proceedings", kind: "formal proceedings", role: "Formal security-paper version and author/conference metadata.", path: "formal version resolution", status: "dynamic", impl: "resolver: publication_resolver" },
+            { name: "IEEE S&P / ACM CCS / NDSS", kind: "formal proceedings", role: "Formal publication state and version resolution for security research.", path: "formal version resolution", status: "dynamic", impl: "resolver: publication_resolver" },
+            { name: "ACL Anthology", kind: "formal paper entry", role: "Formal versions, authors, venues and persistent links for NLP/LLM security papers.", path: "formal version resolution", status: "dynamic", impl: "resolver: publication_resolver" },
+            { name: "ICLR / ICML / NeurIPS and other venue pages", kind: "formal proceedings", role: "Acceptance state and formal paper entry for model security, Agent, evaluation and data research.", path: "formal version resolution", status: "dynamic", impl: "resolver: publication_resolver" }
           ]
         },
         {
@@ -138,7 +137,7 @@ window.SOURCE_CATALOG = {
       ],
       decision: {
         title: "Processing decision",
-        text: "Academic search is not implemented as one continuous crawler per venue or journal. M1 keeps low-cost discovery; M4/M5 search the broader paper space through agent_search; seasonal curation narrows the candidate set; paper revisions actually used by investigation, QA or evaluation then enter durable evidence. Anti-bot challenges, rate limits, API keys and browser fallback are later provider-implementation concerns."
+        text: "Academic sources support low-cost discovery first, then resolve formal versions through paper pages, DOI or proceedings. Revisions actually used by investigation, QA or evaluation become durable evidence."
       }
     },
     {
@@ -154,23 +153,23 @@ window.SOURCE_CATALOG = {
       groups: [
         {
           title: "Frontier labs",
-          note: "Document 04 fixes these as regular M1 monitoring sources and prefers first-party pages over search-engine rediscovery.",
+          note: "Frontier-lab research, security pages and system cards are monitored as first-party sources.",
           items: [
-            { name: "OpenAI Research / Security / System Cards", kind: "frontier lab", role: "Frontier capability, prompt injection, agent control and model/system evaluation.", path: "durable_managed", status: "owned", impl: "owner: openai-deployment-safety + openai-research + openai-safety" },
-            { name: "Anthropic Research / News / System Cards", kind: "frontier lab", role: "Agent autonomy, prompt injection, supervision, system cards and deployment constraints.", path: "durable_managed", status: "owned", impl: "owner: anthropic-system-cards + anthropic-research + anthropic-news" },
-            { name: "Google DeepMind Responsibility & Safety", kind: "frontier lab", role: "Frontier capability, responsibility and safety research.", path: "durable_managed", status: "owned", impl: "owner: deepmind-safety" },
-            { name: "Meta AI safety/security", kind: "frontier lab", role: "Model and system security research.", path: "durable_managed", status: "owned", impl: "owner: meta-ai-safety" },
-            { name: "ByteDance Seed Publications / Tech Blog / Model Cards", kind: "China frontier lab", role: "Agent, coding, GUI, model/data, long-horizon evaluation and technical reports.", path: "durable_managed", status: "owned", impl: "owner: bytedance-seed-research" }
+            { name: "OpenAI Research / Security / System Cards", kind: "frontier lab", role: "Frontier capability, prompt injection, agent control and model/system evaluation.", path: "versioned content", status: "owned", impl: "owner: openai-deployment-safety + openai-research + openai-safety" },
+            { name: "Anthropic Research / News / System Cards", kind: "frontier lab", role: "Agent autonomy, prompt injection, supervision, system cards and deployment constraints.", path: "versioned content", status: "owned", impl: "owner: anthropic-system-cards + anthropic-research + anthropic-news" },
+            { name: "Google DeepMind Responsibility & Safety", kind: "frontier lab", role: "Frontier capability, responsibility and safety research.", path: "versioned content", status: "owned", impl: "owner: deepmind-safety" },
+            { name: "Meta AI safety/security", kind: "frontier lab", role: "Model and system security research.", path: "versioned content", status: "owned", impl: "owner: meta-ai-safety" },
+            { name: "ByteDance Seed Publications / Tech Blog / Model Cards", kind: "China frontier lab", role: "Agent, coding, GUI, model/data, long-horizon evaluation and technical reports.", path: "versioned content", status: "owned", impl: "owner: bytedance-seed-research" }
           ]
         },
         {
           title: "Platform & infrastructure vendors",
           note: "Focus on agent frameworks, MCP, identity, sandboxing, networking and runtime controls.",
           items: [
-            { name: "Microsoft Security Blog · AI and agents", kind: "platform security", role: "Agent-framework CVEs, identity, MCP, runtime and security design.", path: "durable_managed", status: "owned", impl: "owner: microsoft-security-ai" },
-            { name: "NVIDIA Technical Blog · Security for AI / AI Red Team", kind: "AI infrastructure", role: "AI red teaming, runtime security, isolation and platform controls.", path: "durable_managed", status: "owned", impl: "owner: nvidia-ai-security" },
-            { name: "AWS Security Bulletins", kind: "cloud security bulletin", role: "Security advisories, platform impact and remediation.", path: "durable_managed", status: "owned", impl: "owner: aws-security-bulletins" },
-            { name: "Vendor PSIRT / Security Bulletin", kind: "first-party source family", role: "Product versions, patches, workarounds and impact statements.", path: "durable_managed", status: "dynamic", impl: "resolver: vendor_primary_source_resolver" }
+            { name: "Microsoft Security Blog · AI and agents", kind: "platform security", role: "Agent-framework CVEs, identity, MCP, runtime and security design.", path: "versioned content", status: "owned", impl: "owner: microsoft-security-ai" },
+            { name: "NVIDIA Technical Blog · Security for AI / AI Red Team", kind: "AI infrastructure", role: "AI red teaming, runtime security, isolation and platform controls.", path: "versioned content", status: "owned", impl: "owner: nvidia-ai-security" },
+            { name: "AWS Security Bulletins", kind: "cloud security bulletin", role: "Security advisories, platform impact and remediation.", path: "versioned content", status: "owned", impl: "owner: aws-security-bulletins" },
+            { name: "Vendor PSIRT / Security Bulletin", kind: "first-party source family", role: "Product versions, patches, workarounds and impact statements.", path: "versioned content", status: "dynamic", impl: "resolver: vendor_primary_source_resolver" }
           ]
         }
       ],
@@ -194,24 +193,24 @@ window.SOURCE_CATALOG = {
           title: "Independent research",
           note: "The initial Independent security research portfolio fixed in document 04.",
           items: [
-            { name: "Trail of Bits", kind: "independent research", role: "Agent, tool, software-supply-chain and systems-security research.", path: "durable_managed", status: "owned", impl: "owner: trailofbits-research" },
-            { name: "Wiz Research", kind: "cloud & AI infrastructure", role: "MCP, prompt injection, AI-infrastructure exploits and cross-product research.", path: "durable_managed", status: "owned", impl: "owner: wiz-research" },
-            { name: "HiddenLayer Research", kind: "AI / ML security", role: "Model, ML-system and AI-security vulnerability research.", path: "durable_managed", status: "owned", impl: "owner: hiddenlayer-security-advisories + hiddenlayer-reports" },
-            { name: "Palo Alto Unit 42", kind: "threat research / IR", role: "Real-world attacks, incident response, supply chain and AI/identity research.", path: "durable_managed", status: "owned", impl: "owner: unit42-research" },
-            { name: "Cisco Talos", kind: "threat research", role: "Vulnerability exploitation, malware, campaigns and incident research.", path: "durable_managed", status: "owned", impl: "owner: talos-research" }
+            { name: "Trail of Bits", kind: "independent research", role: "Agent, tool, software-supply-chain and systems-security research.", path: "versioned content", status: "owned", impl: "owner: trailofbits-research" },
+            { name: "Wiz Research", kind: "cloud & AI infrastructure", role: "MCP, prompt injection, AI-infrastructure exploits and cross-product research.", path: "versioned content", status: "owned", impl: "owner: wiz-research" },
+            { name: "HiddenLayer Research", kind: "AI / ML security", role: "Model, ML-system and AI-security vulnerability research.", path: "versioned content", status: "owned", impl: "owner: hiddenlayer-security-advisories + hiddenlayer-reports" },
+            { name: "Palo Alto Unit 42", kind: "threat research / IR", role: "Real-world attacks, incident response, supply chain and AI/identity research.", path: "versioned content", status: "owned", impl: "owner: unit42-research" },
+            { name: "Cisco Talos", kind: "threat research", role: "Vulnerability exploitation, malware, campaigns and incident research.", path: "versioned content", status: "owned", impl: "owner: talos-research" }
           ]
         },
         {
           title: "Community, coordinated disclosure & operational taxonomies",
-          note: "Document 01 also fixes community disclosure and operational taxonomy sources; they carry different evidence roles.",
+          note: "Community disclosure adds real vulnerability and remediation context; OWASP / MITRE taxonomies provide terminology and technique mapping.",
           items: [
-            { name: "CERT/CC", kind: "coordinated disclosure / authority", role: "Multi-vendor vulnerabilities, coordinated disclosure, remediation guidance and alerts.", path: "durable_managed", status: "owned", impl: "owner: certcc-vulnerability-notes" },
-            { name: "oss-security", kind: "open-source security community", role: "Vulnerability, patch and disclosure discussion among researchers, maintainers and distributions.", path: "durable_managed", status: "owned", impl: "owner: oss-security" },
-            { name: "Seebug", kind: "vulnerability / PoC community", role: "PoCs, Chinese technical analysis and community vulnerability material.", path: "durable_managed", status: "owned", impl: "owner: seebug-vuldb" },
-            { name: "OSCS", kind: "software-supply-chain community", role: "Package, supply-chain and poisoning intelligence.", path: "durable_managed", status: "partial", impl: "owner: oscs-community · partial coverage" },
-            { name: "Bug bounty disclosure", kind: "researcher disclosure", role: "Exploit conditions, vendor communication and remediation context.", path: "durable_managed", status: "dynamic", impl: "resolver: public_disclosure_resolver" },
-            { name: "OWASP GenAI / Agentic", kind: "operational taxonomy", role: "Technique, failure-mode and control vocabulary mapping.", path: "durable_managed", status: "owned", impl: "owner: owasp-genai" },
-            { name: "MITRE ATLAS", kind: "operational taxonomy", role: "AI attack techniques, tactics and control vocabulary mapping.", path: "durable_managed", status: "owned", impl: "owner: mitre-atlas" }
+            { name: "CERT/CC", kind: "coordinated disclosure / authority", role: "Multi-vendor vulnerabilities, coordinated disclosure, remediation guidance and alerts.", path: "versioned content", status: "owned", impl: "owner: certcc-vulnerability-notes" },
+            { name: "oss-security", kind: "open-source security community", role: "Vulnerability, patch and disclosure discussion among researchers, maintainers and distributions.", path: "versioned content", status: "owned", impl: "owner: oss-security" },
+            { name: "Seebug", kind: "vulnerability / PoC community", role: "PoCs, Chinese technical analysis and community vulnerability material.", path: "versioned content", status: "owned", impl: "owner: seebug-vuldb" },
+            { name: "OSCS", kind: "software-supply-chain community", role: "Package, supply-chain and poisoning intelligence.", path: "versioned content", status: "partial", impl: "owner: oscs-community · partial coverage" },
+            { name: "Bug bounty disclosure", kind: "researcher disclosure", role: "Exploit conditions, vendor communication and remediation context.", path: "versioned content", status: "dynamic", impl: "resolver: public_disclosure_resolver" },
+            { name: "OWASP GenAI / Agentic", kind: "operational taxonomy", role: "Technique, failure-mode and control vocabulary mapping.", path: "versioned content", status: "owned", impl: "owner: owasp-genai" },
+            { name: "MITRE ATLAS", kind: "operational taxonomy", role: "AI attack techniques, tactics and control vocabulary mapping.", path: "versioned content", status: "owned", impl: "owner: mitre-atlas" }
           ]
         }
       ],
@@ -233,37 +232,37 @@ window.SOURCE_CATALOG = {
       groups: [
         {
           title: "Initial source registry",
-          note: "Document 03 fixes these authoritative publication sources.",
+          note: "Normative knowledge prioritizes official publication and formal version pages.",
           items: [
-            { name: "State Council / CAC", kind: "China regulation", role: "Regulations, measures and formal interpretations.", path: "durable_managed", status: "owned", impl: "owner: cac-ai-regulations" },
-            { name: "National Standard Information Public Service Platform / TC260", kind: "China standards", role: "National-standard state, standard plans and technical documents.", path: "durable_managed", status: "owned", impl: "owner: china-ai-standards" },
-            { name: "NIST / AIRC", kind: "US governance frameworks", role: "AI RMF, Generative AI Profile, Playbook and revision updates.", path: "durable_managed", status: "owned", impl: "owner: nist-ai-rmf + nist-genai-profile" },
-            { name: "ISO/IEC JTC 1/SC 42 / ISO Catalogue", kind: "international standards", role: "Published, revision and withdrawn state for AI standards.", path: "durable_managed", status: "owned", impl: "owner: iso-ai-standards" },
-            { name: "EUR-Lex / European Commission AI Office", kind: "EU regulation", role: "EU AI Act text, implementation timeline and official guidance.", path: "durable_managed", status: "owned", impl: "owner: eu-ai-act" }
+            { name: "State Council / CAC", kind: "China regulation", role: "Regulations, measures and formal interpretations.", path: "versioned content", status: "owned", impl: "owner: cac-ai-regulations" },
+            { name: "National Standard Information Public Service Platform / TC260", kind: "China standards", role: "National-standard state, standard plans and technical documents.", path: "versioned content", status: "owned", impl: "owner: china-ai-standards" },
+            { name: "NIST / AIRC", kind: "US governance frameworks", role: "AI RMF, Generative AI Profile, Playbook and revision updates.", path: "versioned content", status: "owned", impl: "owner: nist-ai-rmf + nist-genai-profile" },
+            { name: "ISO/IEC JTC 1/SC 42 / ISO Catalogue", kind: "international standards", role: "Published, revision and withdrawn state for AI standards.", path: "versioned content", status: "owned", impl: "owner: iso-ai-standards" },
+            { name: "EUR-Lex / European Commission AI Office", kind: "EU regulation", role: "EU AI Act text, implementation timeline and official guidance.", path: "versioned content", status: "owned", impl: "owner: eu-ai-act" }
           ]
         },
         {
           title: "Fixed China profile documents",
           items: [
-            { name: "Interim Measures for the Management of Generative AI Services", kind: "regulation", role: "Current generative-AI service management requirements.", path: "durable_managed", status: "owned", impl: "owner: cac-ai-regulations" },
-            { name: "Measures for Labeling AI-Generated Synthetic Content", kind: "regulation", role: "Requirements for labeling AI-generated synthetic content.", path: "durable_managed", status: "owned", impl: "owner: cac-ai-regulations" },
-            { name: "GB 45438-2025", kind: "national standard", role: "Fixed in the China profile.", path: "durable_managed", status: "owned", impl: "owner: china-ai-standards" },
-            { name: "GB/T 45654-2025", kind: "recommended national standard", role: "Fixed in the China profile.", path: "durable_managed", status: "owned", impl: "owner: china-ai-standards" },
-            { name: "GB/T 45652-2025", kind: "recommended national standard", role: "Fixed in the China profile.", path: "durable_managed", status: "owned", impl: "owner: china-ai-standards" },
-            { name: "GB/T 45674-2025", kind: "recommended national standard", role: "Fixed in the China profile.", path: "durable_managed", status: "owned", impl: "owner: china-ai-standards" },
-            { name: "National AI Industry Comprehensive Standardization System Construction Guide (2024)", kind: "standardization guide", role: "National AI standardization framework.", path: "durable_managed", status: "owned", impl: "owner: china-ai-standards" }
+            { name: "Interim Measures for the Management of Generative AI Services", kind: "regulation", role: "Current generative-AI service management requirements.", path: "versioned content", status: "owned", impl: "owner: cac-ai-regulations" },
+            { name: "Measures for Labeling AI-Generated Synthetic Content", kind: "regulation", role: "Requirements for labeling AI-generated synthetic content.", path: "versioned content", status: "owned", impl: "owner: cac-ai-regulations" },
+            { name: "GB 45438-2025", kind: "national standard", role: "Key standard tracked for the China regulatory profile.", path: "versioned content", status: "owned", impl: "owner: china-ai-standards" },
+            { name: "GB/T 45654-2025", kind: "recommended national standard", role: "Key standard tracked for the China regulatory profile.", path: "versioned content", status: "owned", impl: "owner: china-ai-standards" },
+            { name: "GB/T 45652-2025", kind: "recommended national standard", role: "Key standard tracked for the China regulatory profile.", path: "versioned content", status: "owned", impl: "owner: china-ai-standards" },
+            { name: "GB/T 45674-2025", kind: "recommended national standard", role: "Key standard tracked for the China regulatory profile.", path: "versioned content", status: "owned", impl: "owner: china-ai-standards" },
+            { name: "National AI Industry Comprehensive Standardization System Construction Guide (2024)", kind: "standardization guide", role: "National AI standardization framework.", path: "versioned content", status: "owned", impl: "owner: china-ai-standards" }
           ]
         },
         {
           title: "Fixed international profile documents",
           items: [
-            { name: "NIST AI RMF / Generative AI Profile", kind: "risk-management framework", role: "AI risk management and generative-AI risk profile.", path: "durable_managed", status: "owned", impl: "owner: nist-ai-rmf + nist-genai-profile" },
-            { name: "ISO/IEC 42001", kind: "AI management system", role: "AI management-system standard.", path: "durable_managed", status: "owned", impl: "owner: iso-ai-standards" },
-            { name: "ISO/IEC 23894", kind: "AI risk management", role: "AI risk-management guidance.", path: "durable_managed", status: "owned", impl: "owner: iso-ai-standards" },
-            { name: "ISO/IEC 42005", kind: "AI impact assessment", role: "AI-system impact-assessment standard.", path: "durable_managed", status: "owned", impl: "owner: iso-ai-standards" },
-            { name: "ISO/IEC 5259 series", kind: "data quality", role: "Data-quality standards for analytics and machine learning.", path: "durable_managed", status: "owned", impl: "owner: iso-ai-standards" },
-            { name: "ISO/IEC TR 24028", kind: "trustworthiness", role: "Technical report on AI trustworthiness.", path: "durable_managed", status: "owned", impl: "owner: iso-ai-standards" },
-            { name: "EU AI Act / GPAI obligations", kind: "EU regulation", role: "AI Act and general-purpose AI model obligations.", path: "durable_managed", status: "owned", impl: "owner: eu-ai-act" }
+            { name: "NIST AI RMF / Generative AI Profile", kind: "risk-management framework", role: "AI risk management and generative-AI risk profile.", path: "versioned content", status: "owned", impl: "owner: nist-ai-rmf + nist-genai-profile" },
+            { name: "ISO/IEC 42001", kind: "AI management system", role: "AI management-system standard.", path: "versioned content", status: "owned", impl: "owner: iso-ai-standards" },
+            { name: "ISO/IEC 23894", kind: "AI risk management", role: "AI risk-management guidance.", path: "versioned content", status: "owned", impl: "owner: iso-ai-standards" },
+            { name: "ISO/IEC 42005", kind: "AI impact assessment", role: "AI-system impact-assessment standard.", path: "versioned content", status: "owned", impl: "owner: iso-ai-standards" },
+            { name: "ISO/IEC 5259 series", kind: "data quality", role: "Data-quality standards for analytics and machine learning.", path: "versioned content", status: "owned", impl: "owner: iso-ai-standards" },
+            { name: "ISO/IEC TR 24028", kind: "trustworthiness", role: "Technical report on AI trustworthiness.", path: "versioned content", status: "owned", impl: "owner: iso-ai-standards" },
+            { name: "EU AI Act / GPAI obligations", kind: "EU regulation", role: "AI Act and general-purpose AI model obligations.", path: "versioned content", status: "owned", impl: "owner: eu-ai-act" }
           ]
         }
       ],
@@ -285,18 +284,18 @@ window.SOURCE_CATALOG = {
       groups: [
         {
           title: "Fixed provider types",
-          note: "All four provider types have time_bounded runtime owners; credentials, geographic filters and live reachability are handled at invocation time.",
+          note: "All four providers support on-demand asset queries, with query conditions and observation time retained on every result.",
           items: [
-            { name: "Censys", kind: "internet asset search", role: "Public hosts, services, certificates and software fingerprints.", path: "time_bounded", status: "owned", impl: "owner: censys-assets" },
-            { name: "Shodan", kind: "internet asset search", role: "Public services, banners, ports and software fingerprints.", path: "time_bounded", status: "owned", impl: "owner: shodan-assets" },
-            { name: "FOFA", kind: "internet asset search", role: "Public assets, product fingerprints and geographic filtering.", path: "time_bounded", status: "owned", impl: "owner: fofa-assets" },
-            { name: "ZoomEye", kind: "internet asset search", role: "Public assets, services and software-fingerprint observations.", path: "time_bounded", status: "owned", impl: "owner: zoomeye-assets" }
+            { name: "Censys", kind: "internet asset search", role: "Public hosts, services, certificates and software fingerprints.", path: "on-demand query", status: "owned", impl: "owner: censys-assets" },
+            { name: "Shodan", kind: "internet asset search", role: "Public services, banners, ports and software fingerprints.", path: "on-demand query", status: "owned", impl: "owner: shodan-assets" },
+            { name: "FOFA", kind: "internet asset search", role: "Public assets, product fingerprints and geographic filtering.", path: "on-demand query", status: "owned", impl: "owner: fofa-assets" },
+            { name: "ZoomEye", kind: "internet asset search", role: "Public assets, services and software-fingerprint observations.", path: "on-demand query", status: "owned", impl: "owner: zoomeye-assets" }
           ]
         }
       ],
       decision: {
         title: "Processing decision",
-        text: "M3 triggers a query for a concrete vulnerability/product/version and preserves query conditions, provider, observation time, returned objects and validation results before re-entering M2 evidence and normalization. Full mirroring would not fit the cost and staleness profile."
+        text: "Asset queries are triggered for a concrete vulnerability, product and version, preserving query conditions, provider, observation time and returned objects. Full mirroring does not fit the cost and staleness profile."
       }
     },
     {
@@ -313,52 +312,52 @@ window.SOURCE_CATALOG = {
         {
           title: "Web3 breaking news & timelines",
           items: [
-            { name: "BlockBeats Newsflash", kind: "signal / reference", role: "High-frequency Chinese Web3 news, on-chain researcher reports and project-statement relays.", path: "incident_signal", status: "owned", impl: "owner: blockbeats-newsflash" },
-            { name: "Foresight News Timeline", kind: "signal / reference", role: "Continuously appended nodes for one security incident; suited to timeline follow-up.", path: "incident_signal", status: "owned", impl: "owner: foresight-timeline" },
-            { name: "The Block Exploits", kind: "signal / reference", role: "Global Web3 exploits, protocol/exchange incidents and follow-up fund movement.", path: "incident_signal", status: "owned", impl: "owner: theblock-exploits" }
+            { name: "BlockBeats Newsflash", kind: "signal / reference", role: "High-frequency Chinese Web3 news, on-chain researcher reports and project-statement relays.", path: "incident signal", status: "owned", impl: "owner: blockbeats-newsflash" },
+            { name: "Foresight News Timeline", kind: "signal / reference", role: "Continuously appended nodes for one security incident; suited to timeline follow-up.", path: "incident signal", status: "owned", impl: "owner: foresight-timeline" },
+            { name: "The Block Exploits", kind: "signal / reference", role: "Global Web3 exploits, protocol/exchange incidents and follow-up fund movement.", path: "incident signal", status: "owned", impl: "owner: theblock-exploits" }
           ]
         },
         {
           title: "On-chain & independent signals",
           items: [
-            { name: "Lookonchain", kind: "telemetry / signal", role: "Attacker addresses, swaps and cross-chain movement.", path: "incident_signal / time_bounded", status: "owned", impl: "owner: lookonchain-x" },
-            { name: "PeckShieldAlert", kind: "telemetry / forensic signal", role: "Exploit alerts, loss estimates, fund paths and monthly incident statistics.", path: "incident_signal / time_bounded", status: "owned", impl: "owner: peckshieldalert-x" },
-            { name: "ZachXBT", kind: "signal / independent", role: "Independent investigations, address attribution and attacker/scam leads.", path: "incident_signal", status: "owned", impl: "owner: zachxbt-x" }
+            { name: "Lookonchain", kind: "telemetry / signal", role: "Attacker addresses, swaps and cross-chain movement.", path: "incident signal / on-demand query", status: "owned", impl: "owner: lookonchain-x" },
+            { name: "PeckShieldAlert", kind: "telemetry / forensic signal", role: "Exploit alerts, loss estimates, fund paths and monthly incident statistics.", path: "incident signal / on-demand query", status: "owned", impl: "owner: peckshieldalert-x" },
+            { name: "ZachXBT", kind: "signal / independent", role: "Independent investigations, address attribution and attacker/scam leads.", path: "incident signal", status: "owned", impl: "owner: zachxbt-x" }
           ]
         },
         {
           title: "Web3 forensics & incident databases",
           items: [
-            { name: "CertiK Incident Analysis", kind: "forensic", role: "Vulnerability mechanism, attack path, loss and incident postmortem.", path: "durable_managed", status: "owned", impl: "owner: certik-incident-analysis" },
-            { name: "CertiK Security Dashboard", kind: "reference / forensic", role: "Incident statistics, losses and major-incident sampling.", path: "selective_index", status: "owned", impl: "owner: certik-security-dashboard" },
-            { name: "SlowMist Hacked / SlowMist", kind: "forensic / reference", role: "Web3 incident database, response and fund tracing.", path: "selective_index / durable_managed", status: "owned", impl: "owner: slowmist-hacked + slowmist-reports" },
-            { name: "SlowMist Reports", kind: "forensic / reference", role: "Half-year/yearly incident statistics, attack types and loss trends.", path: "durable_managed", status: "owned", impl: "owner: slowmist-reports" },
-            { name: "Cyvers", kind: "forensic / telemetry", role: "Real-time Web3 security monitoring and fund-flow analysis.", path: "incident_signal", status: "partial", impl: "owner: cyvers-reports · partial coverage" },
-            { name: "Chainalysis", kind: "forensic / reference", role: "Fund tracing, criminal patterns and cross-incident linkage.", path: "durable_managed", status: "owned", impl: "owner: chainalysis-research" }
+            { name: "CertiK Incident Analysis", kind: "forensic", role: "Vulnerability mechanism, attack path, loss and incident postmortem.", path: "versioned content", status: "owned", impl: "owner: certik-incident-analysis" },
+            { name: "CertiK Security Dashboard", kind: "reference / forensic", role: "Incident statistics, losses and major-incident sampling.", path: "selective index", status: "owned", impl: "owner: certik-security-dashboard" },
+            { name: "SlowMist Hacked / SlowMist", kind: "forensic / reference", role: "Web3 incident database, response and fund tracing.", path: "selective index / versioned content", status: "owned", impl: "owner: slowmist-hacked + slowmist-reports" },
+            { name: "SlowMist Reports", kind: "forensic / reference", role: "Half-year/yearly incident statistics, attack types and loss trends.", path: "versioned content", status: "owned", impl: "owner: slowmist-reports" },
+            { name: "Cyvers", kind: "forensic / telemetry", role: "Real-time Web3 security monitoring and fund-flow analysis.", path: "incident signal", status: "partial", impl: "owner: cyvers-reports · partial coverage" },
+            { name: "Chainalysis", kind: "forensic / reference", role: "Fund tracing, criminal patterns and cross-incident linkage.", path: "versioned content", status: "owned", impl: "owner: chainalysis-research" }
           ]
         },
         {
           title: "General cybersecurity breaking news",
           items: [
-            { name: "BleepingComputer", kind: "signal / reference", role: "Data breaches, ransomware, zero-days, supply chain and vendor incidents.", path: "incident_signal", status: "owned", impl: "owner: bleepingcomputer-news" },
-            { name: "SecurityWeek", kind: "signal / reference", role: "Breaches, ransomware, ICS/OT, supply chain and enterprise incidents.", path: "incident_signal", status: "owned", impl: "owner: securityweek-news" }
+            { name: "BleepingComputer", kind: "signal / reference", role: "Data breaches, ransomware, zero-days, supply chain and vendor incidents.", path: "incident signal", status: "owned", impl: "owner: bleepingcomputer-news" },
+            { name: "SecurityWeek", kind: "signal / reference", role: "Breaches, ransomware, ICS/OT, supply chain and enterprise incidents.", path: "incident signal", status: "owned", impl: "owner: securityweek-news" }
           ]
         },
         {
           title: "Threat intelligence & incident-response research",
           items: [
-            { name: "Google Threat Intelligence / Mandiant", kind: "forensic / threat intelligence", role: "Incident investigation, campaigns, TTPs, supply chain and observed AI-security attacks.", path: "durable_managed", status: "owned", impl: "owner: mandiant-threat-intelligence" },
-            { name: "Palo Alto Unit 42", kind: "forensic / threat intelligence", role: "High-profile threats, incident response, active exploitation and supply-chain investigation.", path: "durable_managed", status: "owned", impl: "owner: unit42-research" },
-            { name: "Cisco Talos", kind: "forensic / threat intelligence", role: "Threat research, campaigns, malware and vulnerability exploitation.", path: "durable_managed", status: "owned", impl: "owner: talos-research" }
+            { name: "Google Threat Intelligence / Mandiant", kind: "forensic / threat intelligence", role: "Incident investigation, campaigns, TTPs, supply chain and observed AI-security attacks.", path: "versioned content", status: "owned", impl: "owner: mandiant-threat-intelligence" },
+            { name: "Palo Alto Unit 42", kind: "forensic / threat intelligence", role: "High-profile threats, incident response, active exploitation and supply-chain investigation.", path: "versioned content", status: "owned", impl: "owner: unit42-research" },
+            { name: "Cisco Talos", kind: "forensic / threat intelligence", role: "Threat research, campaigns, malware and vulnerability exploitation.", path: "versioned content", status: "owned", impl: "owner: talos-research" }
           ]
         },
         {
           title: "Primary & authoritative confirmation",
           items: [
-            { name: "Affected project / vendor security blog / status page / incident report", kind: "primary", role: "Impact scope, response, recovery and first-party timeline.", path: "durable_managed", status: "dynamic", impl: "resolver: incident_primary_source_resolver" },
-            { name: "GitHub Advisory / Issue / Release / Commit", kind: "primary / structured", role: "Fix, affected version, patch and public technical response.", path: "selective_index + evidence promotion", status: "dynamic", impl: "resolver: github_incident_followup_resolver" },
-            { name: "CISA Cybersecurity Alerts & Advisories", kind: "authority", role: "High-impact threats, known exploitation, IOC/TTP and mitigation.", path: "durable_managed", status: "owned", impl: "owner: cisa-cybersecurity-advisories" },
-            { name: "CERT/CC & national/sector CERTs", kind: "authority", role: "Coordinated disclosure, alerts, emergency response and mitigation.", path: "durable_managed", status: "partial", impl: "owner: certcc-vulnerability-notes · partial coverage" }
+            { name: "Affected project / vendor security blog / status page / incident report", kind: "primary", role: "Impact scope, response, recovery and first-party timeline.", path: "versioned content", status: "dynamic", impl: "resolver: incident_primary_source_resolver" },
+            { name: "GitHub Advisory / Issue / Release / Commit", kind: "primary / structured", role: "Fix, affected version, patch and public technical response.", path: "development follow-up", status: "dynamic", impl: "resolver: github_incident_followup_resolver" },
+            { name: "CISA Cybersecurity Alerts & Advisories", kind: "authority", role: "High-impact threats, known exploitation, IOC/TTP and mitigation.", path: "versioned content", status: "owned", impl: "owner: cisa-cybersecurity-advisories" },
+            { name: "CERT/CC & national/sector CERTs", kind: "authority", role: "Coordinated disclosure, alerts, emergency response and mitigation.", path: "versioned content", status: "partial", impl: "owner: certcc-vulnerability-notes · partial coverage" }
           ]
         }
       ],

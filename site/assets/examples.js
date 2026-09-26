@@ -69,7 +69,7 @@
       '<div class="example-identities">' + identities + '</div>' +
       '<p class="example-route-summary">' + escapeHtml(item.flowSummary || '') + '</p>' +
       '<table class="reference-table ui-table"><tbody>' + facts + '</tbody></table>' +
-      '<h4>' + (document.documentElement.lang === 'en' ? 'Checks exposed by this sample' : '这个样例暴露的问题') + '</h4>' +
+      '<h4>' + (document.documentElement.lang === 'en' ? 'Processing focus' : '处理重点') + '</h4>' +
       '<ul class="example-checks">' + checks + '</ul>' +
       '<div class="source-links ui-link-row">' + links + '</div>';
   }

@@ -12,7 +12,7 @@
 
 1. 让第一次进入项目的人快速理解项目定位、当前阶段和主要数据路径。
 2. 展示 Requirements / Technical Design，而不是复制 Wiki 正文。
-3. 用公开案例 + executable contract fixture 解释当前数据平面的处理过程，并明确区分“现实事实”与“运行时 contract”。
+3. 用真实案例和结构化处理示例解释“某类情报如何被系统处理”，而不是展示内部测试、contract 或设计讨论。
 4. 让实现边界、未实现能力、证据来源和长期状态之间的关系可视化。
 
 因此它不是 SaaS 营销首页，也不是后台管理系统，更不是把 Markdown 换成 HTML。
@@ -892,24 +892,38 @@ packages/intelligence/incident/contracts.py
 
 社区整理仓库可以大幅提高 discovery 体验，但不承担论文录用状态和实验结论的事实权威。UI 如果把它们都画成“数据源”，必须用角色和处理路径把差异解释出来。
 
-### 首页状态卡：展示项目状态，不展示内部版本号
+### Public surface 与技术文档的边界
 
-首页 hero 右侧的状态卡回答访客最先关心的项目状态。当前发布口径来自正式 repo / Wiki 验收结果，不重新请求外部 provider 验证在线可达性。
+公开站点负责解释产品能够处理什么信息、信息从哪里来、经过什么处理、最后形成什么结果。以下内容默认不进入首页、数据源页和案例页：
 
-当前采用的 project pulse 结构：
+- release gate、测试数量、migration、commit SHA；
+- storage/read handoff、semantic contract、backlog 等阶段性工程判断；
+- SourceDefinition、AcquisitionRun、EvidenceRef、package path、数据库表和 resolver ID；
+- Wiki / local design cache 中形成决策时的讨论语言。
 
-```text
-当前阶段       M1–M3 / storage-read handoff verified / semantic contract frozen
-fast gate      119 passed + 6 infra skipped
-目录归属       99/99 website entries
-语义闭集       enrichment-v1 / 12 dimensions
-当前推进       M4–M6 Task / Tool / Policy Technical Review
-```
+这些内容可以继续存在于 Technical Design、Wiki 与工程构建记录中。public surface 只有在用户理解功能确实需要时才引用技术术语。
 
-来源目录统一表达 runtime ownership：固定 / 分组来源、部分覆盖、调查时动态解析。live reachability 与产品完成度分离，反爬、网络、限流和凭据只进入手动时点报告。数据库 migration、commit SHA 等版本元数据继续由页面底部构建快照承担，不重复占据 hero 注意力。
+首页状态卡改为产品覆盖视图：
 
-### 数据流样例：公开案例与 contract fixture 分层
+    来源类别       8
+    来源条目       99
+    固定来源       63
+    处理案例       8
+    当前重点       调查状态 / 自动取证 / 情报问答
 
-数据流页当前不再限制为“四条 retention path 各一个 demo”。主 repo 的能力面已经超过这个粒度，因此页面使用 **8 个样例**：5 个公开案例用于验证真实来源、时间、身份与证据语义，3 个 executable contract fixture 用于固定 provider enrichment、normative extraction 与 time-bounded asset observation 等不适合每次发布都联网重跑的能力。
+来源目录对外只展示：来源 / 负责事实 / 处理路径 / 接入方式。内部 source_id 与 resolver ownership 不显示；固定接入、部分覆盖、按事件解析足以表达用户可理解的状态。
 
-2026 年 7 月 OpenAI × Hugging Face 自主 Agent 入侵事件作为核心案例。UI 必须使用 OpenAI / Hugging Face 官方披露的归因口径，明确区分 internal-only research model 与 GPT‑5.6 Sol evaluation agents；案例展示重点放在 source role、timeline、Incident / Managed Content / development graph 的联合表达，而不是复刻可操作 exploit 教程。
+### 数据流样例：ownership 是“系统如何处理这类情报”
+
+样例页使用 **8 个处理案例**。5 个是真实公开案例，3 个是结构化处理示例。结构化示例必须明确说明不对应真实线上对象，但 UI 不使用 fixture / contract / regression 等测试语言。
+
+样例详情只回答：
+
+    来源 / 输入
+    → 系统如何处理
+    → 形成什么对象或结果
+    → 哪些边界和异常需要保留
+
+模块 owner、storage、内部类名、JSON payload 不进入公开案例 renderer。
+
+2026 年 7 月 OpenAI × Hugging Face 事件作为重点案例。案例必须真实使用已经存在的来源体系来解释处理过程：OpenAI 固定监测源、安全快讯、一手事故报告解析、GitHub 修复对象跟进，再归并为事件时间线和当前状态。官方归因继续严格区分 internal-only research model 与 GPT-5.6 Sol evaluation agents；页面重点是多源情报处理过程，不复刻 exploit 教程。

@@ -87,7 +87,6 @@
 
         const state = el("div", "catalog-source-state");
         state.append(statusBadge(item.status));
-        if (item.impl) state.append(el("small", null, item.impl));
 
         row.append(source, role, handling, state);
         list.append(row);

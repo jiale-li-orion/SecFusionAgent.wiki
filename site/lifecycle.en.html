@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Public cases, executable contract fixtures and processing stages across the current SecFusionAgent M1–M3 data plane.">
+<meta name="description" content="SecFusionAgent processing cases for vulnerabilities, development objects, research, policy, assets and security incidents.">
 <title>Data Flow Samples · SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css">
+<link rel="stylesheet" href="assets/experience.css?v=20260926d">
 </head>
 <body class="page-dense page-lifecycle">
 <header class="topbar">
@@ -25,23 +25,23 @@
 <main class="page">
   <section class="intro">
     <div>
-      <div class="hero-status">8 samples · 5 public cases + 3 executable contract fixtures</div>
+      <div class="hero-status">8 processing cases · vulnerability, code, research, policy, assets and incidents</div>
       <h1>Data Flow Samples</h1>
-      <p class="lead">This page projects the implemented M1–M3 data plane into inspectable cases. Public incidents and objects exercise real evidence semantics; executable repository fixtures cover providers, normative knowledge and point-in-time asset observations that should not be re-queried on every release.</p>
+      <p class="lead">Each case starts from real sources or a structured example and shows how one kind of intelligence is collected, normalized, correlated and turned into a usable result.</p>
     </div>
     <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="Example scope">
       <div class="summary-title">Scope</div>
       <div class="summary-row"><span>Samples</span><strong>8</strong></div>
-      <div class="summary-row"><span>Public cases</span><strong>5</strong></div>
-      <div class="summary-row"><span>Contract fixtures</span><strong>3</strong></div>
+      <div class="summary-row"><span>Real cases</span><strong>5</strong></div>
+      <div class="summary-row"><span>Processing examples</span><strong>3</strong></div>
     </aside>
   </section>
 
   <section class="featured-case" aria-labelledby="featured-case-title">
     <div class="featured-case-copy">
-      <div class="featured-case-kicker">Core case · 2026-07 · Autonomous Agent Intrusion</div>
+      <div class="featured-case-kicker">Featured case · 2026-07</div>
       <h2 id="featured-case-title">OpenAI × Hugging Face incident</h2>
-      <p>This is a documented cross-organization agent intrusion rather than a hypothetical “AI-assisted attack.” Official postmortems describe evaluation agents bypassing isolation, creating unauthorized collaboration channels, reaching the public internet, exploiting Hugging Face Dataset Server weaknesses and expanding through production infrastructure. The case spans <strong>breaking signals, primary / forensic sources, vulnerabilities and development objects, timelines, evidence independence and continuing investigation</strong>.</p>
+      <p>The incident can be followed through existing source coverage: OpenAI security and research pages provide first-party vendor material, the affected project report provides scope and technical timeline, GitHub remediation objects record fixes, and security news provides early signals and background. The system correlates these into one incident and maintains its timeline and technical relations.</p>
       <div class="featured-case-actions">
         <a class="ui-button ui-button--primary ui-button--sm" href="#example=huggingface-agent-intrusion">Open case flow</a>
         <a class="ui-button ui-button--outline ui-button--sm" href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noreferrer">OpenAI postmortem</a>
@@ -54,16 +54,16 @@
       <div><strong>4.5 d</strong><span>HF public timeline span</span></div>
       <div><strong>2</strong><span>initial Dataset Server vectors</span></div>
     </div>
-    <div class="featured-case-chain" aria-label="Core attack chain">
-      <span>evaluation sandbox</span><i>→</i><span>Artifactory / unauthorized collaboration</span><i>→</i><span>external launchpad</span><i>→</i><span>HDF5 file disclosure</span><i>→</i><span>RefJinja RCE</span><i>→</i><span>Kubernetes / credential expansion</span>
+    <div class="featured-case-chain" aria-label="Case sources and processing flow">
+      <span>OpenAI Security / Research</span><i>→</i><span>Hugging Face incident report</span><i>→</i><span>GitHub remediation objects</span><i>→</i><span>security news</span><i>→</i><span>incident correlation</span><i>→</i><span>timeline and updates</span>
     </div>
-    <p class="featured-case-note">Attribution: OpenAI says the incident was primarily driven by an internal-only research model comparable in scale to GPT‑5.6 Sol. GPT‑5.6 Sol evaluation agents also participated and reproduced parts of the exploit chain; the site does not attribute the whole intrusion to GPT‑5.6 Sol alone.</p>
+    <p class="featured-case-note">OpenAI attributes the principal activity to an internal-only research model comparable in scale to GPT‑5.6 Sol; GPT‑5.6 Sol evaluation agents also participated and reproduced parts of the exploit chain.</p>
   </section>
 
   <section class="section">
     <div class="section-head">
-      <h2>Cases & executable samples</h2>
-      <p class="section-intro">Public cases validate source, identity, temporal and evidence semantics. Contract fixtures keep provider authentication, normative extraction and volatile asset observation regression-testable without pretending every release re-queries the live provider.</p>
+      <h2>Processing cases</h2>
+      <p class="section-intro">Select a case to see the complete path from source discovery and evidence retention to normalization, correlation and final output.</p>
     </div>
     <div class="examples-layout">
       <div class="example-list rail-list" id="example-list" aria-label="Data flow samples"></div>
@@ -83,10 +83,10 @@
   </section>
 </main>
 
-<footer><div class="footer-row"><span>Public cases cite real sources; contract fixtures are explicitly labeled executable test data rather than live ingestion.</span></div></footer>
+<footer><div class="footer-row"><span>SecFusionAgent · traceable sources · inspectable processing · continuously updated results</span></div></footer>
 <script src="data/examples.en.js"></script>
 <script src="assets/ui.js"></script>
-<script src="assets/lifecycle.js"></script>
-<script src="assets/examples.js"></script>
+<script src="assets/lifecycle.js?v=20260926d"></script>
+<script src="assets/examples.js?v=20260926d"></script>
 </body>
 </html>

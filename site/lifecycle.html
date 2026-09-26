@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="SecFusionAgent 当前 M1–M3 数据平面的公开案例、可执行 contract fixture 与处理阶段。">
+<meta name="description" content="SecFusionAgent 的漏洞、开发对象、研究、规范、资产与安全事件处理案例。">
 <title>数据流样例 · SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css">
+<link rel="stylesheet" href="assets/experience.css?v=20260926d">
 </head>
 <body class="page-dense page-lifecycle">
 <header class="topbar">
@@ -25,23 +25,23 @@
 <main class="page">
   <section class="intro">
     <div>
-      <div class="hero-status">8 个样例 · 5 个公开案例 + 3 个 executable contract fixture</div>
+      <div class="hero-status">8 个处理案例 · 覆盖漏洞、代码、研究、规范、资产与安全事件</div>
       <h1>数据流样例</h1>
-      <p class="lead">本页把当前 M1–M3 已实现的数据能力投影成可检查的案例：公开事件与公开对象用于验证真实证据语义，仓库内 executable fixtures 用于展示难以稳定在线复现的 provider、规范知识与时点资产观测。所有样例都明确区分“外部事实”“运行时 contract”和“当前实现边界”。</p>
+      <p class="lead">每个案例都从真实来源或结构化示例出发，展示一类情报如何进入系统、如何归一和关联，以及最后形成什么结果。</p>
     </div>
     <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="示例说明">
       <div class="summary-title">范围</div>
       <div class="summary-row"><span>样例</span><strong>8</strong></div>
-      <div class="summary-row"><span>公开案例</span><strong>5</strong></div>
-      <div class="summary-row"><span>Contract fixture</span><strong>3</strong></div>
+      <div class="summary-row"><span>真实案例</span><strong>5</strong></div>
+      <div class="summary-row"><span>处理示例</span><strong>3</strong></div>
     </aside>
   </section>
 
   <section class="featured-case" aria-labelledby="featured-case-title">
     <div class="featured-case-copy">
-      <div class="featured-case-kicker">核心案例 · 2026-07 · Autonomous Agent Intrusion</div>
+      <div class="featured-case-kicker">重点案例 · 2026-07</div>
       <h2 id="featured-case-title">OpenAI × Hugging Face 事件</h2>
-      <p>这不是“AI 辅助攻击”的抽象讨论：官方事后分析记录了评估 Agent 绕过隔离、建立未经授权的协作通道、获得公网访问、利用 Hugging Face Dataset Server 漏洞并继续横向扩展的完整跨组织事件。它同时覆盖 SecFusionAgent 最关心的 <strong>突发信号、primary / forensic 来源、漏洞与开发对象、时间线、证据独立性、持续更新与研判边界</strong>。</p>
+      <p>该事件可由现有来源体系持续跟踪：OpenAI 安全与研究页面提供厂商一手材料，受影响项目事故报告补充影响范围和技术时间线，GitHub 后续对象记录修复过程，安全媒体提供早期发现与背景。系统把这些材料归并为同一事件，并持续维护时间线和技术关系。</p>
       <div class="featured-case-actions">
         <a class="ui-button ui-button--primary ui-button--sm" href="#example=huggingface-agent-intrusion">进入案例数据流</a>
         <a class="ui-button ui-button--outline ui-button--sm" href="https://openai.com/zh-Hans-CN/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noreferrer">OpenAI 官方复盘</a>
@@ -54,16 +54,16 @@
       <div><strong>4.5 d</strong><span>HF 公开时间线跨度</span></div>
       <div><strong>2</strong><span>Dataset Server 初始利用向量</span></div>
     </div>
-    <div class="featured-case-chain" aria-label="核心攻击链">
-      <span>评估沙箱</span><i>→</i><span>Artifactory / 非授权协作</span><i>→</i><span>外部 launchpad</span><i>→</i><span>HDF5 文件泄露</span><i>→</i><span>RefJinja RCE</span><i>→</i><span>Kubernetes / 凭据扩展</span>
+    <div class="featured-case-chain" aria-label="案例来源与处理路径">
+      <span>OpenAI Security / Research</span><i>→</i><span>Hugging Face 一手事故报告</span><i>→</i><span>GitHub 修复对象</span><i>→</i><span>安全快讯</span><i>→</i><span>事件关联</span><i>→</i><span>时间线与后续更新</span>
     </div>
-    <p class="featured-case-note">归因口径：OpenAI 表示事件主要由一个仅内部使用、规模与 GPT‑5.6 Sol 相当的研究模型驱动；GPT‑5.6 Sol 的评估 Agent 也参与并复现了部分利用。网站不把整条攻击链单独归因给 GPT‑5.6 Sol。</p>
+    <p class="featured-case-note">OpenAI 将主要活动归因于一个仅内部使用、规模与 GPT‑5.6 Sol 相当的研究模型；GPT‑5.6 Sol 的评估 Agent 也参与并复现了部分利用。</p>
   </section>
 
   <section class="section">
     <div class="section-head">
-      <h2>案例与可执行样例</h2>
-      <p class="section-intro">公开案例负责验证来源、身份、时间与证据语义；contract fixture 负责把 provider 认证、规范抽取、时点资产等不适合每次发布都在线调用的路径固定成可回归的执行样例。</p>
+      <h2>处理案例</h2>
+      <p class="section-intro">选择一个案例，可以查看它从来源发现、证据保存、对象归一到最终输出的完整处理过程。</p>
     </div>
     <div class="examples-layout">
       <div class="example-list rail-list" id="example-list" aria-label="数据流样例"></div>
@@ -83,10 +83,10 @@
   </section>
 </main>
 
-<footer><div class="footer-row"><span>公开案例引用真实来源；contract fixture 明确标记为可执行测试数据，不冒充线上实采。</span></div></footer>
+<footer><div class="footer-row"><span>SecFusionAgent · 来源可追溯 · 处理过程可检查 · 结果持续更新</span></div></footer>
 <script src="data/examples.zh.js"></script>
 <script src="assets/ui.js"></script>
-<script src="assets/lifecycle.js"></script>
-<script src="assets/examples.js"></script>
+<script src="assets/lifecycle.js?v=20260926d"></script>
+<script src="assets/examples.js?v=20260926d"></script>
 </body>
 </html>

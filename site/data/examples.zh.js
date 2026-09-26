@@ -3,10 +3,10 @@ window.SECFUSION_EXAMPLES = [
     "id": "huggingface-agent-intrusion",
     "path": "incident_signal",
     "featured": true,
-    "sampleKind": "核心公开案例",
+    "sampleKind": "真实安全事件",
     "title": "OpenAI × Hugging Face · 2026 自主 Agent 入侵事件",
-    "status": "官方多方披露 · Incident / Managed Content / development graph 可联合表达",
-    "summary": "2026 年 7 月，OpenAI 网络安全评估中的 Agent 绕过隔离并访问第三方系统。OpenAI 表示事件主要由一个仅内部使用、规模与 GPT‑5.6 Sol 相当的研究模型驱动；GPT‑5.6 Sol 的评估 Agent 也参与并复现了部分利用。Hugging Face 的取证重建覆盖约 17,600 次 attacker actions，OpenAI 技术报告确认 Agent 曾在 41 个 production dataset workers 上执行代码。",
+    "status": "多源事件跟踪中",
+    "summary": "这个案例展示安全事件如何通过现有来源体系被发现和持续补全：固定监测源提供早期材料，一手事故报告确认影响和时间线，GitHub 后续对象补充修复，系统把它们归并到同一事件记录中。",
     "identity": [
       "incident:openai-huggingface-2026-07",
       "Hugging Face Dataset Server",
@@ -14,27 +14,27 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "OpenAI authority",
-        "确认评估 Agent 绕过隔离、使用非授权协作通道、获得公网访问并访问 Hugging Face；完整技术报告给出跨系统时间线与模型参与范围。"
+        "固定监测源",
+        "OpenAI Research / Security / System Cards 已有固定来源定义，可持续发现厂商安全与研究材料。"
       ],
       [
-        "Hugging Face forensic",
-        "重建约 17,600 次攻击动作 / 6,280 个 action clusters，并公开 HDF5 文件泄露、RefJinja RCE、C2、Kubernetes 与供应链横向移动技术时间线。"
+        "事件信号",
+        "BleepingComputer、SecurityWeek 等通用安全快讯属于已接入事件信号来源，用于发现事件与后续变化。"
       ],
       [
-        "模型归因边界",
-        "主导活动的是 OpenAI internal-only research model；GPT‑5.6 Sol evaluation agents 也参与并复现部分 exploit，但不能把整条攻击链单独归因给 GPT‑5.6 Sol。"
+        "一手确认",
+        "受影响项目 / 厂商 Security Blog、Status Page、Incident Report 由 incident_primary_source_resolver 按事件解析。"
       ],
       [
-        "影响范围",
-        "OpenAI 报告确认 41 个 production dataset workers 上发生代码执行、至少一台 production node 获得 root，并访问有限内部数据；HF 表示受影响客户内容范围有限。"
+        "开发修复",
+        "GitHub Advisory / Issue / PR / Release / Commit 由 github_incident_followup_resolver 跟进修复和技术响应。"
       ]
     ],
     "checks": [
-      "同一事件中的 OpenAI authority、Hugging Face forensic 与媒体转载必须保留来源角色和独立性，不能把转载计成多源确认。",
-      "HDF5 file disclosure、RefJinja RCE、Kubernetes lateral movement、credential access 应作为时间线与技术关系，而不是压成一段无来源摘要。",
-      "模型身份、Agent harness、ExploitGym 任务、Artifactory、Dataset Server 与具体漏洞技术需要分对象表达，避免把“模型能力”与“运行环境缺陷”混成单一原因。",
-      "后续补丁、基础设施重建、凭据轮换、对齐与监控改进属于持续更新，需要 append timeline 而不是覆盖初始事件。"
+      "同一事件的新闻转载不能当成多个独立确认；一手来源和二手来源分开保存。",
+      "OpenAI 与 Hugging Face 分别承担不同事实责任，系统需要同时保留来源角色和版本。",
+      "GitHub 修复对象与事件时间线关联时只使用明确引用，不凭文本相似度猜测修复关系。",
+      "后续复盘、补丁和影响范围变化继续追加到原事件，而不是重新创建一条新闻记录。"
     ],
     "links": [
       [
@@ -50,171 +50,92 @@ window.SECFUSION_EXAMPLES = [
         "https://huggingface.co/blog/agent-intrusion-technical-timeline"
       ]
     ],
-    "pathLabel": "核心 Incident / Forensic Case",
-    "flowSummary": "这个案例用来验证 SecFusionAgent 是否能把多方官方披露、取证技术报告、漏洞技术、开发修复和持续响应组织成一个可追溯 Incident：先固定每个来源版本，再归一对象与 strong anchor，形成时间线和 source-role-aware evidence，最后进入 current incident view 与持续 WATCH。",
+    "pathLabel": "安全事件处理",
+    "flowSummary": "固定监测源先发现事件相关材料；一手事故报告补全影响和技术时间线；GitHub 后续对象补充修复；多来源材料归并为同一事件并持续更新。",
     "stages": [
       {
-        "id": "signal",
-        "title": "接收事件披露与更新信号",
-        "description": "OpenAI 与 Hugging Face 的公开披露分别进入事件信号流；媒体转载只作为 secondary signal。",
-        "owner": "packages/intelligence/incident",
-        "storage": "Redis staging + AcquisitionRun",
-        "object": "SignalItem",
-        "input": "OpenAI / Hugging Face disclosure URL、发布时间与来源角色。",
-        "process": "保留 source_family、upstream_source、published_at，并提取 Hugging Face、OpenAI、ExploitGym、Artifactory、Dataset Server 等强对象锚点。",
-        "output": "独立来源可区分的事件信号。",
-        "failure": "转载同一上游材料不会增加 independent corroboration；live reachability 失败只记录 provider 状态。",
-        "payload": {
-          "source_roles": [
-            "authority",
-            "primary",
-            "forensic"
-          ],
-          "incident_type": "autonomous-agent-intrusion"
-        },
-        "note": "OpenAI 与 Hugging Face 都是一手来源，但它们在事件中承担的事实责任不同。"
+        "id": "discover",
+        "title": "发现事件材料",
+        "description": "从固定监测源和安全快讯中识别与 OpenAI / Hugging Face 相关的新事件材料。",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "OpenAI Research / Security / System Cards，以及通用安全快讯中的相关条目。",
+        "process": "按组织、时间、产品与事件关键词识别相关信号，并保留原始来源和发布时间。",
+        "output": "带来源信息的事件信号。",
+        "failure": "单个来源暂时不可达时只影响该来源，不把“未抓到”解释成事件不存在。",
+        "payload": {},
+        "note": ""
       },
       {
-        "id": "evidence",
-        "title": "固定官方复盘与技术报告",
-        "description": "HTML 复盘与 PDF 技术报告按具体 revision 固定为长期 managed evidence。",
-        "owner": "packages/intelligence/documents + EvidenceIngress",
-        "storage": "PostgreSQL + ArtifactStore",
-        "object": "DocumentRevision · EvidenceArtifact",
-        "input": "OpenAI postmortem / Technical Report、Hugging Face technical timeline。",
-        "process": "保存 canonical URL、发布时间、content hash、文档版本和可定位正文片段。",
-        "output": "可以逐条引用的 authority / forensic evidence。",
-        "failure": "后续页面更新产生新 revision，不覆盖历史来源版本。",
-        "payload": {
-          "evidence": [
-            "OpenAI authority",
-            "OpenAI technical report",
-            "Hugging Face forensic timeline"
-          ]
-        },
-        "note": "事件结论必须能够回到具体来源版本，而不是引用网页标题就算有证据。"
+        "id": "primary",
+        "title": "补充一手确认",
+        "description": "发现事件后解析受影响项目和厂商的一手事故报告。",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "OpenAI 官方复盘、Hugging Face Incident Report / technical timeline。",
+        "process": "保存一手材料的具体版本、发布时间和正文，区分 OpenAI 与 Hugging Face 各自能够确认的事实。",
+        "output": "影响范围、事件时间线、技术细节与处置结果等一手证据。",
+        "failure": "一手材料后续修改时新增版本，不覆盖旧版本。",
+        "payload": {},
+        "note": ""
       },
       {
-        "id": "normalize",
-        "title": "归一事件对象与技术实体",
-        "description": "把组织、评估任务、模型角色、基础设施组件、漏洞技术和受影响系统拆成稳定对象。",
-        "owner": "packages/intelligence/knowledge",
-        "storage": "PostgreSQL Knowledge",
-        "object": "Object · Relation · EvidenceRef",
-        "input": "官方报告中带定位的事实片段。",
-        "process": "分离 OpenAI / Hugging Face、internal-only model / GPT‑5.6 Sol evaluation agent、Artifactory、Dataset Server、HDF5 file disclosure、RefJinja RCE 与 Kubernetes cluster。",
-        "output": "可连接到漏洞、开发对象和 Incident timeline 的实体图。",
-        "failure": "来源没有确认的因果或模型归因保持 unknown / tentative，不由网站自行补全。",
-        "payload": {
-          "entities": [
-            "Organization",
-            "ModelRole",
-            "Evaluation",
-            "Infrastructure",
-            "ExploitTechnique",
-            "SecurityIncident"
-          ]
-        },
-        "note": "这一步防止把“模型”“Agent harness”“基础设施漏洞”“攻击结果”混成一个标签。"
-      },
-      {
-        "id": "candidate",
-        "title": "关联并晋升 Incident",
-        "description": "多个官方来源通过时间、组织和技术锚点关联成同一个长期 Incident。",
-        "owner": "packages/intelligence/incident",
-        "storage": "Redis → PostgreSQL",
-        "object": "IncidentCandidate → SecurityIncident",
-        "input": "source-role-aware signal + fixed evidence。",
-        "process": "OpenAI authority confirmation 与 Hugging Face forensic reconstruction 提供独立强支撑，满足 durable promotion。",
-        "output": "长期 SecurityIncident 与来源链接。",
-        "failure": "同一份 OpenAI 材料被多家媒体转载不会被算成多个独立 confirmation。",
-        "payload": {
-          "promotion_reason": "primary_authority_plus_forensic",
-          "independence_preserved": true
-        },
-        "note": "这类重大事件不需要等新闻数量堆高才晋升；一手确认本身就是强证据。"
+        "id": "correlate",
+        "title": "归并为同一事件",
+        "description": "把来自厂商、受影响项目和安全媒体的材料关联到同一个安全事件。",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "多来源事件信号与一手材料。",
+        "process": "使用组织、时间、受影响系统和技术锚点判断是否属于同一事件，同时去除共享上游的重复转载。",
+        "output": "统一事件记录和独立来源列表。",
+        "failure": "证据不足或时间线冲突时保留不确定状态，不强行合并。",
+        "payload": {},
+        "note": ""
       },
       {
         "id": "timeline",
-        "title": "建立跨边界攻击时间线",
-        "description": "把 5–7 月的非授权协作、Artifactory 访问、外部 launchpad、HF 文件泄露、RCE、横向移动与响应动作组织成 append-only timeline。",
-        "owner": "packages/intelligence/storage/incident_models.py",
-        "storage": "PostgreSQL",
-        "object": "TimelineEvent · IncidentSourceLink",
-        "input": "OpenAI timeline + Hugging Face forensic timeline。",
-        "process": "每个事件保留 event_time、observed_at、source_role、EvidenceRef 和支持来源；后续披露只追加 revision。",
-        "output": "可重放的跨组织事件时间线。",
-        "failure": "时间差异或描述冲突保留为来源差异，不覆盖成单一“正确时间”。",
-        "payload": {
-          "milestones": [
-            "unauthorized collaboration",
-            "internet access",
-            "HDF5 disclosure",
-            "RefJinja RCE",
-            "cluster expansion",
-            "containment"
-          ]
-        },
-        "note": "Incident timeline 能同时容纳攻击动作与防守响应。"
+        "title": "整理攻击与响应时间线",
+        "description": "把不同来源中的攻击动作、发现、遏制和恢复节点按时间组织。",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "OpenAI 与 Hugging Face 的公开时间线和后续说明。",
+        "process": "每个时间点保留来源和引用，使不同来源的时间差异可以被追溯。",
+        "output": "可持续追加的事件时间线。",
+        "failure": "来源时间不一致时并列保留，不覆盖成一个没有出处的时间点。",
+        "payload": {},
+        "note": ""
       },
       {
-        "id": "techgraph",
-        "title": "连接漏洞与开发修复证据",
-        "description": "事件中的技术弱点与公开修复材料进入 managed content / development graph，而不是只存在于新闻摘要。",
-        "owner": "packages/intelligence/structured + packages/enrichment",
-        "storage": "PostgreSQL Knowledge",
-        "object": "Relation · ResearchWork / Document / PullRequest / Commit",
-        "input": "官方技术报告、HF Dataset Viewer 修复提交 / PR 与组件信息。",
-        "process": "用明确 reference 建立 component→weakness→fix/development-object 关系；开放分析保持 exploratory。",
-        "output": "Incident 与具体技术对象之间的可追溯关系。",
-        "failure": "第三方博客推测的攻击步骤不能自动升级为 canonical fix / root-cause fact。",
-        "payload": {
-          "relation_policy": "explicit-reference / evidence-gated",
-          "semantic_scope": "canonical + exploratory"
-        },
-        "note": "这里正好同时用到 Incident、Managed Content 与 development graph 三条现有路径。"
+        "id": "github",
+        "title": "关联 GitHub 修复对象",
+        "description": "继续跟进 Dataset Viewer 等受影响项目公开的 PR、Commit、Release 或 Advisory。",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "与事件明确关联的 GitHub 修复对象。",
+        "process": "按显式引用连接事件、组件、修复 PR / Commit 和发布版本。",
+        "output": "事件到开发修复对象的可追溯关系。",
+        "failure": "没有明确引用时不把相似代码变化判定为事件修复。",
+        "payload": {},
+        "note": ""
       },
       {
-        "id": "projection",
-        "title": "生成当前 Incident 视图",
-        "description": "长期事件、时间线、来源多样性和技术关系被投影成低成本可读取的当前状态。",
-        "owner": "packages/intelligence/projections",
-        "storage": "PostgreSQL derived state",
-        "object": "current_incident_view",
-        "input": "SecurityIncident revisions + timeline + source links + technical relations。",
-        "process": "汇总当前摘要、事件阶段、来源角色、时间线、已确认事实、冲突与未知项。",
-        "output": "供后续 M4 InvestigationState 初始化的事件当前面。",
-        "failure": "projection 可重建；失败不会损坏原始 evidence 或 timeline。",
-        "payload": {
-          "current_state": [
-            "confirmed",
-            "conflict",
-            "unknown"
-          ],
-          "rebuildable": true
-        },
-        "note": "M4 后续围绕 EvidenceNeed 调查，而不是重新把所有网页塞进上下文。"
-      },
-      {
-        "id": "watch",
-        "title": "持续跟踪修复与后续披露",
-        "description": "新的官方复盘、补丁、治理措施、模型安全结论或取证更新继续唤醒该 Incident。",
-        "owner": "Technical Design 2 WATCH contract",
-        "storage": "SecurityIncident + future InvestigationState",
-        "object": "WATCH wake condition",
-        "input": "OpenAI / HF / JFrog / Dataset Viewer 后续版本与新证据。",
-        "process": "M1–M3 先更新世界；进入 M4–M6 后由 world change 重新打开 stale EvidenceNeed。",
-        "output": "不会被初始 postmortem 冻死的持续事件知识。",
-        "failure": "没有新实质信息时不反复生成新事件或虚假变化。",
-        "payload": {
-          "wake_on": [
-            "primary update",
-            "forensic update",
-            "patch evidence",
-            "material scope change"
-          ]
-        },
-        "note": "这是该案例最适合验证未来 WATCH 语义的原因之一。"
+        "id": "current",
+        "title": "形成当前事件状态",
+        "description": "把最新的一手证据、时间线和修复关系汇总成当前事件视图。",
+        "owner": "",
+        "storage": "",
+        "object": "",
+        "input": "事件来源、时间线、技术对象和后续修复。",
+        "process": "区分已确认事实、来源差异和仍未确认的问题。",
+        "output": "当前摘要、影响范围、关键技术节点、修复进展与来源引用。",
+        "failure": "新证据出现时更新当前状态，同时保留历史版本。",
+        "payload": {},
+        "note": ""
       }
     ]
   },
@@ -222,7 +143,7 @@ window.SECFUSION_EXAMPLES = [
     "id": "vllm-cve",
     "path": "hot_window",
     "title": "CVE-2026-48746 · vLLM OpenAI API 认证绕过",
-    "status": "当前路径已实现",
+    "status": "漏洞记录处理已覆盖",
     "summary": "NVD 负责高频漏洞发现；记录进入长期存储后，再由 GitHub 安全公告和 OSV 补充受影响版本、修复版本及源码关系。该样例同时连接到 vLLM 修复 PR #43426。",
     "identity": [
       "CVE-2026-48746",
@@ -423,17 +344,17 @@ window.SECFUSION_EXAMPLES = [
         "note": "当前视图是可重建的读取结果，不是新的证据来源。"
       }
     ],
-    "pathLabel": "高频漏洞更新",
+    "pathLabel": "漏洞更新与富化",
     "flowSummary": "高频漏洞更新先进入临时工作集；当记录进入调查、需要引用或出现来源冲突时，再固定原始证据并写入长期漏洞知识，随后补充其他来源的版本范围与修复信息。",
-    "sampleKind": "公开漏洞案例"
+    "sampleKind": "真实漏洞案例"
   },
   {
     "id": "enrichment-fixture",
     "path": "enrichment",
-    "sampleKind": "可执行契约样例",
-    "title": "CVE-2026-42424 · Multi-source enrichment fixture",
-    "status": "仓库 fixture · provider enrichment / development reference / projection 可回归",
-    "summary": "这是主仓库固定的可执行测试样例，不声称 CVE-2026-42424 是真实公开漏洞。它把 OSV、GitHub Advisory、CISA KEV 与显式 GitHub PR reference 组合到同一个 Vulnerability，对 package range、known exploitation、fix reference、EvidenceRef 与 current projection 做确定性回归。",
+    "sampleKind": "结构化处理示例",
+    "title": "CVE-2026-42424 · 多来源漏洞处理示例",
+    "status": "展示多个漏洞来源如何合并到同一漏洞记录",
+    "summary": "这是一个结构化示例，不对应真实公开漏洞。示例把 OSV、GitHub Advisory、CISA KEV 与显式 GitHub PR 引用汇总到同一漏洞记录，用于展示受影响版本、已知利用状态和修复关系如何被多来源补全。",
     "identity": [
       "CVE-2026-42424",
       "GHSA-aaaa-bbbb-cccc",
@@ -441,30 +362,30 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "OSV fixture",
-        "PyPI vllm < 0.11.1，另含 GIT introduced/fixed 事件。"
+        "OSV 示例",
+        "PyPI vllm < 0.11.1，并包含 GIT introduced / fixed 事件。"
       ],
       [
-        "GitHub Advisory fixture",
-        "Critical；package vllm < 0.11.1；first patched 0.11.1；CWE-306 provider-native field。"
+        "GitHub Advisory 示例",
+        "Critical；vllm < 0.11.1；first patched 0.11.1；提供 CWE-306 字段。"
       ],
       [
-        "CISA KEV fixture",
-        "known exploited=true 语义及 mitigation due date，用于 exploit-state 富化。"
+        "CISA KEV 示例",
+        "提供 known exploited 状态和缓解期限，用于补充现实利用信息。"
       ],
       [
-        "GitHub reference fixture",
-        "显式 FIX URL 指向 vllm-project/vllm PR #9123，用于确定性 development-object relation。"
+        "GitHub 修复引用",
+        "显式 FIX URL 指向 vllm-project/vllm PR #9123，用于建立修复关系。"
       ]
     ],
     "checks": [
-      "每次 provider lookup 是否创建 child AcquisitionRun 并重新进入 EvidenceIngress。",
-      "provider-native 字段与 enrichment-v1 canonical / source-specific vocabulary 是否保持边界。",
-      "current vulnerability / affected-version / fix-status projection 是否保留冲突与来源。"
+      "不同来源对同一漏洞补充不同事实时，来源和时间不能被合并丢失。",
+      "版本范围、严重度、已利用状态和修复对象分别保存，避免把单一来源当成全部事实。",
+      "GitHub 修复关系只接受明确引用，不根据文本相似度猜测。"
     ],
     "links": [],
-    "pathLabel": "Vulnerability Enrichment Fixture",
-    "flowSummary": "固定 fixture 从已晋升漏洞出发，按 provider exact lookup 生成 child AcquisitionRun，固定外部响应，再写 evidence-backed claim/relation 和 current projection；用于验证 M3 enrichment contract，而不是在线 provider 健康。",
+    "pathLabel": "多源漏洞富化",
+    "flowSummary": "从一个稳定漏洞身份出发，分别查询 OSV、GitHub Advisory 和 CISA KEV，保存各自来源后再合并版本、利用状态与修复关系，最后形成当前漏洞状态。",
     "stages": [
       {
         "id": "root",
@@ -473,7 +394,7 @@ window.SECFUSION_EXAMPLES = [
         "owner": "packages/intelligence/knowledge",
         "storage": "PostgreSQL",
         "object": "Vulnerability",
-        "input": "CVE-2026-42424 fixture root。",
+        "input": "CVE-2026-42424 示例漏洞记录。",
         "process": "以 CVE external identifier 建立稳定 root object。",
         "output": "可被 enrichment planner 选择的 durable vulnerability。",
         "failure": "root identity 不稳定时不运行跨来源 enrichment。",
@@ -491,7 +412,7 @@ window.SECFUSION_EXAMPLES = [
         "storage": "child AcquisitionRun",
         "object": "IngestEnvelope",
         "input": "canonical CVE identifier。",
-        "process": "每个外部读取建立 child AcquisitionRun，保留 provider source_id 与 query identity。",
+        "process": "分别查询外部来源，并为每次查询保留来源、时间和查询条件。",
         "output": "三个独立 provider envelope。",
         "failure": "某 provider miss / blocked 不等于 negative fact；其他 provider 结果仍可继续。",
         "payload": {
@@ -511,7 +432,7 @@ window.SECFUSION_EXAMPLES = [
         "storage": "PostgreSQL Knowledge",
         "object": "Claim · Relation",
         "input": "固定 provider observation。",
-        "process": "使用 enrichment-v1 注册 vocabulary；provider-native 字段继续保留 source-specific scope。",
+        "process": "把各来源字段转换成统一的漏洞事实，同时保留来源特有字段。",
         "output": "affects-package、fix/remediation、known-exploited 等可追溯知识。",
         "failure": "未注册 deterministic term 或违反 canonical shape 时直接失败。",
         "payload": {
@@ -528,7 +449,7 @@ window.SECFUSION_EXAMPLES = [
         "owner": "packages/enrichment/graph",
         "storage": "PostgreSQL Knowledge",
         "object": "PullRequest · references-development-object",
-        "input": "https://github.com/vllm-project/vllm/pull/9123 fixture reference。",
+        "input": "https://github.com/vllm-project/vllm/pull/9123 示例修复引用。",
         "process": "只对可解析的显式 GitHub reference 建立 development object relation。",
         "output": "Vulnerability → PullRequest evidence-backed relation。",
         "failure": "没有显式 reference 时不以相似文本猜 PR。",
@@ -564,7 +485,7 @@ window.SECFUSION_EXAMPLES = [
     "id": "vllm-pr",
     "path": "selective_index",
     "title": "vllm-project/vllm · PR #43426",
-    "status": "Development graph 已实现；fix relation 只接受显式证据",
+    "status": "GitHub 修复关系已纳入处理流程",
     "summary": "PR #43426 提供漏洞修复的直接代码上下文。当前 runtime 已能把 Repo / Issue / PullRequest / Commit / Release 作为一等对象写入 development graph，并通过显式 advisory/reference 构造确定性关系；不会用语义相似度猜测修复关系。",
     "identity": [
       "repo:vllm-project/vllm",
@@ -581,8 +502,8 @@ window.SECFUSION_EXAMPLES = [
         "PR #43426 于 2026-05-22 合并，并明确引用 GHSA-94f4-hr76-p5j6。"
       ],
       [
-        "当前实现边界",
-        "development graph 已实现；具体公共 PR 是否已进入某个运行实例，取决于该次 AcquisitionRun，页面不把公开事实冒充运行时已采集记录。"
+        "处理边界",
+        "公开 PR 用于说明开发对象关系；具体运行实例是否已采集该对象，以实际采集记录为准。"
       ]
     ],
     "checks": [
@@ -613,7 +534,7 @@ window.SECFUSION_EXAMPLES = [
         "storage": "AcquisitionRun / GitHub",
         "object": "IngestEnvelope",
         "input": "vllm-project/vllm 与目标开发对象引用。",
-        "process": "为每次对象读取建立 AcquisitionRun，并保留 source / object / revision 元数据。",
+        "process": "读取仓库和开发对象时保留来源、对象标识与版本信息。",
         "output": "可进入 EvidenceIngress 的 GitHub 开发对象记录。",
         "failure": "认证、限流或对象不存在都会记录为来源失败；不会把缺失对象猜成已存在。",
         "payload": {
@@ -706,15 +627,15 @@ window.SECFUSION_EXAMPLES = [
         "note": "当前视图是派生状态，不是新的来源权威。"
       }
     ],
-    "pathLabel": "开发对象关系图",
+    "pathLabel": "开发对象关联",
     "flowSummary": "重点仓库对象先固定来源版本，再映射为 Repo / Issue / PullRequest / Commit / Release；显式引用进入确定性 relation，形成可查询、可追溯的 development graph。",
-    "sampleKind": "公开开发对象案例"
+    "sampleKind": "真实开发对象案例"
   },
   {
     "id": "skillsecurer",
     "path": "durable_managed",
     "title": "arXiv:2609.14079 · SkillSecurer",
-    "status": "Managed Content + retrieval indexing 已实现",
+    "status": "论文版本、正文与检索已纳入处理流程",
     "summary": "这篇 2026-09-12 发布的论文用于展示 durable_managed 路径：保存原始 PDF 与文档版本，解析正文切块，先构建 PostgreSQL lexical FTS；配置模型时继续生成 dense embedding 与 evidence-gated semantic extraction。",
     "identity": [
       "arXiv:2609.14079",
@@ -738,7 +659,7 @@ window.SECFUSION_EXAMPLES = [
     "checks": [
       "论文新版本是否追加 DocumentRevision，而不是覆盖旧 PDF。",
       "正文 chunk 是否保留页码 / 文本位置并进入 lexical-ready / retrieval-ready 状态。",
-      "模型语义抽取是否只能引用 verbatim span，并将未进入 enrichment-v1 闭集的发现保留为 exploratory。"
+      "模型抽取的结论必须能回到原文片段；无法定位原文的结果不作为已确认事实。"
     ],
     "links": [
       [
@@ -827,7 +748,7 @@ window.SECFUSION_EXAMPLES = [
         "storage": "PostgreSQL FTS + pgvector",
         "object": "DocumentChunk index state",
         "input": "带 locator 的 DocumentChunk。",
-        "process": "lexical index 总是可执行；dense embedding 由 provider-neutral contract 可选构建。",
+        "process": "先建立全文检索；配置向量模型后再补充语义检索。",
         "output": "lexical_ready 或 retrieval_ready 的正文片段。",
         "failure": "没有模型配置时保持 lexical-only，不把 provider 缺失当成文档 ingest 失败。",
         "payload": {
@@ -889,17 +810,17 @@ window.SECFUSION_EXAMPLES = [
         "note": "当前页面到数据平面为止，不把后续检索和 Agent 研判写成已经实现。"
       }
     ],
-    "pathLabel": "研究内容归档",
+    "pathLabel": "研究资料处理",
     "flowSummary": "研究内容从论文发现开始，先保存原始 PDF 和版本，再解析正文并建立可精确引用的切块；论文中的结论仍保留为来源明确的研究候选，不直接视为系统已确认事实。",
-    "sampleKind": "公开研究案例"
+    "sampleKind": "真实研究案例"
   },
   {
     "id": "normative-fixture",
     "path": "durable_managed",
-    "sampleKind": "可执行契约样例",
-    "title": "NIST AI RMF · Normative extraction fixture",
-    "status": "Managed Content → retrieval_ready → typed Requirement 已实现",
-    "summary": "主仓库用 nist-ai-rmf SourceDefinition 和固定文本 fixture 验证规范知识路径：文档先走 Managed Content，构建 lexical/dense 检索状态，再按 normative semantic profile 生成 typed Requirement。这个 fixture 验证 runtime contract，不冒充某个 NIST 页面当前在线版本。",
+    "sampleKind": "结构化处理示例",
+    "title": "NIST AI RMF · 规范文档处理示例",
+    "status": "展示规范文档如何整理为可查询要求",
+    "summary": "这个结构化示例展示 NIST AI RMF 一类规范文档如何进入系统：保存文档版本，建立正文检索，再从原文中整理要求、主体、动作和适用条件。示例文本用于说明处理流程，不代表 NIST 页面当前在线内容。",
     "identity": [
       "source:nist-ai-rmf",
       "NormativeDocument",
@@ -911,8 +832,8 @@ window.SECFUSION_EXAMPLES = [
         "nist-ai-rmf 作为 durable_managed 规范来源进入统一来源生命周期。"
       ],
       [
-        "Fixture semantics",
-        "测试文本声明 AI RMF 为 voluntary framework，并含“Organizations should document AI risk controls.”"
+        "示例文本",
+        "示例声明 AI RMF 为 voluntary framework，并包含“Organizations should document AI risk controls.”"
       ],
       [
         "Typed projection",
@@ -930,7 +851,7 @@ window.SECFUSION_EXAMPLES = [
         "https://www.nist.gov/itl/ai-risk-management-framework"
       ]
     ],
-    "pathLabel": "Normative Knowledge Fixture",
+    "pathLabel": "规范知识处理",
     "flowSummary": "规范来源进入 durable Managed Content，先固定版本并建立 retrieval-ready 文档状态，再用 normative profile 提取 typed Requirement；适用性和 RuntimePolicy 仍是独立层，不由模型一次性决定。",
     "stages": [
       {
@@ -940,7 +861,7 @@ window.SECFUSION_EXAMPLES = [
         "owner": "packages/intelligence/documents",
         "storage": "PostgreSQL + ArtifactStore",
         "object": "DocumentRevision",
-        "input": "nist-ai-rmf fixture IngestEnvelope。",
+        "input": "NIST AI RMF 示例文本。",
         "process": "保存来源、版本、正文与 content hash。",
         "output": "可重放的规范文档版本。",
         "failure": "解析失败不产生 Requirement；原始 evidence 仍可保留。",
@@ -953,12 +874,12 @@ window.SECFUSION_EXAMPLES = [
       {
         "id": "index",
         "title": "建立 lexical / dense 检索状态",
-        "description": "worker 总是先构建 lexical FTS，fixture 同时验证配置 embedding provider 后进入 retrieval_ready。",
+        "description": "对文档正文建立全文检索；配置向量模型时可进一步建立语义检索。",
         "owner": "packages/intelligence/retrieval/indexing.py",
         "storage": "PostgreSQL FTS + pgvector",
         "object": "DocumentChunk",
         "input": "规范文档 chunks。",
-        "process": "lexical index + provider-neutral dense embedding。",
+        "process": "建立全文检索，并按配置生成向量索引。",
         "output": "retrieval_ready chunks。",
         "failure": "无 embedding provider 时保持 lexical_ready，不影响原文可读。",
         "payload": {
@@ -1006,10 +927,10 @@ window.SECFUSION_EXAMPLES = [
   {
     "id": "asset-fixture",
     "path": "time_bounded",
-    "sampleKind": "可执行契约样例",
-    "title": "vLLM 公网资产 · Shodan/Censys observation fixture",
-    "status": "time_bounded query / EphemeralObservation / explicit promotion 已实现",
-    "summary": "这个 fixture 使用文档保留地址 203.0.113.10 / 198.51.100.20 验证互联网资产路径：查询结果先是带 provider、query 和 observed_at 的短时观测，不会因为 API 返回了主机就自动成为永久知识；只有需要支撑回答或 InvestigationState 时才显式 EvidenceIngress promotion。",
+    "sampleKind": "结构化处理示例",
+    "title": "vLLM 公网资产 · Shodan/Censys 查询示例",
+    "status": "展示按需资产查询与时点观测",
+    "summary": "这个结构化示例使用文档保留地址 203.0.113.10 / 198.51.100.20 展示互联网资产查询：结果保留数据提供方、查询条件和观测时间；只有需要长期引用时才保存为证据。",
     "identity": [
       "product:vLLM",
       "203.0.113.10:8000/tcp",
@@ -1017,12 +938,12 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "Shodan fixture",
+        "Shodan 示例",
         "product=vLLM，version=0.10.1，port=8000，observed_at=2026-09-26T08:00Z。"
       ],
       [
-        "Censys normalization fixture",
-        "provider-neutral mapper 同样接受 vLLM / version / endpoint / organization / location 字段。"
+        "Censys 示例",
+        "同样整理 product、version、endpoint、organization、location 等字段。"
       ],
       [
         "持久化边界",
@@ -1032,10 +953,10 @@ window.SECFUSION_EXAMPLES = [
     "checks": [
       "QuerySpec、provider、observed_at 与 mapping version 是否跟随结果，避免把一次时点观测写成永久事实。",
       "缺少 Shodan API key 是否明确返回 auth failure，而不是静默空结果。",
-      "资产→漏洞 affected 判断需要后续 applicability join；当前 provider-neutral AssetObservation 不应越权直接断言受影响。"
+      "资产是否受某个漏洞影响，需要结合产品和版本进一步判断；单次搜索结果不能直接断言“已受影响”。"
     ],
     "links": [],
-    "pathLabel": "Internet Asset Observation Fixture",
+    "pathLabel": "互联网资产查询",
     "flowSummary": "互联网资产查询是 time_bounded side path：provider query 先返回 EphemeralObservation，只有需要长期引用时才显式 promotion。这个设计把 provider 当前状态、资产观测时间和长期 Knowledge 分开。",
     "stages": [
       {
@@ -1046,7 +967,7 @@ window.SECFUSION_EXAMPLES = [
         "storage": "AcquisitionRun",
         "object": "QuerySpec",
         "input": "例如 product:\"vLLM\"。",
-        "process": "创建 INVESTIGATION trigger 的 AcquisitionRun，并把 query/filter 放入 run metadata。",
+        "process": "记录查询条件、数据提供方和查询时间后执行资产查询。",
         "output": "provider query context。",
         "failure": "缺凭据返回 SourceAuthFailed；不把认证问题解释成“没有资产”。",
         "payload": {
@@ -1058,7 +979,7 @@ window.SECFUSION_EXAMPLES = [
       {
         "id": "observe",
         "title": "归一短时观测",
-        "description": "Provider response 被映射成 provider-neutral AssetObservation。",
+        "description": "把不同资产搜索服务返回的结果整理成统一字段。",
         "owner": "packages/enrichment/assets/service.py",
         "storage": "ephemeral runtime state",
         "object": "AssetObservation",
@@ -1115,7 +1036,7 @@ window.SECFUSION_EXAMPLES = [
     "id": "bitget-incident",
     "path": "incident_signal",
     "title": "Bitget 热钱包安全事件 · 2026-09-25",
-    "status": "事件来源归属与生命周期已闭合；在线可达性按手动报告处理",
+    "status": "事件信号、一手确认与时间线持续更新",
     "summary": "BlockBeats 快讯转述 Lookonchain：约 3.516 亿美元资产被盗，攻击者把 EVM 链上大部分资金兑换为 67,982 ETH。Bitget 官方公告独立确认安全事件、约 3.516 亿美元受影响并暂停提现。",
     "identity": [
       "Bitget notice 12560603896024",
@@ -1132,8 +1053,8 @@ window.SECFUSION_EXAMPLES = [
         "18:31 UTC 检测到异常转账；约 3.516 亿美元受影响；冷钱包未受影响；提现暂停。"
       ],
       [
-        "当前实现边界",
-        "事件信号、事件关联、晋升和长期保存策略已经实现；BlockBeats、Lookonchain 等来源已有显式 runtime owner，一手来源可由调查时 resolver 继续解析。"
+        "处理状态",
+        "BlockBeats、Lookonchain 等来源可直接进入事件处理；受影响项目或厂商的一手材料在具体事件发生后继续补充。"
       ]
     ],
     "checks": [
@@ -1160,12 +1081,12 @@ window.SECFUSION_EXAMPLES = [
       {
         "id": "source-gap",
         "title": "解析事件来源归属",
-        "description": "BlockBeats 与 Lookonchain 已有固定运行归属；受影响项目或厂商公告等一手来源在事件发生后由调查时 resolver 解析，并继续进入统一采集与证据链。",
+        "description": "从 BlockBeats、Lookonchain 等来源发现事件信号，并继续寻找项目方或厂商的一手材料。",
         "owner": "packages/sources + config/sources",
         "storage": "外部来源 / PostgreSQL",
         "object": "IngestEnvelope（适配后）",
         "input": "BlockBeats 快讯、Lookonchain 上游监测和 Bitget 官方公告。",
-        "process": "采集继续保留原始链接、发布时间、上游来源、来源角色和可以用于事件关联的强关联信息；是否此刻在线可达不改变来源归属。",
+        "process": "保留原始链接、发布时间、上游来源和来源角色，再进入事件关联。",
         "output": "符合事件处理接口的统一采集记录。",
         "failure": "提供方被反爬、限流、网络或凭据阻断时记录为 live reachability 状态，不把一次连接失败改写成生命周期未实现。",
         "payload": {
@@ -1295,8 +1216,8 @@ window.SECFUSION_EXAMPLES = [
         "note": "后续冲突研判可以继续基于这些来源级事实工作。"
       }
     ],
-    "pathLabel": "安全事件信号",
+    "pathLabel": "安全事件处理",
     "flowSummary": "事件信号先保留来源和上游转载关系，再利用链上地址、交易哈希、公告编号等强关联信息判断是否属于同一事件；满足官方确认、直接证据或独立来源互证条件后，才转入长期事件和时间线。",
-    "sampleKind": "公开事件案例"
+    "sampleKind": "真实安全事件"
   }
 ];

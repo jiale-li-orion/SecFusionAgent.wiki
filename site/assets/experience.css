@@ -2087,12 +2087,21 @@ footer::before {
 }
 .home-core-case-open {
   grid-column: 1 / -1;
-  padding: .64rem 1.45rem .7rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: .72rem 1.45rem .78rem;
   border-top: 1px solid var(--line);
   background: color-mix(in srgb, #cf4656 2.8%, var(--panel));
-  color: color-mix(in srgb, #cf4656 78%, var(--fg));
+  color: var(--faint);
   font-size: .73rem;
-  font-weight: 700;
+  font-weight: 620;
+  line-height: 1.45;
+}
+.home-core-case-open .ui-button {
+  flex: 0 0 auto;
+  text-decoration: none;
 }
 @media (max-width: 900px) {
   .home-core-case { grid-template-columns: 1fr; }
@@ -2108,7 +2117,13 @@ footer::before {
     border-top: 1px solid var(--line);
   }
   .home-core-case-facts > span:first-child { border-top: 0; }
-  .home-core-case-open { padding-left: 1.1rem; padding-right: 1.1rem; }
+  .home-core-case-open {
+    align-items: stretch;
+    flex-direction: column;
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+  }
+  .home-core-case-open .ui-button { justify-content: center; }
 }
 
 /* M3 semantic contract — dense enough for technical readers, still scannable. */

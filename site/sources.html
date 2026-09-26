@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SecFusionAgent · 数据源与处理</title>
-<meta name="description" content="SecFusionAgent 的八类情报来源、处理归并、留存路径与 M4 调查上下文入口。">
+<meta name="description" content="SecFusionAgent 的八类情报来源、处理方式、留存策略与输出结果。">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css">
+<link rel="stylesheet" href="assets/experience.css?v=20260926d">
 </head>
 <body class="page-editorial page-sources page-sources-v6">
 <header class="topbar">
@@ -25,7 +25,7 @@
 <main class="page source-page-v6">
   <section class="intro source-hero-v6">
     <div>
-      <div class="hero-status">M1–M3 数据平面 · semantic contract 已冻结 → M4 调查上下文</div>
+      <div class="hero-status">8 类情报来源 · 4 条主处理路径 · 按需资产观测</div>
       <h1>数据源与处理</h1>
       <p class="lead">八类来源描述系统面对的外部信息空间。数据进入系统后，根据事实归属、更新频率、重新获取成本和本地长期价值归并处理；共享采集与留存机制的同时，来源权威、证据成熟度和适用范围持续保留。</p>
     </div>
@@ -35,7 +35,7 @@
   <section class="section source-basis-v6">
     <div class="section-head">
       <h2>来源分类条件</h2>
-      <p class="section-intro">这四项来自数据层最初的设计判断，同时决定来源注册表字段、接入方式和留存策略。</p>
+      <p class="section-intro">系统按四个维度决定一条来源如何采集、更新和保存。</p>
     </div>
     <div class="basis-row-v6">
       <article><span>01</span><div><h3>事实归属</h3><p>区分权威漏洞记录、项目修复、一手厂商结论、独立复现、规范要求和现实观测，明确每条来源能够直接支撑哪些事实。</p></div></article>
@@ -65,7 +65,7 @@
   <section class="section processing-map-v6">
     <div class="section-head">
       <h2>处理路径与留存策略</h2>
-      <p class="section-intro">八类来源按工作负载和数据生命周期进入四条主处理路径；互联网资产作为 M3 的按需观测侧路。处理机制可以复用，来源权威和证据链继续保留在每条观测上。</p>
+      <p class="section-intro">不同来源共享采集和留存机制，但每条事实仍保留来源、版本和观测时间。互联网资产只在具体漏洞或调查需要时查询。</p>
     </div>
 
     <div class="processing-grid-v6">
@@ -73,7 +73,7 @@
         <header><span>01</span><div><h3>漏洞更新流</h3><p>高写入 · 高变化 · 短生命周期</p></div></header>
         <div class="route-source-v6"><span>漏洞数据库</span><span>GitHub Global Advisories</span></div>
         <div class="route-reason-v6"><strong>合并原因</strong><p>NVD、OSV、KEV、GHSA 围绕同一漏洞身份补充不同事实，共同维护当前漏洞状态并服务 M3 富化。各来源值保留自己的来源链。</p></div>
-        <div class="route-path-v6"><code>hot_window</code><i>+</i><code>time_bounded</code><span>Redis 工作集 → 富化 → 选择性晋升</span></div>
+        <div class="route-path-v6"><span>高频更新 → 多源补充 → 形成当前漏洞状态</span></div>
         <p class="route-detail-v6">外部数据提供方持有长期权威记录。本地热度由最近发布、最近变化、访问频率和活动任务共同决定；进入调查、回答、评测、长期关系或来源冲突后晋升为长期证据。</p>
       </article>
 
@@ -81,7 +81,7 @@
         <header><span>02</span><div><h3>开发对象索引</h3><p>稳定对象 · 确定关系 · 持续更新</p></div></header>
         <div class="route-source-v6"><span>代码与开发平台</span><span>目标仓库</span></div>
         <div class="route-reason-v6"><strong>独立索引原因</strong><p>仓库、PR、提交、发布和软件包具有稳定 ID 与关系，适合确定性同步和关系构建；正文与高成本对象按需要抓取。</p></div>
-        <div class="route-path-v6"><code>selective_index</code><span>对象身份 → 版本 → 关系图</span></div>
+        <div class="route-path-v6"><span>对象身份 → 版本变化 → 开发关系图</span></div>
         <p class="route-detail-v6">同一个 GitHub 数据提供方会拆成不同来源流：Global Advisory 加入漏洞更新流，目标仓库元数据和开发对象进入结构化索引。</p>
       </article>
 
@@ -89,7 +89,7 @@
         <header><span>03</span><div><h3>研究与规范语料</h3><p>低频写入 · 长生命周期 · 重语义处理</p></div></header>
         <div class="route-source-v6"><span>学术研究</span><span>厂商技术材料</span><span>独立安全研究</span><span>法规与标准</span></div>
         <div class="route-reason-v6"><strong>共同留存原因</strong><p>四类内容都依赖具体版本的长文档，需要原文或快照、内容哈希、解析、章节切分和检索索引，因此共用受管内容生命周期。</p></div>
-        <div class="route-path-v6"><code>durable_managed</code><span>原始版本 → 文档投影 → 切块 → 检索 / 语义抽取</span></div>
+        <div class="route-path-v6"><span>保存原文 → 版本化解析 → 检索 → 结构化知识</span></div>
         <p class="route-detail-v6">语义处理继续区分来源：论文保留发表状态与实验条件；厂商材料保留一手属性；独立研究承担外部复现；规范文档维护要求、控制项、司法辖区和适用性。</p>
       </article>
 
@@ -98,7 +98,7 @@
         <div class="route-source-v6"><span>事件与新闻信号</span><span>遥测</span><span>一手确认</span><span>取证分析</span><span>权威通告</span></div>
         <div class="route-reason-v6"><strong>独立生命周期原因</strong><p>事件最早阶段往往只有新闻或研究员信号，随后一手确认、链上/IOC 遥测和取证材料持续改变事实状态。共享同一上游来源的转载不会增加独立证据数。</p></div>
         <div class="incident-flow-v6"><span>事件信号</span><i>→</i><span>事件候选</span><i>→</i><span>来源跟进</span><i>→</i><span>长期事件</span></div>
-        <div class="route-path-v6"><code>incident_signal</code><span>短时留存 → 强锚点聚类 → 晋升 → 长期时间线</span></div>
+        <div class="route-path-v6"><span>事件信号 → 关联同一事件 → 一手确认 → 长期时间线</span></div>
         <p class="route-detail-v6">晋升后，真正支撑时间线和结论的一手材料与取证材料固定为长期证据；事件结束后的技术复盘继续进入研究与规范语料。</p>
       </article>
     </div>
@@ -106,30 +106,26 @@
     <aside class="asset-path-v6">
       <div><span>按需观测侧路</span><h3>互联网资产情报</h3></div>
       <p>资产观测绑定查询时间，重新获取成本高且结果衰减快。M3 围绕具体漏洞、产品与版本触发查询，保存数据提供方、过滤条件、观测时间和返回对象，再进入 M2 证据与规范化。</p>
-      <code>time_bounded · query → child AcquisitionRun → M2 → M3</code>
+      <code>按需查询 → 保存观测时间 → 证据归档 → 关联漏洞 / 产品</code>
     </aside>
   </section>
 
   <section class="section handoff-v6">
     <div class="section-head">
-      <h2>M3 semantic handoff 到 M4</h2>
-      <p class="section-intro">storage/read handoff 已经真实验证；现在 M3 还用同一套 <code>enrichment-v1</code> vocabulary 标记 resolved / conflict / unknown / missing，使 M4 后续围绕真实证据缺口规划调查。</p>
+      <h2>从来源到可用情报</h2>
+      <p class="section-intro">无论来源类型如何变化，公开处理逻辑保持一致：先发现材料，再保存原始证据，随后归一对象并建立关系，最后输出可追溯的当前状态。</p>
     </div>
     <div class="stage-rail-v6">
-      <article><span>M1</span><h3>发现与采集</h3><p>来源能力、更新时间、采集运行、游标与健康状态。</p></article><i>→</i>
-      <article><span>M2</span><h3>证据与规范化</h3><p>来源版本、对象同一性、关系、冲突与历史观测。</p></article><i>→</i>
-      <article><span>M3</span><h3>富化与当前投影</h3><p><code>enrichment-v1</code> 12 维语义、EvidenceRef、当前值、冲突与缺口状态。</p></article><i>→</i>
-      <article class="stage-m4-v6"><span>M4</span><h3>调查上下文</h3><p><code>confirmed / conflict / unknown</code> + EvidenceNeed + evidence index，供 M5 调查与 M6 问答共享。</p></article>
+      <article><span>01</span><h3>发现与采集</h3><p>按来源更新方式获取新记录、文档、代码对象或事件信号。</p></article><i>→</i>
+      <article><span>02</span><h3>证据保存</h3><p>保留原文、来源版本、发布时间、采集时间和必要的观测上下文。</p></article><i>→</i>
+      <article><span>03</span><h3>归一与关联</h3><p>识别漏洞、产品、仓库、论文、组织和事件，并连接多来源事实。</p></article><i>→</i>
+      <article class="stage-m4-v6"><span>04</span><h3>情报输出</h3><p>形成当前漏洞状态、开发关系、研究知识、资产观测或事件时间线。</p></article>
     </div>
-    <div class="infra-line-v6"><span><strong>Redis</strong> 热状态</span><span><strong>S3 / MinIO</strong> 证据版本</span><span><strong>PostgreSQL</strong> 长期知识 / 事件 / 当前投影</span><span><strong>outbox + Celery</strong> 富化 / 索引 / 投影重建</span></div>
-    <div class="handoff-contract-v8">
-      <div><span>Semantic handoff</span><strong><code>enrichment-v1</code> · 12 dimensions · M3/M7 shared contract</strong></div>
-      <p>canonical、source-specific 与 exploratory 分层已经冻结。M4 读取的是带 EvidenceRef、版本与缺口状态的可追溯事实面；canonical CWE、统一 applicability、PoC、EPSS、asset join、paper / incident benchmark 继续作为显式 M3 backlog，不会被网站写成已完成能力。</p>
-    </div>
+    <div class="infra-line-v6"><span><strong>漏洞</strong> 版本 / 修复 / 利用</span><span><strong>开发</strong> Issue / PR / Commit / Release</span><span><strong>研究</strong> 原文 / 结论 / 引用</span><span><strong>事件</strong> 来源 / 时间线 / 后续响应</span></div>
   </section>
 
   <section class="section implementation-v6">
-    <div class="implementation-v6-row implementation-summary-v7"><div><span>来源运行归属</span><strong>99 / 99 个目录条目已有归属 · <span id="metric-sources">63</span> 个来源定义</strong></div><p>固定与分组来源映射到真实 runtime owner；调查时解析的来源保留显式 resolver。在线可达性、反爬、限流和凭据状态只进入手动时点报告，不参与 M3 生命周期验收。</p><a href="source-catalog.html">查看具体来源与归属 →</a></div>
+    <div class="implementation-v6-row implementation-summary-v7"><div><span>当前来源目录</span><strong>8 类来源 · 99 个来源条目 · 63 个固定来源</strong></div><p>固定来源覆盖日常监测；受影响项目的一手事故报告、临时 GitHub 修复对象等按具体事件动态解析。</p><a href="source-catalog.html">查看完整来源目录 →</a></div>
   </section>
 </main>
 <footer><div class="footer-row"><span>M1 来源发现 · M2 证据与规范化 · M3 富化与关联 · M4 调查上下文</span></div></footer>

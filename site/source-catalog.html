@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SecFusionAgent · 来源目录与运行归属</title>
-<meta name="description" content="SecFusionAgent 八类数据源的具体来源、事实责任、处理方式与运行归属。">
+<title>SecFusionAgent · 来源目录</title>
+<meta name="description" content="SecFusionAgent 八类数据源的具体来源、事实责任、处理方式与接入方式。">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css">
+<link rel="stylesheet" href="assets/experience.css?v=20260926d">
 </head>
 <body class="page-editorial page-source-catalog">
 <header class="topbar">
@@ -26,13 +26,13 @@
   <section class="catalog-hero">
     <div>
       <a class="catalog-back" href="sources.html">← 返回数据源与处理</a>
-      <h1>来源目录与运行归属</h1>
-      <p>这里列出八类来源已经确定的具体数据源、主要事实、处理路径与运行归属。当前发布口径按确定性 inventory / runtime ownership 验收：在线可达性、反爬、限流与凭据状态只保留在手动时点报告中，不作为来源是否完成归属的判断。</p>
+      <h1>来源目录</h1>
+      <p>这里列出八类情报来源、它们负责的事实、处理方式和接入方式。固定来源用于日常监测；部分来源按能力覆盖；受影响项目、临时公告和事件相关页面在具体调查中解析。</p>
     </div>
-    <div class="catalog-progress" aria-label="来源运行归属">
+    <div class="catalog-progress" aria-label="来源覆盖">
       <div><strong>8</strong><span>来源类别</span></div>
-      <div><strong>99 / 99</strong><span>目录条目有归属</span></div>
-      <div><strong id="metric-sources">63</strong><span>来源定义</span></div>
+      <div><strong>99</strong><span>来源条目</span></div>
+      <div><strong id="metric-sources">63</strong><span>固定来源</span></div>
     </div>
   </section>
 
@@ -41,18 +41,18 @@
       <div class="catalog-sidebar-title">来源目录</div>
       <nav data-source-catalog-nav aria-label="来源类别"></nav>
       <div class="catalog-legend">
-        <span><i class="catalog-dot catalog-dot--owned"></i>固定 / 分组归属</span>
+        <span><i class="catalog-dot catalog-dot--owned"></i>固定来源</span>
         <span><i class="catalog-dot catalog-dot--partial"></i>部分覆盖</span>
-        <span><i class="catalog-dot catalog-dot--dynamic"></i>调查时动态解析</span>
+        <span><i class="catalog-dot catalog-dot--dynamic"></i>按事件解析</span>
       </div>
     </aside>
     <div class="catalog-content" data-source-catalog></div>
   </div>
 </main>
 
-<footer><div class="footer-row"><span>来源分类 · 处理路径 · 运行归属</span></div></footer>
+<footer><div class="footer-row"><span>来源分类 · 事实责任 · 处理路径 · 接入方式</span></div></footer>
 <script src="data/source-catalog.zh.js"></script>
-<script src="assets/source-catalog.js"></script>
+<script src="assets/source-catalog.js?v=20260926d"></script>
 <script src="assets/site.js"></script>
 <script src="assets/ui.js"></script>
 </body>

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SecFusionAgent · Source Catalog & Runtime Ownership</title>
-<meta name="description" content="Concrete source catalog, fact ownership, processing paths and runtime ownership across eight SecFusionAgent source classes.">
+<title>SecFusionAgent · Source Catalog</title>
+<meta name="description" content="Concrete sources, fact ownership, processing paths and integration modes across eight SecFusionAgent source classes.">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css">
+<link rel="stylesheet" href="assets/experience.css?v=20260926d">
 </head>
 <body class="page-editorial page-source-catalog">
 <header class="topbar">
@@ -26,13 +26,13 @@
   <section class="catalog-hero">
     <div>
       <a class="catalog-back" href="sources.en.html">← Back to Sources & Processing</a>
-      <h1>Source Catalog & Runtime Ownership</h1>
-      <p>This page lists concrete sources, fact ownership, processing paths and executable runtime ownership. Publication status follows the deterministic inventory/runtime contract; live reachability, anti-bot behavior, rate limits and credentials remain a separate point-in-time probe report.</p>
+      <h1>Source Catalog</h1>
+      <p>This page lists concrete intelligence sources, the facts they own, how they are processed and how they enter the system. Fixed sources support routine monitoring; partial sources cover a subset of capabilities; event-specific pages are resolved when a case requires them.</p>
     </div>
-    <div class="catalog-progress" aria-label="Source runtime ownership">
+    <div class="catalog-progress" aria-label="Source coverage">
       <div><strong>8</strong><span>source classes</span></div>
-      <div><strong>99 / 99</strong><span>catalog entries owned</span></div>
-      <div><strong id="metric-sources">63</strong><span>source definitions</span></div>
+      <div><strong>99</strong><span>source entries</span></div>
+      <div><strong id="metric-sources">63</strong><span>fixed sources</span></div>
     </div>
   </section>
 
@@ -41,7 +41,7 @@
       <div class="catalog-sidebar-title">Source catalog</div>
       <nav data-source-catalog-nav aria-label="Source classes"></nav>
       <div class="catalog-legend">
-        <span><i class="catalog-dot catalog-dot--owned"></i>Fixed / grouped owner</span>
+        <span><i class="catalog-dot catalog-dot--owned"></i>Fixed source</span>
         <span><i class="catalog-dot catalog-dot--partial"></i>Partial coverage</span>
         <span><i class="catalog-dot catalog-dot--dynamic"></i>Resolved per case</span>
       </div>
@@ -50,9 +50,9 @@
   </div>
 </main>
 
-<footer><div class="footer-row"><span>Source class · processing path · runtime ownership</span></div></footer>
+<footer><div class="footer-row"><span>Source class · fact ownership · processing path · integration mode</span></div></footer>
 <script src="data/source-catalog.en.js"></script>
-<script src="assets/source-catalog.js"></script>
+<script src="assets/source-catalog.js?v=20260926d"></script>
 <script src="assets/site.js"></script>
 <script src="assets/ui.js"></script>
 </body>

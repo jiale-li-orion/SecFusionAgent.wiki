@@ -7,7 +7,7 @@
 <title>SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css">
+<link rel="stylesheet" href="assets/experience.css?v=20260926d">
 </head>
 <body class="page-editorial page-home">
 <header class="topbar">
@@ -25,126 +25,93 @@
 <main class="page">
   <section class="intro">
     <div>
-      <div class="hero-status">M1–M3 Data Plane · storage/read handoff verified · semantic contract frozen</div>
+      <div class="hero-status">AI security monitoring · multi-source evidence · incident correlation</div>
       <h1><span class="hero-brand">SecFusionAgent</span> Project Overview</h1>
-      <p class="lead">SecFusionAgent builds a continuous intelligence chain across AI vulnerabilities, development objects, research, normative knowledge, internet assets, and real-world incidents. M1–M3 source lifecycle, evidence and the storage/read handoff are verified; <code>enrichment-v1</code> now freezes enrichment semantics and the M7 closed-set evaluation boundary. Current work is M4–M6 Task / Tool / Policy Technical Review.</p>
+      <p class="lead">SecFusionAgent continuously collects AI vulnerabilities, vendor advisories, code fixes, research, normative knowledge, internet assets and real-world incidents, then turns scattered material into traceable vulnerability records, development relations and incident timelines.</p>
       <div class="actions external-actions" aria-label="External project links">
         <a class="action ui-button ui-button--primary" href="https://github.com/jiale-li-orion/SecFusionAgent">Code Repository</a>
         <a class="action ui-button ui-button--outline" href="https://github.com/jiale-li-orion/SecFusionAgent/wiki/Home.en">Project Wiki</a>
       </div>
     </div>
-    <aside class="project-pulse" aria-label="Current status">
-      <div class="project-pulse-head"><span class="project-pulse-dot"></span><strong>Current status</strong></div>
+    <aside class="project-pulse" aria-label="Coverage">
+      <div class="project-pulse-head"><span class="project-pulse-dot"></span><strong>Coverage</strong></div>
       <div class="project-pulse-phase">
-        <strong>M1–M3</strong>
-        <span>Data Plane · semantic contract frozen</span>
+        <strong>8 classes</strong>
+        <span>vulnerability · code · research · vendor · community · policy · assets · incidents</span>
       </div>
       <div class="project-pulse-metrics" aria-label="Current coverage">
-        <div><strong>119</strong><span>fast tests passed</span></div>
-        <div><strong>99 / 99</strong><span>Catalog ownership</span></div>
-        <div><strong>12</strong><span>Enrichment dimensions</span></div>
+        <div><strong>99</strong><span>source entries</span></div>
+        <div><strong>63</strong><span>fixed sources</span></div>
+        <div><strong>8</strong><span>processing cases</span></div>
       </div>
       <div class="project-pulse-next">
-        <span>Current work</span>
-        <strong>M4–M6 · Task / Tool / Policy Review</strong>
+        <span>Current focus</span>
+        <strong>investigation state · evidence acquisition · intelligence QA</strong>
       </div>
     </aside>
   </section>
 
-  <a class="home-core-case" href="lifecycle.en.html#example=huggingface-agent-intrusion" aria-label="Open the OpenAI and Hugging Face autonomous-agent intrusion core case">
+  <section class="home-core-case" aria-labelledby="home-core-case-title">
     <div class="home-core-case-copy">
-      <span class="home-core-case-label">CORE CASE · 2026-07</span>
-      <h2>Autonomous agents are now part of real security incidents</h2>
-      <p>Official OpenAI and Hugging Face disclosures document evaluation agents expanding from isolated environments into third-party production infrastructure. SecFusionAgent uses this case to exercise Incident timelines, source-role evidence, Managed Content, the development graph and future WATCH semantics together.</p>
+      <span class="home-core-case-label">FEATURED CASE · 2026-07</span>
+      <h2 id="home-core-case-title">OpenAI × Hugging Face security incident</h2>
+      <p>The case combines first-party vendor disclosure, the affected project's incident report, GitHub remediation records and security-news follow-up. SecFusionAgent collects these through existing sources, correlates them into one incident, and maintains the attack timeline, technical objects and later remediation.</p>
     </div>
     <div class="home-core-case-facts">
-      <span><strong>≈17.6k</strong><small>HF reconstructed actions</small></span>
+      <span><strong>≈17.6k</strong><small>actions reconstructed by Hugging Face</small></span>
       <span><strong>41</strong><small>production workers with code execution</small></span>
-      <span><strong>3 paths</strong><small>Incident · Content · Dev Graph</small></span>
+      <span><strong>multi-source</strong><small>official · project · GitHub · security news</small></span>
     </div>
-    <span class="home-core-case-open">Open case & data flow →</span>
-  </a>
+    <div class="home-core-case-open"><span>OpenAI Security · Hugging Face Incident Report · GitHub · Security News</span><a class="ui-button ui-button--primary ui-button--sm" href="lifecycle.en.html#example=huggingface-agent-intrusion">Open processing flow →</a></div>
+  </section>
 
   <section class="section product-flow-section">
     <div class="section-head">
       <h2>System Processing Spine</h2>
-      <p class="section-intro">The spine follows M1–M6 in the requirements baseline. Source acquisition, evidence management, normative knowledge, model and Agent risk, and incident semantics are constrained by design documents 01–05.</p>
+      <p class="section-intro">After intelligence enters the system, it is preserved as evidence, normalized into stable objects, correlated across sources, and used for investigation and answers.</p>
     </div>
     <div class="pipeline product-pipeline" role="list" aria-label="M1 to M6 system processing spine">
       <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M1</span><span class="pipeline-state">Implemented</span><h3>Intelligence Monitoring</h3><p>Discover new or updated intelligence and record source, publication time, acquisition time and source health.</p></div>
       <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M2</span><span class="pipeline-state">Implemented</span><h3>Evidence & Normalization</h3><p>Preserve source material and revisions, resolve identity, deduplicate records and retain conflicting evidence.</p></div>
-      <div class="pipeline-step pipeline-step--frozen" role="listitem"><span class="pipeline-index">M3</span><span class="pipeline-state">Contract frozen</span><h3>Enrichment & Relations</h3><p><code>enrichment-v1</code> fixes canonical / source-specific / exploratory semantics and the formal P/R unit while keeping remaining processor backlog explicit.</p></div>
-      <div class="pipeline-step pipeline-step--review" role="listitem"><span class="pipeline-index">M4</span><span class="pipeline-state">Technical review</span><h3>Investigation Context</h3><p>Maintain confirmed facts, conflicts, unknowns, EvidenceNeeds and evidence indexes as shared state for investigation and answers.</p></div>
-      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M5</span><span class="pipeline-state">Specified</span><h3>Agent Investigation</h3><p>Run controlled Perception, Skill and tool calls around evidence gaps under budget, identity, network and sandbox enforcement.</p></div>
-      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M6</span><span class="pipeline-state">Specified</span><h3>Judgment & QA</h3><p>Produce conclusions, citations and unresolved items only from M4 state; insufficient state reopens an EvidenceNeed instead of bypassing the state layer.</p></div>
+      <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M3</span><span class="pipeline-state">Implemented</span><h3>Enrichment & Relations</h3><p>Add versions, fixes, exploit state, development objects and incident relations while preserving provenance.</p></div>
+      <div class="pipeline-step pipeline-step--review" role="listitem"><span class="pipeline-index">M4</span><span class="pipeline-state">In progress</span><h3>Investigation State</h3><p>Organize confirmed facts, conflicts and unknowns so investigation stays focused on missing evidence.</p></div>
+      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M5</span><span class="pipeline-state">In progress</span><h3>Automated Investigation</h3><p>Use search, documents, code and external tools when needed, then attach new evidence to the same incident or vulnerability record.</p></div>
+      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M6</span><span class="pipeline-state">In progress</span><h3>Judgment & QA</h3><p>Answer from collected evidence with citations; unresolved questions remain explicit and can trigger further investigation.</p></div>
     </div>
     <div class="support-band" aria-label="Cross-cutting support modules and constraints">
-      <div class="support-item"><strong>M7 Evaluation</strong><span>M1–M3 closed-set scorer frozen · later routing / perception / state / reasoning replay</span></div>
+      <div class="support-item"><strong>Evaluation & Regression</strong><span>Continuous checks for sources, enrichment, incident handling and QA</span></div>
       <div class="support-item"><strong>M8 Engineering & Operations</strong><span>Deployment · observability · alerting · recovery · version trace</span></div>
-      <div class="support-item"><strong>C1–C3 Constraints</strong><span>Evidence traceability · untrusted external content · bounded execution</span></div>
+      <div class="support-item"><strong>Safety Constraints</strong><span>Traceable evidence · untrusted external content · controlled tool execution</span></div>
     </div>
   </section>
-
-  <section class="section semantic-contract-section">
-    <div class="section-head">
-      <h2>M3 Semantic & Evaluation Contract</h2>
-      <p class="section-intro"><code>enrichment-v1</code> versions “what the system can know” separately from “what formal evaluation counts.” Open research semantics can remain useful Knowledge, while only benchmarked canonical facts with frozen shape, qualifiers and EvidenceRef rules enter formal enrichment P/R.</p>
-    </div>
-    <div class="semantic-contract-board">
-      <article class="semantic-contract-summary">
-        <div class="contract-eyebrow">enrichment-v1</div>
-        <h3>Three semantic scopes</h3>
-        <p>Deterministic and source-asserted writes must use registered vocabulary. Evidence-backed discoveries outside the closed set remain useful without silently changing the benchmark denominator.</p>
-        <div class="contract-scopes">
-          <span><b>canonical</b><small>stable object / claim / relation semantics</small></span>
-          <span><b>source-specific</b><small>provider-native fields retained explicitly</small></span>
-          <span><b>exploratory</b><small>evidence-backed open semantic discoveries</small></span>
-        </div>
-      </article>
-      <div class="semantic-contract-detail">
-        <div class="contract-detail-head"><span>12 frozen dimensions</span><strong>M3 → M7 shared contract</strong></div>
-        <div class="dimension-grid" aria-label="Twelve enrichment-v1 dimensions">
-          <span>Identity</span><span>Severity</span><span>Weakness</span><span>Product / Package</span>
-          <span>Version Applicability</span><span>Fix / Remediation</span><span>Exploit State</span><span>Exploit Likelihood</span>
-          <span>Advisory / Reference</span><span>Asset Exposure</span><span>Research / Paper</span><span>Incident Context</span>
-        </div>
-        <div class="contract-backlog"><strong>Explicit M3 backlog</strong><span>canonical CWE · unified applicability evaluator · PoC · EPSS · asset join · paper relation benchmark · Incident→Vulnerability benchmark</span></div>
-      </div>
-    </div>
-  </section>
-
   <section class="section engineering-status-section">
     <div class="section-head">
-      <h2>Current Engineering Status</h2>
-      <p class="section-intro">The project has moved from “data plane works” to “data plane accepted + semantic/evaluation closed set frozen.” This view separates implemented, verified, frozen and under-review states.</p>
+      <h2>Current Capabilities</h2>
+      <p class="section-intro">The public site focuses on stable product capabilities. Test gates, module interfaces and design discussions remain in the technical documentation.</p>
     </div>
-    <div class="engineering-status-rail engineering-status-rail--four" role="list" aria-label="Current engineering progress">
+    <div class="engineering-status-rail engineering-status-rail--four" role="list" aria-label="Current capabilities">
       <article class="engineering-status-item engineering-status-item--done" role="listitem">
-        <div class="engineering-status-marker"><span>01</span><strong>Implemented</strong></div>
-        <h3>M1–M3 Data Plane</h3>
-        <p>Hot Bug, Evidence/Knowledge, provider enrichment, Managed Content, development graph, Incident, current views, asset observation and the Experience storage seam are implemented in the main repository.</p>
+        <div class="engineering-status-marker"><span>01</span><strong>Covered</strong></div>
+        <h3>Multi-source Collection</h3>
+        <p>Coverage includes vulnerability databases, code platforms, research, vendor and community material, standards, internet assets and security incidents.</p>
       </article>
       <article class="engineering-status-item engineering-status-item--active" role="listitem">
-        <div class="engineering-status-marker"><span>02</span><strong>Verified</strong></div>
-        <h3>Storage / Read Handoff</h3>
-        <p>The fast gate is 119 passed / 6 skipped; core integration is 5/5, S3-compatible is 1/1, 99/99 source catalog entries have executable owners, and 63 SourceDefinition records sync to real PostgreSQL.</p>
+        <div class="engineering-status-marker"><span>02</span><strong>Implemented</strong></div>
+        <h3>Evidence & Revision Management</h3>
+        <p>Preserve source revisions, original content and observation time; distinguish republication from independent sources and retain conflicting evidence.</p>
       </article>
       <article class="engineering-status-item engineering-status-item--frozen" role="listitem">
-        <div class="engineering-status-marker"><span>03</span><strong>Frozen</strong></div>
-        <h3>Semantic / Evaluation Contract</h3>
-        <p><code>enrichment-v1</code>, 12 dimensions, benchmark fact identity, evidence-aware micro P/R and world-snapshot rules are fixed for later M7 benchmarks.</p>
+        <div class="engineering-status-marker"><span>03</span><strong>Implemented</strong></div>
+        <h3>Vulnerability & Incident Relations</h3>
+        <p>Link CVE / GHSA, packages, repositories, PRs, commits, releases, research material and security incidents with provenance.</p>
       </article>
       <article class="engineering-status-item engineering-status-item--review" role="listitem">
-        <div class="engineering-status-marker"><span>04</span><strong>In review</strong></div>
-        <h3>M4–M6 Task / Tool / Policy</h3>
-        <p>Task routing, Query Construction, Perception, InvestigationState, Skill, Capability/Budget/Sandbox Runtime and Decision/QA are in Technical Review.</p>
+        <div class="engineering-status-marker"><span>04</span><strong>In progress</strong></div>
+        <h3>Investigation & QA</h3>
+        <p>Continue evidence acquisition around unresolved questions and produce cited answers with confirmed facts, conflicts and unknowns.</p>
       </article>
     </div>
   </section>
-
-
-
-
 </main>
 
 <footer><div class="footer-row"><span>SecFusionAgent · <span id="build-meta">GitHub Pages</span></span></div></footer>
