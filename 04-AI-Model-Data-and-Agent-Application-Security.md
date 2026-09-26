@@ -303,7 +303,7 @@ first-party incident report 对“该厂商观察到什么、采取了什么修�
 
 ## Agent Security Control Plane requirements
 
-Agent/Application 的生产设计要求 control plane 分离模型 reasoning 与真实 capability。Technical Design 2 的 Execution Control Plane 承接这些安全接缝；Task/Tool/Policy 具体闭集与 provider 实现继续在 TD2 review/probe 中冻结：
+Agent/Application 的生产设计要求 control plane 分离模型 reasoning 与真实 capability。Technical Design 2 的 Execution Control Plane 承接这些安全接缝；Task/Role、ToolImplementation/Capability/Binding、Policy decision point 与 Sandbox v1 contract 已在 TD2 固定，具体 capability catalog、provider 复用和算法参数继续由实现/eval probe 收敛：
 
 | Control 接缝 | 责任 |
 |---|---|
@@ -331,7 +331,7 @@ SecFusionAgent 的接口需要保留 isolation class，而不是单一 `sandbox=
 | microVM | untrusted repo、安全分析、arbitrary code | 独立 kernel 与更强 host isolation |
 | full VM | browser/desktop/COTS OS、高风险完整环境 | 完整 OS 边界与独立生命周期 |
 
-具体 runtime 选型由 Technical Design 探针决定，文档只固定“任务风险决定 isolation class”的接口 contract。
+具体 v1 runtime 选型由 Technical Design 2 持有：默认受控执行使用 OpenShell + OCI container，高风险 arbitrary-code profile 使用 Firecracker microVM 且不允许静默降级；browser/full-VM 仍保留接口并继续 probe。本文件只固定“任务风险决定 isolation class”的安全语义，不复制部署参数。
 
 ### GitHub Agentic Workflows：控制面参考
 
@@ -343,7 +343,7 @@ SecFusionAgent 的接口需要保留 isolation class，而不是单一 `sandbox=
 
 NVIDIA 2026 年公开的 Agent Security Stack / OpenShell 设计把 model、agent、harness 放在行为层，把 runtime、身份、policy、credential、network 和 audit 放在独立 security 边界以下。其公开设计要求 higher layer 只能提出 action，lower layer 决定是否执行；每个 external effect 都经过 policy，credential 使用 just-in-time scope，subagent 只能获得 delegated child runtime 且不能突破上级 ceiling。
 
-该设计与 DSec、GitHub 形成互补：DSec 提供多级 execution substrate；GitHub 展示 MCP/network/staged side effect 的生产 control plane；OpenShell 强化“policy 位于 Agent 无法自行绕过的 enforcement 边界”这一 contract。Technical Design 2 据此固定 Execution Control Plane 的逻辑责任，具体 `Capability Broker + Identity Broker + Sandbox + Network Gateway` 由哪些 runtime/provider 组合承担继续通过实现 probe 决定。
+该设计与 DSec、GitHub 形成互补：DSec 提供多级 execution substrate；GitHub 展示 MCP/network/staged side effect 的生产 control plane；OpenShell 强化“policy 位于 Agent 无法自行绕过的 enforcement 边界”这一 contract。Technical Design 2 已固定 ToolImplementation / CapabilityContract / CapabilityBinding 与 Execution Control Plane 的逻辑责任，并选择 OpenShell 作为 v1 sandbox supervisor/enforcement runtime；Identity/Network provider 复用、browser/full-VM 与更细的 backend 组合继续通过实现 probe 决定。
 
 ## Agent 安全事件 schema
 
@@ -394,7 +394,7 @@ M7 的 Agent 安全测试覆盖单 Agent 与多 Agent topology、persistent memo
 
 AI 应用与 Agent 层使用 goal/context、tool/action、身份/privilege、execution 边界、memory/state、inter-agent/工作流六类 trust 边界。经典案例以厂商 advisory、GHSA/CVE 和公开事故研究为主，多 Agent 与 memory 当前以同行评审研究、MITRE ATLAS 和前沿 preprint 补充，并显式保留证据 maturity。
 
-Agent/Application runtime security 固定采用 control-plane separation：context provenance、capability、identity、execution sandbox、network、memory/state、side effect 与 audit/telemetry 分离。Technical Design 2 已把这些责任纳入 Execution Control Plane；DSec、GitHub Agentic Workflows、OpenShell 继续作为 isolation/runtime/gateway enforcement 参考，具体 Task/Tool/Policy 闭集与 provider 复用边界由 TD2 review/probe 决定。
+Agent/Application runtime security 固定采用 control-plane separation：context provenance、capability、identity、execution sandbox、network、memory/state、side effect 与 audit/telemetry 分离。Technical Design 2 已固定 Task/Role、ToolImplementation/Capability/Binding、Policy decision point、delegation ceiling 与 Sandbox v1 contract；DSec、GitHub Agentic Workflows、OpenShell 继续作为 isolation/runtime/gateway enforcement 参考，具体 capability catalog、provider 复用边界与实现参数由 TD2 coding/eval probe 决定。
 
 ## 主要参考来源
 

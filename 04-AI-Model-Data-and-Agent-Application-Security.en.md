@@ -331,7 +331,7 @@ The SecFusionAgent interface needs to retain isolation class rather than a singl
 | microVM | untrusted repo, security analysis, arbitrary code | independent kernel and stronger host isolation |
 | full VM | browser/desktop/COTS OS, high-risk complete environment | complete OS boundary and independent lifecycle |
 
-The concrete runtime selection is decided by the Technical Design probe; the document fixes only the interface contract that "task risk decides isolation class".
+Technical Design 2 now owns the concrete v1 runtime selection: controlled execution defaults to OpenShell + OCI container, while high-risk arbitrary-code work uses a Firecracker microVM profile without silent downgrade; browser/full-VM remains an interface under probe. This document keeps only the security semantic that task risk determines isolation class and does not duplicate deployment parameters.
 
 ### GitHub Agentic Workflows: control plane reference
 
@@ -343,7 +343,7 @@ This public design supports three runtime security requirements: filesystem/proc
 
 The Agent Security Stack / OpenShell design published by NVIDIA in 2026 places model, agent and harness in the behavior layer, and places runtime, identity, policy, credential, network and audit below an independent security boundary. Its public design requires that a higher layer can only propose an action and a lower layer decides whether to execute it; every external effect passes through policy, a credential uses just-in-time scope, and a subagent can only obtain a delegated child runtime and cannot break through the ceiling of its parent.
 
-This design is complementary to DSec and GitHub: DSec provides a multi-level execution substrate; GitHub shows the production control plane of MCP/network/staged side effect; OpenShell strengthens the contract that "policy must sit at an enforcement boundary the Agent cannot bypass by itself". On this basis Technical Design can probe whether `Capability Broker + Identity Broker + Sandbox + Network Gateway` is carried by a combination of existing runtimes.
+This design is complementary to DSec and GitHub: DSec provides a multi-level execution substrate; GitHub shows the production control plane of MCP/network/staged side effect; OpenShell strengthens the contract that "policy must sit at an enforcement boundary the Agent cannot bypass by itself". Technical Design 2 now fixes ToolImplementation / CapabilityContract / CapabilityBinding and the logical Execution Control Plane responsibilities, and selects OpenShell as the v1 sandbox supervisor/enforcement runtime; Identity/Network provider reuse, browser/full-VM, and finer backend composition remain implementation probes.
 
 ## Agent security incident schema
 
@@ -394,7 +394,7 @@ The model and data layer uses five groups of risk family, and retains a traceabl
 
 The AI application and Agent layer uses six trust boundaries: goal/context, tool/action, identity/privilege, execution boundary, memory/state, and inter-agent/workflow. Classic cases rest mainly on vendor advisory, GHSA/CVE and public incident research, while multi-Agent and memory are currently supplemented by peer-reviewed research, MITRE ATLAS and frontier preprint, with evidence maturity explicitly retained.
 
-Agent/Application runtime security fixes control-plane separation across context provenance, capability, identity, execution sandbox, network, memory/state, side effects and audit/telemetry. Technical Design 2 already carries these responsibilities in the Execution Control Plane. DSec, GitHub Agentic Workflows and OpenShell remain references for isolation/runtime/gateway enforcement, while the concrete Task/Tool/Policy closed set and provider reuse boundary are decided by TD2 review/probe.
+Agent/Application runtime security fixes control-plane separation across context provenance, capability, identity, execution sandbox, network, memory/state, side effects and audit/telemetry. Technical Design 2 now fixes Task/Role, ToolImplementation/Capability/Binding, Policy decision points, delegation ceilings, and the Sandbox v1 contract. DSec, GitHub Agentic Workflows and OpenShell remain references for isolation/runtime/gateway enforcement, while the concrete capability catalog, provider-reuse boundary, and implementation parameters are decided by TD2 coding/evaluation probes.
 
 ## Main reference sources
 
