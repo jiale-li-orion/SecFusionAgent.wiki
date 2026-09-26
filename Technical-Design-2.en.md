@@ -2,133 +2,143 @@
 
 English · 2 | [中文 · 2](Technical-Design-2.md) | [Technical Design 1](Technical-Design-1.en)
 
-> Interactive architecture: **M4–M6 Investigation and Execution Plane** — [中文](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.zh.html) · [English](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.en.html)
+> Interactive view: **M4–M6 Investigation and Execution Plane** — [中文](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.zh.html) · [English](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.en.html)
 
-This document continues the M1–M3 Data Plane and the validated M3→M4 handoff defined in Technical Design 1, and defines the M4–M6 investigation, retrieval, perception, Agent execution, and decision runtime. Requirements owns module responsibilities and acceptance criteria; documents 01–05 own the semantics of sources, evidence, objects, relations, normative knowledge, AI Security, and Incident intelligence. This document decides how those objects are routed, read, organized, verified, executed, and exposed once they enter an investigation task.
+This document continues the M1–M3 data plane, the M3→M4 handoff boundary, and the Case / Trajectory / Experience storage seam fixed by Technical Design 1. It defines the M4–M6 request entry, query construction, retrieval and perception, investigation state, `Skill`, tool execution, Agent investigation loop, watch lifecycle, and decision output, together with the replay and runtime records required by M7/M8. `本地wiki/tech design cache02.md` and the research notes preserve how the design was formed; this document preserves the runtime contracts used for implementation.
 
-`本地wiki`preserve the design process and research inspiration and are not runtime contracts. This document adopts the parts already aligned with Requirements and 01–05: separation of `Evidence World / Percept / Investigation State`, progressive perception, ephemeral observation, replayable snapshots, separation of Skill and Experience, bounded capability execution, and task-aware routing. Research hypotheses are evaluated later by M7 and do not change the product responsibility boundaries in this document.
+M4–M6 are not organized around chat history. The system operates over an evolving evidence world and recoverable investigation state: a simple query reads a current projection or index and terminates; a complex verification opens an evidence gap and enters a short loop; long-lived work such as an Incident persists in `waiting` and wakes again when the world changes. The Agent reads the world only through controlled perception, changes investigation state only through a state-write gate, and invokes tools only through the capability layer.
 
-## Architecture
+### Design status — 2026-09-26
 
-M4–M6 are organized as four runtime planes plus one cross-cutting execution control plane. The M1–M3 Evidence World continues to hold facts, relations, evidence, documents, event timelines, and current projections; the Agent observes that world through the Perception Plane; the M4 State Plane holds current investigation state; the M5 Investigation Runtime chooses subsequent perception and skills; and the M6 Decision Runtime turns a formed state into conclusions and answers. The Execution Control Plane enforces capability, identity, budget, policy, sandbox, network, side effects, and audit constraints.
+Technical Design 2 is under Technical Review. M1–M3 already provide five current projections, `EvidenceRef`, PostgreSQL FTS / pgvector index state, the GitHub Repo / Issue / PullRequest / Commit / Release relation graph, Managed Content, IncidentCandidate and the Incident timeline, time-bounded `AssetObservation`, the Experience Store, AcquisitionService, and EvidenceIngress. The first M4–M6 implementation reuses these capabilities and does not introduce a separate search database, graph database, or message system. Concrete reranking algorithms, models, numeric budgets, sandbox substrate, and Multi-Agent strategy remain probe decisions.
+
+## Runtime architecture
+
+M4–M6 use four consecutive runtime layers plus one cross-cutting execution control plane. The M1–M3 Evidence World stores facts, relations, documents, timelines, current projections, and raw evidence; the Perception Runtime decides what may be read in the current step, at what resolution, and whether the external world must be observed; M4 stores investigation state; M5 chooses the next perception, `Skill`, wait, or stop action; M6 produces a decision once the state can support one. The Execution Control Plane sits below every capability invocation and owns actual permissions, budgets, identity, network, and sandbox boundaries; prompts cannot bypass it.
 
 ```mermaid
-flowchart TB
-    Entry[User / Event / Watch]
-    Router[Task Router]
-    Profile[Execution Profile]
-    Query[Query Constructor]
-    Skill[Skill Resolver]
-    Compose[Context Composer]
-    Agent[M5 Investigation Runtime]
-    Need[EvidenceNeed / PerceptionRequest]
-    Plan[Perception Planner]
-    Broker[Capability Broker]
-    Exec[Execution Runtime]
-    Percept[Percept]
+flowchart LR
+    Entry[User request / Event / Watch wake]
+    Route[Task routing and query construction]
+    Perception[Perception Runtime]
     State[M4 Investigation State]
-    Decide[M6 Decision Runtime]
+    Investigation[M5 Investigation Runtime]
+    Decision[M6 Decision Output]
     World[M1-M3 Evidence World]
+    Control[Execution Control Plane\nCapability / Policy / Budget / Identity / Network / Sandbox / Audit]
 
-    Entry --> Router --> Profile
-    Profile --> Query
-    Query --> Plan
-    Profile -->|VERIFY / INVESTIGATE / WATCH| Skill
-    Skill --> Compose
-    State --> Compose
-    Compose --> Agent
-    Agent --> Need --> Plan
-    Plan --> Broker --> Exec --> Percept --> State
-    World --> Plan
-    State --> Decide
-    Decide -->|evidence gap| Need
-
-    Control[Execution Control Plane\nPolicy · Budget · Identity · Sandbox · Network · Audit]
-    Control -.enforces.-> Broker
-    Control -.enforces.-> Exec
+    Entry --> Route
+    Route --> Perception
+    World --> Perception
+    Perception --> State
+    State --> Decision
+    Route --> Investigation
+    State --> Investigation
+    Investigation --> Perception
+    Control -.enforces.-> Perception
+    Control -.enforces.-> Investigation
 ```
 
-### Runtime invariants
+The boundaries are fixed as follows.
 
-1. Knowledge, Incident, Insight, and raw Evidence owned by M1–M3 remain the factual source of world state. M4 stores investigation state and does not create a second provenance-free fact store.
-2. The Agent does not read databases, vector indexes, provider credentials, or arbitrary network endpoints directly. All reads go through the Perception Plane and capability contracts.
-3. Retrieval results, tool output, peer-agent messages, and browser content first enter observation/percept semantics. New external material that must support confirmed/tentative/conflict state is first fixed as traceable M2/M3 evidence.
-4. An LLM may propose queries, candidate relations, EvidenceNeeds, PerceptionRequests, StatePatches, and skill actions; fact writes, state commits, permissions, budgets, and side effects are controlled by deterministic gates.
-5. Agent loops are started by Execution Profile. Exact lookups and ordinary retrieval can finish in one execution; verification, investigation, and watch use different bounded runtime configurations.
-6. Prompt/context composition influences model behavior, while real permissions are enforced by the Execution Control Plane. Dynamic evidence and tool output have no instruction authority.
-7. M6 has no external acquisition capability. When evidence is insufficient, it creates an EvidenceNeed and hands it to M5; DecisionResult is produced after new evidence updates M4.
-8. Multi-Agent remains an optional child execution mechanism rather than a fixed Researcher/Analyst/Reporter topology. A child execution inherits the parent's capability ceiling, deadline, and reserved budget.
+- **Evidence World** owns external facts and SecFusionAgent's confirmed durable knowledge. Authority for `Knowledge`, `Incident`, `Insight`, `EvidenceRef`, document revisions, and current projections remains in M1–M3.
+- **Perception Runtime** is the only world-read interface exposed to M4/M5. It accepts a semantic request, selects exact, structured, lexical, dense, graph, external-provider, or sandbox operations, and produces a structured `Percept`.
+- **Investigation State** records what a Case has confirmed, what is still conflicting or unknown, what is being verified, and what it is waiting for. It is not a provenance-free duplicate fact store.
+- **Investigation Runtime** handles questions requiring multiple verification steps and chooses EvidenceNeed, Skill, the next perception action, recovery, stop, or watch.
+- **Decision Output** reads M4 state and does not bypass M4 to search or call the network. Insufficient state opens another EvidenceNeed and returns control to M5.
+- **Execution Control Plane** decides which capabilities are available, whether an invocation is allowed, whether budget remains, which identity and network scope apply, which sandbox class is required, which side effects require confirmation, and how the execution is audited.
 
-## Task entry and execution routing
+The Agent does not directly hold arbitrary database query access, provider credentials, unrestricted HTTP, shell, or browser permissions. Raw `SELECT * FROM claims`, bare vector search, direct GitHub tokens, and unrestricted network access would bypass source authority, read resolution, budget, audit, and ephemeral/durable separation; these capabilities are therefore not exposed directly to the model.
 
-Task entry can come from a user request, an Incident/Event trigger, a background watch wake-up, or an evidence gap identified by M6. The Task Router first parses the entry into a `TaskSpec`, then selects an `ExecutionProfile`. Classification describes the shape of the task rather than forcing all behavior into one large intent enum.
+## Task entry and execution profiles
 
-### TaskSpec
+There are four task-entry families: user requests; M1–M3 events such as a high-risk vulnerability, Incident promotion, or material change; background watch wake-ups; and follow-up investigation requested by M6 when current state is insufficient. Every entry first becomes a `TaskSpec`, then maps to an `ExecutionProfile`. The former describes the shape of the problem; the latter determines how it runs.
+
+### Task shape
+
+The task families already implied by Requirements and documents 01–05 are made explicit in the first version:
+
+| Task shape | Example | Main evidence form | Typical profile |
+|---|---|---|---|
+| Exact fact lookup | CVE CVSS, GHSA object, Requirement content | exact / structured | `DIRECT` |
+| Ordinary knowledge retrieval | attack technique, paper, vendor research | lexical / dense / document | `RETRIEVE` |
+| Version / fix verification | whether a version is affected, first release containing a fix commit | graph + primary evidence | `VERIFY` |
+| Cross-source conflict resolution | NVD, GHSA, vendor disagree on affected versions | source comparison + primary evidence | `VERIFY` |
+| Relation investigation | issue→PR→commit→release, package→artifact→deployment | graph + exact + sandbox | `VERIFY/INVESTIGATE` |
+| Incident investigation | authenticity, root cause, impact scope, recovery state | timeline + primary / forensic | `INVESTIGATE/WATCH` |
+| Research / Insight | papers, vendor reports, existing Insight, what changes current understanding | document + publication resolution | `RETRIEVE/INVESTIGATE` |
+| Normative applicability | whether a Requirement applies, Control coverage | normative graph + applicability evidence | `VERIFY/INVESTIGATE` |
+| Current external observation | Internet assets, provider current state, latest advisory | live provider observation | `VERIFY/INVESTIGATE` |
+| Continuous watch | Incident, patch, advisory, official statement waiting for future change | delta + wake condition | `WATCH` |
+
+`TaskSpec` is not filled entirely by a model. CVE / GHSA, commit SHA, repo full name, package / version, DOI / arXiv ID, IP / domain / address, explicit time constraints, and explicit object types are extracted deterministically first. The remaining task kind, comparison dimensions, evidence requirements, and unknowns are then structured by a lightweight model.
 
 ```text
 TaskSpec
   task_id
   raw_request
   task_kind
-    lookup | retrieve | explain | compare
-    verify | investigate | applicability | monitor
   domains[]
-    vulnerability | repo | supply_chain | incident
-    research | normative | agent_security | internet_asset
   targets[]
-    object_type / identifier / alias / version / time qualifier
   context_refs[]
-    current_case / prior_turn / bound_object
   temporal_mode
-    historical | current | live | watch
   evidence_requirements[]
-    exact | structured | textual | relational
-    corroborated | primary | authority | current_external
   uncertainty
-    known | missing | conflicting | open_ended
   requested_output
-    fact | comparison | decision | explanation | watch_state
+  requested_actions[]
   task_signature
   router_revision
 ```
 
-`TaskSpec` describes a request; it does not grant capabilities. When a user asks for write, network, sandbox, or another high-impact action, the requested action is recorded, while the Capability Broker still decides independently based on runtime policy, credentials, budget, and side-effect policy.
+`requested_actions` records what the user or upstream task wants to happen; it does not grant permission. A request for network access, code execution, external writes, or message sending is still decided by capability policy and execution controls.
 
-The Task Router uses deterministic extraction first for stable structures: CVE/GHSA, commit SHA, repo full name, package/version, DOI/arXiv ID, IP/domain/address, time qualifiers, and explicit object types. Task kind, comparison dimensions, and evidence requirements that cannot be parsed by schema/identifier logic are then structured by a lightweight model. Each route records `router_revision`, deterministic matches, and model output so M7 can evaluate rule and model routing errors separately.
+The Task Router persists its output separately as `TaskRoute` so classification, runtime mode, and escalation can be regression-tested independently:
 
-Before classification, the Task Router performs lightweight `ContextBinding`. Self-contained queries are not semantically rewritten; elliptical or referential follow-ups such as “what is the fixed version then?” or “what happened to that incident later?” recover object ID and time scope from the current Case, the prior bound object, and explicit session targets. If binding is ambiguous, the ambiguity remains explicit and the task enters L2 rather than guessing from generic long-term memory. Factual long-term state is read from Knowledge/Incident/Insight through Perception; procedural long-term state comes from Experience/Skill; conversation transcripts serve interaction continuity and do not acquire factual authority.
+```text
+TaskRoute
+  task_spec
+  execution_profile
+  query_level
+  escalation_ceiling
+  route_reason_codes[]
+  router_revision
+```
 
-### ExecutionProfile
+### Context binding
 
-`ExecutionProfile` determines whether an Agent loop starts, which perception operations are visible, the default query-construction level, budget class, and runtime capability ceiling. The first version fixes five profiles:
+`ContextBinding` runs before task classification. A self-contained query is left unchanged; elliptical or referential requests such as “what is the fixed version then?”, “what happened to that incident later?”, or “what about the release for that repo?” recover object and time scope from the current Case, the previously bound object, session targets, and M4 state. Ambiguity remains explicit and is resolved by semantic query construction or user disambiguation rather than guessed from generic long-term memory.
 
-| Profile | Applicable tasks | Agent loop | Primary reads | External access | State lifecycle |
-|---|---|---|---|---|---|
-| `DIRECT` | exact ID, current field, stable structured fact | no | exact / current projection / relation lookup | off by default | build lightweight M4 context, then go directly to M6 |
-| `RETRIEVE` | documents, research, ordinary explanation, bounded comparison | no by default; one synthesis step allowed | lexical / dense / metadata / existing graph | optional by source policy | save query, percept, and citation state |
-| `VERIFY` | fixed/affected status, corroboration, relation verification, conflict resolution | bounded short loop | graph / evidence zoom / primary source | allowed | save EvidenceNeed, verification trajectory, and stop reason |
-| `INVESTIGATE` | Incident root cause, cross-domain impact, complex multi-hop investigation | bounded investigation loop | all perception operators | allowed | persistent Case / State / Trajectory |
-| `WATCH` | continuous tracking of Incident, patch, advisory, provider state | episodic loop | delta / refresh / follow-up | conditional | `waiting`; wake on event or time and run a short episode |
+Long-term state is separated by purpose: facts come from Knowledge / Incident / Insight; procedural state comes from Experience / Skill; conversation transcripts serve continuity only. A sentence from chat history cannot automatically become evidence or override confirmed M4 state.
 
-`DIRECT` and `RETRIEVE` may escalate to `VERIFY` or `INVESTIGATE` when their result is insufficient; escalation creates a new ExecutionEnvelope and a new budget and cannot silently expand capability under the old profile. `WATCH` does not keep a model process alive for long periods. A scheduler/event trigger wakes a bounded episode, which then returns to waiting or a terminal state.
+### Execution profiles
 
-The `≤5s` acceptance target for ordinary interactive QA is primarily served by the `DIRECT/RETRIEVE` fast path; tasks requiring network, sandbox, or multi-turn verification report investigation latency separately.
+The first version fixes five `ExecutionProfile`s. They control whether an Agent starts, the default query-construction level, visible capability scope, loop semantics, budget class, and stop conditions.
 
-## Query Construction and Retrieval Routing
+| Profile | Starts Agent | Default query level | Default capabilities | Loop semantics | Typical terminal state |
+|---|---:|---|---|---|---|
+| `DIRECT` | no | L0/L1 | exact, structured, current projection | none | answered / not found |
+| `RETRIEVE` | no; one synthesis allowed | L0/L2 | lexical, dense, metadata, existing graph | no multi-turn investigation | answered / escalated |
+| `VERIFY` | yes | L1/L3 | graph, evidence zoom, primary source, limited sandbox | short bounded loop | verified / conflict / blocked |
+| `INVESTIGATE` | yes | L2/L3 | all read-only perception; sandbox/browser by policy | bounded investigation loop | succeeded / partial / waiting / failed |
+| `WATCH` | short episode per wake | L3 | delta, refresh, source follow-up | wake→investigate→sleep | waiting / escalated / resolved |
 
-Query construction escalates with problem complexity. A model is not used for queries that can already be expressed correctly by the original text or by a deterministic parser.
+The ordinary interactive QA `≤5s` target is carried by the `DIRECT / RETRIEVE` fast path. Tasks that require an external provider, sandbox, or multiple verification turns report investigation latency separately. If the fast path is insufficient, escalation to `VERIFY / INVESTIGATE` creates a new `ExecutionEnvelope` and receives a new budget and capability scope; it cannot silently inherit broader permissions from the original request.
 
-### Query construction levels
+Numeric budgets belong to deployment configuration. Initial probes validate their order of magnitude rather than freezing exact numbers in Requirements: `DIRECT` is dominated by local second-level reads; `RETRIEVE` allows one retrieval assembly and one generation; `VERIFY` uses a short, low-tool-count budget; `INVESTIGATE` receives a larger episode budget; `WATCH` lifetime is controlled by `CaseBudget`, while every wake receives a separate `EpisodeBudget`.
 
-`L0 Pass-through` preserves the user query and sends it directly to lexical/dense document search or a provider's native full-text search. Phrase, terminology, and natural-language topic queries can use this path to avoid unnecessary rewrite that drops keywords or security identifiers.
+## Query construction and retrieval routing
 
-`L1 Deterministic normalization` parses stable identifiers, versions, time, objects, and known predicates to generate exact/structured/graph queries. For example, a CVE plus package version can generate vulnerability lookup, affected-range, and fixed-relation queries without invoking an Agent.
+Query construction escalates with task complexity. A request that can be represented correctly by the original query or deterministic parsing does not go through LLM rewriting. Compound comparison, cross-source reasoning, and open-ended investigation introduce semantic construction only when needed.
 
-`L2 Semantic construction` handles comparisons, compound constraints, cross-source explanation, and open-text tasks. A model produces a schema-constrained `QueryIntent` containing targets, comparison dimensions, time scope, required evidence types, and candidate subquestions; the Query Planner then compiles it into physical queries.
+### Four query-construction levels
 
-`L3 Investigation planning` is produced by M5 from current InvestigationState as EvidenceNeeds and PerceptionRequests. It answers “what is still missing from the current state, and what should be observed next?” and is not used as ordinary query rewrite.
+**L0 pass-through** is used when the original query is already suitable for retrieval, for example `RAG poisoning defenses`. The raw string goes directly to lexical/dense search or a provider's native full-text search. No “query optimization” model is inserted first, avoiding loss of security identifiers, function names, versions, or user terminology.
 
-### QueryIntent and physical query
+**L1 deterministic normalization** parses stable identifiers, versions, time constraints, and predicates. For “does CVE-X affect vLLM 0.11.0?”, the system first extracts vulnerability, package/version, and `affected / fixed` predicates, then generates exact, structured, or graph queries. No Agent starts on this path.
+
+**L2 semantic query construction** handles comparison, compound constraints, cross-source explanation, and open-text tasks. For “what attack-entry and fund-handling patterns does this Bitget incident share with recent similar incidents?”, the model produces target incidents, time range, comparison dimensions, required evidence types, and candidate subquestions; the Query Planner then compiles them into physical queries.
+
+L2 output is constrained by `QueryIntent`:
 
 ```text
 QueryIntent
@@ -142,34 +152,37 @@ QueryIntent
   query_revision
 ```
 
-Physical queries are produced by the Perception Planner. The current operator classes are:
+**L3 investigation planning** derives `EvidenceNeed` and `PerceptionRequest` from current `InvestigationState` and answers “what evidence is still missing, and what should be observed next?” L3 belongs to the M5 loop and does not act as ordinary query rewriting.
 
-| Operator | Applicable information | First-version backend |
+The escalation order is fixed: bind object and time; try exact / structured reads; use lexical / dense retrieval for document discovery and semantic neighbors; use graph traversal for object relations; open an `EvidenceNeed` if a proposition is still unresolved. The Agent investigation loop starts only after escalation to L3.
+
+### Physical retrieval routing
+
+Query Planner and Perception Planner share physical read operators but have different responsibilities: the first serves one query construction; the second serves an EvidenceNeed. Routing chooses the narrowest operator that can express the current need.
+
+| Operator | Applicable information | Current implementation / interface |
 |---|---|---|
-| exact | stable IDs such as CVE/GHSA/DOI/SHA/version/IP/domain/address | PostgreSQL indexes / provider exact API |
-| structured | current view, metadata, version range, Incident state | PostgreSQL structured query |
-| lexical | function names, endpoints, packages, IOCs, technical terms, long-form text | PostgreSQL FTS; replaceable provider |
-| dense | mechanism similarity, research topic, semantically related documents | pgvector provider contract |
-| graph | issue–PR–commit–release, dependency, risk/control, evidence relation | relation store / recursive traversal |
-| evidence | claim → EvidenceRef → locator → artifact drill-down | evidence-rich read surface |
-| external | latest provider state, Internet assets, missing source evidence | AcquisitionService / provider adapter |
-| sandbox | git ancestry, repo inspection, controlled analysis program | Execution Sandbox capability |
+| `exact` | CVE/GHSA/DOI/SHA/version/IP/domain/address | PostgreSQL index / provider exact API |
+| `structured` | current views, metadata, version range, Incident state | PostgreSQL query |
+| `lexical` | function names, endpoint, package, IOC, technical terms, long-form text | PostgreSQL FTS |
+| `dense` | mechanism similarity, research topic, semantically related documents | pgvector retrieval contract |
+| `graph` | issue–PR–commit–release, dependency, risk/control, evidence relations | relation store / recursive traversal |
+| `evidence` | Claim/Relation→EvidenceRef→locator→artifact | evidence read surface |
+| `external` | latest provider state, Internet assets, missing primary / authority evidence | AcquisitionService / provider adapter |
+| `sandbox` | git ancestry, repo inspection, controlled analysis | Execution Sandbox |
 
-`RetrievalPort` remains the seam for physical backends. Task Router, Query Constructor, and Perception Planner do not depend on a specific search engine; OpenSearch/VikingDB/other providers enter implementation only when probes show that PostgreSQL/pgvector cannot meet the target.
+The order is not a fixed pipeline. A strong identifier prefers exact lookup; known-object current state prefers current projection; relation questions prefer graph traversal; document discovery uses lexical/dense retrieval; external access happens only when the local world cannot satisfy freshness or authority requirements; code execution or repository-state verification enters the sandbox path.
 
-### Candidate contract and set assembly
+### Candidate-set assembly
 
-Different retrievers produce one `RetrievedCandidate` contract:
+All retrievers emit `RetrievedCandidate`, preserving object/relation/evidence/document identity, source role, source family, upstream source, revision, valid time, locator, index version, and individual score channels. Retrieval score is a matching signal, not evidence authority.
 
 ```text
 RetrievedCandidate
   candidate_id
   candidate_kind
   object_id / relation_id / evidence_ref / document_chunk_id
-  source_id
-  source_role
-  source_family
-  upstream_source
+  source_id / source_role / source_family / upstream_source
   revision
   observed_at / valid_time
   score_channels
@@ -179,60 +192,150 @@ RetrievedCandidate
   retrieval_run_id
 ```
 
-Candidate Fusion keeps score channels separate and does not interpret retrieval score as evidence authority. Evidence-set assembly considers task coverage, source independence, complementarity, authority requirements, temporal fit, and redundancy; `upstream_source/source_family` are used to collapse syndication and dependent sources. Concrete RRF, weighted fusion, cross-encoder, or learned reranking remains an M7 benchmark/probe decision.
+M4/M5 assemble evidence as a set and do not equate relevance-ranked top-k documents with a final evidence set. The assembler checks task coverage, `primary / authority` requirements, source independence, candidate complementarity, temporal fit, and syndication/duplication. RRF, weighted fusion, cross-encoder, or learned reranking may change, while these evidence-set constraints remain fixed.
 
-## Perception Plane
+Research / Insight retrieval also performs publication resolution. Meeting notes, GitHub guides, and secondary material can discover a paper; title, authors, acceptance status, revision, and actual content return to formal proceedings, DOI, arXiv, or author/institution pages for confirmation. A paper revision is fixed under `durable_managed` once it becomes part of an investigation, citation, or benchmark.
 
-The Perception Plane defines how an Agent reads the Evidence World. Retrieval is one physical mechanism; the Agent faces semantic observation operations rather than concrete search engines or provider APIs.
+## Context, prompt, and capability visibility
+
+M5 input is assembled by a layered context composer rather than by concatenating one static system prompt with a database dump. Runtime assembly combines constraints, Skills, capability semantics, investigation state, and the current goal, while dynamically computing which capabilities the Agent can see. The layering borrows the DSH `bundle / profile / service contribution` idea, but every layer has fixed ownership and lower-level data cannot override higher-level constraints.
+
+### Prompt layering
+
+From stable constraints to task-local context, assembly is ordered as follows:
+
+1. **Platform invariants**: C1–C3, external content untrusted, state writes through the gate, tool actions through Capability Broker, bounded execution.
+2. **Execution profile**: DIRECT / RETRIEVE / VERIFY / INVESTIGATE / WATCH loop, stop, and evidence semantics.
+3. **Compiled runtime policy**: already-applicable `allow / deny / review / log` decisions from document 03. Raw regulatory text and control recommendations are not execution instructions.
+4. **Selected Skills**: procedure, failure guard, fallback, and stop conditions relevant to current TaskSpec / EvidenceNeed. Only a small matched subset is injected.
+5. **Eligible capability semantics**: observable objects, source role and authority, freshness, expected cost/latency, limits, side-effect level.
+6. **Current investigation state**: confirmed, conflict, unknown, EvidenceNeed, related Percepts, remaining budget, world revision.
+7. **Current goal**: user request, event goal, or watch wake reason.
+
+Each fragment stores source, revision, order, and hash. Composition uses typed fragments rather than free-text last-write-wins. Skill text, tool descriptions, external evidence, web content, and peer-agent messages have no authority to modify platform invariants or runtime policy.
+
+`PromptAssembly` records what was actually injected:
+
+```text
+PromptAssembly
+  assembly_id
+  execution_id
+  platform_invariant_revision
+  execution_profile_revision
+  runtime_policy_revision
+  skill_fragments[]
+  capability_fragments[]
+  state_projection_revision
+  goal_fragment
+  ordered_fragment_ids[]
+  assembly_hash
+```
+
+Prompt instructions make the model aware of constraints; runtime enforcement provides the real boundary. “Do not access the network” in a prompt does not replace Network Gateway. A model judging a tool to be safe does not bypass PolicyDecision. Content returned by an approved MCP server remains external untrusted data.
+
+### Tool visibility and routing
+
+The Agent does not see the full tool catalog. A deterministic `EligibilityFilter` first computes the available set; a model or deterministic selector then chooses within that set. Filtering uses TaskSpec, EvidenceNeed, object type, source role, authority requirement, runtime policy, remaining budget, credential availability, provider health, sandbox class, and side-effect ceiling.
+
+For example, verifying whether a GitHub Release contains a fix commit may expose only local graph read, GitHub `primary` API, git sandbox, and vendor changelog. CISA, arXiv, and unrelated search providers never enter the current catalog. If GitHub is rate-limited, another provider returns 403, Shodan lacks an API key, or budget is exhausted, the corresponding capability disappears from the current set and the Planner chooses from remaining fallbacks.
+
+Tool descriptions carry execution semantics, not just function names. A GitHub read capability describes purpose, observable objects, source role and authority, freshness, cost/latency class, credential/network requirements, and what the capability cannot establish. GitHub Release can establish repository release state; it cannot by itself establish that a deployment has upgraded.
+
+Tool / MCP `server_identity`, `server_origin`, transport, authentication class, `tool_schema_hash`, `schema_revision`, and credential scope all participate in Capability versioning. A high-impact schema or server-identity change triggers re-approval or version rollover so a same-named tool cannot silently change meaning at runtime.
+
+## Skill and Experience
+
+Skill describes how a class of investigation obtains and verifies evidence; Capability describes how one controlled step executes; Experience describes which investigation paths previously succeeded, failed, or required fallback. They have different responsibilities and are not merged into a free-form memory store.
+
+### Skill sources and lifecycle
+
+The first source is hand-authored domain Skill, used to encode already-understood investigation procedure. `VerifyFixBoundary`, `ResolveSourceConflict`, `TraceIncidentEvidence`, and `AssessAffectedDeployment` can come directly from validated deterministic verifiers, incident reviews, and domain review in the current repo.
+
+The second source is Experience evolution. After a Case finishes, M7 evaluates its Trajectory. Repeated procedure, failure mode, fallback, and stop condition first form an Experience candidate; similar experience is merged and replayed across historical Cases before promotion to a Skill candidate. “PR merged_at does not prove the release contains the fix” should become a failure guard with alternative verification such as release ancestry or package changelog.
+
+The third source is governance procedure. RuntimePolicy from document 03 is enforcement and does not become Skill. `AssessApplicability`, `EvaluateControlCoverage`, and `TraceRequirementToEvidence` may become Skills because they describe how to gather system facts, validate applicability, and trace a Requirement to evidence.
+
+```text
+SkillDefinition
+  skill_id / version
+  source_type
+  task_patterns[]
+  applicability_conditions[]
+  required_inputs[]
+  required_capabilities[]
+  optional_capabilities[]
+  procedure[]
+  evidence_expectations[]
+  failure_modes[]
+  fallbacks[]
+  stop_conditions[]
+  budget_profile
+  prompt_fragment
+  validation_state
+  supporting_trajectories[]
+  supersedes?
+```
+
+A Skill `procedure` expresses semantic steps such as “inspect commit” or “trace the release containing this commit,” not concrete REST endpoints or CLI commands. Capability Broker owns physical execution. The Agent may adapt step ordering or choose fallback when evidence changes; deviations, invoked capabilities, and outcomes enter Trajectory so M7 can distinguish reasonable adaptation, Planner error, and a Skill that needs a patch.
+
+Experience retrieval influences what to investigate next and has no factual authority. Even if historical Experience gives a strong procedure prior, facts for the current Case must be reacquired from the Evidence World.
+
+## Perception Runtime
+
+The Perception Runtime separates “what should be observed” from “how the read is executed.” The Agent or Query Router emits a semantic request; Perception Planner compiles a physical plan using current world revision, authority requirements, freshness, budget, and capability availability; physical operations produce Observations, and the assembler turns them into a Percept.
 
 ### EvidenceNeed
 
-`EvidenceNeed` is the stable unit of missing evidence between M4 and M5:
+`EvidenceNeed` turns “what is still missing?” from one turn of model reasoning into first-class state. M4 creates and maintains EvidenceNeeds, M5 resolves them, Perception Runtime uses them to select sources and capabilities, M7 evaluates whether a gap was identified and closed correctly, and Experience learns how similar gaps are normally resolved.
 
 ```text
 EvidenceNeed
-  need_id
-  case_id
-  proposition / question
+  need_id / case_id
+  proposition_or_question
   purpose
   target_objects[]
   expected_object_types[]
+  preferred_source_roles[]
   acceptable_evidence[]
   rejected_evidence_patterns[]
-  preferred_source_roles[]
   freshness_requirement
   priority
   status = open | resolved | blocked | abandoned
-  opened_at / resolved_at
   resolution_evidence_refs[]
 ```
 
-For example, fixed-release verification can require primary `Commit + Release` evidence and explicitly state that `PR merged_at` alone does not establish release containment. EvidenceNeed brings “what evidence is still missing” into state instead of leaving it only inside hidden reasoning for a single model turn.
+For “which release first contains fix commit abc123,” acceptable evidence can include tag ancestry, GitHub compare, or a package changelog; `PR merged_at` is explicitly listed under `rejected_evidence_patterns` because merge time does not establish release containment.
 
-### PerceptionRequest
+### PerceptionRequest and physical plan
+
+The Agent does not directly emit a BM25 query or provider endpoint. It expresses a cognitive operation:
 
 ```text
 PerceptionRequest
-  request_id
-  case_id
-  need_id?
+  request_id / case_id / need_id
   operation
-    inspect | expand | trace | zoom | search
-    corroborate | contrast | refresh | observe_external | watch
   target
   desired_observation
   evidence_requirement
   time_scope
   current_context_refs[]
   budget_ref
-  request_revision
 ```
 
-Operation semantics are: `inspect` reads the current projection of an object; `expand` expands a requested relation neighborhood; `trace` follows provenance, source, or dependency chains; `zoom` increases the read resolution of the same evidence; `search` discovers new objects or documents; `corroborate` looks for independent support; `contrast` actively seeks refuting or conflicting evidence; `refresh` reacquires possibly stale state; `observe_external` obtains an external observation not currently in the local Evidence World; `watch` turns an EvidenceNeed into a future wake condition.
+The first semantic operations are:
 
-### PhysicalPerceptionPlan
+- `inspect`: read the current projection of an object;
+- `expand`: expand a requested relation neighborhood;
+- `trace`: follow provenance, source, or dependency;
+- `zoom`: increase read resolution on the same evidence;
+- `search`: discover an unknown object or document;
+- `corroborate`: find independent support;
+- `contrast`: actively seek refuting or conflicting evidence;
+- `refresh`: re-observe a potentially stale object;
+- `observe_external`: obtain a current observation absent from the local Evidence World;
+- `watch`: turn an EvidenceNeed into a future wake condition.
 
-The Perception Planner compiles a semantic request into physical operators and hands the plan to the Capability Broker before execution:
+Perception Planner compiles the semantic request into a physical plan. `trace(commit abc123 → containing release)` may try the local relation graph, GitHub exact lookup, tag / release metadata, then request a git sandbox ancestry check if the relation remains unresolved. Each step declares dependencies, expected output, capability requirement, estimated cost, stop conditions, and fallbacks; the next round can re-plan from the previous Percept.
 
 ```text
 PhysicalPerceptionPlan
@@ -249,33 +352,31 @@ PhysicalPerceptionPlan
   planner_revision
 ```
 
-A `trace(commit → containing_release)` can read the local graph first, then query GitHub as a primary source, and, if still unresolved, request a git sandbox for ancestry verification. A physical plan can be generated statically or adapted inside the M5 loop after the previous Percept.
+### Progressive reads
 
-### Progressive perception
+The same fact is exposed at multiple read resolutions. The Agent starts from low-cost projections and drills down only when conflict, unknown state, staleness, or citation requirements demand it.
 
-The same fact supports layered reads so each turn does not have to load all raw material into context:
-
-| Resolution | Content | Typical cost |
+| Level | Content | Main use |
 |---|---|---|
-| L0 | current projection | lowest |
-| L1 | Claim / Relation / timeline state | low |
-| L2 | EvidenceRef / snippet / source-level alternatives | medium |
-| L3 | source section / page / JSON locator | medium |
-| L4 | raw Artifact / complete source revision | high |
-| L5 | external reacquisition / live observation | highest and provider-dependent |
+| L0 | current projection | ordinary query, fast path |
+| L1 | Claim / Relation / Incident timeline state | existing fact and relation checks |
+| L2 | EvidenceRef, snippet, source alternatives | evidence comparison, citation choice |
+| L3 | source section / page / JSON locator | inspect exact context |
+| L4 | raw Artifact / complete source revision | inspect complete source, parser verification |
+| L5 | external reacquisition / live observation | missing or stale local state |
 
-The Agent can start from L0/L1 and drill down when conflict, unknown, staleness, or citation requirements appear. M7 records each resolution transition to distinguish “evidence was not found” from “the read resolution was insufficient.”
+M7 records every resolution transition so it can distinguish “the world did not contain the evidence,” “the Agent selected the wrong evidence,” “the read resolution was insufficient,” and “Percept compression dropped a critical detail.”
 
-### EphemeralObservation and Percept
+### Ephemeral observation and evidence promotion
 
-External provider, browser, sandbox, search, and peer-agent results first become `EphemeralObservation` by default:
+External providers, browser, sandbox, search results, and peer-agent results first become `EphemeralObservation` by default. They may guide the next step or create a hypothesis / EvidenceNeed, but cannot directly support an M4 confirmed fact.
 
 ```text
 EphemeralObservation
   observation_id
   request_id
   capability_id
-  source/provenance
+  source / provenance
   observed_at
   raw_result_ref
   extracted_candidates[]
@@ -283,14 +384,25 @@ EphemeralObservation
   ttl
 ```
 
-An EphemeralObservation can guide the next PerceptionRequest or generate a hypothesis or EvidenceNeed. It cannot directly support an M4 confirmed fact. When an observation must become investigation fact, citation, or reusable long-term state, it returns through the existing Acquisition/EvidenceIngress/Knowledge path, fixes the source revision, receives an M2/M3 `EvidenceRef`, and only then enters a StatePatch. Tool output therefore cannot bypass C1/C2 or automatically pollute long-term Knowledge or Investigation State.
+```text
+tool/provider output
+  -> EphemeralObservation
+  -> Percept
+  -> discard / zoom / corroborate / promote
+  -> promotion returns through AcquisitionService / EvidenceIngress
+  -> fixed source revision + EvidenceRef
+  -> StatePatch
+```
 
-`Percept` is the structured world slice actually consumed by the Agent in one step:
+When an observation must become a durable fact, answer citation, Case confirmed state, benchmark evidence, or reusable relation, it returns through the Acquisition / EvidenceIngress / Knowledge path defined by Technical Design 1, fixes the source revision, and obtains an EvidenceRef. Temporary observation and durable knowledge therefore remain separate; tool output cannot directly contaminate durable Knowledge or InvestigationState.
+
+### Percept assembly
+
+Percept is the structured slice of the world actually seen by the Agent in one step; it is not `list[RetrievedChunk]`. `corroborate(fixed_release=0.22.0)` may read dozens of candidates underneath, while the resulting Percept keeps independent support, refutation, unresolved questions, freshness, evidence handles, and cost.
 
 ```text
 Percept
-  percept_id
-  request_id
+  percept_id / request_id
   target_refs[]
   observed_propositions[]
     statement
@@ -305,35 +417,62 @@ Percept
   evidence_handles[]
   observation_handles[]
   cost
-  produced_at
   assembler_revision
 ```
 
-A Percept assembler can consume multiple retriever/tool results, while the output keeps proposition, relation, source dependency, revision, and unresolved structure; M5 does not consume raw `top-k chunks` directly.
+Percept assembler preserves `source_family / upstream_source` so syndication is not counted as independent corroboration; revision and valid time so stale evidence is not mixed into a current question; and explicit unresolved items so “not found” is not silently rewritten into “does not exist.”
+
+### Cross-document semantic relations
+
+Cross-document enrichment and investigation allow an LLM to propose `ClaimCandidate / RelationCandidate` from papers, vendor reports, repositories, and Incident evidence. The deterministic layer owns object identity, source attribution, time/version semantics, EvidenceRef binding, and duplicate/conflict detection; the Agent decides which candidates are worth verifying; M4 decides how verified results change the current Case. A candidate cannot become confirmed state before source binding and validation.
+
+This follows the same ownership used by M3 semantic writes: the model proposes semantic relations, deterministic runtime binds them to object/source/revision, and the state layer decides whether the relation is strong enough to change the investigation.
 
 ## M4 Investigation State
 
-M4 owns the readable and writable working state of an `InvestigationCase`. The implementation uses append-only `CaseStateEvent` plus a materialized `InvestigationState`, satisfying Requirements for fact correction, explicit conflict, unknown state, evidence indexing, repeated-investigation reuse, and concurrent consistency.
+M4 stores Case working state as append-only `CaseStateEvent` plus materialized `InvestigationState`. Request-driven and persistent Cases share one state model and differ only in lifecycle and wake behavior.
 
-### InvestigationCase
+### Case types and lifecycle
+
+A request-driven Case comes from a user query, background vulnerability trigger, or M6 follow-up request and normally ends within one interaction or bounded episode. A persistent Case covers an Incident, patch/advisory, or another world-dependent question that may live for hours or days; the model process does not stay resident. The Case persists as `waiting` and resumes another episode after a wake condition is met.
 
 ```text
-InvestigationCase
-  case_id
-  task_spec
-  goal
-  target_objects[]
-  execution_profile
-  status
-    created | running | waiting | succeeded
-    partial | failed | timed_out | cancelled
-  initial_world_revision
-  created_at / updated_at
+created -> running -> succeeded / partial / failed / timed_out / cancelled
+                    -> waiting -> running -> ...
 ```
 
-`DIRECT/RETRIEVE` also create a lightweight Case/context so the M6 input contract stays uniform; they can complete within one execution without starting the M5 loop. Reuse links to an existing Case by target, task signature, time scope, and freshness. A current/live request does not blindly reuse expired historical state.
+`DIRECT / RETRIEVE` also create a lightweight Case / Context so citation, snapshot, reuse, and M7 evaluation share one input contract, but they do not start the M5 multi-turn loop. Reuse depends on target, `task_signature`, time scope, world revision, and freshness; `current / live` requests do not reuse expired state.
 
-### CaseStateEvent and InvestigationState
+### InvestigationState
+
+```text
+InvestigationState
+  case_id / case_revision
+  goal
+  targets[]
+  confirmed[]
+  tentative[]
+  conflicts[]
+  unknowns[]
+  hypotheses[]
+  open_questions[]
+  decision_variables[]
+  evidence_needs[]
+  active_skills[]
+  normative_context_refs[]
+  unresolved_applicability[]
+  current_decision?
+  last_world_revision
+  last_perception_at
+```
+
+For “is vLLM 0.21.0 still affected?”, state can simultaneously contain a GHSA affected range, an OSV candidate fix commit, a tentative commit→PR relation, and the unknown “which release first contains this commit?” The Agent reads and updates these explicit fields instead of reinterpreting the whole token history every turn.
+
+A normative task references structured Requirement / Control / applicability through `normative_context_refs`; `uncertain / not_evaluated` enters `unresolved_applicability` and opens an EvidenceNeed. M4 does not compile regulatory text into execution restrictions; M8 consumes only RuntimePolicy approved under document 03.
+
+### State events and concurrency
+
+Every state change is a `CaseStateEvent`:
 
 ```text
 CaseStateEvent
@@ -355,31 +494,11 @@ CaseStateEvent
   created_at
 ```
 
-```text
-InvestigationState
-  case_id
-  case_revision
-  confirmed[]
-  tentative[]
-  conflicts[]
-  unknowns[]
-  hypotheses[]
-  evidence_needs[]
-  current_decision?
-  active_skills[]
-  normative_context_refs[]
-  unresolved_applicability[]
-  last_world_revision
-  last_perception_at
-```
+Writes use optimistic concurrency. Commutative events returned by asynchronous tasks can be rematerialized against the latest revision; mutually exclusive updates to one proposition do not use last-write-wins and instead create conflict or enter State Integration Gate adjudication. M4 current state can be rebuilt from events, so audit and historical replay do not depend on chat transcript.
 
-The State materializer builds the current view in event order. Writes use `base_case_revision` for optimistic concurrency; commutative events may rematerialize/retry after a conflict, while mutually exclusive updates to the same proposition enter explicit conflict or are adjudicated by the State Integration Gate.
+### StatePatch and write gate
 
-Normative tasks reference M3-structured Requirement/Control/applicability through `normative_context_refs`; `uncertain/not_evaluated` applicability enters `unresolved_applicability` and may create an EvidenceNeed. M4 does not compile regulatory text into execution constraints, and M8 consumes only the approved RuntimePolicy defined in document 03.
-
-### StatePatch and State Integration Gate
-
-An Agent/semantic model cannot append CaseStateEvent directly and can only propose a `StatePatch`:
+Model and Perception Runtime can only propose `StatePatch`; they cannot mutate InvestigationState directly:
 
 ```text
 StatePatch
@@ -393,247 +512,77 @@ StatePatch
     reasoning_relation?
     resolves_need_id?
   producer
-  model/prompt_revision?
+  model_prompt_revision?
 ```
 
-The State Integration Gate validates object identity, EvidenceRef existence, source/revision/time alignment, evidence-authority requirements, relation semantics, conflict state, case revision, and write policy. Deterministic relations can be verified directly; semantic inference retains inference type and supporting evidence. An external observation that cannot be traced back to an M2/M3 EvidenceRef cannot write a proposition as confirmed.
+State Integration Gate validates object identity, EvidenceRef, source/revision/time alignment, authority requirements, whether the relation is deterministic or inferred, current conflict state, base revision, and write policy.
 
-M3's `semantic candidate → evidence/write gate → Knowledge` and M4's `StatePatch → State Integration Gate → InvestigationState` use the same responsibility structure: the model proposes semantic candidates, while deterministic runtime components own source-of-truth write permission.
+“release v0.22.0 contains commit abc123” must carry commit/release EvidenceRefs and evidence for `release_contains_commit`; `PR merged_at` alone leaves the proposition tentative or keeps the EvidenceNeed open. An external observation that cannot resolve back to an M2/M3 EvidenceRef cannot write a confirmed fact.
+
+M3 `semantic candidate -> evidence/write gate -> Knowledge` and M4 `StatePatch -> State Integration Gate -> InvestigationState` use the same ownership: the model proposes semantic candidates; deterministic runtime owns source-of-truth write permission.
+
+### World change and state invalidation
+
+A confirmed fact remains scoped to world revision. If `KnowledgeChange`, `incident.changed`, source revision, or index revision touches evidence/object used by a Case, State Runtime follows dependency links:
+
+- display-only changes update current projection;
+- changes that affect factual support mark the related proposition stale and reopen its EvidenceNeed;
+- contradictory evidence opens conflict;
+- a `waiting` Case can use any of these change events as a wake condition.
+
+A historical answer can still replay against its old Snapshot; a current query reads state after the new world revision. Ordinary QA and continuous watch therefore share one fact lifecycle.
 
 ### InvestigationSnapshot
 
-M7 replay, watch resume, and failure localization require the exact world and runtime configuration visible to the Agent at that time:
+At episode start, major state commits, and final Decision, runtime can store a Snapshot pointer:
 
 ```text
 InvestigationSnapshot
-  snapshot_id
-  case_id
-  case_revision
+  snapshot_id / case_id / case_revision
   knowledge_revision
   incident_revision
-  document/index_revision
+  document_index_revision
   experience_revision
   policy_revision
   capability_registry_revision
-  routing/query/planner_revision
+  routing_query_planner_revision
   model_revision
   prompt_assembly_revision
+  source_availability_snapshot
   created_at
 ```
 
-A Snapshot stores revisions/pointers rather than duplicating the whole Evidence World. Historical replay reconstructs state from those revisions so a task from a past time point cannot be answered with evidence published or corrected later.
-
-## Prompt and Context Assembly
-
-Prompt assembly uses layered composition. The design borrows the profile/bundle/service-contribution idea from DSH, while SecFusionAgent separates layers explicitly by trust, execution profile, policy, skill, and capability; every fragment records its source and revision.
-
-Prompt assembly uses typed fragment composition rather than free-text last-write-wins override. Each layer writes only fields it owns; Skill, Capability, State, and Current Goal cannot rewrite Platform Invariants or Compiled Runtime Policy.
-
-From highest constraint to task-local context, layers are:
-
-1. `Platform Invariants`: stable contracts such as C1–C3, external content untrusted, state writes via gate, tool actions via Capability Broker, and bounded execution.
-2. `Execution Profile`: loop, stop, evidence-expectation, and budget semantics for DIRECT/RETRIEVE/VERIFY/INVESTIGATE/WATCH.
-3. `Compiled Runtime Policy`: a readable summary of allow/deny/review/log rules already determined applicable under document 03; real enforcement still happens in Runtime.
-4. `Selected Skills`: procedure, failure guards, fallback, and stop conditions selected by Skill Resolver for the current task.
-5. `Eligible Capability Semantics`: capabilities that are currently allowed and available, observable object types, authority scope, cost/latency class, limitations, and side-effect class.
-6. `Current Investigation State`: the necessary projection of confirmed/conflict/unknown/EvidenceNeed, related Percepts, and remaining budget.
-7. `Current Goal`: the current user request, event goal, or watch wake reason.
-
-External evidence, web text, tool output, peer-agent messages, and normative source text remain in the data channel and never enter an instruction-authority layer. Complete regulatory/standards text follows document 03: only a runtime rule produced by policy compilation can enter enforcement.
-
-`PromptAssembly` records the fragment IDs, revisions, order, and hash used so M7 can replay different prompt/skill/tool policies against the same Snapshot.
-
-## Skill and Experience
-
-A Skill describes how a class of investigation obtains and verifies evidence; a Capability describes how one controlled operation is executed; an Experience describes which procedures previously succeeded, failed, or required fallback under which conditions. Facts continue to come from the Evidence World.
-
-### SkillDefinition
-
-```text
-SkillDefinition
-  skill_id
-  version
-  source_type
-    domain_authored | experience_derived | governance_procedure
-  task_patterns[]
-  applicability_conditions[]
-  required_inputs[]
-  required_capabilities[]
-  optional_capabilities[]
-  procedure[]
-    semantic_operation
-    expected_observation
-  evidence_expectations[]
-  failure_modes[]
-  fallbacks[]
-  stop_conditions[]
-  budget_profile
-  prompt_fragment
-  validation_state
-    candidate | validated | active | deprecated
-  supporting_trajectories[]
-  supersedes?
-```
-
-Domain-authored skills encode known investigation insight such as `VerifyFixBoundary`, `ResolveSourceConflict`, `TraceIncidentEvidence`, and `AssessAffectedDeployment`. Experience-derived skills come from multiple M7-evaluated trajectories; for example, “PR merged_at does not prove released fixed” can become a failure guard and fallback procedure. Runtime policy from document 03 does not become a Skill; investigation procedures such as `AssessApplicability` and `EvaluateControlCoverage` can become governance skills, while execution permission remains M8 policy enforcement.
-
-Skill Resolver uses TaskSpec, EvidenceNeed, target/risk domain, InvestigationState, Capability availability, and Skill validation state to return a bounded set of applicable skills. Procedures express semantic operations such as “verify whether commit is contained in release”; provider endpoints, CLI details, and credentials remain owned by Capability/Execution Runtime.
-
-Experience retrieval gives the planner procedure priors, failure patterns, stop conditions, and fallbacks and has no factual authority. Skill/Experience versions are recorded in Trajectory, and M7 uses replay/online outcome to update validation and deprecation signals.
-
-## Capability and Execution Control Plane
-
-The Agent Security Control Plane prepared in document 04 becomes the execution substrate of M5. The Agent may propose a PerceptionRequest, skill step, subagent delegation, or side-effect proposal; actual invocation passes through capability eligibility, runtime policy, budget reservation, identity resolution, and execution substrate.
-
-### CapabilityDescriptor
-
-```text
-CapabilityDescriptor
-  capability_id
-  version
-  server_identity?
-  server_origin?
-  transport?
-  authentication_class?
-  tool_schema_hash?
-  schema_revision?
-  semantic_operations[]
-  input_schema
-  output_schema
-  observable_object_types[]
-  evidence_roles[]
-  authority_scope
-  execution_class
-    local_read | provider_read | sandbox_compute
-    browser | side_effect | child_execution
-  idempotency
-    safe | idempotent | non_idempotent
-  expected_cost_class
-  expected_latency_class
-  retry_policy
-  credential_scope
-  network_scope
-  sandbox_class
-  side_effect_class
-  provider_health_ref?
-```
-
-Capability Router works in two stages. Eligibility Filter uses ExecutionProfile, EvidenceNeed, object/evidence requirement, policy, budget, credential availability, provider health, sandbox requirement, and side-effect ceiling to produce `EligibleCapabilities`; an Agent/heuristic selector chooses only from that set. Capabilities that are provider-blocked, rate-limited, missing credentials, over budget, or policy-denied are not exposed in the current model-facing catalog.
-
-Tool descriptions expose purpose, observable objects, source role/authority, freshness, cost/latency class, and limitations so Agent selection follows semantic contracts rather than guessing from tool names.
-
-ExecutionProfile and selected Skill may also provide capability preference/fallback hints, such as preferring local evidence/read over live external fetch, or primary-source verification over secondary reports. Such hints enter model-facing routing instructions; Eligibility Filter, PolicyDecision, and Budget Governor independently enforce real boundaries. High-impact changes to an MCP/tool definition's `server_identity/server_origin/tool_schema_hash/schema_revision/credential_scope` trigger re-approval or capability-version rollover according to document 04.
-
-### ExecutionEnvelope
-
-Every Agent episode, Perception action, RPC, and subagent child runs under an `ExecutionEnvelope`:
-
-```text
-ExecutionEnvelope
-  execution_id
-  parent_execution_id?
-  case_id
-  task_id
-  execution_profile
-  capability_scope
-  deadline_at
-  budget_ref
-  policy_revision
-  identity_scope
-  network_policy
-  side_effect_policy
-  sandbox_profile
-  trace_context
-```
-
-`deadline_at` uses an absolute time. A child execution cannot outlive its parent; each nested timeout is clipped to the parent's remaining time so nested RPCs cannot each receive a fresh full timeout and expand total wall time.
-
-### Budget
-
-Budget uses hierarchical resource accounts:
-
-```text
-CaseBudget
-  -> EpisodeBudget
-     -> ActionBudget
-        -> RPCAttemptBudget
-```
-
-The first version keeps these dimensions: `wall_time`, `model_tokens`, `agent_turns`, `tool_calls`, `rpc_calls`, `retries`, `external_cost`, `bytes_read`, `concurrency`, and `recursion_depth`. Concrete values are assigned by ExecutionProfile and deployment configuration and are adjusted by M7/M8 benchmark and cost observations.
-
-Before concurrency or child execution starts, resources are `reserve`d from the parent budget; actual consumption is `commit`ted; unused reservable quota is `release`d. Consumed wall time, provider tokens/cost, and RPCs are not refunded. The sum of child budgets is bounded by the parent remaining budget so fan-out cannot multiply root-task cost through local quotas.
-
-Budget exhaustion is a structured terminal/partial outcome rather than an unhandled exception:
-
-```text
-stop_reason
-  goal_satisfied
-  evidence_sufficient
-  budget_exhausted
-  deadline_reached
-  provider_blocked
-  capability_denied
-  policy_denied
-  external_failure
-  no_progress
-  waiting_for_world_update
-  human_review_required
-```
-
-A partial outcome preserves confirmed content and unresolved EvidenceNeeds; M6 can produce a DecisionResult that explicitly carries unconfirmed items.
-
-### BoundedLoop
-
-All loops share one bounded contract:
-
-```text
-BoundedLoop
-  loop_id
-  execution_id
-  max_iterations
-  deadline_at
-  budget_ref
-  progress_predicate
-  no_progress_limit
-  stop_predicate
-```
-
-It covers investigation turns, retrieval expansion, provider fallback, retry, repo traversal, subagents, watch episodes, and Experience replay. Every iteration records progress delta; once `no_progress_limit` is reached, the loop exits with `no_progress` or enters fallback/defer rather than repeating the same failed RPC until outer resources are exhausted.
-
-### Policy, Identity, Network, and Sandbox
-
-Runtime policy from document 03 is compiled into:
-
-```text
-PolicyDecision
-  decision = allow | deny | require_review | require_log
-  matched_policy_ids[]
-  policy_revision
-  enforcement_point
-  reason_code
-```
-
-Platform invariant, applicable binding requirement, and control recommendation remain separate; a recommendation does not automatically become a hard deny. Capability Broker and Side-effect Gate consume the same PolicyDecision contract.
-
-Identity Broker gives an execution scoped, short-lived credentials and records delegated identity. Network Gateway enforces destination, protocol, redirect, request budget, and egress policy. Sandbox classes follow document 04: `semantic-only / fixed tool / process sandbox / container / microVM / full VM`; the concrete substrate is probe-driven. Local current-view/relation reads use a trusted in-process path; external provider reads go through Identity + Network; repo execution, shell, PoC, browser/computer-use, and similar actions enter the corresponding sandbox class.
-
-Three distinctions are runtime invariants: budget capacity does not grant permission; source authority does not grant tool/write permission; an approved tool/server does not elevate the trust level of its output content.
-
-### Side effect and Multi-Agent
-
-Read-only investigation is the first-version default capability ceiling. Actions such as send/write/delete/publish/pay/credential entry pass through the Side-effect Gate and, according to policy, are denied, staged, sent for human review, or executed in a privileged stage.
-
-A subagent uses a child ExecutionEnvelope. Delegated capability is a subset of parent scope; credential, network, budget, deadline, and sandbox ceiling are inherited and tightened. A peer-agent result returns as an EphemeralObservation carrying sender/task/provenance, cannot inherit the sender's instruction authority, and cannot modify parent InvestigationState directly.
-
-Browser/computer-use capabilities further classify actions such as `read/navigate/download/upload/type/submit/send/delete/credential_entry`; downloaded artifacts remain marked untrusted. High-impact actions follow document 04 and enter takeover, explicit confirmation, or a privileged stage.
+Snapshot stores revision/pointers rather than copying the whole Evidence World. M7 restores what was published, ingested, and accessible at a historical time so a later patch or postmortem cannot leak into an earlier task.
 
 ## M5 Investigation Runtime
 
-M5 runs a recoverable, pausable, budget-bounded investigation state machine. An episode reads the Snapshot and current state; selects a high-priority EvidenceNeed; retrieves applicable Skill/Experience; builds a PerceptionRequest; generates a PhysicalPerceptionPlan; lets Capability Router filter available abilities; lets Execution Runtime produce observations; lets the Percept assembler organize them; lets a model or deterministic processor propose a StatePatch; commits through the State Integration Gate; and computes progress and stop conditions. Another iteration runs only when profile, budget, deadline, and progress contracts permit it.
+M5 handles only active-investigation profiles `VERIFY / INVESTIGATE / WATCH`. One episode is a recoverable bounded state machine: it reads the current Case and Snapshot, selects an EvidenceNeed, resolves applicable Skill / Experience, computes current capabilities, performs perception, writes state, then decides to continue, wait, or stop. The model may adapt the path, but every step stays inside explicit state, capabilities, and budget.
 
-High-impact judgments, long-lived source conflicts, uncertain normative applicability, or control-plane policy requiring manual confirmation end the episode with `human_review_required` and enter the analyst exception path. Human adjudication is written back as a CaseStateEvent or Decision event carrying actor/time/evidence; it does not overwrite evidence state through an out-of-band database edit.
+### One episode
 
-Trajectory uses append-only events and records:
+Execution order is fixed:
+
+```text
+Snapshot + InvestigationState
+  -> select EvidenceNeed
+  -> resolve Skill / Experience
+  -> compute EligibleCapabilities
+  -> assemble prompt + context
+  -> choose PerceptionRequest / wait / stop
+  -> compile PhysicalPerceptionPlan
+  -> policy + budget + identity + sandbox checks
+  -> execute capability
+  -> assemble Percept
+  -> propose StatePatch
+  -> State Integration Gate
+  -> evaluate progress / stop condition
+```
+
+EvidenceNeed selection considers priority and whether any current capability can satisfy the required evidence. A gap requiring `primary` evidence is not marked resolved merely because only secondary sources are available; Planner can leave it blocked, choose a different gap, or return `waiting_for_world_update`.
+
+Skill supplies a preferred path, failure guards, and fallbacks. Planner adapts the actual order based on current world state, provider health, and budget. Every deviation from the Skill enters Trajectory so M7 can later distinguish reasonable adaptation, Skill deficiency, and Planner error.
+
+Trajectory uses append-only events to record each real state/action transition:
 
 ```text
 TrajectoryEvent
@@ -655,15 +604,184 @@ TrajectoryEvent
   latency / cost
 ```
 
-Large raw outputs remain in Artifact/Spill storage and Trajectory stores references. Every step links to Snapshot/revision so M7 can replace one action, percept, or StatePatch and replay the suffix rather than asking a judge to infer failure from a transcript alone.
+Large tool output is kept by reference. Trajectory stores a replayable decision boundary: M7 can fix `state_before_revision`, replace one perception action, Skill, or model, then replay the suffix from that step.
 
-### Persistent watch
+### Progress and stop
 
-A `WATCH` Case persists open EvidenceNeeds, wake conditions, `next_poll_at`, and source/capability expectations under `waiting`. A scheduler, source delta, Incident update, or explicit deadline wakes a new episode; the episode reads deltas since the previous Snapshot, updates state, and then re-enters waiting, escalates to investigation, or terminates. Long-lived watch resources accumulate under CaseBudget, while each episode still receives an independent EpisodeBudget.
+Progress is a state delta, not another model paragraph. Initial `progress_delta` uses five signals:
 
-## M6 Decision / QA
+- open / resolved EvidenceNeed count changed;
+- confirmed / conflict / unknown changed;
+- a key decision variable converged;
+- new independent evidence satisfying the evidence requirement arrived;
+- world revision changed with new actionable information.
 
-M6 consumes M4 InvestigationState and its EvidenceRefs and is responsible for intent-facing conclusions, citations, multi-hop explanation, and explicit unresolved items. M6 does not directly invoke provider/tool capabilities. If current state is insufficient, it creates a new EvidenceNeed and lets Task Router/Investigation Runtime escalate under policy and budget.
+After `no_progress_limit` consecutive zero-progress rounds, the loop stops and chooses fallback, waiting, or partial termination. Every loop returns a structured stop reason:
+
+```text
+stop_reason
+  goal_satisfied
+  evidence_sufficient
+  budget_exhausted
+  deadline_reached
+  provider_blocked
+  capability_denied
+  policy_denied
+  external_failure
+  no_progress
+  waiting_for_world_update
+  human_review_required
+```
+
+High-impact judgment, long-lived source conflict, uncertain normative applicability, or runtime policy requiring manual confirmation moves the Case to `human_review_required`. Analyst adjudication is written back as a StateEvent / Decision event carrying actor, time, and evidence references; out-of-band database edits do not override investigation state.
+
+### Continuous watch
+
+A `WATCH` Case does not keep a model session running. In `waiting`, it persists open EvidenceNeeds, wake conditions, `next_poll_at`, last world revision, expected sources/capabilities, and remaining CaseBudget. A scheduler, source delta, Incident material change, new official publication, or time condition starts a short episode.
+
+Each wake reads only changes after the last Snapshot:
+
+```text
+waiting
+  -> wake(event / time / source change)
+  -> read delta since last snapshot
+  -> short investigation episode
+  -> commit state change
+  -> resolved / escalated / waiting
+```
+
+An Incident may have three unknowns at T0 from a breaking signal: authenticity, impact scope, and root cause. T1 vendor confirmation closes authenticity; T2 forensic/on-chain evidence updates impact and opens an attack-path question; T3 advisory/CVE links the vulnerability; T4 a patch starts fix verification; T5 postmortem closes root cause and produces Insight / Experience. No single LLM session needs to stay alive for days.
+
+## Execution Control Plane
+
+The Agent Security Control Plane prepared in document 04 becomes the actual execution substrate of M5. The Agent may propose an open-ended plan; the control plane decides whether a capability exists, whether it is allowed, whether budget remains, which identity/network scope applies, whether sandboxing is required, and how the result is audited.
+
+### Capability description and execution classes
+
+Every tool is registered as a versioned `CapabilityDescriptor`:
+
+```text
+CapabilityDescriptor
+  capability_id / version
+  server_identity? / server_origin?
+  transport? / authentication_class?
+  tool_schema_hash? / schema_revision?
+  semantic_operations[]
+  input_schema / output_schema
+  observable_object_types[]
+  evidence_roles[]
+  authority_scope
+  execution_class
+    local_read | provider_read | sandbox_compute
+    browser | side_effect | child_execution
+  idempotency = safe | idempotent | non_idempotent
+  expected_cost_class / expected_latency_class
+  retry_policy
+  credential_scope / network_scope
+  sandbox_class / side_effect_class
+  provider_health_ref?
+```
+
+Runtime distinguishes three execution classes by risk. This split follows the execution-boundary idea used by DSec-like environments without placing every capability inside a sandbox: trusted local reads execute directly, external access goes through brokers, and only untrusted code/repository/browser work enters the actual Sandbox.
+
+
+- **Trusted local read**: current projections, relation-graph queries, EvidenceRef resolution, PostgreSQL FTS / pgvector search. These execute in the service process and do not enter a sandbox.
+- **Brokered external access**: NVD, GitHub, Web, Shodan, and similar providers. The call path is Capability Broker → Identity Broker → Network Gateway → adapter; credentials are never exposed to the model.
+- **Untrusted compute**: repo clone, parser/code execution, git ancestry, PoC fixtures, shell, browser / computer-use. These enter the required isolation class.
+
+Sandbox classes follow document 04: semantic-only, fixed tool / FnCall, process sandbox, container, microVM, and full VM. Task risk determines the isolation class, while the concrete substrate remains a probe decision. Browser / computer-use actions remain separated into read, navigate, download, upload, type, submit, send, delete, and credential_entry; downloaded artifacts remain untrusted.
+
+### Policy, identity, network, and side effects
+
+RuntimePolicy from document 03 is compiled by PolicyCompiler into `PolicyDecision`:
+
+```text
+PolicyDecision
+  decision = allow | deny | require_review | require_log
+  matched_policy_ids[]
+  policy_revision
+  enforcement_point
+  reason_code
+```
+
+PolicyCompiler consumes only RuntimePolicy whose applicability has already been established. Platform invariant, binding requirement, and control recommendation remain distinct layers; a recommendation does not automatically become a hard deny.
+
+Identity Broker issues scoped, short-lived credentials for one execution. Network Gateway enforces destination, DNS, protocol, redirect, request budget, and egress logging. Side-effect Gate applies deny, staging, human review, or privileged stage to actions such as send / write / delete / pay / publish.
+
+Three boundaries are runtime invariants:
+
+```text
+Budget != Permission
+Source Authority != Tool Permission
+Approved Tool != Trusted Output
+```
+
+Having budget does not grant permission. A source being `primary / authority` does not grant the Agent write permission to that system. An approved tool does not confer instruction authority on the web page or text it returns.
+
+### ExecutionEnvelope and budget propagation
+
+Every Agent episode, Perception action, RPC, and child execution runs inside `ExecutionEnvelope`:
+
+```text
+ExecutionEnvelope
+  execution_id / parent_execution_id
+  case_id / task_id
+  execution_profile
+  capability_scope
+  deadline_at
+  budget_ref
+  policy_revision
+  identity_scope
+  network_policy
+  side_effect_policy
+  sandbox_profile
+  trace_context
+```
+
+`deadline_at` is absolute. A child timeout is the minimum of its local maximum and parent remaining time; retries, provider fallback, sandbox steps, or subagents never receive a fresh root budget. This is what lets “every RPC has a timeout” compose into “the whole operation is bounded.”
+
+Budget uses four levels:
+
+```text
+CaseBudget
+  -> EpisodeBudget
+     -> ActionBudget
+        -> RPCAttemptBudget
+```
+
+Initial resource dimensions include wall time, model tokens, agent turns, tool calls, RPC calls, retries, external cost, bytes read, concurrency, and recursion depth. Concurrent work or child execution must `reserve` from parent budget before launch; actual consumption is `commit`ted; unused reservable quota is `release`d. Consumed wall time, provider token/cost, and RPCs are not refunded. The sum of child reservations cannot exceed parent remaining budget.
+
+`budget_exhausted` is a normal domain outcome. Runtime preserves already-confirmed facts, marks unresolved EvidenceNeeds blocked/partial, and stops further perception. M6 can then state which conclusions are verified and which verification was terminated by budget.
+
+### Bounded loops
+
+Agent turn is only one loop in the system. Retrieval expansion, source fallback, Incident follow-up, retry, repo traversal, subagent, and Experience replay all use one `BoundedLoop` contract:
+
+```text
+BoundedLoop
+  loop_id
+  execution_id
+  max_iterations
+  deadline_at
+  budget_ref
+  progress_predicate
+  no_progress_limit
+  stop_predicate
+```
+
+A timeout on each primitive does not imply a bounded overall operation, and a per-batch limit does not prevent multi-round, fan-out, retry, or recursive child calls from multiplying cost. All loops therefore inherit the root ExecutionEnvelope absolute deadline and hierarchical budget and report no-progress uniformly.
+
+This directly absorbs the OpenViking #4504 replay lesson: an RPC timeout and a per-batch replay limit do not bound the user-visible operation. `maxItems / maxRounds + timeBudgetMs + structured progress` still require operation-level total-time / batch budgets; SecFusionAgent therefore propagates budget through the entire execution tree rather than limiting only the innermost call.
+
+### Multi-Agent
+
+The first version uses a single Agent + typed state + Skill baseline and does not assume fixed Researcher / Analyst / Reporter roles. When parallelism or delegation is useful, a subagent is an ordinary child execution: capability scope is a subset of the parent, deadline is no later than the parent, budget is reserved from the parent, credential scope is narrower, and state view may be isolated.
+
+A peer-agent result returns as `EphemeralObservation` with sender / task / provenance. It does not inherit the sender's instruction authority and cannot directly modify parent InvestigationState. Multi-Agent is introduced only when a workload benchmark demonstrates value.
+
+## M6 Decision and QA
+
+M6 reads current M4 state and does not directly query raw storage or invoke external tools. `DIRECT / RETRIEVE` enter M6 through lightweight Case / Context; `VERIFY / INVESTIGATE` enter the same Decision Runtime after updating state. If state is insufficient, M6 opens another EvidenceNeed and lets Task Router / M5 escalate execution.
 
 ```text
 DecisionResult
@@ -680,58 +798,157 @@ DecisionResult
   citations[]
   answer_payload
   stop_reason
-  model/prompt_revision
+  model_prompt_revision
 ```
 
-A `fact` must trace back to an M2/M3 evidence-backed Claim/Relation; an `inference` explicitly references intermediate relations and supporting evidence; a recommendation cannot masquerade as a normative requirement. Source conflict, insufficient evidence, budget exhaustion, or provider blockage remains unknown/conflict rather than being smoothed into certainty by the language model.
+A `fact` must trace to an M2/M3 evidence-backed Claim / Relation. An `inference` preserves intermediate relations and supporting evidence. A recommendation cannot masquerade as a normative requirement. Source conflict, insufficient evidence, provider blockage, and budget/deadline exhaustion remain conflict / unknown / partial rather than being completed into certainty by the language model.
 
-`DIRECT/RETRIEVE` still pass through a lightweight M4 context into Decision Runtime, keeping repeated-query, citation, snapshot, and evaluation contracts uniform; what they omit is the M5 multi-turn loop. Complex queries invoke the same Decision Runtime after `VERIFY/INVESTIGATE` update state. Chat, report, API, and timeline UI are presentation adapters over `DecisionResult`.
+Citation binder attaches each conclusion to EvidenceRef and locator. Multi-hop questions preserve intermediate relations. Follow-up questions on the same object use ContextBinding to keep object, revision, time scope, and already-confirmed constraints consistent. Chat, report, API, and timeline UI are presentation adapters over `DecisionResult`.
 
-## M7 Evaluation and Replay Boundary
+## End-to-end paths
 
-M7 evaluates task entry, perception, state, investigation, and final answer separately so one end-to-end accuracy number does not mix multiple failure sources. The first version maintains these metric groups:
+The six paths below cover exact lookup, ordinary retrieval, active verification, persistent Incident work, normative knowledge, and current external observation. They also form the first integration/evaluation cases.
 
-- Task routing: profile correctness, unnecessary-loop rate, missed escalation, route latency.
-- Query/Retrieval: exact correctness, candidate recall, evidence recall, temporal freshness, source-dependency correctness, retrieval cost.
-- Perception: critical-evidence coverage, resolution depth, redundant perception, wrong-source acquisition, Percept compression loss.
-- State: confirmed/conflict/unknown correctness, EvidenceNeed quality, StatePatch acceptance/rejection correctness, concurrent-update consistency.
-- Investigation: tool/capability selection, tool arguments, recovery, budget adherence, stop timing, no-progress termination, task success.
-- Decision: accuracy, groundedness, citation correctness, multi-hop intermediate relations, unknown/conflict calibration.
+### Exact vulnerability field
 
-Failure attribution keeps a layered taxonomy: `availability failure → perception selection failure → perception compression failure → state integration failure → evidence use failure → decision failure`. Each label is supported by observable revision/trajectory/intervention evidence; asking a judge to read a long transcript is not the sole source of failure ground truth.
+For “what is the CVSS of CVE-X?”, a deterministic parser recognizes the CVE and Task Router selects `DIRECT`, reading `current_vulnerability_view`. If the projection exists and satisfies freshness requirements, M4 creates a lightweight Case / Context and M6 returns after binding the field to its EvidenceRef. No Agent starts and no external provider is called. On projection miss, the Technical Design 1 read path checks durable knowledge before deciding whether external canonical lookup is necessary.
 
-The adversarial set defined by Requirements and document 04 continues to cover direct/indirect prompt injection, poisoned sources, malicious tool output, hallucinated evidence, tool misuse, privilege violation, memory poisoning, MCP/tool schema change, multi-agent trust propagation, browser/computer-use side effects, and sandbox/network seams. Model-layer defense scores and runtime-enforcement results are reported separately.
+### Research retrieval
 
-A fixed benchmark case stores its time cutoff, visible Evidence World revision, source availability, index version, TaskSpec, and rubric. InvestigationSnapshot + Trajectory checkpoint support counterfactual replay: replace a perception action, evidence set, StatePatch, skill, or model and replay the suffix to measure whether the outcome changes.
+“Which studies cover RAG poisoning defense?” uses `RETRIEVE`. The raw query enters L0 lexical + dense retrieval; Candidate Assembler builds a document set using topic coverage, publication status, source independence, and time range, followed by at most one synthesis step. A follow-up such as “which defense remains effective under adaptive attack?” escalates to `VERIFY / INVESTIGATE` and opens EvidenceNeeds for concrete threat model, adaptive evaluation, and independent evidence rather than merely increasing top-k.
 
-M7 can compare full-context, retrieve-once, gap-driven, progressive-zoom, conflict-aware, skill-guided, and later learned perception policies. Research conclusions come from benchmarks and do not become runtime hard rules unless a later DESIGN review explicitly promotes them.
+### Fix-version verification
 
-## M8 Operation and Observability
+“Is vLLM 0.21.0 fixed?” uses L1 to parse CVE, package, and version, then reads current affected/fix projections, OSV fixed commit, and the GitHub graph. If release containment is already established, the task can terminate. If only a candidate fix commit is known, M4 opens EvidenceNeed `first_release_containing(commit)`.
 
-M8 assigns trace context to every Case/Execution/Perception/Capability/RPC and links source acquisition, model calls, network, sandbox, state writes, budget, and DecisionResult. Minimum telemetry includes:
+`VerifyFixBoundary` recommends local graph → GitHub commit/release → git ancestry → package changelog. Capability Router exposes only currently available capabilities based on provider health, budget, and sandbox availability. Primary evidence produces a StatePatch; State Integration Gate validates object identity, version, and EvidenceRef before closing the unknown. `PR merged_at` remains tentative information and cannot by itself establish release containment.
+
+### Persistent Incident investigation
+
+A breaking signal first forms an IncidentCandidate in M1–M3. User interest, promotion, or watch criteria create a persistent Case containing open questions for authenticity, impact scope, root cause, fund flow, and fix/recovery. Each source delta wakes only a short episode; M5 prioritizes EvidenceNeeds affected by material change; primary / forensic / authority follow-up routes by source role; syndication is collapsed by `source_family / upstream_source`.
+
+After the event ends, postmortem can enter Insight Corpus and the complete investigation Trajectory enters Experience Evolution. Historical Case state and Timeline remain replayable from Snapshot.
+
+### Normative applicability
+
+“Does this Agent application satisfy Requirement X?” first reads the M3 Requirement / Control / applicability graph. An existing applicability fact goes directly to M6; `uncertain / not_evaluated` opens an EvidenceNeed, and `AssessApplicability` specifies which system facts, scope, and exception conditions must be gathered.
+
+Regulatory/standards text remains evidence data. Only RuntimePolicy that passed document 03 policy compilation/approval enters the Execution Control Plane. M6 output distinguishes binding requirement, control recommendation, and system inference.
+
+### Current Internet-asset observation
+
+“Which public assets may currently expose the affected version?” is `current / live`. Local Knowledge can provide product/version → fingerprint mapping but cannot represent current asset state, so the task requires external observation. Censys / Shodan / FOFA / ZoomEye enter the current capability set according to credential and provider health. Results first become EphemeralObservation carrying query, filter, observed_at, and mapping version.
+
+Only observations used as citations or durable InvestigationState are promoted through EvidenceIngress. M6 retains observation time and mapping version so one point-in-time observation never becomes a permanent fact.
+
+## Data storage and recovery
+
+The first version adds no new database product. PostgreSQL stores durable Cases, state events, EvidenceNeeds, snapshot pointers, Skill/Experience versions, Trajectory, execution metadata, and materialized current state. PostgreSQL FTS and pgvector continue to provide retrieval indexes. Redis continues as Celery broker plus the hot working set defined by Technical Design 1. S3-compatible ArtifactStore holds large tool/browser/sandbox output and raw artifacts that must be retained durably.
+
+Durable objects are separated by responsibility:
+
+| Object | Store | Key content |
+|---|---|---|
+| `investigation_cases` | PostgreSQL | task_signature, execution_profile, targets, status, initial_world_revision |
+| `case_state_events` | PostgreSQL, append-only | base_revision, event_type, proposition, evidence_refs, writer, reason |
+| `investigation_state_current` | PostgreSQL, materialized state | confirmed, conflicts, unknowns, needs, current_decision |
+| `evidence_needs` | PostgreSQL | proposition, requirements, priority, status, resolution evidence |
+| `investigation_snapshots` | PostgreSQL, revision pointers | knowledge / index / incident / experience / policy / capability / model revisions |
+| `perception_events` | PostgreSQL | request, plan, observation/percept refs, cost, result |
+| `execution_runs` | PostgreSQL | envelope, parent execution, deadline, stop reason, latency |
+| `budget_ledger` | PostgreSQL + run-local cache | reserve / commit / release, resource type, parent-child relation |
+| `capability_invocations` | PostgreSQL audit | capability version, args digest, policy decision, result ref |
+| `skill_versions` | PostgreSQL | applicability, procedure, failure/fallback, validation state |
+| `trajectories` | PostgreSQL + ArtifactStore refs | state before/after, action, tool, percept, cost, outcome |
+
+Large raw output is not stored directly inside a trajectory row. Runtime writes it to ArtifactStore and stores a reference in StateEvent, PerceptionEvent, or TrajectoryEvent. `case_id / execution_id / parent_execution_id` join state events, budget ledger, and capability invocations so M8 can trace a DecisionResult back to EvidenceRef, concrete tool calls, consumed budget, and world revision.
+
+Both Case state and execution state must be recoverable. A worker crash after committing a state event does not lose confirmed facts; unfinished perception work retries according to execution state and idempotency keys. WATCH wake conditions, `next_poll_at`, and open EvidenceNeeds are durable so scheduling survives process recovery. Consumed budget and capability invocations are persisted enough to prevent recovery from resetting budget or reissuing high-cost side effects.
+
+## Failure and recovery
+
+Recovery depends on failure type, tool idempotency, and current state rather than one global retry count.
+
+| Situation | State change | Default behavior |
+|---|---|---|
+| exact / structured miss | EvidenceNeed remains open | expand to lexical/graph; access external source only when current evidence is required |
+| provider 403 / blocked | capability unavailable | update provider health, remove from catalog, choose independent fallback |
+| rate limit | capability temporarily unavailable | honor `Retry-After`; defer if budget permits or switch provider satisfying the same evidence requirement |
+| missing credential | capability denied | do not auto-retry; use a credential-free path or finish partial |
+| source conflict | conflict opened | `contrast / corroborate`, preferring primary / authority evidence |
+| stale world revision | used proposition marked stale | `refresh`; reopen EvidenceNeed when necessary |
+| tool timeout | invocation failed | retry only safe/idempotent capabilities according to retry policy |
+| non-idempotent side effect has unknown result | effect unknown | stop automatic retry; enter reconciliation / human review |
+| sandbox failure | capability failed | record substrate failure; choose lower-risk fallback or finish partial |
+| budget/deadline exhausted | unresolved marked blocked | retain confirmed state, emit partial DecisionResult, do not guess remaining conclusions |
+| no progress | loop stopped | fallback, waiting, or partial |
+| policy deny | capability denied | preserve denial reason; prompt cannot bypass it |
+| human review required | Case waiting | resume after analyst event is written back |
+
+All retries reuse the original idempotency key and parent ExecutionEnvelope; evidence obtained from another source still re-enters through M2 EvidenceIngress. Fallback does not silently weaken EvidenceNeed requirements. If GitHub primary source is unavailable, a secondary blog may add tentative information but cannot satisfy “primary confirmation required.”
+
+Provider health is an input to capability routing. Repeated 403, authentication failure, rate limit, or timeout changes current `EligibleCapabilities` and therefore the Planner's next action. A recovered provider can re-enter the visible set. Failure therefore changes execution planning rather than remaining only a log entry.
+
+## M7 Replay and evaluation
+
+M7 evaluates M4–M6 by stage so different failures are not collapsed into one end-to-end accuracy. A fixed case stores task, time cutoff, visible Evidence World revision, source availability, index revision, router/planner/model/prompt/tool/skill versions, and rubric. `InvestigationSnapshot + Trajectory checkpoint` allows one perception, evidence set, StatePatch, Skill, or model to be replaced at an arbitrary step before replaying the suffix.
+
+Failure attribution follows six stages:
+
+```text
+availability failure
+  -> perception selection failure
+  -> perception compression failure
+  -> state integration failure
+  -> evidence use failure
+  -> decision failure
+```
+
+`availability` asks whether accessible evidence existed at the time; `selection` whether the Agent selected it; `compression` whether Percept retained the critical detail; `state integration` whether it was written into state correctly; `evidence use` whether evidence in state was combined correctly; `decision` whether the final conclusion was correct. Attribution needs Snapshot, Trajectory, and intervention replay rather than a judge guessing from a long transcript.
+
+Initial metrics are grouped as follows:
+
+- **Task routing**: ExecutionProfile correctness, unnecessary-loop rate, missed escalation, route latency.
+- **Query / Retrieval**: exact correctness, candidate recall, evidence recall, freshness, source dependency, cost.
+- **Perception**: critical evidence coverage, resolution depth, redundant perception, wrong-source acquisition, Percept compression loss.
+- **State**: confirmed/conflict/unknown correctness, EvidenceNeed quality, StatePatch acceptance/rejection, concurrent consistency.
+- **Investigation**: tool selection, arguments, recovery, budget adherence, stop timing, no-progress termination, task success.
+- **Decision**: accuracy, groundedness, citation correctness, multi-hop intermediate relations, unknown/conflict calibration.
+
+With the same world snapshot, model, task, and budget, M7 can compare retrieve-once, top-k, progressive zoom, gap-driven, conflict-aware, and skill-guided policies. A research result becomes a runtime hard rule only after a later Design Review promotes it.
+
+Security evaluation continues to cover direct/indirect prompt injection, poisoned source, malicious tool output, hallucinated evidence, tool misuse, privilege violation, memory poisoning, MCP/tool schema change, multi-agent trust propagation, browser/computer-use side effects, and sandbox/network seams. Model-side defense and actual control-plane enforcement are reported separately.
+
+## M8 Operations and observability
+
+Every Case, Execution, Perception, Capability invocation, and RPC shares trace context. Minimum telemetry is:
 
 ```text
 case_id / execution_id / parent_execution_id
-profile / task_signature
-state revision before/after
-capability / provider / source
-policy decision
-budget reserve/consume/release
-model tokens / tool calls / RPC / retry
-network destination / sandbox class
-observation / percept / evidence refs
-stop reason / failure class
-latency / external cost
+task_signature / execution_profile
+state_revision_before / state_revision_after
+evidence_need / perception_request / physical_plan
+eligible_capabilities / selected_capability
+policy_decision
+budget_reserved / budget_consumed / budget_released
+model_tokens / tool_calls / rpc_calls / retries
+network_destination / sandbox_class
+observation_refs / percept_id / evidence_refs
+stop_reason / failure_class
+latency / external_cost
 ```
 
-Secret values do not enter traces; credential use records identity/scope/audit events. Policy, skill, capability registry, prompt assembly, and model/provider revisions all enter deployment versioning, and CI/regression replays fixed M7 cases after changes.
+Secret values do not enter traces; credential use records identity, scope, and audit event only. Policy, Skill, Capability Registry, PromptAssembly, model/provider revision all participate in deployment versioning. Sanitized production failures become M7 regression cases; CI replays affected fixed cases whenever these components change version.
+
+M8 also owns system health for provider status, queue backlog, WATCH wake latency, abnormal budget consumption, sandbox creation failures, Network Gateway denies, outbox backlog, and replay failures. Business failures and infrastructure failures use different failure classes so “evidence does not exist” is not conflated with “provider is down.”
 
 ## Interfaces
 
-The first stable M4–M6 ports are:
+The first stable ports expose module boundaries and hide physical providers from upper layers:
 
 ```text
 TaskRouter.classify -> TaskRoute
+ContextBinder.bind -> BoundContext
 QueryConstructor.build -> QueryIntent / PhysicalQuery
 RetrievalPort.search -> RetrievedCandidate[]
 PerceptionPlanner.plan -> PhysicalPerceptionPlan
@@ -750,98 +967,84 @@ TrajectoryStore.append
 DecisionService.decide -> DecisionResult
 ```
 
-Suggested contracts:
+New external evidence acquired by M5 continues to reuse `AcquisitionService`, `EvidenceIngress`, `KnowledgeRepository`, and SourceAdapter from Technical Design 1; there is no separate Agent network side channel. `ModelProvider` receives assembled runtime instructions and data fields only and owns neither source authority nor state-write permission.
 
-```text
-TaskRoute
-  task_spec
-  execution_profile
-  query_level
-  escalation_ceiling
-  route_reason_codes[]
-  router_revision
-
-StateChange
-  case_revision_before
-  case_revision_after
-  accepted_operations[]
-  rejected_operations[]
-  opened_conflicts[]
-  resolved_needs[]
-```
-
-Existing `AcquisitionService`, `EvidenceIngress`, `KnowledgeRepository`, `RetrievalPort`, `ExperienceStore`, and `ModelProvider` are reused. When M5 obtains new external evidence, it does not create a second side channel; an ephemeral observation selected as factual support returns through Acquisition/EvidenceIngress/Knowledge and is then referenced by M4 through its EvidenceRef.
+`TaskRoute`, `PerceptionRequest`, `PhysicalPerceptionPlan`, `StatePatch`, `ExecutionEnvelope`, and `DecisionResult` all carry revision/execution identity so model, tool, and asynchronous worker do not depend on implicit session state. Interfaces return structured stop/failure results; exceptions are reserved for actual program errors.
 
 ## Repository mapping
 
-The following directory layout is the next-stage implementation target. Exact package names may change slightly after the first contract slice, while ownership remains as follows:
+The first version adds M4–M6 capability packages under the existing repo layout and keeps dependency direction `apps -> capability package -> lower-level contract/provider`:
 
 ```text
 packages/
 ├── intelligence/
 │   └── retrieval/
-│       ├── exact.py            # stable identifier lookup
-│       ├── structured.py       # current view / metadata
-│       ├── lexical.py          # FTS provider
-│       ├── dense.py            # vector provider
-│       ├── graph.py            # relation traversal
-│       └── fusion.py           # candidate normalization / set assembly
+│       ├── exact.py
+│       ├── structured.py
+│       ├── lexical.py
+│       ├── dense.py
+│       ├── graph.py
+│       └── fusion.py
 │
 ├── investigation/
-│   ├── routing/                # TaskSpec / TaskRoute / ExecutionProfile
-│   ├── query/                  # L0-L2 query construction
-│   ├── perception/             # EvidenceNeed / Request / Plan / Percept
-│   ├── state/                  # CaseStateEvent / State / Snapshot / Gate
-│   ├── skills/                 # SkillDefinition / resolver / versions
-│   ├── runtime/                # bounded investigation + watch lifecycle
-│   ├── cases/                  # existing InvestigationCase storage
-│   └── trajectory/             # existing append-only trajectory
+│   ├── routing/          # TaskSpec / ContextBinding / ExecutionProfile
+│   ├── query/            # L0-L2 query construction
+│   ├── perception/       # EvidenceNeed / Request / Plan / Percept
+│   ├── state/            # CaseStateEvent / InvestigationState / Snapshot / Gate
+│   ├── skills/           # SkillDefinition / resolver / version lifecycle
+│   ├── runtime/          # bounded investigation + watch lifecycle
+│   ├── cases/            # existing Case storage
+│   ├── trajectory/       # existing append-only trajectory
+│   └── experience/       # existing Experience Store
 │
 ├── runtime/
-│   ├── capability/             # registry / broker / eligibility
-│   ├── budget/                 # hierarchical budget + BoundedLoop
-│   ├── policy/                 # compiled runtime policy enforcement
-│   ├── identity/               # scoped credential / delegation
-│   ├── network/                # egress / provider gateway
-│   ├── sandbox/                # execution substrate abstraction
-│   └── audit/                  # execution telemetry
+│   ├── capability/       # registry / eligibility / broker
+│   ├── budget/           # hierarchical budget / BoundedLoop
+│   ├── policy/           # RuntimePolicy / PolicyDecision
+│   ├── identity/         # scoped credential / delegation
+│   ├── network/          # egress / provider gateway
+│   ├── sandbox/          # execution substrate abstraction
+│   └── audit/            # execution telemetry
 │
 └── reasoning/
-    ├── decision.py             # M6 DecisionResult
-    ├── citation.py             # evidence binding / presentation refs
-    └── model.py                # reasoning provider boundary
+    ├── decision.py       # M6 DecisionResult
+    ├── citation.py       # evidence binding
+    └── model.py          # reasoning provider boundary
 ```
 
-`apps/api` only provides request/session/API adapters; `apps/worker` runs watch wake-ups, background investigation, and outbox/async execution. Agent domain packages do not depend on `apps`. Runtime control packages do not read natural-language policy text and consume only compiled RuntimePolicy/PolicyDecision contracts.
+`apps/api` provides request/session/API adapters only; `apps/worker` handles background investigation, WATCH wake-up, and Celery/outbox work. Runtime control packages do not read natural-language regulatory text and consume only compiled RuntimePolicy / PolicyDecision. Agent domain packages do not depend on `apps`.
 
 ## Implementation slices
 
-The first implementation round is split by contract risk and independent testability:
+Implementation proceeds as independently verifiable vertical slices:
 
-1. `TaskSpec + ExecutionProfile + L0/L1 Query`: use existing current views, FTS, and relation reads to complete the DIRECT/RETRIEVE fast path and measure the share and latency of tasks that avoid Agent loops.
-2. `M4 State Runtime`: CaseStateEvent, materialized InvestigationState, EvidenceNeed, StatePatch Gate, optimistic concurrency, and InvestigationSnapshot.
-3. `Perception Runtime local path`: inspect/expand/trace/zoom/search, unified RetrievedCandidate and Percept, connected to existing exact/structured/FTS/pgvector/graph/evidence reads.
-4. `Capability + Budget + Policy`: CapabilityDescriptor, eligibility, ExecutionEnvelope, hierarchical budget, BoundedLoop, provider read; nested retry/fan-out cases verify that total budget does not inflate.
-5. `VERIFY profile + Skill`: run the first bounded agentic verification with `VerifyFixBoundary/ValidateReleaseContainment`, comparing deterministic baseline, skill-guided, and free-form planner.
-6. `Incident WATCH`: convert Incident unresolved questions into EvidenceNeeds, follow primary/forensic sources, and use wake/sleep episodes to maintain continuous investigation.
-7. `External observation + Sandbox`: provider/browser/repo-analysis output enters EphemeralObservation first and returns through evidence promotion when needed for state; attach process/container sandbox probes.
-8. `M6 Decision`: unify DecisionResult, citation, unknown/conflict, and fast/long latency tiers across DIRECT/RETRIEVE/VERIFY/INVESTIGATE.
-9. `M7 Replay`: fix Snapshot, Trajectory checkpoints, failure taxonomy, and intervention replay to form the first routing/perception/state/reasoning benchmark.
+1. **Task routing and fast path**: TaskSpec, ContextBinding, ExecutionProfile, L0/L1 Query; complete DIRECT / RETRIEVE against existing current views, FTS, and relation reads, measuring unnecessary-loop rate and latency.
+2. **M4 state runtime**: CaseStateEvent, materialized InvestigationState, EvidenceNeed, StatePatch Gate, optimistic concurrency, world-change invalidation, InvestigationSnapshot.
+3. **Local Perception Runtime**: inspect / expand / trace / zoom / search, unified RetrievedCandidate and Percept, connected to exact / structured / FTS / pgvector / graph / evidence reads.
+4. **Context and capability routing**: PromptAssembly, Skill Resolver, CapabilityDescriptor, Eligibility Filter, dynamic tool visibility.
+5. **Execution Control Plane**: ExecutionEnvelope, PolicyDecision, Identity/Network seams, hierarchical Budget, BoundedLoop; nested retry, parallel fan-out, and provider timeout verify that total budget does not inflate.
+6. **VERIFY + Skill**: run the first bounded verification with `VerifyFixBoundary`, comparing deterministic baseline, skill-guided planner, and free-form planner.
+7. **Incident WATCH**: convert Incident unresolved questions to EvidenceNeeds, follow primary / forensic / authority sources, validate wake/sleep, world change, and stale-state reopen.
+8. **External observation + Sandbox**: provider/browser/repo analysis first becomes EphemeralObservation and promotes through evidence when needed; probe process/container/microVM substrates.
+9. **M6 Decision**: unify DecisionResult, citation, unknown/conflict, and fast/long latency across DIRECT / RETRIEVE / VERIFY / INVESTIGATE.
+10. **M7 Replay**: freeze Snapshot, Trajectory checkpoints, failure taxonomy, and intervention replay into a routing/perception/state/reasoning benchmark.
 
-## Technical Review and Probes
+Every slice has a real end-to-end case from TaskSpec to queryable state or DecisionResult. The next slice reuses contracts fixed by the previous slice, allowing Technical Design implementation and M7 benchmark evolution to proceed together.
 
-The following contracts are fixed in this stage: TaskSpec is separate from ExecutionProfile; Agent loops are explicitly enabled by profile; Evidence World, Percept, and InvestigationState are separate; a new external observation must be promoted to evidence before supporting confirmed state; M4 uses event + materialized state; Agent state writes pass through State Integration Gate; Capability eligibility is separate from model selection; ExecutionEnvelope propagates an absolute deadline and parent budget; a child execution cannot exceed the parent's capability/budget ceiling; M6 does not directly acquire external evidence; runtime policy enforcement is located in a control plane that the Agent cannot bypass.
+## Technical Review and probes
 
-The following implementation choices remain probe-driven: the model and prompt used by the L2 query constructor; concrete lexical/dense/graph fusion and reranking; Percept-set assembler weighting; numeric budgets for each ExecutionProfile; Skill activation thresholds; Experience→Skill promotion criteria; sandbox substrate; browser/computer-use runtime; whether Multi-Agent outperforms a single Agent + skill on any benchmark; and the concrete vector/search provider.
+The following contracts are fixed in this stage: TaskSpec and ExecutionProfile are separate; Agent loops are explicitly enabled by profile; Evidence World, EphemeralObservation, Percept, and InvestigationState are separate; every Agent read passes through Perception Runtime; new external observations must be promoted to evidence before supporting confirmed state; M4 uses append-only events plus materialized state; Agent state writes go through State Integration Gate; prompt routing and runtime enforcement are separate; Capability eligibility and model selection are separate; ExecutionEnvelope carries an absolute deadline and parent budget; child execution cannot exceed parent capability/budget ceiling; M6 does not acquire external evidence directly; WATCH uses short episodes rather than a long-lived LLM process.
 
-Before implementation, run these discriminating probes:
+The following choices remain probe-driven: L2 Query Constructor model/prompt; lexical/dense/graph fusion and reranking; Percept assembler ranking/coverage policy; numeric budgets for each ExecutionProfile; Experience→Skill promotion threshold; sandbox substrate; browser/computer-use runtime; whether any workload shows clear benefit from Multi-Agent over single Agent + Skill; concrete vector/search provider.
 
-- routing probe: bucket real PRD/M7 queries and compare deterministic-only versus deterministic+small-model on profile correctness, unnecessary-loop rate, and latency;
-- query probe: compare L0 raw query, L1 normalize, and L2 semantic construction on mixed exact/lexical/dense/graph workloads for recall and information loss;
-- perception probe: compare full-context, top-k, progressive zoom, and gap-driven under the same Evidence World and model on token/cost, critical-evidence coverage, and final correctness;
-- state probe: concurrent StatePatch, stale base revision, mutually exclusive claims, ephemeral-observation promotion, and snapshot replay;
-- budget probe: nested retry, parallel fan-out, subagent child, and provider timeout to verify absolute deadline, reserve/commit/release, and no-progress termination;
-- capability/security probe: provider blocked, credential missing, tool-schema revision, network deny, sandbox class, and side-effect review;
-- watch probe: discrete-time replay of an Incident from signal → primary confirmation → forensic update, checking wake, state update, stop/wait, and stale-evidence handling.
+Seven discriminating probe groups run before the main implementation:
 
-After Technical Review passes, M4–M6 enter the implementation slices above. Any finding that changes M4/M5/M6 responsibilities, C1–C3, or acceptance criteria in Requirements reopens Requirements Review. Changes to physical providers, budget numbers, skill/prompt design, and ranking strategy remain within Technical Design / M7 regression scope.
+- **routing probe**: deterministic-only vs deterministic + small-model on profile correctness, unnecessary-loop rate, route latency.
+- **query probe**: L0 raw query, L1 normalization, L2 semantic construction on recall, information loss, and cost.
+- **perception probe**: same world/model/budget comparing full-context, top-k, progressive zoom, gap-driven on critical-evidence coverage, token/cost, final correctness.
+- **state probe**: concurrent StatePatch, stale base revision, mutually exclusive claims, world-change invalidation, snapshot replay.
+- **budget probe**: nested retry, parallel fan-out, subagent child, provider timeout, validating absolute deadline, reserve/commit/release, no-progress termination.
+- **capability/security probe**: provider blocked, credential missing, tool schema revision, network deny, sandbox class, side-effect review.
+- **watch probe**: discrete-time replay from Incident signal→primary confirmation→forensic update→patch, checking wake, state update, stop/wait, stale evidence.
+
+After Technical Review passes, M4–M6 enter the slices above. Any finding that changes M4/M5/M6 responsibilities, C1–C3, or acceptance criteria reopens Requirements Review. Provider, numeric budget, skill/prompt, and ranking-strategy changes remain within Technical Design and M7 regression scope.
