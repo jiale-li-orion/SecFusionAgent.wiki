@@ -1,0 +1,812 @@
+/*
+ * SecFusionAgent visual polish layer
+ * Decorative only: no content, information architecture or layout ownership.
+ * References: HeroUI surfaces, Arco hoverable cards, Semi/TDesign elevation,
+ * React Bits spotlight/border-glow ideas at deliberately low intensity.
+ */
+
+body:not(.page-workbench) {
+  --polish-blue: 37, 99, 235;
+  --polish-cyan: 6, 182, 212;
+  --polish-violet: 99, 102, 241;
+  --polish-ink: 15, 23, 42;
+  --polish-line: rgba(148, 163, 184, .20);
+  --polish-shadow:
+    0 1px 2px rgba(15, 23, 42, .035),
+    0 12px 32px rgba(15, 23, 42, .045);
+  --polish-shadow-hover:
+    0 2px 4px rgba(15, 23, 42, .045),
+    0 18px 46px rgba(15, 23, 42, .085);
+
+  background:
+    radial-gradient(760px 420px at 8% -7%, rgba(var(--polish-blue), .075), transparent 70%),
+    radial-gradient(620px 420px at 96% 9%, rgba(var(--polish-cyan), .050), transparent 68%),
+    linear-gradient(180deg, #fbfdff 0, #f8fafc 36rem, #f8fafc 100%);
+  overflow-x: clip;
+}
+
+body.page-diagram .diagram-console-head {
+  background:
+    radial-gradient(420px 150px at 88% 0%, rgba(37,99,235,.055), transparent 72%),
+    linear-gradient(180deg,#fff,#fbfdff);
+}
+
+body.page-lifecycle .ir-shell::before,
+body.page-lifecycle .ir-replay::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(115deg, transparent 0 30%, rgba(96,165,250,.035) 43%, transparent 58%),
+    radial-gradient(500px 180px at 50% 0%, rgba(96,165,250,.055), transparent 72%);
+}
+
+body.page-lifecycle .ir-shell,
+body.page-lifecycle .ir-replay {
+  position: relative;
+  overflow: hidden;
+}
+
+body.page-lifecycle .ir-shell > *,
+body.page-lifecycle .ir-replay > * {
+  position: relative;
+  z-index: 1;
+}
+
+body.page-lifecycle .example-button[aria-current="true"]::before,
+body.page-lifecycle .step-button[aria-current="step"]::before {
+  box-shadow:
+    0 0 0 4px rgba(37,99,235,.08),
+    0 0 18px rgba(37,99,235,.12);
+}
+
+.page-sources-v6 .source-radar-list a {
+  position: relative;
+}
+
+.page-sources-v6 .source-radar-list a::after {
+  content: "";
+  position: absolute;
+  inset: auto .55rem .15rem 2.55rem;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(37,99,235,.16), transparent);
+}
+
+/* Fine signal line: decoration stays tiny, but gives cards a designed edge. */
+body.page-home .product-pipeline .pipeline-step::before,
+.page-sources-v6 .source-card-grid-v7 > a::after,
+.page-sources-v6 .processing-card-v6::after,
+.page-source-catalog .catalog-category::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: 1rem;
+  right: 1rem;
+  top: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb, #38bdf8 58%, transparent);
+  opacity: .38;
+}
+
+body.page-home .product-pipeline .pipeline-step:nth-child(2)::before,
+body.page-home .product-pipeline .pipeline-step:nth-child(5)::before,
+.page-sources-v6 .source-card-grid-v7 > a:nth-child(2n)::after {
+  background: linear-gradient(90deg, #6366f1, #38bdf8 64%, transparent);
+}
+
+body.page-home .product-pipeline .pipeline-step:nth-child(3)::before,
+body.page-home .product-pipeline .pipeline-step:nth-child(6)::before,
+.page-sources-v6 .source-card-grid-v7 > a:nth-child(3n)::after {
+  background: linear-gradient(90deg, #0ea5e9, #22d3ee 64%, transparent);
+}
+
+body.page-home .engineering-status-item::after {
+  content: "";
+  position: absolute;
+  right: .8rem;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(59,130,246,.07);
+}
+
+body.page-home .home-core-case h2,
+body.page-lifecycle .featured-case h2 {
+  text-shadow: 0 10px 30px rgba(15,23,42,.055);
+}
+
+body.page-home .project-pulse::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(120deg, rgba(255,255,255,.0) 0 38%, rgba(255,255,255,.48) 49%, rgba(255,255,255,0) 60%) top left / 180% 100% no-repeat;
+  opacity: .32;
+}
+
+/* A little atmosphere, never a decorative wallpaper. */
+body:not(.page-workbench) main.page {
+  position: relative;
+}
+
+body:not(.page-workbench) main.page::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -4rem;
+  right: -10rem;
+  width: 34rem;
+  height: 34rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--polish-blue), .055), transparent 66%);
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+/* ---------- Chrome ---------- */
+body:not(.page-workbench) .topbar {
+  border-bottom-color: rgba(203, 213, 225, .72);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.94), rgba(255,255,255,.80));
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.86) inset,
+    0 8px 30px rgba(15,23,42,.035);
+}
+
+body:not(.page-workbench) .topbar .name::before {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #2563eb 12%, #38bdf8 92%);
+  box-shadow:
+    0 0 0 3px rgba(37,99,235,.07),
+    0 3px 10px rgba(37,99,235,.18);
+}
+
+body:not(.page-workbench) .topbar nav a {
+  position: relative;
+  transition: color .16s ease, opacity .16s ease;
+}
+
+body:not(.page-workbench) .topbar nav a[aria-current="page"]::after {
+  box-shadow: 0 0 10px rgba(37,99,235,.25);
+}
+
+body:not(.page-workbench) .lang-link {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    0 1px 2px rgba(15,23,42,.035);
+}
+
+/* ---------- Typography detail ---------- */
+body:not(.page-workbench) h1,
+body:not(.page-workbench) h2,
+body:not(.page-workbench) h3 {
+  text-rendering: geometricPrecision;
+}
+
+body.page-home .hero-brand {
+  background:
+    linear-gradient(105deg, #1d4ed8 0%, #2563eb 42%, #0ea5e9 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 10px 24px rgba(37,99,235,.08));
+}
+
+body.page-home .intro {
+  position: relative;
+  isolation: isolate;
+}
+
+body.page-home .intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -7rem;
+  top: 1rem;
+  width: 48rem;
+  height: 26rem;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 26% 45%, rgba(var(--polish-blue), .105), transparent 53%),
+    radial-gradient(ellipse at 54% 40%, rgba(var(--polish-cyan), .060), transparent 57%);
+  filter: blur(8px);
+}
+
+body.page-home .intro::after {
+  opacity: .28 !important;
+  background-image:
+    radial-gradient(circle, rgba(37,99,235,.26) 1px, transparent 1.35px) !important;
+  background-size: 17px 17px !important;
+  mask-image: radial-gradient(ellipse at center, #000 0%, transparent 72%) !important;
+}
+
+body:not(.page-workbench) .section-kicker,
+body:not(.page-workbench) .eyebrow {
+  position: relative;
+  padding-left: 1.05rem;
+}
+
+body:not(.page-workbench) .section-kicker::before,
+body:not(.page-workbench) .eyebrow::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: .46rem;
+  height: .46rem;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  box-shadow: 0 0 0 4px rgba(37,99,235,.07);
+}
+
+/* ---------- Buttons / chips ---------- */
+body:not(.page-workbench) .ui-button--primary {
+  border-color: rgba(29,78,216,.82);
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 78%, #1d4ed8 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.30),
+    inset 0 -1px 0 rgba(30,64,175,.18),
+    0 1px 2px rgba(37,99,235,.18),
+    0 7px 16px rgba(37,99,235,.12);
+  text-shadow: 0 1px 1px rgba(30,64,175,.22);
+}
+
+body:not(.page-workbench) .ui-button--primary:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #4a8cf7 0%, #2563eb 74%, #1e40af 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.34),
+    0 2px 4px rgba(37,99,235,.16),
+    0 10px 22px rgba(37,99,235,.18);
+}
+
+body:not(.page-workbench) .ui-button--ghost,
+body:not(.page-workbench) .ui-button--outline {
+  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(248,250,252,.94));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.94),
+    0 1px 2px rgba(15,23,42,.035);
+}
+
+body:not(.page-workbench) .ui-button--ghost:hover,
+body:not(.page-workbench) .ui-button--outline:hover {
+  border-color: #bfdbfe;
+  background: linear-gradient(180deg, #fff, #f5f9ff);
+  box-shadow: 0 5px 14px rgba(37,99,235,.07);
+}
+
+body:not(.page-workbench) .hero-status,
+body:not(.page-workbench) .ui-badge,
+body:not(.page-workbench) .pipeline-state {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.78),
+    0 1px 2px rgba(37,99,235,.035);
+}
+
+/* ---------- Surface language ---------- */
+body:not(.page-workbench) :is(
+  .project-pulse,
+  .home-core-case,
+  .featured-case,
+  .summary,
+  .source-radar-v8,
+  .catalog-sidebar,
+  .catalog-category,
+  .example-list,
+  .step-panel.ui-surface,
+  .example-panel.ui-surface,
+  .diagram-console-head
+) {
+  border-color: rgba(203,213,225,.78);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.93));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.96),
+    0 1px 2px rgba(15,23,42,.035),
+    0 16px 38px rgba(15,23,42,.045);
+}
+
+/* Focal surfaces get a faint colored edge light. */
+body.page-home .home-core-case,
+body.page-lifecycle .featured-case,
+.page-sources-v6 .source-hero-v6 {
+  position: relative;
+  border-color: transparent;
+  background:
+    linear-gradient(#fff,#fff) padding-box,
+    linear-gradient(135deg,
+      rgba(var(--polish-blue), .34),
+      rgba(255,255,255,.92) 38%,
+      rgba(var(--polish-cyan), .20) 100%) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.98),
+    0 1px 2px rgba(15,23,42,.035),
+    0 22px 56px rgba(37,99,235,.065);
+}
+
+body.page-home .home-core-case::after,
+body.page-lifecycle .featured-case::after,
+.page-sources-v6 .source-hero-v6::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(420px 190px at 8% 0%, rgba(var(--polish-blue), .055), transparent 72%),
+    radial-gradient(340px 180px at 94% 8%, rgba(var(--polish-cyan), .04), transparent 72%);
+  opacity: .9;
+}
+
+body.page-home .home-core-case > *,
+body.page-lifecycle .featured-case > *,
+.page-sources-v6 .source-hero-v6 > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Standard cards stay flat until the user interacts. */
+body:not(.page-workbench) :is(
+  .pipeline-step,
+  .engineering-status-item,
+  .source-card-grid-v7 > a,
+  .processing-card-v6,
+  .basis-row-v6 article,
+  .catalog-source-row,
+  .featured-case-coverage > div,
+  .stage-facts .ui-data-row
+) {
+  transition:
+    transform .18s cubic-bezier(.2,.8,.2,1),
+    border-color .18s ease,
+    box-shadow .18s ease,
+    background .18s ease;
+}
+
+body:not(.page-workbench) :is(
+  .pipeline-step,
+  .source-card-grid-v7 > a,
+  .processing-card-v6,
+  .featured-case-coverage > div,
+  .stage-facts .ui-data-row
+) {
+  border-color: rgba(203,213,225,.74);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.99), rgba(249,251,254,.97));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.98),
+    0 1px 2px rgba(15,23,42,.025);
+}
+
+@media (hover:hover) and (pointer:fine) {
+  body:not(.page-workbench) :is(
+    .pipeline-step,
+    .source-card-grid-v7 > a,
+    .processing-card-v6,
+    .catalog-category,
+    .featured-case-coverage > div
+  ):hover {
+    transform: translateY(-3px);
+    border-color: rgba(147,197,253,.82);
+    background:
+      linear-gradient(180deg, #fff 0%, #fbfdff 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.98),
+      0 2px 4px rgba(15,23,42,.035),
+      0 17px 38px rgba(37,99,235,.08);
+  }
+}
+
+/* Cursor-local spotlight adapted from the interaction idea in React Bits'
+   SpotlightCard, at a deliberately much lower intensity. */
+body:not(.page-workbench) :is(
+  .product-pipeline .pipeline-step,
+  .source-card-grid-v7 > a,
+  .processing-card-v6,
+  .catalog-category,
+  .featured-case-coverage > div,
+  .stage-facts .ui-data-row
+) {
+  position: relative;
+  overflow: hidden;
+}
+
+.polish-cursor-spotlight {
+  position: absolute !important;
+  z-index: 0 !important;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(circle,
+      rgba(59,130,246,.10) 0%,
+      rgba(56,189,248,.055) 28%,
+      rgba(59,130,246,.018) 48%,
+      transparent 70%);
+  opacity: 0;
+  transition: opacity .18s ease;
+  mix-blend-mode: multiply;
+}
+
+body:not(.page-workbench) :is(
+  .product-pipeline .pipeline-step,
+  .source-card-grid-v7 > a,
+  .processing-card-v6,
+  .catalog-category,
+  .featured-case-coverage > div,
+  .stage-facts .ui-data-row
+) > :not(.polish-cursor-spotlight) {
+  position: relative;
+  z-index: 1;
+}
+
+/* A restrained React-Bits-like spotlight: static, not cursor-chasing. */
+body:not(.page-workbench) .source-card-grid-v7 > a,
+body.page-home .product-pipeline .pipeline-step {
+  position: relative;
+  overflow: hidden;
+}
+
+body:not(.page-workbench) .source-card-grid-v7 > a::before,
+body.page-home .product-pipeline .pipeline-step::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  width: 190px;
+  height: 190px;
+  right: -90px;
+  top: -105px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--polish-blue), .075), transparent 70%);
+  opacity: 0;
+  transition: opacity .22s ease;
+}
+
+@media (hover:hover) and (pointer:fine) {
+  body:not(.page-workbench) .source-card-grid-v7 > a:hover::before,
+  body.page-home .product-pipeline .pipeline-step:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ---------- Home finishing ---------- */
+body.page-home .project-pulse {
+  background:
+    radial-gradient(220px 110px at 100% 0%, rgba(var(--polish-cyan), .055), transparent 75%),
+    linear-gradient(180deg,#fff,#fbfdff);
+}
+
+body.page-home .project-pulse-head {
+  position: relative;
+}
+
+body.page-home .project-pulse-dot {
+  box-shadow:
+    0 0 0 4px rgba(22,163,74,.08),
+    0 0 14px rgba(22,163,74,.12);
+}
+
+body.page-home .home-core-case {
+  overflow: hidden;
+}
+
+body.page-home .home-core-case::before {
+  z-index: 2;
+  background: linear-gradient(180deg,#ef4444,#dc2626 68%,#b91c1c);
+  box-shadow: 6px 0 18px rgba(220,38,38,.06);
+}
+
+body.page-home .engineering-status-rail {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.96),
+    0 10px 28px rgba(15,23,42,.035);
+}
+
+body.page-home .engineering-status-item {
+  background:
+    linear-gradient(90deg, rgba(239,246,255,.42), transparent 22%);
+}
+
+body.page-home .engineering-status-item:hover {
+  background:
+    linear-gradient(90deg, rgba(219,234,254,.50), rgba(255,255,255,.90) 42%);
+}
+
+/* ---------- Sources / catalog finishing ---------- */
+.page-sources-v6 .source-hero-v6 {
+  overflow: hidden;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.99),rgba(246,250,255,.97)) padding-box,
+    linear-gradient(135deg,rgba(37,99,235,.32),rgba(255,255,255,.9) 48%,rgba(6,182,212,.18)) border-box;
+}
+
+.page-sources-v6 .source-radar-v8 {
+  background:
+    radial-gradient(280px 130px at 100% 0%, rgba(var(--polish-blue),.05), transparent 72%),
+    linear-gradient(180deg,#fff,#fbfdff);
+}
+
+.page-source-catalog .catalog-sidebar {
+  background:
+    linear-gradient(180deg,#fff,#fbfcfe);
+}
+
+.page-source-catalog .catalog-nav-link[aria-current="true"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(147,197,253,.28),
+    0 2px 8px rgba(37,99,235,.05);
+}
+
+/* ---------- Lifecycle finishing ---------- */
+body.page-lifecycle .featured-case {
+  overflow: hidden;
+}
+
+body.page-lifecycle .featured-case::before {
+  z-index: 2;
+  background: linear-gradient(180deg,#ef4444,#dc2626 70%,#b91c1c);
+  box-shadow: 6px 0 18px rgba(220,38,38,.055);
+}
+
+body.page-lifecycle .example-button[aria-current="true"],
+body.page-lifecycle .step-button[aria-current="step"] {
+  border-color: #bfdbfe;
+  background:
+    radial-gradient(180px 90px at 100% 0%, rgba(var(--polish-blue),.08), transparent 74%),
+    linear-gradient(180deg,#f7fbff,#eff6ff);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.92),
+    inset 0 0 0 1px rgba(147,197,253,.12),
+    0 4px 14px rgba(37,99,235,.05);
+}
+
+body.page-lifecycle .stage-panel-no {
+  background:
+    linear-gradient(145deg,#f8fbff,#eaf3ff);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.94),
+    0 5px 16px rgba(37,99,235,.07);
+}
+
+body.page-lifecycle .stage-evidence-block--questions {
+  box-shadow: inset 3px 0 #f59e0b;
+}
+
+/* Replay is where depth and glow are actually useful. */
+body.page-lifecycle .ir-shell,
+body.page-lifecycle .ir-replay {
+  border-color: rgba(71,85,105,.68);
+  background:
+    radial-gradient(600px 280px at 18% -6%, rgba(59,130,246,.12), transparent 66%),
+    radial-gradient(420px 260px at 100% 18%, rgba(6,182,212,.07), transparent 72%),
+    linear-gradient(180deg,#101b2e,#0c1525 72%,#0b1322);
+  box-shadow:
+    inset 0 1px 0 rgba(148,163,184,.13),
+    inset 0 0 0 1px rgba(15,23,42,.35),
+    0 22px 62px rgba(15,23,42,.18);
+}
+
+body.page-lifecycle .ir-controls,
+body.page-lifecycle .ir-metrics,
+body.page-lifecycle .ir-stream-wrap,
+body.page-lifecycle .ir-stream,
+body.page-lifecycle .ir-state-panel {
+  background:
+    linear-gradient(180deg,rgba(24,35,56,.96),rgba(17,28,47,.96));
+  box-shadow: inset 0 1px 0 rgba(148,163,184,.06);
+}
+
+body.page-lifecycle .ir-graph {
+  background:
+    radial-gradient(340px 220px at 50% 44%, rgba(59,130,246,.055), transparent 72%),
+    linear-gradient(rgba(148,163,184,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(148,163,184,.055) 1px,transparent 1px),
+    #0b1321;
+  background-size:auto,32px 32px,32px 32px,auto;
+}
+
+body.page-lifecycle .ir-node {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.035),
+    0 8px 18px rgba(0,0,0,.19);
+}
+
+/* ---------- Diagram page polish ---------- */
+body.page-diagram .diagram-shell iframe {
+  border-color: rgba(203,213,225,.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.92),
+    0 22px 56px rgba(15,23,42,.075);
+}
+
+body.page-tech-design .diagram-switcher {
+  background:
+    linear-gradient(180deg,#fff,#f9fbfe);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.96),
+    0 7px 20px rgba(15,23,42,.035);
+}
+
+/* ---------- Motion discipline ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body:not(.page-workbench) *,
+  body:not(.page-workbench) *::before,
+  body:not(.page-workbench) *::after {
+    transition-duration: .001ms !important;
+  }
+}
+
+@media (max-width: 760px) {
+  body:not(.page-workbench) main.page::before { display: none; }
+  body.page-home .hero-brand { filter: none; }
+}
+
+/* ---------- v2 hero surfaces: one decorative focal plane per page ---------- */
+html { overflow-x: clip; }
+
+body.page-home .intro,
+body.page-lifecycle .intro,
+.page-source-catalog .intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: .6rem;
+  padding: clamp(2rem, 4vw, 3.6rem);
+  border: 1px solid transparent;
+  border-radius: 24px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.96), rgba(248,251,255,.90)) padding-box,
+    linear-gradient(135deg,
+      rgba(37,99,235,.22),
+      rgba(255,255,255,.92) 38%,
+      rgba(6,182,212,.16) 100%) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.98),
+    0 1px 2px rgba(15,23,42,.035),
+    0 26px 70px rgba(37,99,235,.055);
+}
+
+body.page-home .intro::before,
+body.page-lifecycle .intro::before,
+.page-source-catalog .intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 270px at 6% 0%, rgba(37,99,235,.10), transparent 70%),
+    radial-gradient(380px 230px at 94% 8%, rgba(6,182,212,.065), transparent 72%);
+  filter: none;
+}
+
+body.page-home .intro::after,
+body.page-lifecycle .intro::after,
+.page-source-catalog .intro::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  right: -3.5rem;
+  top: -3.5rem;
+  width: 24rem;
+  height: 24rem;
+  border-radius: 50%;
+  opacity: .24;
+  background-image:
+    radial-gradient(circle, rgba(37,99,235,.34) 1px, transparent 1.35px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(circle at center,#000 0 38%,transparent 72%);
+}
+
+/* subtle corner brackets: decorative, but geometric and quiet */
+body.page-home .intro > div:first-child::before,
+body.page-lifecycle .intro > div:first-child::before,
+.page-source-catalog .intro > div:first-child::before {
+  content: "";
+  position: absolute;
+  left: 1.1rem;
+  top: 1.1rem;
+  width: 28px;
+  height: 28px;
+  border-left: 1px solid rgba(37,99,235,.26);
+  border-top: 1px solid rgba(37,99,235,.26);
+  border-radius: 4px 0 0 0;
+  pointer-events: none;
+}
+
+/* Hero side panels float slightly above the hero glass. */
+body.page-home .project-pulse,
+body.page-lifecycle .intro .summary {
+  border-color: rgba(191,219,254,.72);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.92), rgba(248,251,255,.82));
+  backdrop-filter: blur(14px) saturate(130%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.98),
+    0 10px 28px rgba(37,99,235,.075);
+}
+
+/* Focal cards: richer edge light, still white. */
+body.page-home .home-core-case,
+body.page-lifecycle .featured-case {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.98),
+    0 1px 2px rgba(15,23,42,.035),
+    0 24px 60px rgba(15,23,42,.07),
+    0 0 0 1px rgba(255,255,255,.55);
+}
+
+/* Source hero gets the same visual grammar without changing its composition. */
+.page-sources-v6 .source-hero-v6 {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.98),
+    0 1px 2px rgba(15,23,42,.035),
+    0 26px 70px rgba(37,99,235,.07);
+}
+
+.page-sources-v6 .source-hero-v6::before {
+  opacity: .34;
+}
+
+.page-sources-v6 .source-radar-v8 {
+  backdrop-filter: blur(12px) saturate(130%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.96),
+    0 12px 30px rgba(37,99,235,.055);
+}
+
+/* Cards use a softer pearl surface instead of flat #fff. */
+body:not(.page-workbench) :is(
+  .pipeline-step,
+  .source-card-grid-v7 > a,
+  .processing-card-v6,
+  .catalog-category,
+  .featured-case-coverage > div,
+  .stage-facts .ui-data-row
+) {
+  background:
+    radial-gradient(180px 90px at 100% 0%, rgba(59,130,246,.025), transparent 72%),
+    linear-gradient(180deg,#fff,#fbfcff);
+}
+
+/* tiny specular highlight at the top-left of interactive surfaces */
+body:not(.page-workbench) :is(
+  .pipeline-step,
+  .source-card-grid-v7 > a,
+  .processing-card-v6,
+  .catalog-category
+) {
+  isolation: isolate;
+}
+
+body:not(.page-workbench) :is(
+  .pipeline-step,
+  .source-card-grid-v7 > a,
+  .processing-card-v6,
+  .catalog-category
+)::marker {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  body.page-home .intro,
+  body.page-lifecycle .intro,
+  .page-source-catalog .intro {
+    margin-top: 0;
+    padding: 1.35rem;
+    border-radius: 18px;
+  }
+}
