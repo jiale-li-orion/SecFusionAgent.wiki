@@ -1,81 +1,158 @@
-/*
- * SecFusionAgent diagram palette
- * Neutral ground + 黛蓝 anchor + 蜻蜓蓝 support.
- * 苍黄 = attention, 荷叶绿 = confirmed/success, 朱红 = security/danger.
- */
+/* SecFusionAgent diagram theme v2: neutral enterprise canvas with semantic accents. */
 :root {
-  --domain-accent:#2a3c5c;
-  --domain-accent-2:#3b818c;
-  --domain-accent-3:#806332;
+  --domain-accent:#2563eb;
+  --domain-accent-2:#3b82f6;
+  --domain-accent-3:#60a5fa;
 }
+
 html[data-theme="light"] {
-  --bg:#f7f7f4;
-  --grid:#dfe8e3;
-  --text:#1a1a1a;
-  --text-muted:#5f676b;
-  --text-dim:#92999a;
-  --text-faint:#747e81;
-  --panel:rgba(255,255,255,.96);
-  --panel-border:#cbd6d1;
-  --lane-fill:rgba(238,247,242,.72);
-  --lane-stroke:#b9cbc5;
-  --mask:#fff;
-  --frontend-fill:rgba(59,129,140,.08);
-  --frontend-stroke:#3b818c;
-  --backend-fill:rgba(42,60,92,.065);
-  --backend-stroke:#2a3c5c;
-  --database-fill:rgba(42,60,92,.09);
-  --database-stroke:#536781;
-  --cloud-fill:rgba(128,99,50,.08);
-  --cloud-stroke:#806332;
-  --security-fill:rgba(237,81,38,.055);
-  --security-stroke:#862617;
-  --messagebus-fill:rgba(59,129,140,.06);
-  --messagebus-stroke:#5f8f95;
-  --external-fill:rgba(42,60,92,.045);
-  --external-stroke:#7b878d;
-  --arrow:#899597;
-  --arrow-emphasis:#1a6840;
-  --toolbar-bg:rgba(247,247,244,.96);
-  --toolbar-border:#cbd6d1;
-  --toolbar-text:#2a3c5c;
-  --toolbar-hover:#fff;
-  --toolbar-menu-bg:#fff;
+  --bg:#f8fafc;
+  --grid:#e8eef6;
+  --text:#0f172a;
+  --text-muted:#64748b;
+  --text-dim:#94a3b8;
+  --text-faint:#7c8da3;
+  --panel:#ffffff;
+  --panel-border:#dbe3ee;
+  --lane-fill:rgba(241,245,249,.72);
+  --lane-stroke:#d7e0ea;
+  --mask:#ffffff;
+
+  --frontend-fill:#eff6ff;
+  --frontend-stroke:#3b82f6;
+  --backend-fill:#f8fafc;
+  --backend-stroke:#64748b;
+  --database-fill:#eef2ff;
+  --database-stroke:#6366f1;
+  --cloud-fill:#fffbeb;
+  --cloud-stroke:#d97706;
+  --security-fill:#fef2f2;
+  --security-stroke:#dc2626;
+  --messagebus-fill:#ecfeff;
+  --messagebus-stroke:#0891b2;
+  --external-fill:#f1f5f9;
+  --external-stroke:#94a3b8;
+
+  --arrow:#94a3b8;
+  --arrow-emphasis:#2563eb;
+  --toolbar-bg:rgba(255,255,255,.95);
+  --toolbar-border:#dbe3ee;
+  --toolbar-text:#334155;
+  --toolbar-hover:#f8fafc;
+  --toolbar-menu-bg:#ffffff;
 }
 
 html[data-theme="dark"] {
-  --bg:#202a3a;
-  --grid:#33445b;
-  --text:#f4f5f1;
-  --text-muted:#b2bec0;
-  --text-dim:#7f9097;
-  --text-faint:#95a4a9;
-  --panel:rgba(32,42,58,.94);
-  --panel-border:#4d6177;
-  --lane-fill:rgba(59,129,140,.055);
-  --lane-stroke:#526b78;
-  --mask:#202a3a;
-  --frontend-fill:rgba(59,129,140,.13);
-  --frontend-stroke:#78a8ad;
-  --backend-fill:rgba(238,247,242,.045);
-  --backend-stroke:#9aabb7;
-  --database-fill:rgba(59,129,140,.09);
-  --database-stroke:#709aa0;
-  --cloud-fill:rgba(128,99,50,.11);
-  --cloud-stroke:#b99b64;
-  --security-fill:rgba(237,81,38,.085);
-  --security-stroke:#df7a5e;
-  --messagebus-fill:rgba(59,129,140,.08);
-  --messagebus-stroke:#7ba6aa;
-  --external-fill:rgba(238,247,242,.045);
-  --external-stroke:#94a2a7;
-  --arrow:#71848d;
-  --arrow-emphasis:#6da183;
-  --toolbar-bg:rgba(32,42,58,.96);
-  --toolbar-border:#4d6177;
-  --toolbar-text:#eef3f0;
-  --toolbar-hover:#2a384b;
-  --toolbar-menu-bg:#253246;
+  --bg:#0f172a;
+  --grid:#1e293b;
+  --text:#f8fafc;
+  --text-muted:#94a3b8;
+  --text-dim:#64748b;
+  --text-faint:#8090a5;
+  --panel:#111c2f;
+  --panel-border:#26364c;
+  --lane-fill:rgba(30,41,59,.58);
+  --lane-stroke:#334155;
+  --mask:#0f172a;
+
+  --frontend-fill:rgba(59,130,246,.12);
+  --frontend-stroke:#60a5fa;
+  --backend-fill:rgba(148,163,184,.07);
+  --backend-stroke:#94a3b8;
+  --database-fill:rgba(99,102,241,.12);
+  --database-stroke:#818cf8;
+  --cloud-fill:rgba(217,119,6,.10);
+  --cloud-stroke:#f59e0b;
+  --security-fill:rgba(220,38,38,.10);
+  --security-stroke:#f87171;
+  --messagebus-fill:rgba(8,145,178,.10);
+  --messagebus-stroke:#22d3ee;
+  --external-fill:rgba(148,163,184,.07);
+  --external-stroke:#94a3b8;
+
+  --arrow:#64748b;
+  --arrow-emphasis:#60a5fa;
+  --toolbar-bg:rgba(15,23,42,.95);
+  --toolbar-border:#26364c;
+  --toolbar-text:#e2e8f0;
+  --toolbar-hover:#172033;
+  --toolbar-menu-bg:#111c2f;
+}
+
+/* Archify presets define their own token blocks with higher selector specificity.
+   Keep their geometry/interaction, but normalize the visual system here. */
+html[data-preset="editorial"][data-theme="light"],
+html[data-preset="blueprint"][data-theme="light"],
+html[data-preset="signal-flow"][data-theme="light"] {
+  --bg:#f8fafc;
+  --grid:#e8eef6;
+  --text:#0f172a;
+  --text-muted:#64748b;
+  --text-dim:#94a3b8;
+  --text-faint:#7c8da3;
+  --panel:#ffffff;
+  --panel-border:#dbe3ee;
+  --lane-fill:rgba(241,245,249,.72);
+  --lane-stroke:#d7e0ea;
+  --mask:#ffffff;
+  --frontend-fill:#eff6ff;
+  --frontend-stroke:#3b82f6;
+  --backend-fill:#f8fafc;
+  --backend-stroke:#64748b;
+  --database-fill:#eef2ff;
+  --database-stroke:#6366f1;
+  --cloud-fill:#fffbeb;
+  --cloud-stroke:#d97706;
+  --security-fill:#fef2f2;
+  --security-stroke:#dc2626;
+  --messagebus-fill:#ecfeff;
+  --messagebus-stroke:#0891b2;
+  --external-fill:#f1f5f9;
+  --external-stroke:#94a3b8;
+  --arrow:#94a3b8;
+  --arrow-emphasis:#2563eb;
+  --toolbar-bg:rgba(255,255,255,.95);
+  --toolbar-border:#dbe3ee;
+  --toolbar-text:#334155;
+  --toolbar-hover:#f8fafc;
+  --toolbar-menu-bg:#ffffff;
+}
+
+html[data-preset="editorial"][data-theme="dark"],
+html[data-preset="blueprint"][data-theme="dark"],
+html[data-preset="signal-flow"][data-theme="dark"] {
+  --bg:#0f172a;
+  --grid:#1e293b;
+  --text:#f8fafc;
+  --text-muted:#94a3b8;
+  --text-dim:#64748b;
+  --text-faint:#8090a5;
+  --panel:#111c2f;
+  --panel-border:#26364c;
+  --lane-fill:rgba(30,41,59,.58);
+  --lane-stroke:#334155;
+  --mask:#0f172a;
+  --frontend-fill:rgba(59,130,246,.12);
+  --frontend-stroke:#60a5fa;
+  --backend-fill:rgba(148,163,184,.07);
+  --backend-stroke:#94a3b8;
+  --database-fill:rgba(99,102,241,.12);
+  --database-stroke:#818cf8;
+  --cloud-fill:rgba(217,119,6,.10);
+  --cloud-stroke:#f59e0b;
+  --security-fill:rgba(220,38,38,.10);
+  --security-stroke:#f87171;
+  --messagebus-fill:rgba(8,145,178,.10);
+  --messagebus-stroke:#22d3ee;
+  --external-fill:rgba(148,163,184,.07);
+  --external-stroke:#94a3b8;
+  --arrow:#64748b;
+  --arrow-emphasis:#60a5fa;
+  --toolbar-bg:rgba(15,23,42,.95);
+  --toolbar-border:#26364c;
+  --toolbar-text:#e2e8f0;
+  --toolbar-hover:#172033;
+  --toolbar-menu-bg:#111c2f;
 }
 
 html[data-preset="signal-flow"] body,
@@ -91,15 +168,10 @@ html[data-preset="blueprint"] body {
 
 .toolbar button,
 .diagram-container,
-.guided-views {
-  box-shadow:none !important;
-}
+.guided-views { box-shadow:none !important; }
 
 .pulse-dot {
-  background:#3b818c !important;
-  box-shadow:none !important;
+  background:#2563eb !important;
+  box-shadow:0 0 0 5px rgba(37,99,235,.10) !important;
 }
-
-.header-row h1::before {
-  color:#3b818c !important;
-}
+.header-row h1::before { color:#2563eb !important; }
