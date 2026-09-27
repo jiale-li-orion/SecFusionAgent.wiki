@@ -118,7 +118,7 @@ window.SOURCE_CATALOG = {
         },
         {
           title: "正式版本确认",
-          note: "Agent 命中论文后回到正式来源确认标题、作者、录用状态、版本与 DOI；这里不是逐会议全量常驻抓取。",
+          note: "Agent 命中论文后回到正式来源确认标题、作者、录用状态、版本与 DOI；会议来源按调查与会议季需要查询。",
           items: [
             { name: "USENIX Security proceedings", kind: "正式会议页", role: "安全研究的正式发表版本与作者/会议信息。", path: "正式版本确认", status: "dynamic", impl: "解析器：publication_resolver" },
             { name: "IEEE S&P / ACM CCS / NDSS", kind: "正式会议页", role: "安全会议论文的正式发表状态与版本确认。", path: "正式版本确认", status: "dynamic", impl: "解析器：publication_resolver" },
@@ -175,7 +175,7 @@ window.SOURCE_CATALOG = {
       ],
       decision: {
         title: "处理决定",
-        text: "厂商文章、系统卡和事故报告保存一手属性；技术结论与实验结果可以进入洞察候选，产品宣传不会自动晋升。事故材料同时可以作为安全事件监测的一手来源。"
+        text: "厂商文章、系统卡和事故报告保存一手属性；技术结论与实验结果可以进入洞察候选，产品宣传保留为厂商陈述，不自动晋升。事故材料同时可以作为安全事件监测的一手来源。"
       }
     },
     {
@@ -295,7 +295,7 @@ window.SOURCE_CATALOG = {
       ],
       decision: {
         title: "处理决定",
-        text: "资产查询围绕具体漏洞、产品和版本触发，保存查询条件、数据提供方、观测时间和返回对象。由于变化快、成本高，不做长期全量镜像。"
+        text: "资产查询围绕具体漏洞、产品和版本触发，保存查询条件、数据提供方、观测时间和返回对象。资产结果时效短且查询成本高，采用按需观测与时间化留存。"
       }
     },
     {

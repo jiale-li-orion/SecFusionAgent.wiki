@@ -48,6 +48,7 @@
   }
 
   function renderSamplePanel(item) {
+    panel.dataset.example = item.id;
     var facts = item.sourceFacts.map(function (row) {
       return '<tr><th>' + escapeHtml(row[0]) + '</th><td>' + escapeHtml(row[1]) + '</td></tr>';
     }).join('');
@@ -117,7 +118,8 @@
   }
 
   nav.innerHTML = data.map(function (item, index) {
-    return '<button class="example-button rail-item" role="tab" data-example="' + escapeHtml(item.id) + '"' + (index === 0 ? ' aria-current="true" aria-selected="true"' : ' aria-selected="false"') + '>' +
+    return '<button class="example-button rail-item example-button--' + escapeHtml(item.id) + '" role="tab" data-example="' + escapeHtml(item.id) + '"' + (index === 0 ? ' aria-current="true" aria-selected="true"' : ' aria-selected="false"') + '>' +
+      '<span class="example-seq">' + String(index + 1).padStart(2, '0') + '</span>' +
       '<span class="example-kind">' + escapeHtml(item.pathLabel || item.path) + '</span>' +
       (item.sampleKind ? '<span class="example-origin">' + escapeHtml(item.sampleKind) + '</span>' : '') +
       '<span class="example-title">' + escapeHtml(item.title) + '</span></button>';

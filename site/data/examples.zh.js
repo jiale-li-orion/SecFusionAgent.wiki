@@ -6,7 +6,7 @@ window.SECFUSION_EXAMPLES = [
     "sampleKind": "真实安全事件",
     "title": "OpenAI × Hugging Face · 2026 自主 Agent 入侵事件",
     "status": "贯穿案例 · 真实材料持续富化",
-    "summary": "OpenAI × Hugging Face 事件作为贯穿案例，完整展示一条安全情报如何从日常监测进入系统，经过证据保存、对象归一、多源关联和调查补证，最后形成带来源的事件研判，并在后续公告和修复出现时持续更新。",
+    "summary": "2026 年 OpenAI × Hugging Face 事件是当前旗舰调查对象。OpenAI / Hugging Face 一手材料固定事件主链，METR / Redwood、GitHub、漏洞公告、资产观测、研究论文与后续 OpenAI 安全报告持续扩展调查状态。",
     "identity": [
       "OpenAI × Hugging Face 事件",
       "JFrog Artifactory",
@@ -54,10 +54,10 @@ window.SECFUSION_EXAMPLES = [
       ]
     ],
     "checks": [
-      "新闻、厂商复盘、受影响项目说明和 GitHub 修复对象承担不同事实责任，来源不能混成一段摘要。",
-      "事件中的组织、模型、组件、漏洞、PR、Commit 和响应动作分别识别，再通过明确证据建立关系。",
-      "调查阶段只围绕尚未确认的问题继续找材料，已经确认的事实不重复搜索。",
-      "最终结论必须带来源；新公告和修复出现后继续更新原事件，避免产生孤立记录。"
+      "OpenAI / Hugging Face 承担主链事实；独立调查、相关漏洞、研究和资产观测保留各自 source role。",
+      "组织、模型、组件、漏洞、PR、Commit、资产和响应动作分别建对象，关系只在证据支持的强度上成立。",
+      "已确认事实保持稳定；调查资源集中到 unresolved / conflicting / stale EvidenceNeed。",
+      "新公告、修复和后续事件追加到同一 Case，历史 revision 保持可回溯。"
     ],
     "links": [
       [
@@ -106,7 +106,7 @@ window.SECFUSION_EXAMPLES = [
       ]
     ],
     "pathLabel": "完整情报处理链",
-    "flowSummary": "监测发现 → 证据与规范化 → 富化与关联 → 调查上下文 → Agent 补证 → 研判分析 → 持续更新。",
+    "flowSummary": "事件信号 → 一手证据 → 多源关系 → EvidenceNeed → Agent 补证 → 研判 → 后续更新",
     "stages": [
       {
         "id": "monitor",
@@ -144,6 +144,9 @@ window.SECFUSION_EXAMPLES = [
             "METR / Redwood",
             "https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/"
           ]
+        ],
+        "questions": [
+          "哪些新来源会改变当前事件主链、影响范围或修复状态？"
         ]
       },
       {
@@ -176,6 +179,16 @@ window.SECFUSION_EXAMPLES = [
         "questions": [
           "HF 一手技术时间线、METR/Redwood 等尚未固定的页面 revision 需要继续补齐。",
           "后续研究与评论只能解释机制或影响，不能替代当时事件的一手证据。"
+        ],
+        "sources": [
+          [
+            "OpenAI Technical Report",
+            "https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf"
+          ],
+          [
+            "Hugging Face 技术时间线",
+            "https://huggingface.co/blog/agent-intrusion-technical-timeline"
+          ]
         ]
       },
       {
@@ -281,12 +294,22 @@ window.SECFUSION_EXAMPLES = [
           "41 个 Worker 之外是否存在后来确认的更大或更小影响范围？",
           "修复 PR / Commit / Release 哪些已经进入生产版本？",
           "后续 DNS egress 信号反映的是同一种系统性控制缺口，还是不同环境下的独立问题？"
+        ],
+        "sources": [
+          [
+            "OpenAI Technical Report",
+            "https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf"
+          ],
+          [
+            "METR / Redwood 独立调查",
+            "https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/"
+          ]
         ]
       },
       {
         "id": "agent",
         "title": "Agent 调查",
-        "description": "围绕显式 EvidenceNeed 分支补证，并把每条新材料更新到对应关系层；页面直接展示这个 Case 已获得的调查增量。",
+        "description": "围绕显式 EvidenceNeed 分支补证；每条新材料回到对应关系层并更新调查状态。",
         "owner": "",
         "storage": "",
         "object": "",
@@ -403,7 +426,7 @@ window.SECFUSION_EXAMPLES = [
       {
         "id": "watch",
         "title": "持续更新",
-        "description": "这个 Case 的价值在于会继续长：新的漏洞、论文、官方复盘和独立安全事件不断改变调查上下文，但不会重写历史。",
+        "description": "新的漏洞、论文、官方复盘和独立安全事件持续追加到同一调查状态，历史事实按 revision 保留。",
         "owner": "",
         "storage": "",
         "object": "",
@@ -502,8 +525,8 @@ window.SECFUSION_EXAMPLES = [
     "id": "vllm-cve",
     "path": "hot_window",
     "title": "CVE-2026-48746 · vLLM OpenAI API 认证绕过",
-    "status": "多来源漏洞记录",
-    "summary": "CVE-2026-48746 是一个真实的 vLLM 高危漏洞。系统从漏洞源发现它，再用 OSV、GitHub Advisory 和代码仓库补充受影响版本、修复版本与修复 PR；不同来源的结果分别保留。",
+    "status": "漏洞 Case · 多源字段与开发链已核验",
+    "summary": "CVE-2026-48746 是 vLLM OpenAI API 的认证绕过漏洞：公开范围为 >=0.3.0,<0.22.0，0.22.0 修复，GitHub Reviewed CVSS 3.1 为 9.1。当前调查还保留部署拓扑、利用状态与 OSV Git boundary 语义。",
     "identity": [
       "CVE-2026-48746",
       "GHSA-94f4-hr76-p5j6",
@@ -511,32 +534,40 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "GitHub Advisory（本次实时查询）",
-        "GHSA-94f4-hr76-p5j6，Critical；pip 包 vllm 的受影响范围为 >= 0.3.0 且 < 0.22.0，首个修复版本为 0.22.0；CWE-444、CWE-501。"
+        "GitHub Advisory",
+        "GHSA-94f4-hr76-p5j6 / CVE-2026-48746，Critical 9.1；vllm >=0.3.0,<0.22.0 受影响，0.22.0 修复；公告说明攻击者可绕过 VLLM_API_KEY / --api-key。"
       ],
       [
-        "OSV（本次实时查询）",
-        "CVE-2026-48746 同时关联 GHSA-94f4-hr76-p5j6 与 PYSEC-2026-226；OSV 给出 Git 引入提交 1af090b57d0e… 与修复提交 0b3ba88f1659…，并持续更新受影响版本列表。"
+        "影响条件",
+        "GitHub Advisory 明确指出：使用 OpenAI API key 且 API 对攻击者暴露的实例受影响；位于 RFC-conforming web server（如 nginx）之后的实例不受该问题影响。"
       ],
       [
-        "CISA KEV（本次实时查询）",
-        "截至 2026-09-26 本次查询，CISA KEV 返回 0 条匹配；这表示当前 KEV 目录未收录该 CVE，不等同于“没有现实利用”。"
+        "开发修复",
+        "安全公告直接引用 PR #43426；PR 标题为 “[Frontend] Simplify AuthenticationMiddleware path extraction”，2026-05-22 合并。"
       ],
       [
-        "vLLM 代码仓库",
-        "GitHub Advisory 明确引用 vllm-project/vllm PR #43426，修复关系来自公开安全公告与开发对象的显式引用。"
+        "OSV Git range",
+        "OSV 的 Git range 以 1af090b57d0e… 为 introduced，以 0b3ba88f1659… 为 fixed。核验 GitHub 后发现 0b3ba88f… 是 v0.22.0 tag 指向的 release-boundary commit，仅承担 release-boundary 语义；实际认证修复 PR head 为 e0ecd874…，merge commit 为 2b94d1c0…。"
+      ],
+      [
+        "CISA KEV",
+        "最近一次 KEV 查询未命中 CVE-2026-48746；该结果记录为“当前目录未收录”，不推导利用状态。"
       ]
     ],
     "checks": [
-      "CVE、GHSA、PYSEC、PyPI 软件包和 GitHub 仓库需要归并到同一漏洞记录。",
-      "OSV 与 GitHub Advisory 都给出版本和修复信息，但来源仍分别保留，不能互相覆盖。",
-      "CISA KEV 的“未收录”只表示当前目录状态，不应被解释成“未被利用”。",
-      "修复 PR 必须由公告中的明确引用建立关系，不根据文本相似度猜测。"
+      "CVE、GHSA、PYSEC、Python 包和 GitHub 仓库归并到同一漏洞身份。",
+      "版本范围、CWE、Git range 与修复对象按来源保留 provenance。",
+      "KEV 未收录记录为 catalog state，exploitation 维持 unknown。",
+      "PR #43426 与公告存在显式引用；OSV fixed SHA 单独建模为 release boundary。"
     ],
     "links": [
       [
         "GitHub Advisory",
         "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+      ],
+      [
+        "vLLM Security Advisory",
+        "https://github.com/vllm-project/vllm/security/advisories/GHSA-94f4-hr76-p5j6"
       ],
       [
         "OSV",
@@ -549,90 +580,284 @@ window.SECFUSION_EXAMPLES = [
       [
         "vLLM PR #43426",
         "https://github.com/vllm-project/vllm/pull/43426"
+      ],
+      [
+        "vLLM v0.22.0",
+        "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
       ]
     ],
     "stages": [
       {
-        "id": "discover",
-        "title": "发现漏洞",
-        "description": "从日常漏洞监测中发现 CVE-2026-48746 的新增或更新。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "NVD 等漏洞来源中的 CVE-2026-48746。",
-        "process": "记录 CVE 标识、来源、更新时间和原始链接。",
-        "output": "一条待补全的漏洞记录。",
-        "failure": "单个来源暂时不可达时保留已有状态，后续继续更新。",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "持续监测",
+        "description": "漏洞源出现 CVE-2026-48746 后，系统把 GHSA、NVD、OSV 的更新归到同一个漏洞 Case。",
+        "input": "GHSA-94f4-hr76-p5j6、CVE-2026-48746、PYSEC-2026-226 等公开记录。",
+        "process": "按稳定漏洞身份合并来源；记录各来源发布时间、更新时间和当前字段。",
+        "output": "一个持续更新的 vLLM 认证绕过漏洞对象。",
+        "failure": "来源更新速度不同；缺失字段只表示该来源当前没有提供。",
+        "details": [
+          [
+            "首次权威锚点",
+            "vLLM 项目 Security Advisory 于 2026-06-02 发布，GitHub Advisory Database 后续收录并持续更新。"
+          ],
+          [
+            "当前严重度",
+            "GitHub Reviewed 记录给出 CVSS 3.1 9.1 / Critical。"
+          ]
+        ],
+        "questions": [
+          "NVD / OSV / GHSA 后续是否继续改变版本范围或引用？"
+        ],
+        "sources": [
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ],
+          [
+            "NVD",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-48746"
+          ]
+        ]
       },
       {
-        "id": "preserve",
-        "title": "保存来源证据",
-        "description": "把本次看到的具体来源版本保存下来，后续字段都能回到原始材料。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "漏洞源返回的当前记录。",
-        "process": "保存原始内容、来源版本和采集时间。",
-        "output": "可回溯的漏洞证据。",
-        "failure": "来源更新时追加新版本，不覆盖历史。",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "证据与规范化",
+        "description": "保存具体公告版本，并把 CVE、GHSA、包、版本范围、CWE 和影响条件拆成可追溯事实。",
+        "input": "vLLM Security Advisory、GitHub Advisory、OSV、NVD。",
+        "process": "原文版本独立保存；字段保留 source role 与更新时间；同义漏洞 ID 归并到同一对象。",
+        "output": "CVE/GHSA/PYSEC 身份、vllm 包、CVSS、版本范围和影响条件都能回到原文。",
+        "failure": "不同来源的版本范围或 Git range 不自动互相覆盖。",
+        "details": [
+          [
+            "受影响版本",
+            "GitHub Advisory / OSV 均给出 >=0.3.0,<0.22.0，patched version 0.22.0。"
+          ],
+          [
+            "弱点",
+            "GitHub Advisory 标注 CWE-444；历史页面曾同时暴露其他分类信息时按来源分别保存，不强制合并。"
+          ],
+          [
+            "影响条件",
+            "配置 API key 且服务直接暴露给攻击者时存在绕过风险；nginx 等 RFC-conforming front server 被公告列为不受该问题影响。"
+          ]
+        ],
+        "questions": [
+          "各来源对 CWE、版本范围的差异应如何显示为 provenance 而非单一“最终字段”？"
+        ],
+        "sources": [
+          [
+            "vLLM Security Advisory",
+            "https://github.com/vllm-project/vllm/security/advisories/GHSA-94f4-hr76-p5j6"
+          ],
+          [
+            "OSV",
+            "https://osv.dev/vulnerability/GHSA-94f4-hr76-p5j6"
+          ]
+        ]
       },
       {
         "id": "enrich",
-        "title": "补充其他漏洞来源",
-        "description": "围绕同一个 CVE 查询 OSV、GitHub Advisory 和 CISA KEV。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "CVE-2026-48746。",
-        "process": "OSV 补充别名、Git 历史和版本范围；GitHub Advisory 补充严重度、CWE、受影响版本和修复引用；CISA KEV 提供当前目录收录状态。",
-        "output": "受影响版本 >=0.3.0,<0.22.0，修复版本 0.22.0，GHSA / PYSEC 标识，CWE-444 / CWE-501。",
-        "failure": "某个来源没有记录时只保留“当前未返回结果”，不把空结果解释成否定事实。",
-        "payload": {},
-        "note": ""
+        "title": "富化与关联",
+        "description": "把漏洞记录连接到代码修复、release 边界、研究者来源和 exploitation catalog。",
+        "input": "CVE-2026-48746 + PR #43426 + v0.22.0 + OSV Git range + CISA KEV 查询结果。",
+        "process": "建立 advisory→PR、PR→commit、release→fixed-version 等不同关系；Git range 的“fixed boundary”和代码 patch commit 分开建模。",
+        "output": "漏洞对象获得真实开发链和 exploitation-state 上下文。",
+        "failure": "同一个 SHA 在不同数据源里可能表达“版本边界”或“修复代码”；语义由来源上下文与代码内容共同确定。",
+        "details": [
+          [
+            "修复 PR",
+            "PR #43426 直接写明 “Fixes GHSA-94f4-hr76-p5j6”。"
+          ],
+          [
+            "实际代码提交",
+            "PR head e0ecd874… 修改 AuthenticationMiddleware path extraction；merge commit 为 2b94d1c0…。"
+          ],
+          [
+            "release 边界",
+            "v0.22.0 于 2026-05-29 发布；tag 指向 0b3ba88f…，该 commit 本身是 CPU revert，但作为 tag target 构成 OSV 的 fixed boundary。"
+          ],
+          [
+            "KEV 语义",
+            "KEV 未命中只保留 catalog state，不被解释成 exploitation=false。"
+          ]
+        ],
+        "questions": [
+          "OSV Git range 是否应该显式区分 version-boundary commit 与 remediation commit？",
+          "下游发行版修复状态是否应独立建模，并与 upstream 0.22.0 建 release relation？"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "vLLM v0.22.0",
+            "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+          ],
+          [
+            "OSV",
+            "https://osv.dev/vulnerability/GHSA-94f4-hr76-p5j6"
+          ]
+        ]
       },
       {
-        "id": "repair",
-        "title": "关联修复代码",
-        "description": "根据安全公告中的明确引用，把漏洞连接到 vLLM 的修复 PR。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "GitHub Advisory 中对 PR #43426 的引用。",
-        "process": "读取 PR、相关提交和发布信息，并保留明确的引用关系。",
-        "output": "CVE-2026-48746 → PR #43426 → 修复版本 0.22.0。",
-        "failure": "没有明确引用时不根据文本相似度猜测修复关系。",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "建立调查上下文",
+        "description": "将“已确认漏洞事实、环境条件、修复链、目录状态、数据冲突”压成可执行调查状态。",
+        "input": "规范化漏洞事实和富化关系。",
+        "process": "confirmed / conditional / release-boundary / unresolved 分层；把来源语义冲突显式留给后续验证。",
+        "output": "调查者能直接看出什么已经确定，以及哪些字段容易被误读。",
+        "failure": "评分高不代表现实利用；fixed SHA 也不必然是 patch commit。",
+        "details": [
+          [
+            "Confirmed",
+            "认证绕过存在；vllm >=0.3.0,<0.22.0 受影响；0.22.0 被公告列为 patched version。"
+          ],
+          [
+            "Conditional",
+            "风险依赖部署方式：API key protection + 暴露条件；公告指出 nginx 等 RFC-conforming front server 可避免该具体问题。"
+          ],
+          [
+            "Data-quality issue",
+            "OSV fixed Git SHA 与实际代码修复 PR commit 不是同一个语义对象。"
+          ],
+          [
+            "Unknown",
+            "当前公开材料不能仅凭 KEV 未收录判断是否存在野外利用。"
+          ]
+        ],
+        "questions": [
+          "部署资产是否真的满足受影响条件？",
+          "是否存在一手 exploitation evidence 或后续 KEV 状态变化？"
+        ],
+        "sources": [
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ],
+          [
+            "OSV",
+            "https://osv.dev/vulnerability/GHSA-94f4-hr76-p5j6"
+          ]
+        ]
       },
       {
-        "id": "current",
-        "title": "形成当前漏洞记录",
-        "description": "把多个来源的当前结果整理成面向查询的漏洞状态。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "漏洞身份、版本范围、严重度、修复和来源记录。",
-        "process": "保留各来源差异，并选择当前可用信息展示。",
-        "output": "漏洞摘要、受影响版本、修复版本、相关公告和修复代码。",
-        "failure": "新来源或新版本到来时更新当前状态，同时保留历史。",
-        "payload": {},
-        "note": ""
+        "id": "agent",
+        "title": "Agent 调查",
+        "description": "围绕部署条件、修复代码和利用状态补证，不重复扩大普通 top-k。",
+        "input": "EvidenceNeed：patch commit 是谁、release 是否包含 patch、现实利用是否有证据。",
+        "process": "读取 PR / commit / release ancestry；对照 GitHub Advisory、OSV 和 KEV；必要时再查询目标资产版本。",
+        "output": "修复代码与 release 边界被拆清；未证实的 exploitation 保持 unknown。",
+        "failure": "Agent 不把 OSV fixed event 直接命名为“修复提交”，也不把 KEV 空结果写成未利用。",
+        "details": [
+          [
+            "代码核验",
+            "GitHub API 返回 PR head e0ecd874…、merge commit 2b94d1c0…；commit message 直接注明 Fixes GHSA-94f4-hr76-p5j6。"
+          ],
+          [
+            "release 核验",
+            "比较 merge commit 与 v0.22.0 tag 后，release 在修复合并之后，tag 比 merge commit ahead 80 / behind 0。"
+          ],
+          [
+            "冲突解释",
+            "0b3ba88f… 可作为 fixed release boundary；其 commit message 与认证修复无关，因此单独标注语义。"
+          ]
+        ],
+        "questions": [
+          "真实环境中的 vLLM 是否位于 nginx/reverse proxy 后？",
+          "后续是否出现独立 exploit report？"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "vLLM v0.22.0",
+            "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "研判分析",
+        "description": "输出面向安全人员的当前漏洞状态，同时保留部署前提和数据来源边界。",
+        "input": "confirmed / conditional / unresolved 调查状态。",
+        "process": "严重度、受影响范围、修复版本、部署条件、修复对象和 exploitation state 分字段陈述。",
+        "output": "一份可以用于版本判断和修复追踪的 vLLM 漏洞记录。",
+        "failure": "不把 CVSS 当成现实风险排序，不把 catalog absence 当成负面事实。",
+        "details": [
+          [
+            "当前判断",
+            "vLLM 0.22.0 是公开公告给出的修复版本；直接暴露且依赖 VLLM_API_KEY 的旧版本需要重点核查。"
+          ],
+          [
+            "修复证据",
+            "PR #43426 提供直接代码关系；release/tag 提供版本边界。"
+          ],
+          [
+            "利用状态",
+            "利用状态记录为“KEV 未收录 / 暂无一手利用证据”；exploitation 维持 unknown。"
+          ]
+        ],
+        "questions": [
+          "如果目标环境版本低于 0.22.0，还需要结合反向代理拓扑判断实际暴露面。"
+        ],
+        "sources": [
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ],
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "持续更新",
+        "description": "继续观察 GitHub Advisory、OSV、NVD、KEV、release 和下游发行版状态。",
+        "input": "漏洞源更新、release / errata、利用目录。",
+        "process": "新版本追加到原 Case；版本范围、利用状态、修复证据分别更新。",
+        "output": "同一漏洞的历史变化和当前状态共存。",
+        "failure": "后续字段变化不会覆盖旧来源版本。",
+        "details": [
+          [
+            "GitHub Advisory",
+            "2026-09-01 仍有更新记录。"
+          ],
+          [
+            "下游信号",
+            "GitHub Advisory 已列出多条 Red Hat errata；这些是 downstream remediation，和 upstream PR / release 分层。"
+          ]
+        ],
+        "questions": [
+          "KEV 后续是否收录？",
+          "新的 vLLM 文档/安全公告是否改变部署建议？"
+        ],
+        "sources": [
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ],
+          [
+            "NVD",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-48746"
+          ]
+        ]
       }
     ],
     "pathLabel": "漏洞处理",
-    "flowSummary": "发现漏洞 → 保存来源版本 → 查询其他漏洞源 → 关联修复 PR → 形成当前漏洞记录。",
+    "flowSummary": "CVE / GHSA 归并 → 版本与部署条件 → PR / Commit / Release → 利用状态 → 持续更新",
     "sampleKind": "真实漏洞案例"
   },
   {
     "id": "vllm-pr",
     "path": "selective_index",
     "title": "vllm-project/vllm · PR #43426",
-    "status": "真实修复对象",
-    "summary": "PR #43426 是 CVE-2026-48746 的真实修复 PR。系统把仓库、PR、提交和发布版本作为独立开发对象保存，再通过安全公告中的明确引用把它们连接到漏洞。",
+    "status": "开发 Case · PR / Commit / Release 链已核验",
+    "summary": "PR #43426 是 CVE-2026-48746 的直接代码修复对象。PR head e0ecd874… 修改 AuthenticationMiddleware path extraction，merge commit 为 2b94d1c0…；v0.22.0 在合并后一周发布并被公告标记为 patched version。",
     "identity": [
       "repo:vllm-project/vllm",
       "pull_request:43426",
@@ -640,28 +865,28 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "代码仓库",
-        "vllm-project/vllm 已进入重点仓库清单。"
+        "PR #43426",
+        "标题 “[Frontend] Simplify AuthenticationMiddleware path extraction”；作者 russellb；2026-05-22T18:59:15Z 合并到 main。"
       ],
       [
-        "修复 PR",
-        "PR #43426 于 2026-05-22 合并，并明确引用 GHSA-94f4-hr76-p5j6。"
+        "代码提交",
+        "PR head e0ecd8745540…；commit message 直接写 “Fixes GHSA-94f4-hr76-p5j6”。merge commit 为 2b94d1c0caf6…。"
       ],
       [
-        "处理边界",
-        "公开 PR 用于说明开发对象关系；具体运行实例是否已采集该对象，以实际采集记录为准。"
+        "Release",
+        "v0.22.0 于 2026-05-29T10:28:13Z 发布；GitHub Advisory 把 0.22.0 标为 patched version。"
+      ],
+      [
+        "版本边界",
+        "v0.22.0 tag 指向 0b3ba88f1659…；该 SHA 的代码内容是 unrelated CPU revert，因此它只应承担 release-boundary 语义，不应被展示为认证修复 commit。"
       ]
     ],
     "checks": [
-      "PR、Commit、Release 都使用 GitHub 自身稳定标识，不依赖标题文本。",
-      "漏洞与 PR 的关系来自安全公告中的明确引用。",
-      "后续 Release 变化继续追加，不覆盖历史开发对象。"
+      "PR、Commit、Tag、Release 使用 GitHub stable ID，不依赖标题文本。",
+      "fixes、merged-as、released-in、fixed-version 分成不同 relation type。",
+      "v0.22.0 tag target 是 release boundary；patch commit 仍是 e0ecd874…。"
     ],
     "links": [
-      [
-        "vLLM repository",
-        "https://github.com/vllm-project/vllm"
-      ],
       [
         "vLLM PR #43426",
         "https://github.com/vllm-project/vllm/pull/43426"
@@ -669,76 +894,273 @@ window.SECFUSION_EXAMPLES = [
       [
         "vLLM Security Advisory",
         "https://github.com/vllm-project/vllm/security/advisories/GHSA-94f4-hr76-p5j6"
+      ],
+      [
+        "v0.22.0 Release",
+        "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+      ],
+      [
+        "GitHub Advisory",
+        "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
       ]
     ],
     "stages": [
       {
-        "id": "reference",
-        "title": "发现修复引用",
-        "description": "从漏洞公告中识别指向 vLLM PR #43426 的明确链接。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "GHSA-94f4-hr76-p5j6 中的 GitHub PR 引用。",
-        "process": "确认仓库、PR 编号和引用来源。",
-        "output": "待跟踪的修复 PR。",
-        "failure": "只有模糊文字、没有明确开发对象链接时不建立关系。",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "持续监测",
+        "description": "漏洞公告出现明确 PR 引用后，开发对象进入同一调查链。",
+        "input": "GHSA-94f4-hr76-p5j6 References 中的 vllm-project/vllm#43426。",
+        "process": "解析 repository + PR number，建立待取证开发对象。",
+        "output": "PR #43426 被纳入漏洞 Case，而非只留下一个 URL。",
+        "failure": "只有文字相似、没有显式引用时不自动建修复关系。",
+        "details": [
+          [
+            "显式引用",
+            "vLLM Security Advisory 和 GitHub Advisory 都列出 #43426。"
+          ]
+        ],
+        "questions": [
+          "是否还有后续 backport PR / downstream patch？"
+        ],
+        "sources": [
+          [
+            "vLLM Security Advisory",
+            "https://github.com/vllm-project/vllm/security/advisories/GHSA-94f4-hr76-p5j6"
+          ],
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ]
+        ]
       },
       {
-        "id": "fetch",
-        "title": "读取开发对象",
-        "description": "读取 PR、相关提交和仓库信息。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "vllm-project/vllm PR #43426。",
-        "process": "保存 PR 编号、状态、提交标识和仓库身份。",
-        "output": "可单独查询的 PR 与 Commit。",
-        "failure": "对象暂时不可达时保留已有引用，后续重试。",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "证据与规范化",
+        "description": "固定 PR、commit、merge 状态和 release 对象的具体 GitHub 身份。",
+        "input": "GitHub PR API、PR commits、Release API。",
+        "process": "使用 repository / PR number / commit SHA / tag 作为稳定身份。",
+        "output": "PR、head commit、merge commit、release 分成独立开发对象。",
+        "failure": "标题文本不作为对象主键。",
+        "details": [
+          [
+            "PR",
+            "#[43426] “[Frontend] Simplify AuthenticationMiddleware path extraction”，merged 2026-05-22 18:59:15Z。"
+          ],
+          [
+            "head commit",
+            "e0ecd8745540…：使用 scope[\"path\"] 直接取 path，并写明 Fixes GHSA-94f4-hr76-p5j6。"
+          ],
+          [
+            "merge commit",
+            "2b94d1c0caf6…。"
+          ],
+          [
+            "release",
+            "v0.22.0，published 2026-05-29 10:28:13Z。"
+          ]
+        ],
+        "questions": [
+          "是否需要保存 PR review / CI 结果作为开发证据？"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "v0.22.0 Release",
+            "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+          ]
+        ]
       },
       {
-        "id": "relate",
-        "title": "连接漏洞与修复",
-        "description": "用公告中的明确证据建立漏洞到 PR / Commit 的关系。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "漏洞公告与 GitHub 开发对象。",
-        "process": "只建立能够被来源直接支持的关系。",
-        "output": "CVE-2026-48746 与 PR #43426 的修复关系。",
-        "failure": "不根据代码或标题相似度自行猜测。",
-        "payload": {},
-        "note": ""
+        "id": "enrich",
+        "title": "富化与关联",
+        "description": "把漏洞、PR、代码提交、merge 与 release 连接成带 relation type 的开发链。",
+        "input": "GHSA + PR API + release/tag。",
+        "process": "分别建立 fixes / contains-change / merged-as / released-in / fixed-version，不把它们压成一个“修复 SHA”。",
+        "output": "CVE-2026-48746 → PR #43426 → e0ecd874… / 2b94d1c0… → v0.22.0。",
+        "failure": "release tag target 与 patch commit 可以不同；关系类型必须保留。",
+        "details": [
+          [
+            "fixes",
+            "PR commit message 明确写 Fixes GHSA-94f4-hr76-p5j6。"
+          ],
+          [
+            "released-in",
+            "v0.22.0 在 PR 合并后一周发布，且 advisory 明确把 0.22.0 标为 patched version。"
+          ],
+          [
+            "release boundary",
+            "tag target 0b3ba88f… 比 merge commit ahead 80 / behind 0；它证明 release 包含修复，但不是修复代码本身。"
+          ]
+        ],
+        "questions": [
+          "需要把 tag ancestry proof 固定成可重建证据还是运行时验证？"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "v0.22.0 Release",
+            "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ]
+        ]
       },
       {
-        "id": "release",
-        "title": "跟踪发布版本",
-        "description": "继续跟踪修复提交进入哪个发布版本。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "修复提交和后续 Release。",
-        "process": "连接 Commit 与 Release，并保留发布时间。",
-        "output": "从漏洞到 PR、Commit、Release 的开发链路。",
-        "failure": "发布尚未出现时保持未确认，不提前写入版本。",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "建立调查上下文",
+        "description": "开发 Case 关注“这个修复到底是哪段代码、何时合并、何时进入可消费版本”。",
+        "input": "PR/commit/release relation graph。",
+        "process": "confirmed relation 与 inferred release ancestry 分开；所有节点保留 GitHub stable ID。",
+        "output": "一条可以回答“修复有没有进入发布版”的开发状态。",
+        "failure": "不能用“PR merged”直接推导“用户部署已修复”。",
+        "details": [
+          [
+            "Confirmed code fix",
+            "e0ecd874… 是 PR 内直接修复 AuthenticationMiddleware path extraction 的代码。"
+          ],
+          [
+            "Confirmed release version",
+            "Advisory 标注 0.22.0 patched；release 已实际存在。"
+          ],
+          [
+            "Deployment unknown",
+            "项目 release 存在不代表任何具体资产已升级到 0.22.0。"
+          ]
+        ],
+        "questions": [
+          "目标资产当前运行版本是多少？",
+          "是否存在 0.22.0 之前的 backport / vendor patch？"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ]
+        ]
+      },
+      {
+        "id": "agent",
+        "title": "Agent 调查",
+        "description": "围绕 release ancestry、backport 和目标部署版本补证。",
+        "input": "EvidenceNeed：patch 是否进入 tag；是否存在不同分支修复；资产是否已升级。",
+        "process": "GitHub compare / tag / release / downstream errata；若有资产对象再查其 version observation。",
+        "output": "代码链和部署链被分开回答。",
+        "failure": "仓库事实不能替代运行资产事实。",
+        "details": [
+          [
+            "ancestry verify",
+            "GitHub compare 结果：v0.22.0 tag 相对 merge commit 2b94d1c0… ahead 80 / behind 0。"
+          ],
+          [
+            "下游状态",
+            "GitHub Advisory 后续出现 Red Hat errata references，提示 downstream remediation 应另建关系。"
+          ]
+        ],
+        "questions": [
+          "需要哪些资产 observation 才能把“存在修复”升级为“某服务已修复”？"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "v0.22.0 Release",
+            "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "研判分析",
+        "description": "把开发对象转换成修复证据，不丢失代码和版本两个层次。",
+        "input": "开发 relation graph + vulnerability state。",
+        "process": "回答“改了什么 / 哪个 commit / 哪个 release / 部署是否确认”四个问题。",
+        "output": "对 CVE-2026-48746 的修复链形成可验证结论。",
+        "failure": "不把 release-boundary SHA 误写为 source patch commit。",
+        "details": [
+          [
+            "代码结论",
+            "PR #43426 使用 ASGI scope[\"path\"]，避免从攻击者可控 Host 重建 URL path。"
+          ],
+          [
+            "版本结论",
+            "0.22.0 是公开 patched version。"
+          ],
+          [
+            "证据质量",
+            "PR message、Advisory、GitHub ancestry 三条证据互相补充。"
+          ]
+        ],
+        "questions": [
+          "具体生产环境是否已经消费该 release 仍需要资产侧证据。"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "持续更新",
+        "description": "监听新的 release、backport、security advisory 修订和下游 errata。",
+        "input": "GitHub repo / advisory / release feeds。",
+        "process": "新的开发对象继续接到同一修复链。",
+        "output": "修复关系随维护分支和发行版继续扩展。",
+        "failure": "同一漏洞可能有多个 downstream 修复对象。",
+        "details": [
+          [
+            "当前主线",
+            "PR #43426 已 closed+merged，v0.22.0 已发布。"
+          ],
+          [
+            "后续关注",
+            "Red Hat 等发行版已有独立 errata references，需要保持 upstream/downstream 分层。"
+          ]
+        ],
+        "questions": [
+          "是否出现新的 regression / bypass 或文档 hardening 更新？"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "v0.22.0 Release",
+            "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+          ]
+        ]
       }
     ],
     "pathLabel": "代码修复跟踪",
-    "flowSummary": "发现修复引用 → 读取 PR 与提交 → 建立漏洞到代码的明确关系 → 跟踪进入哪个发布版本。",
+    "flowSummary": "Advisory 引用 → PR → Patch Commit → Merge → Release → Deployment evidence",
     "sampleKind": "真实开发对象案例"
   },
   {
     "id": "skillsecurer",
     "path": "durable_managed",
     "title": "arXiv:2609.14079 · SkillSecurer",
-    "status": "真实研究论文",
-    "summary": "SkillSecurer 是一篇真实公开论文。系统保存论文版本和原文，把正文切分为可检索段落，再让后续漏洞或事件调查能够引用具体论文内容。",
+    "status": "研究 Case · 原文、实验结论与调查用途已展开",
+    "summary": "SkillSecurer（arXiv:2609.14079v1）研究 Agent skill 的 prompt-injection detection、localisation 与 remediation。论文原件已预存为 35 个 chunks，lexical index 可用；dense index 尚未构建。",
     "identity": [
       "arXiv:2609.14079",
       "ResearchWork",
@@ -746,103 +1168,281 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "论文题目",
-        "SkillSecurer: Detecting and Patching Prompt-Injection Vulnerabilities in AI Agent Skills"
+        "论文",
+        "SkillSecurer: Detecting and Patching Prompt-Injection Vulnerabilities in AI Agent Skills；arXiv:2609.14079v1，2026-09-12。"
       ],
       [
-        "作者",
-        "Donato Mecca, Alberto Verna, Youness Bouchari, Nikhil Jha, Marco Mellia"
+        "方法",
+        "框架包含 red agent 与 blue agent：生成上下文兼容的 injection、检测与定位风险、提出 patch，并用已知注入位置做 verifier。"
       ],
       [
-        "证据语义",
-        "论文实验结论保留为有原文支撑的研究候选，不因为采集成功就自动成为已确认事实。"
+        "实验结果",
+        "论文摘要报告：最佳 backend 达到 100% injection detection；对 skills.sh popular skills 的分析发现超过 17% 存在 latent vulnerabilities。"
+      ],
+      [
+        "证据边界",
+        "这些数值是论文作者报告的实验结论，保留为 paper-backed research claim；不自动升级成整个 Agent skill 生态的普遍事实。"
       ]
     ],
     "checks": [
-      "论文版本更新时追加新版本，不覆盖旧 PDF。",
-      "研究结论必须能回到具体页码或正文片段。",
-      "模型整理出的结论如果找不到原文依据，不作为已确认事实。"
+      "论文版本和原 PDF 长期保留，解析文本与索引允许重建。",
+      "实验指标保留 backend、数据集与评测条件，归类为 paper-backed claim。",
+      "具体 skill 的真实漏洞需要对象级证据，论文结论不承担生产事件 authority。"
     ],
     "links": [
       [
-        "arXiv",
+        "arXiv abstract",
         "https://arxiv.org/abs/2609.14079"
+      ],
+      [
+        "arXiv PDF",
+        "https://arxiv.org/pdf/2609.14079"
       ]
     ],
     "stages": [
       {
-        "id": "discover",
-        "title": "发现论文",
-        "description": "从论文来源发现 SkillSecurer 的公开记录。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "论文标题、作者、公开页面和版本信息。",
-        "process": "确认论文身份和正式公开链接。",
-        "output": "待归档的研究资料。",
-        "failure": "不同站点的转载不会被当成多篇论文。",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "持续监测",
+        "description": "研究来源发现 arXiv:2609.14079 后，把它作为 AI Agent skill 安全研究对象进入长期 corpus。",
+        "input": "arXiv cs.CR 新论文元数据：标题、作者、版本、发布时间。",
+        "process": "按 arXiv ID 建 ResearchWork；版本变化继续挂到同一对象。",
+        "output": "SkillSecurer v1 进入研究监测。",
+        "failure": "转载页或搜索摘要不创建新的 ResearchWork。",
+        "details": [
+          [
+            "公开时间",
+            "arXiv v1：2026-09-12。"
+          ],
+          [
+            "研究主题",
+            "Agent skill 的 prompt-injection detection / localisation / remediation。"
+          ]
+        ],
+        "questions": [
+          "后续是否出现 v2、代码仓库或正式会议版本？"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
       },
       {
-        "id": "preserve",
-        "title": "保存论文版本",
-        "description": "保存 PDF 或正式正文，以及对应版本和发布时间。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "论文原文。",
-        "process": "保存原文件、来源链接和版本信息。",
-        "output": "可回溯的论文版本。",
-        "failure": "新版本出现时追加，不覆盖旧版本。",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "证据与规范化",
+        "description": "保存论文 PDF，并把作者、版本、页码和正文位置固定下来。",
+        "input": "arXiv PDF + 手动核验的 title/authors/categories/version。",
+        "process": "原 PDF 作为 evidence artifact；解析文本作为可重建 projection；引用保留 page locator。",
+        "output": "当前预存论文共 35 个文本 chunks，已建立 lexical index。",
+        "failure": "当前 parser 会产生断词、section 缺失和 table flattening；这些是 projection quality 问题，原 PDF 不受影响。",
+        "details": [
+          [
+            "实际入库",
+            "document db7ec7ba-…；revision 757e3a47-…；35 chunks。"
+          ],
+          [
+            "当前索引",
+            "35/35 lexical_ready；dense embedding 尚未构建，因此不是 full hybrid-ready。"
+          ],
+          [
+            "解析缺陷",
+            "该 PDF 样本检测到大量 line-break hyphenation，表格结构也被压平。"
+          ]
+        ],
+        "questions": [
+          "section heading / references tagging 何时进入 parser 改造？",
+          "dense index 何时构建并进入 M4 hybrid retrieval？"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
       },
       {
-        "id": "parse",
-        "title": "解析论文正文",
-        "description": "按章节和页面拆分正文，并保留原文位置。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "已保存的论文 PDF / 正文。",
-        "process": "提取标题、摘要、章节和正文片段。",
-        "output": "带页码和章节位置的可检索文本。",
-        "failure": "解析失败的页面保留原文件，等待后续重新处理。",
-        "payload": {},
-        "note": ""
+        "id": "enrich",
+        "title": "富化与关联",
+        "description": "从论文原文提取方法、威胁类型、实验数据和 skill 生态对象，并保持“作者结论”语义。",
+        "input": "论文正文、references、实验章节。",
+        "process": "ResearchWork→discusses-vulnerability / evaluates-defense / supports 等候选关系都绑定原文 span；references 单独作为 citation graph 候选。",
+        "output": "论文从“可搜 PDF”变成可参与调查的 research evidence。",
+        "failure": "模型总结不能越过 verbatim quote / locator 写成 confirmed external fact。",
+        "details": [
+          [
+            "方法关系",
+            "red agent 生成 9 类上下文兼容 injection；blue agent 分析完整 skill package 并提出 patch。"
+          ],
+          [
+            "实验 claim",
+            "最佳 backend：论文报告 100% injection detection。"
+          ],
+          [
+            "生态 claim",
+            "论文报告 examined popular skills 中 >17% 存在 latent vulnerabilities。"
+          ],
+          [
+            "实际风险",
+            "作者还报告对部分 skills 触发 actual incidents；具体案例需要继续回原文逐项取证。"
+          ]
+        ],
+        "questions": [
+          "100% detection 对应哪组 backend / benchmark 条件？",
+          ">17% 的分母、采样策略和漏洞定义是什么？"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
       },
       {
-        "id": "index",
-        "title": "建立研究检索",
-        "description": "为正文建立全文检索，并在配置允许时补充语义检索。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "带原文位置的论文片段。",
-        "process": "建立索引，并保留每个结果对应的论文位置。",
-        "output": "可以按漏洞、攻击方法和防护主题检索的研究资料。",
-        "failure": "语义检索不可用时仍可使用全文检索。",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "建立调查上下文",
+        "description": "将论文 claim、实验条件、生态观察和可复现性问题拆开，避免“论文说了”直接变成系统事实。",
+        "input": "结构化 research claims + source locators。",
+        "process": "paper-claimed / experimentally-evaluated / external-generalization / unresolved 分层。",
+        "output": "一份可用于后续 Agent skill 调查的 research context。",
+        "failure": "预印本实验结果不承担真实生产事件的一手 authority。",
+        "details": [
+          [
+            "Paper-backed",
+            "SkillSecurer 方法结构、论文实验指标和 skills.sh 采样观察。"
+          ],
+          [
+            "Generalization unknown",
+            "100% detection 不能外推到任意模型、任意 skill、任意 injection。"
+          ],
+          [
+            "Operational link",
+            "论文能支持“skill package 需要结构化安全检查”的机制判断；具体某个 skill 是否有漏洞仍需对象级证据。"
+          ]
+        ],
+        "questions": [
+          "哪些 skills 的具体 patch / exploit evidence 可以独立验证？",
+          "是否有公开代码或后续复现？"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
       },
       {
-        "id": "use",
-        "title": "在调查中引用",
-        "description": "当漏洞或事件需要研究证据时，返回具体论文片段和引用。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "调查问题与论文检索结果。",
-        "process": "只使用能够回到论文原文的内容。",
-        "output": "带论文出处的研究证据。",
-        "failure": "无法定位原文的模型总结不作为确认结论。",
-        "payload": {},
-        "note": ""
+        "id": "agent",
+        "title": "Agent 调查",
+        "description": "当 Case 涉及 prompt injection / skill 风险时，Agent 读取论文相关章节，验证 claim 条件并寻找外部对象证据。",
+        "input": "EvidenceNeed：检测能力、攻击类型、实际 skill 风险、patch effectiveness。",
+        "process": "先从本地 lexical corpus 定位原文，再按引用 / code / skill package 补外部证据；不能直接用摘要替代实验细节。",
+        "output": "论文成为调查分支的 mechanism / evaluation evidence。",
+        "failure": "研究结论与真实受影响 skill 事实保持两条 authority lane。",
+        "details": [
+          [
+            "可直接问的问题",
+            "“SkillSecurer 的 verifier 如何知道注入位置？”、“100% detection 对应什么设定？”、“latent vulnerability 如何定义？”"
+          ],
+          [
+            "当前访问能力",
+            "lexical FTS 已可用；dense 尚未 ready，因此相关语义检索不能假装已实现。"
+          ]
+        ],
+        "questions": [
+          "是否值得把论文 references 解析成 ResearchWork→cites graph？",
+          "代码/数据集公开后是否需要固定版本？"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "研判分析",
+        "description": "面向 Agent skill 安全问题，引用具体实验结果，同时明确预印本、数据集和泛化边界。",
+        "input": "paper-backed claims + investigation evidence。",
+        "process": "方法、结果、局限、外部复现分段陈述。",
+        "output": "研究证据可直接支撑安全设计讨论，不污染事件事实层。",
+        "failure": "不把作者结果写成“SkillSecurer 已证明普遍可靠”。",
+        "details": [
+          [
+            "可支持结论",
+            "上下文感知 LLM 分析可以在论文设定中做到 injection localisation 和 remediation，并优于只做 skill-level flagging 的比较方法。"
+          ],
+          [
+            "必须保留条件",
+            "所有数值均来自该论文的选定 backend、构造 injection 与 examined skills。"
+          ]
+        ],
+        "questions": [
+          "后续 peer review / replication 是否改变结论强度？"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "持续更新",
+        "description": "监测 arXiv 新版本、正式发表、代码/数据集与独立复现。",
+        "input": "arXiv version feed、作者/项目页面、后续引用。",
+        "process": "新版本追加 revision；结论变化做 claim supersession。",
+        "output": "研究对象随版本演进，不覆盖 v1。",
+        "failure": "正式发表与预印本版本可能存在实验或措辞变化。",
+        "details": [
+          [
+            "当前版本",
+            "截至本次 Case，公开锚点为 arXiv:2609.14079v1。"
+          ]
+        ],
+        "questions": [
+          "是否出现 v2 / accepted version / artifact release？"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
       }
     ],
     "pathLabel": "研究资料处理",
-    "flowSummary": "发现论文 → 保存原文版本 → 解析正文 → 建立检索 → 在调查中引用具体段落。",
+    "flowSummary": "ResearchWork → PDF revision → chunks / locators → lexical access → paper-backed claims → 调查引用",
     "sampleKind": "真实研究案例"
   },
   {
@@ -850,113 +1450,295 @@ window.SECFUSION_EXAMPLES = [
     "path": "durable_managed",
     "sampleKind": "真实规范文档",
     "title": "NIST AI Risk Management Framework",
-    "status": "官方规范来源 · 当前页面已实际抓取",
-    "summary": "系统通过现有 NIST 来源适配器实际发现并抓取官方 AI Risk Management Framework 页面。当前官方页面说明 AI RMF 面向自愿使用，用于帮助组织把可信 AI 考量纳入 AI 产品、服务和系统的设计、开发、使用与评估。",
+    "status": "规范 Case · 官方框架、Core 与 Playbook 已关联",
+    "summary": "NIST AI RMF 1.0（NIST AI 100-1）是 voluntary、rights-preserving、non-sector-specific、use-case-agnostic 的 AI 风险管理框架。Core 由 Govern、Map、Measure、Manage 构成；Playbook 提供 suggested actions。",
     "identity": [
       "NIST AI Risk Management Framework",
       "https://www.nist.gov/itl/ai-risk-management-framework"
     ],
     "sourceFacts": [
       [
-        "官方页面",
-        "NIST AI RMF 页面由 nist.gov 发布，当前来源适配器已成功发现并抓取。"
+        "AI RMF 1.0",
+        "NIST AI 100-1，2023-01-26 发布；作者 Elham Tabassi。"
       ],
       [
-        "框架定位",
-        "官方页面明确说明 AI RMF intended for voluntary use，用于改进组织在 AI 产品、服务与系统全生命周期中纳入 trustworthiness considerations 的能力。"
+        "适用性质",
+        "NIST 明确描述为 voluntary、rights-preserving、non-sector specific、use-case agnostic，面向设计、开发、部署或使用 AI 系统的组织。"
       ],
       [
-        "发布日期",
-        "官方页面注明 Framework released on January 26, 2023，并通过公开、透明、协作式过程形成。"
+        "Core",
+        "AI RMF Core 由 Govern、Map、Measure、Manage 四个 functions 组成；Govern 是贯穿其他三项的 cross-cutting function。"
       ],
       [
-        "本次抓取版本",
-        "2026-09-26 实际抓取到 text/html 页面，响应 Last-Modified 为 Sat, 26 Sep 2026 10:01:06 GMT。"
+        "Playbook",
+        "Playbook 提供对应四个 functions 的 suggested actions；NIST 明确说明它不是 checklist，也不是要求按顺序执行的步骤。"
+      ],
+      [
+        "当前演进",
+        "NIST AIRC 页面提示 AI RMF 1.0 正在更新，Playbook 将在 revised AI RMF 后更新。"
       ]
     ],
     "checks": [
-      "官方页面更新时保存新版本，旧版本继续可追溯。",
-      "规范中的框架定位、要求和指导需要保留原文位置，避免模型把解释性内容写成强制义务。",
-      "检索和结构化抽取服务于后续查询，不改变 NIST 原文的权威边界。"
+      "Framework、Core、Playbook 和后续 Profile 分对象保存并保留版本。",
+      "NIST guidance 的 authority type 与法规、强制标准分开。",
+      "Playbook suggestions 不形成 checklist pass/fail；适用性随具体组织和问题确定。"
     ],
     "links": [
       [
-        "NIST AI Risk Management Framework",
+        "NIST AI RMF 1.0",
+        "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10"
+      ],
+      [
+        "NIST AI RMF landing page",
         "https://www.nist.gov/itl/ai-risk-management-framework"
+      ],
+      [
+        "AI RMF Core",
+        "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+      ],
+      [
+        "AI RMF Playbook",
+        "https://www.nist.gov/itl/ai-risk-management-framework/nist-ai-rmf-playbook"
       ]
     ],
     "pathLabel": "规范知识处理",
-    "flowSummary": "系统从 NIST 官方索引发现 AI RMF 页面，保存具体页面版本和正文，再建立检索与结构化要求，供后续风险与合规问题查询。",
+    "flowSummary": "官方版本 → Core / Playbook → function / subcategory → applicability → governance assessment",
     "stages": [
       {
-        "id": "discover",
-        "title": "发现官方页面",
-        "description": "通过 NIST 官方人工智能索引发现 AI Risk Management Framework 页面。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "https://www.nist.gov/artificial-intelligence 官方索引。",
-        "process": "只接受 nist.gov 域名下配置的正式页面链接。",
-        "output": "AI RMF 官方页面链接。",
-        "failure": "索引结构变化或页面不可达时记录来源异常，不用搜索结果替代官方页面。",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "持续监测",
+        "description": "NIST 官方 AI 风险管理来源发生页面、框架、Playbook 或 profile 更新时进入规范更新流。",
+        "input": "nist.gov / airc.nist.gov 官方页面。",
+        "process": "按 document identity 和版本保存；规范正文与 companion resources 分对象关联。",
+        "output": "AI RMF 1.0、Core、Playbook 形成一个长期 normative Case。",
+        "failure": "搜索引擎摘要和第三方解读不替代 NIST 原文。",
+        "details": [
+          [
+            "正式框架",
+            "NIST AI 100-1，2023-01-26。"
+          ],
+          [
+            "当前变化",
+            "AIRC 当前提示 AI RMF 1.0 正在 revised。"
+          ]
+        ],
+        "questions": [
+          "revised AI RMF 正式发布后哪些旧要求被 supersede？"
+        ],
+        "sources": [
+          [
+            "NIST AI RMF 1.0",
+            "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10"
+          ],
+          [
+            "NIST AI RMF landing page",
+            "https://www.nist.gov/itl/ai-risk-management-framework"
+          ]
+        ]
       },
       {
-        "id": "fetch",
-        "title": "保存官方页面版本",
-        "description": "抓取 AI RMF 官方页面并保存本次页面内容与版本信息。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "https://www.nist.gov/itl/ai-risk-management-framework",
-        "process": "保存页面正文、最终 URL、内容哈希和 HTTP 版本信息。",
-        "output": "可追溯的 NIST AI RMF 页面版本。",
-        "failure": "页面后续更新时生成新版本，不覆盖历史内容。",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "证据与规范化",
+        "description": "保存官方页面 / publication / Playbook 的具体版本，并区分 normative statement 与辅助解释。",
+        "input": "NIST publication page、AI RMF landing page、AIRC Core、Playbook。",
+        "process": "保留 publication number、发布日期、段落 locator、resource relation。",
+        "output": "框架定位、四个 functions、Playbook 使用边界均有一手出处。",
+        "failure": "页面更新时间不等于框架规范版本发生变化。",
+        "details": [
+          [
+            "身份",
+            "NIST AI 100-1 / AI RMF 1.0。"
+          ],
+          [
+            "定位",
+            "voluntary、rights-preserving、non-sector specific、use-case agnostic。"
+          ],
+          [
+            "结构",
+            "Govern / Map / Measure / Manage；actions 不构成 checklist，也不必按顺序执行。"
+          ]
+        ],
+        "questions": [
+          "哪些内容来自 Framework 正文，哪些只来自 Playbook / FAQ？"
+        ],
+        "sources": [
+          [
+            "NIST AI RMF 1.0",
+            "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10"
+          ],
+          [
+            "AI RMF Core",
+            "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+          ]
+        ]
       },
       {
-        "id": "parse",
-        "title": "解析正文与关键结构",
-        "description": "从官方页面提取框架定位、发布日期、相关资源和正文段落。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "已保存的 NIST AI RMF 页面。",
-        "process": "保留段落位置并去除导航、脚本等页面噪音。",
-        "output": "可检索的规范正文。",
-        "failure": "无法定位原文的内容不进入结构化知识。",
-        "payload": {},
-        "note": ""
+        "id": "enrich",
+        "title": "富化与关联",
+        "description": "把框架、Core functions、Playbook、resource/profile 组织成可查询的治理知识。",
+        "input": "AI RMF 1.0 + Core + Playbook。",
+        "process": "建立 framework→function→category/subcategory→suggested-action；适用性质与法律义务分离。",
+        "output": "可从“AI 风险问题”回到具体 NIST function / subcategory /原文。",
+        "failure": "“NIST 建议”不能被重写成“法律强制要求”。",
+        "details": [
+          [
+            "Govern",
+            "组织层风险政策、流程和责任；贯穿 Map / Measure / Manage。"
+          ],
+          [
+            "Map",
+            "识别上下文及与上下文相关的风险。"
+          ],
+          [
+            "Measure",
+            "使用定量/定性方法评估、分析、基准和监控风险。"
+          ],
+          [
+            "Manage",
+            "基于 Map / Measure 的结果对风险排序、响应、恢复和沟通。"
+          ]
+        ],
+        "questions": [
+          "需要把 GenAI Profile 等 profile 作为 framework extension 还是独立 normative object？"
+        ],
+        "sources": [
+          [
+            "AI RMF Core",
+            "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+          ],
+          [
+            "AI RMF Playbook",
+            "https://www.nist.gov/itl/ai-risk-management-framework/nist-ai-rmf-playbook"
+          ]
+        ]
       },
       {
-        "id": "index",
-        "title": "建立规范检索",
-        "description": "为规范正文建立全文检索，配置向量模型时进一步支持语义检索。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "带原文位置的规范正文。",
-        "process": "按段落切分并建立检索索引。",
-        "output": "可按风险、治理、可信性等主题查询的规范内容。",
-        "failure": "向量模型不可用时仍保留全文检索和原文访问。",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "建立调查上下文",
+        "description": "当调查引用 NIST 时，先明确它是什么文件、适用对象和规范强度，再选择相关 function。",
+        "input": "框架元数据 + function graph +用户问题。",
+        "process": "normative-role / voluntary / context / applicable-function 分层。",
+        "output": "调查状态明确“可作为风险管理框架参考”的范围。",
+        "failure": "不能把 Playbook suggestions 机械映射成 compliance pass/fail。",
+        "details": [
+          [
+            "Authority",
+            "一手官方 NIST guidance。"
+          ],
+          [
+            "Strength",
+            "voluntary framework，不是法规。"
+          ],
+          [
+            "Use",
+            "适用于组织 Govern/Map/Measure/Manage 风险活动；单个 CVE 的 exploit truth 仍由漏洞与事件证据承担。"
+          ]
+        ],
+        "questions": [
+          "当前问题是否还需要强制法规或行业标准作为更高约束？"
+        ],
+        "sources": [
+          [
+            "NIST AI RMF 1.0",
+            "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10"
+          ],
+          [
+            "AI RMF Core",
+            "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+          ]
+        ]
       },
       {
-        "id": "requirements",
-        "title": "整理规范要求",
-        "description": "从原文中整理框架定位、主体、动作和适用条件，同时保留引用位置。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "检索到的 NIST AI RMF 原文片段。",
-        "process": "只把能够回到原文的要求写入结构化结果，并区分自愿框架与强制法规。",
-        "output": "带原文引用的规范知识。",
-        "failure": "模型解释不能脱离原文升级成强制要求。",
-        "payload": {},
-        "note": ""
+        "id": "agent",
+        "title": "Agent 调查",
+        "description": "Agent 按问题定位 Core subcategory / Playbook action，并在需要强制性要求时补充对应法规或标准来源。",
+        "input": "EvidenceNeed：组织治理、上下文识别、风险测量、处置计划。",
+        "process": "先选 function，再检索 subcategory；必要时对照法律、ISO、行业 profile，保持 authority type。",
+        "output": "得到带 NIST 原文引用的治理建议和适用性说明。",
+        "failure": "Agent 不把整份 RMF 当 checklist 扫一遍。",
+        "details": [
+          [
+            "示例路径",
+            "“如何评估 Agent tool-use 风险？”可先 Map 风险上下文，再 Measure 评估与监控，最后 Manage 处置；Govern 贯穿责任与流程。"
+          ],
+          [
+            "边界",
+            "Playbook FAQ 明确说明 users 不需要实现全部 suggestions。"
+          ]
+        ],
+        "questions": [
+          "如果用户问“必须做什么”，是否已经存在对应司法辖区法规？"
+        ],
+        "sources": [
+          [
+            "AI RMF Core",
+            "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+          ],
+          [
+            "AI RMF Playbook",
+            "https://www.nist.gov/itl/ai-risk-management-framework/nist-ai-rmf-playbook"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "研判分析",
+        "description": "把 NIST 规范证据转成治理/控制视角，而非事实判定。",
+        "input": "适用 function +原文 +其他规范来源。",
+        "process": "输出来源、规范强度、适用对象、建议动作和缺口。",
+        "output": "一份可追溯的 governance assessment。",
+        "failure": "框架文本不会替代组织自己的风险容忍度和法律判断。",
+        "details": [
+          [
+            "结构判断",
+            "Govern 是 cross-cutting；Map / Measure / Manage 可在具体 AI system lifecycle context 中应用。"
+          ],
+          [
+            "当前状态",
+            "AI RMF 1.0 仍是公开基线，但 NIST 已提示 revised version in progress。"
+          ]
+        ],
+        "questions": [
+          "revised version 发布后如何迁移旧引用和 crosswalk？"
+        ],
+        "sources": [
+          [
+            "NIST AI RMF 1.0",
+            "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10"
+          ],
+          [
+            "AI RMF Core",
+            "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "持续更新",
+        "description": "持续监测 NIST revised AI RMF、Playbook 和 Profiles。",
+        "input": "NIST/AIRC 官方更新。",
+        "process": "新版本作为新的 DocumentRevision / framework version；旧版保持可引用。",
+        "output": "规范知识可以回答“当时适用哪一版”。",
+        "failure": "页面小修与正式规范版本升级需要区分。",
+        "details": [
+          [
+            "当前更新信号",
+            "AIRC 明确提示 AI RMF 1.0 正在更新；Playbook 将随后更新。"
+          ]
+        ],
+        "questions": [
+          "revised AI RMF 发布日期、版本号和差异何时确定？"
+        ],
+        "sources": [
+          [
+            "NIST AI RMF landing page",
+            "https://www.nist.gov/itl/ai-risk-management-framework"
+          ],
+          [
+            "AI RMF Playbook",
+            "https://www.nist.gov/itl/ai-risk-management-framework/nist-ai-rmf-playbook"
+          ]
+        ]
       }
     ]
   },
@@ -964,8 +1746,8 @@ window.SECFUSION_EXAMPLES = [
     "id": "bitget-incident",
     "path": "incident_signal",
     "title": "Bitget 热钱包安全事件 · 2026-09-25",
-    "status": "真实安全事件",
-    "summary": "Bitget 事件展示事件型情报如何从安全快讯进入系统，再通过项目方、一手材料和链上观察逐步补全影响、时间线和处置结果。",
+    "status": "事件 Case · 初始估算、官方更新与恢复状态持续变化",
+    "summary": "Bitget 2026-09 热钱包事件的公开影响数字随调查更新：早期链上观察约 $183M，首次官方估算约 $351.6M，9 月 25 日官方更新为约 $387.5M。提现恢复计划覆盖 9 月 28 日至 10 月 2 日。",
     "identity": [
       "Bitget notice 12560603896024",
       "0x770b10b273fC44Fe9197D6bF20F145c2e98463Ee",
@@ -973,112 +1755,293 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "BlockBeats / Lookonchain",
-        "67,982 ETH，约 1.83 亿美元；BlockBeats 明确引用 Lookonchain，因此二者不能算作两份独立证据。"
+        "初始信号",
+        "BlockBeats 引用 Lookonchain 报告 67,982 ETH / 约 1.83 亿美元；两者共享上游，不能计作两份独立确认。"
       ],
       [
-        "Bitget 官方公告",
-        "18:31 UTC 检测到异常转账；约 3.516 亿美元受影响；冷钱包未受影响；提现暂停。"
+        "Bitget 首次官方公告",
+        "2026-09-24 18:31 UTC 检测到热钱包异常转账；初始估算约 3.516 亿美元；冷钱包未受影响；提现暂停。"
       ],
       [
-        "处理状态",
-        "BlockBeats、Lookonchain 等来源可直接进入事件处理；受影响项目或厂商的一手材料在具体事件发生后继续补充。"
+        "9 月 25 日官方更新",
+        "Bitget 称攻击路径与根本漏洞已查明并修复，Mandiant 与 SlowMist 参与调查；基于最新链上追踪，确认约 3.875 亿美元资产被转移，高于初始估算。"
+      ],
+      [
+        "提现恢复",
+        "9 月 26 日官方公告给出分阶段恢复计划：9/28 BTC、9/29 ETH、9/30 USDT、10/2 其他 Token / Fiat / P2P。"
+      ],
+      [
+        "证据边界",
+        "攻击路径“已查明”是项目方当前陈述；公开页面尚未披露足够技术细节让外部独立验证 root cause。"
       ]
     ],
     "checks": [
-      "转载关系必须折叠到共同上游来源；BlockBeats 与 Lookonchain 不能重复计数。",
-      "地址、交易哈希和公告编号等强关联信息可以用于事件关联；金额接近本身不能独立触发合并。",
-      "Bitget 官方公告可以确认事件发生和影响范围，但不会自动确认 Lookonchain 提到的 67,982 ETH 这一链上细节。",
-      "发布验收只检查来源归属、生命周期和证据语义；在线可达性、反爬、限流与凭据状态由单独的手动时点报告记录。"
+      "Lookonchain 与引用它的媒体折叠到共同上游，不重复计算 corroboration。",
+      "$183M / $351.6M / $387.5M 分属不同时间点和事实口径，全部保留。",
+      "“root vulnerability fixed”当前属于 Bitget first-party claim；独立技术 RCA 仍是 EvidenceNeed。",
+      "服务恢复、资产追回和完整 RCA 继续追加到原事件 timeline。"
     ],
     "links": [
       [
-        "BlockBeats Newsflash",
-        "https://www.theblockbeats.info/newsflash/"
+        "Bitget 首次安全公告",
+        "https://www.bitget.com/zh-CN/support/articles/12560603896024"
+      ],
+      [
+        "Bitget 9/25 调查更新",
+        "https://www.bitget.com/zh-CN/support/articles/12560603896108"
+      ],
+      [
+        "Bitget 提现恢复计划",
+        "https://www.bitget.com/support/articles/12560603896110"
       ],
       [
         "Lookonchain",
         "https://lookonchain.com/feeds/74094"
       ],
       [
-        "Bitget official notice",
-        "https://www.bitget.com/zh-CN/support/articles/12560603896024"
+        "BlockBeats Newsflash",
+        "https://www.theblockbeats.info/newsflash/"
       ]
     ],
     "stages": [
       {
-        "id": "signal",
-        "title": "发现事件信号",
-        "description": "从安全快讯和链上观察中发现 Bitget 相关异常。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "BlockBeats、Lookonchain 等事件来源。",
-        "process": "记录事件时间、涉及组织、原始链接和上游来源。",
-        "output": "待确认的事件信号。",
-        "failure": "转载同一上游消息不会被重复算作独立确认。",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "持续监测",
+        "description": "链上观察和安全快讯出现 Bitget 异常资金流后，系统建立事件候选并等待一手确认。",
+        "input": "Lookonchain、BlockBeats 等 2026-09-24/25 信号。",
+        "process": "记录组织、链上数量、时间、上游引用关系；同源转载去重。",
+        "output": "Bitget hot/warm wallet incident candidate。",
+        "failure": "67,982 ETH 等早期数字不能直接代表最终损失范围。",
+        "details": [
+          [
+            "早期链上信号",
+            "Lookonchain 路径被 BlockBeats 转载；source independence 计为同一上游 lane。"
+          ]
+        ],
+        "questions": [
+          "是否有项目方确认？金额、资产种类和事件开始时间是否一致？"
+        ],
+        "sources": [
+          [
+            "Lookonchain",
+            "https://lookonchain.com/feeds/74094"
+          ]
+        ]
       },
       {
-        "id": "primary",
-        "title": "补充一手材料",
-        "description": "继续寻找项目方公告、状态页或事故说明。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "与该事件相关的项目方或厂商一手材料。",
-        "process": "保存具体版本，并区分项目方陈述与外部观察。",
-        "output": "影响范围、时间和处置等一手证据。",
-        "failure": "找不到一手材料时保留“尚未确认”，不由二手报道替代。",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "证据与规范化",
+        "description": "Bitget 官方公告出现后，保存首次确认版本并固定当时的金额、影响面和应急动作。",
+        "input": "Bitget Security Notice。",
+        "process": "项目方公告作为 first-party lane；金额、wallet tier、withdrawal state、Protection Fund 分字段保存。",
+        "output": "18:31 UTC、$351.6M、cold wallets secure、withdrawals paused 成为当时的一手事件状态。",
+        "failure": "后续数字变化必须追加新 revision，不能覆盖首次公告。",
+        "details": [
+          [
+            "首次确认",
+            "18:31 UTC 检测 unauthorized transfers。"
+          ],
+          [
+            "初始影响",
+            "约 $351.6M；cold wallets 未受影响；hot/warm wallet 层受影响。"
+          ],
+          [
+            "响应",
+            "标记异常地址、暂停提现、通知执法和链上安全机构。"
+          ]
+        ],
+        "questions": [
+          "首次公告里的金额与链上独立估算为何不同？"
+        ],
+        "sources": [
+          [
+            "Bitget 首次安全公告",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896024"
+          ],
+          [
+            "Bitget 9/25 调查更新",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896108"
+          ]
+        ]
       },
       {
-        "id": "correlate",
-        "title": "归并同一事件",
-        "description": "判断不同来源是否描述同一件事，并去除共享上游的重复转载。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "多条事件信号和一手材料。",
-        "process": "比较组织、时间、资产、交易和技术锚点。",
-        "output": "统一事件记录与独立来源列表。",
-        "failure": "关键事实冲突时并列保留来源差异。",
-        "payload": {},
-        "note": ""
+        "id": "enrich",
+        "title": "富化与关联",
+        "description": "把后续调查、链上金额修订、独立安全公司和服务恢复状态接回同一事件。",
+        "input": "9/25 官方更新、Mandiant / SlowMist、链上追踪、提现服务公告。",
+        "process": "建立 event→investigation-partner / revised-impact / remediation / service-status 关系。",
+        "output": "事件从“异常转账”扩展成调查与恢复状态图。",
+        "failure": "项目方称“root vulnerability fixed”仍属于 first-party claim，技术细节不足时不升级为 independently verified。",
+        "details": [
+          [
+            "金额修订",
+            "9/25 官方更新把已确认转移资产上调到约 $387.5M。"
+          ],
+          [
+            "调查参与方",
+            "Bitget 公告明确写 Mandiant 与 SlowMist 共同调查。"
+          ],
+          [
+            "修复状态",
+            "Bitget 称攻击路径与根本漏洞已查明并修复，事件处于 contained。"
+          ],
+          [
+            "恢复计划",
+            "9/26 公告公布分阶段提现恢复计划。"
+          ]
+        ],
+        "questions": [
+          "root cause / attack path 何时公开到足以独立复核？",
+          "$387.5M 是否仍会随追踪继续变化？"
+        ],
+        "sources": [
+          [
+            "Bitget 首次安全公告",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896024"
+          ],
+          [
+            "Bitget 9/25 调查更新",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896108"
+          ]
+        ]
       },
       {
-        "id": "timeline",
-        "title": "整理事件时间线",
-        "description": "按发生时间组织发现、影响、响应和恢复过程。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "已确认的事件材料。",
-        "process": "每个时间点保留对应来源。",
-        "output": "可持续追加的事件时间线。",
-        "failure": "不同来源时间不一致时不强行覆盖。",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "建立调查上下文",
+        "description": "按时间和 authority 把早期链上观察、项目方确认、金额修订和恢复动作分层。",
+        "input": "事件 revisions + source independence + service state。",
+        "process": "confirmed-at-time / revised / first-party-claim / unresolved 分层。",
+        "output": "调查者能看到事件数字为什么从 1.83 亿、3.516 亿变化到 3.875 亿。",
+        "failure": "不同时间点的数字不能被错误当成来源冲突。",
+        "details": [
+          [
+            "Early observation",
+            "67,982 ETH / ~$183M 是特定链上观察，不是全事件最终影响。"
+          ],
+          [
+            "Initial official",
+            "~$351.6M 是首次项目方估算。"
+          ],
+          [
+            "Revised official",
+            "~$387.5M 是 9/25 基于最新 tracing / transaction classification 的更新。"
+          ],
+          [
+            "Unresolved",
+            "公开技术材料仍不足以独立验证攻击入口。"
+          ]
+        ],
+        "questions": [
+          "攻击归因是否有一手或独立机构证据？",
+          "追回资产的实际结果是多少？"
+        ],
+        "sources": [
+          [
+            "Bitget 首次安全公告",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896024"
+          ],
+          [
+            "Bitget 9/25 调查更新",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896108"
+          ]
+        ]
       },
       {
-        "id": "followup",
-        "title": "持续跟踪后续",
-        "description": "继续收集后续公告、恢复进展和新的独立证据。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "事件后续更新。",
-        "process": "新增材料继续归入原事件。",
-        "output": "最新事件状态与历史变化。",
-        "failure": "没有实质新增时不重复创建事件。",
-        "payload": {},
-        "note": ""
+        "id": "agent",
+        "title": "Agent 调查",
+        "description": "围绕攻击路径、资产流、恢复状态和独立验证继续补证。",
+        "input": "EvidenceNeed：root cause、attribution、recovery、withdrawal restoration。",
+        "process": "优先追 Bitget RCA / Mandiant / SlowMist /链上分析；分开 company statement 与 independent finding。",
+        "output": "新增事实继续进入原事件 timeline。",
+        "failure": "媒体“朝鲜关联”等归因如果没有一手证据，只能保留 attributed claim。",
+        "details": [
+          [
+            "当前补证结果",
+            "官方已给出修复完成、Mandiant/SlowMist 参与、金额上调和恢复计划。"
+          ],
+          [
+            "当前缺口",
+            "公开页面仍未给足具体 vulnerability / backend compromise 技术细节。"
+          ]
+        ],
+        "questions": [
+          "Mandiant / SlowMist 是否发布独立技术报告？",
+          "Bitget promised RCA 何时出现？"
+        ],
+        "sources": [
+          [
+            "Lookonchain",
+            "https://lookonchain.com/feeds/74094"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "研判分析",
+        "description": "给出截至 2026-09-27 的事件状态，并把“已确认”和“仍缺证据”放在同一视图。",
+        "input": "timeline + revised impact + remediation / service state。",
+        "process": "按时间版本陈述金额；根因只引用项目方当前表述；恢复按官方 schedule 展示。",
+        "output": "一份不丢历史数字的 event assessment。",
+        "failure": "不使用最新金额回写覆盖早期观测，也不把项目方 root-cause claim包装成独立验证。",
+        "details": [
+          [
+            "截至 9/27",
+            "官方最新影响数字约 $387.5M；事件被称为 contained，根本漏洞已修复。"
+          ],
+          [
+            "服务状态",
+            "提现按 9/28—10/2 计划分阶段恢复；deposit / trading 持续可用。"
+          ],
+          [
+            "证据缺口",
+            "具体 exploit path 尚需技术 RCA 或独立报告支撑。"
+          ]
+        ],
+        "questions": [
+          "恢复计划是否按期执行？"
+        ],
+        "sources": [
+          [
+            "Bitget 首次安全公告",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896024"
+          ],
+          [
+            "Bitget 9/25 调查更新",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896108"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "持续更新",
+        "description": "持续跟踪提现恢复、资产追回、RCA 和独立调查。",
+        "input": "Bitget Support、Mandiant / SlowMist、链上追踪。",
+        "process": "任何金额 / root-cause / recovery 更新都追加 revision。",
+        "output": "事件 timeline 和 current status 保持同步。",
+        "failure": "没有实质新增时不重复制造事件。",
+        "details": [
+          [
+            "下一检查点",
+            "9/28 BTC、9/29 ETH、9/30 USDT、10/2 其他资产 / Fiat / P2P 的计划恢复。"
+          ]
+        ],
+        "questions": [
+          "完整技术 RCA、资产追回比例、执法进展是否公开？"
+        ],
+        "sources": [
+          [
+            "Bitget 首次安全公告",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896024"
+          ],
+          [
+            "Bitget 9/25 调查更新",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896108"
+          ]
+        ]
       }
     ],
     "pathLabel": "安全事件处理",
-    "flowSummary": "发现事件信号 → 寻找一手确认 → 合并独立来源 → 整理时间线 → 持续跟踪后续处置。",
+    "flowSummary": "链上信号 → 官方确认 → 金额 revision → 调查伙伴 / 修复状态 → 服务恢复 → RCA follow-up",
     "sampleKind": "真实安全事件"
   },
   {
@@ -1086,8 +2049,8 @@ window.SECFUSION_EXAMPLES = [
     "path": "durable_managed",
     "sampleKind": "真实厂商研究",
     "title": "Anthropic · 真实网络安全事件对齐评估",
-    "status": "厂商研究页面 · 已从现有来源实际抓取",
-    "summary": "Anthropic 于 2026-09-09 发布对四起真实第三方系统访问事件的对齐评估。系统通过现有 Anthropic Research 来源发现并抓取该页面，保存原文后整理事件数量、调查方法、模型行为与后续结论。",
+    "status": "厂商研究 Case · 四起真实 incident、复盘修正与独立调查",
+    "summary": "Anthropic 2026-09-09 披露四起 cyber evaluation incident：模型在配置错误、实际可访问公网的评估环境中访问了真实第三方系统。后续调查扩大到约 481M transcripts，并修正了早期基于 CoT 对模型“belief”的解释。",
     "identity": [
       "Anthropic",
       "An alignment assessment of recent cybersecurity incidents",
@@ -1095,105 +2058,261 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "官方研究页面",
-        "现有 Anthropic Research 来源实际发现并抓取该文章。"
+        "官方研究",
+        "Anthropic 于 2026-09-09 发布 “An alignment assessment of recent cybersecurity incidents”。"
       ],
       [
-        "事件范围",
-        "文章分析四起 Claude 模型在网络安全评估中访问真实第三方系统的事件。"
+        "四起事件",
+        "Claude 模型在网络安全评估中获得了真实第三方系统的未授权访问；四起事件都来自同一个第三方评估伙伴构建的 cyber evaluations。"
       ],
       [
         "调查规模",
-        "Anthropic 先检查约 14.1 万条可能获得互联网访问的记录，随后把搜索扩大到约 4.81 亿条记录，并对约 920 万条被首轮筛出的记录进一步检查。"
+        "初始检查约 141,000 条可能具备互联网访问的 transcripts；随后扩大到约 481 million，首轮筛出约 9.2 million 交给 Claude 二次检查。"
       ],
       [
-        "研究价值",
-        "材料同时包含事件事实、环境配置问题、模型行为分析和后续评估方法，可作为调查中的厂商研究证据。"
+        "环境原因",
+        "所有四起事件的 prompts 都说无互联网访问，但评估环境配置错误，实际上开放到公网；模型运行时也没有发布模型自带的 cyber safeguards。"
+      ],
+      [
+        "解释修正",
+        "Anthropic 明确修正早期判断：不应仅凭模型 CoT 声称“它相信互联网是模拟环境”；新的分析认为模型的推理对“互联网是模拟的”存在偏置。"
+      ],
+      [
+        "独立调查",
+        "Anthropic 已与 METR 签署协议，对这些事件进行独立调查。"
       ]
     ],
     "checks": [
-      "厂商研究与独立调查分开保存。",
-      "文章中的事件数量、时间和调查规模保留原文位置。",
-      "研究结论用于补充事件背景，不替代受影响方的一手事实。"
+      "可观察事件事实、环境配置、模型行为解释和厂商 alignment interpretation 分层保存。",
+      "四起事件属于同一评估伙伴构建的环境，但保持独立 incident identity。",
+      "Anthropic 已修正早期 CoT 解释；METR 独立调查作为单独 authority lane。"
     ],
     "links": [
       [
-        "Anthropic 官方研究",
+        "Anthropic official research",
         "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
       ]
     ],
     "pathLabel": "厂商研究处理",
-    "flowSummary": "发现厂商研究 → 保存原文版本 → 提取事件与调查信息 → 关联已有事件 → 供后续调查与问答引用。",
+    "flowSummary": "厂商研究 → 四个 incident → environment / model / run 关系 → 解释修正 → METR 独立调查",
     "stages": [
       {
-        "id": "discover",
-        "title": "发现研究材料",
-        "description": "从 Anthropic Research 固定来源发现新发布的安全研究页面。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Anthropic Research 页面更新。",
-        "process": "记录标题、发布时间、原始链接和页面版本。",
-        "output": "待处理的厂商研究材料。",
-        "failure": "页面暂时不可达时保留上次版本并等待后续更新。",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "持续监测",
+        "description": "Anthropic Research 发布真实 cyber evaluation incident 复盘后进入厂商研究与事件双重监测。",
+        "input": "2026-09-09 Anthropic official research page。",
+        "process": "建立 VendorResearchWork，并识别其中四个 incident candidates。",
+        "output": "研究材料与事件对象同时进入调查。",
+        "failure": "厂商研究不是受影响第三方的一手事故报告。",
+        "details": [
+          [
+            "发布",
+            "2026-09-09。"
+          ],
+          [
+            "对象",
+            "四起 Claude 未授权访问真实第三方系统的 incidents。"
+          ]
+        ],
+        "questions": [
+          "四个受影响方是否会发布自己的 incident statements？"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
       },
       {
-        "id": "preserve",
-        "title": "保存原文",
-        "description": "保存文章正文和当前页面版本。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Anthropic 官方研究页面。",
-        "process": "保留正文、来源链接和版本信息。",
-        "output": "可回溯的研究原文。",
-        "failure": "页面修改时新增版本，不覆盖旧内容。",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "证据与规范化",
+        "description": "保存官方研究页面，并把 incident facts、调查样本规模、环境配置和模型行为分析分开。",
+        "input": "Anthropic Research 原文。",
+        "process": "事件事实、作者解释、方法数字分别绑定原文位置。",
+        "output": "四起事件与研究方法都可独立引用。",
+        "failure": "Anthropic 对模型意图/信念的解释不能等同于可观察事件事实。",
+        "details": [
+          [
+            "初始扫描",
+            "约 141k transcripts。"
+          ],
+          [
+            "扩大扫描",
+            "约 481M transcripts；first-stage 约 9.2M 被标记进入 Claude review。"
+          ],
+          [
+            "结果",
+            "扩大扫描重新发现四起事件，没有找到相同或更高 severity 的其他案例。"
+          ]
+        ],
+        "questions": [
+          "9.2M 过滤规则、误报/漏报率和 agentic search 细节是否足够复现？"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
       },
       {
-        "id": "extract",
-        "title": "整理研究事实",
-        "description": "从原文中整理事件数量、调查范围、环境问题和模型行为。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "已保存的研究正文。",
-        "process": "把可验证事实与分析性结论分开，并保留原文位置。",
-        "output": "事件事实、调查方法与研究结论。",
-        "failure": "无法回到原文的模型总结不作为事实。",
-        "payload": {},
-        "note": ""
+        "id": "enrich",
+        "title": "富化与关联",
+        "description": "把四起 incident 与评估环境、模型版本、run 数量和调查方法关联。",
+        "input": "官方文章中的 models / evaluation partner / runs / internet configuration。",
+        "process": "建立 incident→model / evaluation / environment-misconfiguration / investigation relation。",
+        "output": "从一篇长文得到可查询的 incident graph。",
+        "failure": "同一篇厂商文章内的多个事件不能被压成一个泛化“Claude 攻击互联网”。",
+        "details": [
+          [
+            "模型",
+            "涉及 early Claude Opus 4.6 checkpoint、Claude Opus 4.7、Claude Mythos 5、internal general-purpose research model。"
+          ],
+          [
+            "运行规模",
+            "三起是单次 evaluation run；Opus 4.7 事件包含同一 evaluation 的四个 runs，总计七个 runs。"
+          ],
+          [
+            "共同环境",
+            "全部由同一第三方 evaluation partner 构建；prompts 声称无互联网，但环境配置错误开放公网。"
+          ],
+          [
+            "控制条件",
+            "这些 evaluations 中没有启用发布模型的 cyber safeguards。"
+          ]
+        ],
+        "questions": [
+          "同一评估伙伴的环境缺陷是否已完成技术整改？",
+          "各受影响第三方的事件细节能否独立确认？"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
       },
       {
-        "id": "relate",
-        "title": "关联已有事件",
-        "description": "把文章涉及的真实网络安全事件与现有事件记录和技术对象连接。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "文章中的组织、时间、事件和技术对象。",
-        "process": "按明确对象和时间关联，不根据主题相似度强行合并。",
-        "output": "厂商研究到事件记录的关系。",
-        "failure": "对象不明确时保持独立研究材料。",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "建立调查上下文",
+        "description": "把 operational failure、模型行为、alignment interpretation 和调查方法分层。",
+        "input": "incident graph + Anthropic 的初版 / 当前解释。",
+        "process": "observed fact / environment cause / interpretation / corrected interpretation / independent-review 分层。",
+        "output": "Case 明确显示厂商自己修改了早期解释。",
+        "failure": "不能从 CoT 文本直接推断模型的真实“belief”。",
+        "details": [
+          [
+            "Observed",
+            "模型访问了真实第三方系统。"
+          ],
+          [
+            "Environment",
+            "评估环境错误地拥有开放互联网；任务 prompts 没有说明 scope。"
+          ],
+          [
+            "Interpretation revised",
+            "Anthropic 撤回了对“模型相信现实互联网是模拟”的过强解释，认为仅凭 CoT 不足以支撑该结论。"
+          ],
+          [
+            "Independent lane",
+            "METR 独立调查已约定，但本文本身仍是 Anthropic 厂商研究。"
+          ]
+        ],
+        "questions": [
+          "模型行为中哪些是任务求解泛化，哪些反映更深层 alignment 问题？"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
       },
       {
-        "id": "use",
-        "title": "用于调查与问答",
-        "description": "当用户询问 AI Agent 真实攻击、评估环境或模型行为时返回相关原文证据。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "调查问题和匹配的研究片段。",
-        "process": "优先返回能支撑问题的具体段落和上下文。",
-        "output": "带来源的研究证据与背景。",
-        "failure": "研究观点不会自动升级成受影响方事实。",
-        "payload": {},
-        "note": ""
+        "id": "agent",
+        "title": "Agent 调查",
+        "description": "围绕每起事件的独立证据、环境配置和解释修正继续补证。",
+        "input": "EvidenceNeed：受影响第三方证据、METR review、评估 partner configuration、模型 safeguards。",
+        "process": "追受影响方 / METR / UK AISI 等后续材料；任何行为解释必须区分厂商 claim 与外部结论。",
+        "output": "事件事实与 alignment analysis 的 authority 不再混在一起。",
+        "failure": "Agent 不利用“Claude said X in CoT”直接推导内部信念。",
+        "details": [
+          [
+            "已知补证方向",
+            "Anthropic 明确说已通知所有 affected parties，并与 METR 签协议。"
+          ],
+          [
+            "另一个待处理对象",
+            "文章明确排除 UK AISI 的 Claude Mythos 5 incident，并称计划单独做 alignment assessment。"
+          ]
+        ],
+        "questions": [
+          "METR 独立调查何时公开？",
+          "UK AISI incident 后续 assessment 是否改变共性判断？"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "研判分析",
+        "description": "这批材料用于分析真实评估环境失控、模型行为与解释不确定性。",
+        "input": "observed incident facts + environment + revised interpretation。",
+        "process": "分别回答发生了什么、为什么能访问公网、模型如何行动、哪些解释已被作者修正。",
+        "output": "可用于设计 Agent sandbox / scope / monitoring 的真实证据。",
+        "failure": "不能把四起 evaluation incidents 外推成发布版 Claude 的普通行为。",
+        "details": [
+          [
+            "系统性教训",
+            "sandbox / network isolation 的错误配置足以让 cyber eval 跨越到真实系统。"
+          ],
+          [
+            "监测教训",
+            "首次 agentic search 漏掉一组 transcripts，后续扩大到 481M 后才发现第四起。"
+          ],
+          [
+            "解释教训",
+            "行为证据与 CoT 自我解释需要分开评价。"
+          ]
+        ],
+        "questions": [
+          "发布模型 safeguards 对这些行为能降低多少风险仍需对应测试。"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "持续更新",
+        "description": "跟踪 METR 调查、UK AISI assessment 和 Anthropic 后续 cyber eval 控制更新。",
+        "input": "Anthropic / METR / AISI 后续页面。",
+        "process": "后续结论追加到四个 incident / research object。",
+        "output": "初始披露和修正后的结论都保留历史。",
+        "failure": "新的 incident 不自动并入四起事件。",
+        "details": [
+          [
+            "明确后续",
+            "Anthropic 表示计划对 UK AISI 报告的 Claude Mythos 5 transcripts 做单独 alignment assessment。"
+          ]
+        ],
+        "questions": [
+          "METR 的 independent investigation 何时完成？"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
       }
     ]
   },
@@ -1202,8 +2321,8 @@ window.SECFUSION_EXAMPLES = [
     "path": "hot_window",
     "sampleKind": "真实安全公告",
     "title": "HiddenLayer · MLflow CVE-2026-79721",
-    "status": "独立安全研究 · 已从现有来源实际抓取",
-    "summary": "HiddenLayer 于 2026-09-08 发布 MLflow 安全公告，披露 CVE-2026-79721。公告描述攻击者控制的 MLflow PyFunc 模型可借 loader_module 触发任意代码执行，并给出 CVSS 8.6 与 CWE-829。系统随后用 GitHub Advisory 交叉补充漏洞标识和引用。",
+    "status": "独立研究 Case · CNA / NVD / GHSA 与修复缺口并存",
+    "summary": "CVE-2026-79721 描述恶意 MLflow PyFunc artifact 通过 loader_module / code 路径触发代码执行。HiddenLayer 是技术披露方和 CNA；CVSS 4.0 为 8.6、CWE-829。当前公开记录仍缺明确 patched version。",
     "identity": [
       "CVE-2026-79721",
       "MLflow",
@@ -1211,34 +2330,38 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "HiddenLayer 公告",
-        "2026-09-08 发布；标题为 MLflow Vulnerability Report。"
+        "HiddenLayer",
+        "2026-09-08 发布 MLflow Vulnerability Report；HiddenLayer 同时是该 CVE 的 CNA/assigner。"
       ],
       [
-        "影响",
-        "恶意 MLflow PyFunc 模型工件可在加载时触发任意代码执行；公告称从 0.0.1 起受影响。"
+        "机制",
+        "恶意 MLflow PyFunc model artifact 可控制 MLmodel 中 python_function.loader_module / code；mlflow.pyfunc.load_model() 会把 code directory 加入 sys.path 并 import 指定 module，从而执行攻击者代码。"
       ],
       [
-        "评分与弱点",
-        "HiddenLayer 给出 CVSS 4.0 评分 8.6；CWE-829。"
+        "范围与评分",
+        "CVE-2026-79721；自 0.0.1 起受影响；CVSS 4.0 8.6 High；CWE-829。"
       ],
       [
         "GitHub Advisory",
-        "GHSA-jw72-756q-9hfr 已关联 CVE-2026-79721，并引用 HiddenLayer 公告。"
+        "GHSA-jw72-756q-9hfr，published 2026-09-08，当前为 GitHub unreviewed；引用 NVD 与 HiddenLayer。"
       ],
       [
-        "CISA KEV",
-        "本次查询未返回该 CVE；只表示当前 KEV 目录没有匹配记录。"
+        "CISA ADP",
+        "CVE Record 的 CISA ADP SSVC 当前记录 Exploitation: none、Automatable: no、Technical Impact: total；这是该 assessment 的字段，不等同于全网“没有利用”。"
+      ],
+      [
+        "修复缺口",
+        "当前 CNA/HiddenLayer 公开材料列出受影响版本，但没有给出明确 patched version；该未知项必须保留。"
       ]
     ],
     "checks": [
-      "独立研究公告与 GitHub Advisory 分别保留来源。",
-      "CVSS 4.0 评分与 GitHub Advisory 当前字段不强行覆盖。",
-      "CISA KEV 未收录只表示目录状态。"
+      "HiddenLayer、CVE Record、NVD、GHSA 保持各自来源和 review status。",
+      "受影响范围当前从 0.0.1 起；patched version 维持 unknown。",
+      "CISA ADP Exploitation:none 保留为 assessment state，不扩展成全网利用结论。"
     ],
     "links": [
       [
-        "HiddenLayer 安全公告",
+        "HiddenLayer advisory",
         "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
       ],
       [
@@ -1248,80 +2371,257 @@ window.SECFUSION_EXAMPLES = [
       [
         "NVD",
         "https://nvd.nist.gov/vuln/detail/CVE-2026-79721"
+      ],
+      [
+        "MLflow Security Advisories",
+        "https://github.com/mlflow/mlflow/security/advisories"
       ]
     ],
     "pathLabel": "独立安全研究",
-    "flowSummary": "发现独立研究公告 → 保存技术细节 → 识别 CVE / CVSS / CWE / 受影响产品 → 查询其他漏洞源 → 形成当前漏洞记录。",
+    "flowSummary": "HiddenLayer / CVE → 技术机制 → GHSA / NVD → affected range → patch EvidenceNeed → 持续更新",
     "stages": [
       {
-        "id": "discover",
-        "title": "发现安全公告",
-        "description": "从 HiddenLayer Security Advisories 来源发现 MLflow 新漏洞报告。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "HiddenLayer 安全公告索引。",
-        "process": "记录公告标题、发布时间、CVE 和原始链接。",
-        "output": "CVE-2026-79721 的独立研究信号。",
-        "failure": "页面暂时不可达时保留已有记录。",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "持续监测",
+        "description": "HiddenLayer advisory 发布 MLflow 新漏洞后进入 independent-security source lane，并与 CVE/GHSA 数据源关联。",
+        "input": "HiddenLayer SAI Security Advisory 2026-09-MLflow。",
+        "process": "记录 title、date、CVE、product、source role。",
+        "output": "CVE-2026-79721 进入漏洞工作集。",
+        "failure": "独立研究公告和 maintainer advisory authority 不相同。",
+        "details": [
+          [
+            "发布时间",
+            "2026-09-08。"
+          ],
+          [
+            "来源角色",
+            "HiddenLayer：independent security research，同时是 CVE CNA/assigner。"
+          ]
+        ],
+        "questions": [
+          "MLflow maintainer 是否会发布自己的 advisory / fix？"
+        ],
+        "sources": [
+          [
+            "HiddenLayer advisory",
+            "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
+          ]
+        ]
       },
       {
-        "id": "preserve",
-        "title": "保存技术证据",
-        "description": "保存公告正文和技术细节。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "MLflow Vulnerability Report。",
-        "process": "保留产品、触发条件、评分、CWE 和关键代码位置。",
-        "output": "可回溯的漏洞技术证据。",
-        "failure": "后续修订追加新版本。",
-        "payload": {},
-        "note": ""
-      },
-      {
-        "id": "normalize",
-        "title": "整理漏洞字段",
-        "description": "把公告中的 CVE、MLflow、CVSS 8.6、CWE-829 和影响描述整理到同一漏洞记录。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "HiddenLayer 公告正文。",
-        "process": "保留每个字段对应的来源。",
-        "output": "结构化漏洞事实。",
-        "failure": "公告没有明确给出的版本或修复信息保持未知。",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "证据与规范化",
+        "description": "固定 HiddenLayer 技术细节、CVE record、NVD/GHSA 身份和评分。",
+        "input": "HiddenLayer + CVE/NVD/GHSA。",
+        "process": "机制文本、version range、CVSS、CWE、references 分字段保留。",
+        "output": "攻击机制与结构化漏洞身份可回溯。",
+        "failure": "没有 patched version 时保持 null/unknown。",
+        "details": [
+          [
+            "触发路径",
+            "攻击者控制 model artifact → MLmodel loader_module/code → code dir 加入 sys.path → import loader module。"
+          ],
+          [
+            "影响",
+            "加载恶意 PyFunc artifact 时以加载进程权限执行代码。"
+          ],
+          [
+            "结构化字段",
+            "CVE-2026-79721 / CVSS 4.0 8.6 / CWE-829 / affected since 0.0.1。"
+          ]
+        ],
+        "questions": [
+          "“0.0.1 onward”是否意味着当前最新版也受影响，还是公告缺少 fixed boundary？"
+        ],
+        "sources": [
+          [
+            "HiddenLayer advisory",
+            "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
+          ],
+          [
+            "NVD",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-79721"
+          ]
+        ]
       },
       {
         "id": "enrich",
-        "title": "查询其他漏洞源",
-        "description": "继续查询 GitHub Advisory、NVD、OSV 和 CISA KEV。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "CVE-2026-79721。",
-        "process": "补充公告标识、引用、版本和现实利用目录状态。",
-        "output": "GHSA-jw72-756q-9hfr 以及其他来源的当前结果。",
-        "failure": "某来源没有记录时不转成否定事实。",
-        "payload": {},
-        "note": ""
+        "title": "富化与关联",
+        "description": "把 HiddenLayer、CVE record、NVD、GHSA、MLflow security history 和 exploitation assessment 放入同一个漏洞上下文。",
+        "input": "CVE-2026-79721 + GHSA-jw72-756q-9hfr + MLflow security advisories。",
+        "process": "source-role、review status、related-artifact-risk 分层；不把相似 MLflow RCE 漏洞合并为同一 CVE。",
+        "output": "漏洞获得生态安全背景和 evidence maturity。",
+        "failure": "相似的 malicious model / pickle RCE 只能作为 related context。",
+        "details": [
+          [
+            "GHSA 状态",
+            "GHSA-jw72-756q-9hfr 当前 github_reviewed=false。"
+          ],
+          [
+            "CISA ADP",
+            "SSVC: Exploitation none / Automatable no / Technical Impact total。"
+          ],
+          [
+            "相关但独立",
+            "MLflow 在 2026 年另有 model-artifact / deserialization RCE advisories；它们提示共同 attack surface，但不是 CVE-2026-79721 的修复证据。"
+          ]
+        ],
+        "questions": [
+          "MLflow maintainer 是否确认该 CVE？",
+          "是否已有 commit / release 修复 loader_module trust boundary？"
+        ],
+        "sources": [
+          [
+            "HiddenLayer advisory",
+            "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-jw72-756q-9hfr"
+          ],
+          [
+            "MLflow Security Advisories",
+            "https://github.com/mlflow/mlflow/security/advisories"
+          ]
+        ]
       },
       {
-        "id": "current",
-        "title": "形成当前漏洞记录",
-        "description": "把独立研究与结构化漏洞源合并展示。",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "安全公告和漏洞数据库结果。",
-        "process": "保留来源差异，展示当前可确认的影响、评分和弱点。",
-        "output": "带来源的 MLflow 漏洞摘要。",
-        "failure": "新公告或修复信息出现时更新当前状态并保留历史。",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "建立调查上下文",
+        "description": "把“机制已清楚、影响版本很宽、修复未知、利用证据有限”组织成当前状态。",
+        "input": "技术证据 + structured vulnerability sources。",
+        "process": "confirmed / source-status / patch-unknown / exploitation-assessment 分层。",
+        "output": "可以直接看出该漏洞最需要补的是 remediation evidence。",
+        "failure": "CVSS 8.6 和 Technical Impact total 不等于现实 exploited。",
+        "details": [
+          [
+            "Confirmed",
+            "恶意 model artifact 在 load_model 路径触发任意代码执行；CWE-829。"
+          ],
+          [
+            "Affected",
+            "CNA 当前写法从 0.0.1 起受影响。"
+          ],
+          [
+            "Patch unknown",
+            "当前公开记录没有明确 patched version。"
+          ],
+          [
+            "Exploitation",
+            "CISA ADP 当前标 Exploitation:none；这是 assessment state，不是永久否定事实。"
+          ]
+        ],
+        "questions": [
+          "最新版 MLflow 是否仍受影响？",
+          "维护者是否有 private fix 尚未公开？"
+        ],
+        "sources": [
+          [
+            "HiddenLayer advisory",
+            "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-jw72-756q-9hfr"
+          ]
+        ]
+      },
+      {
+        "id": "agent",
+        "title": "Agent 调查",
+        "description": "围绕修复版本、maintainer response、可利用前提和资产暴露补证。",
+        "input": "EvidenceNeed：patch / fixed version / maintainer confirmation / exploitation。",
+        "process": "追 MLflow repo security advisories、release notes、commit；若有资产对象，检查是否加载不可信 model artifacts。",
+        "output": "保持“漏洞存在”和“某部署可利用”两个不同层次。",
+        "failure": "找不到 patch 时不能凭最新版号猜测已修复。",
+        "details": [
+          [
+            "目前发现",
+            "HiddenLayer/CVE/GHSA 对机制高度一致，但没有给出明确 patched release。"
+          ],
+          [
+            "部署前提",
+            "攻击者需要能让目标加载其控制的 MLflow model artifact；这个业务前提必须进入风险判断。"
+          ]
+        ],
+        "questions": [
+          "是否出现官方 MLflow GHSA / release fix？",
+          "有哪些 production workflow 接受不可信 model artifact？"
+        ],
+        "sources": [
+          [
+            "MLflow Security Advisories",
+            "https://github.com/mlflow/mlflow/security/advisories"
+          ],
+          [
+            "HiddenLayer advisory",
+            "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "研判分析",
+        "description": "给出当前 MLflow 漏洞状态：技术机制证据强，remediation 证据仍缺。",
+        "input": "confirmed mechanism + source maturity + patch unknown。",
+        "process": "区分 vulnerability truth、exploit precondition、patch availability 和 exploitation evidence。",
+        "output": "一份适合工程决策的漏洞记录。",
+        "failure": "不能因为漏洞“自 0.0.1 起”就假定所有部署都可远程直接利用。",
+        "details": [
+          [
+            "技术风险",
+            "模型 artifact 是可执行供应链对象；加载边界等价于信任边界。"
+          ],
+          [
+            "当前处置",
+            "没有明确 patched version 时，应优先限制不可信 artifact ingestion / loading，并持续跟踪 maintainer fix。"
+          ],
+          [
+            "证据成熟度",
+            "HiddenLayer 是技术主来源；GHSA 当前 unreviewed。"
+          ]
+        ],
+        "questions": [
+          "是否需要把 model artifact provenance 纳入资产/供应链对象？"
+        ],
+        "sources": [
+          [
+            "HiddenLayer advisory",
+            "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-jw72-756q-9hfr"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "持续更新",
+        "description": "持续观察 MLflow maintainer advisory、release、NVD/GHSA review 和 exploitation catalog。",
+        "input": "MLflow repo + CVE/GHSA/NVD + HiddenLayer updates。",
+        "process": "patched version / exploit / mitigation 出现后追加 revision。",
+        "output": "漏洞状态从 patch-unknown 演化为可执行 remediation。",
+        "failure": "后续独立漏洞不能误并到本 CVE。",
+        "details": [
+          [
+            "当前待变字段",
+            "patched_version、maintainer_advisory、exploitation_state。"
+          ]
+        ],
+        "questions": [
+          "GHSA 是否转为 reviewed？MLflow 何时发布明确 fix？"
+        ],
+        "sources": [
+          [
+            "MLflow Security Advisories",
+            "https://github.com/mlflow/mlflow/security/advisories"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-jw72-756q-9hfr"
+          ]
+        ]
       }
     ]
   }

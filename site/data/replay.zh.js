@@ -216,7 +216,7 @@ window.SECFUSION_REPLAY = {
       "kind": "confirmed",
       "title": "OpenAI / Hugging Face 一手材料锁定主链",
       "summary": "OpenAI Technical Report 与 Hugging Face 技术时间线成为 authority baseline：两类技术入口、生产 Worker 代码执行、41 个 Worker 影响与响应动作被放入可回溯证据层。",
-      "change": "事件事实与对象身份从“报道”升级为可引用的一手证据；后续材料不能覆写这个历史 revision。",
+      "change": "事件事实与对象身份从“报道”升级为可引用的一手证据；后续材料追加新 revision，历史版本保持可回溯。",
       "open": "哪些修复对象已经进入 release？哪些细节仍只有单一来源？",
       "lanes": 2,
       "relations": 1,
@@ -301,13 +301,13 @@ window.SECFUSION_REPLAY = {
       "kind": "context",
       "title": "被动资产观测加入，但被严格限权",
       "summary": "datasets-server.huggingface.co 的被动 Shodan InternetDB 快照返回 18.165.98.58:80 / Amazon CloudFront CPE。共享 CDN 语义意味着它只能作为公开服务面上下文。",
-      "change": "资产关系被明确标成 context-only；不能推导 origin、内部 worker、HF IP ownership 或 compromise。",
+      "change": "资产关系被明确标成 context-only；关系止于公开 CDN edge，不推导 origin、内部 worker、HF IP ownership 或 compromise。",
       "open": "是否有公开、可验证的数据能够定位真实 origin 或历史受影响资产，而不进行主动扫描？",
       "lanes": 7,
       "relations": 6,
       "questions": 5,
       "streamTitle": "资产结果被正确“降权”",
-      "streamText": "真实查询结果进入 Case，但不会因为“有 IP”就升级成受害资产事实。"
+      "streamText": "真实查询结果进入 Case；资产关系保持 context-only。"
     },
     {
       "at": "后续研究讨论",

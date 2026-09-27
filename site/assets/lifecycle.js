@@ -26,6 +26,11 @@
         return;
       }
       activeId = stage.id;
+      var stageIndex = Math.max(0, stages.indexOf(stage));
+      panel.dataset.stage = stage.id;
+      panel.style.setProperty('--stage-index', String(stageIndex + 1));
+      list.dataset.activeStage = stage.id;
+      document.body.dataset.stage = stage.id;
       list.querySelectorAll('button').forEach(function (button) {
         var selected = button.dataset.stage === activeId;
         button.setAttribute('aria-current', selected ? 'step' : 'false');
@@ -44,22 +49,26 @@
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>';
       }).join('');
       panel.innerHTML =
-        '<h2>' + escapeHtml(stage.title) + '</h2>' +
-        '<p>' + escapeHtml(stage.description) + '</p>' +
+        '<header class="stage-panel-head">' +
+          '<span class="stage-panel-no">' + String(stageIndex + 1).padStart(2, '0') + '</span>' +
+          '<div><span class="stage-panel-eyebrow">' +
+            (document.documentElement.lang === 'en' ? 'Processing stage' : '处理阶段') +
+          '</span><h2>' + escapeHtml(stage.title) + '</h2><p>' + escapeHtml(stage.description) + '</p></div>' +
+        '</header>' +
         '<div class="stage-facts ui-data-list">' +
           row(document.documentElement.lang === 'en' ? 'Input' : '输入', escapeHtml(stage.input)) +
           row(document.documentElement.lang === 'en' ? 'Processing' : '处理', escapeHtml(stage.process)) +
           row(document.documentElement.lang === 'en' ? 'Output' : '输出', escapeHtml(stage.output)) +
           row(document.documentElement.lang === 'en' ? 'Boundary / exception' : '边界与异常', escapeHtml(stage.failure)) +
         '</div>' +
-        (details ? '<section class="stage-evidence-block"><h3>' +
-          (document.documentElement.lang === 'en' ? 'Observed results' : '本阶段实际结果') +
+        (details ? '<section class="stage-evidence-block stage-evidence-block--results"><h3>' +
+          (document.documentElement.lang === 'en' ? 'Stage results' : '阶段结果') +
           '</h3><div class="stage-detail-list ui-data-list">' + details + '</div></section>' : '') +
-        (questions ? '<section class="stage-evidence-block"><h3>' +
-          (document.documentElement.lang === 'en' ? 'Open questions' : '仍待确认') +
+        (questions ? '<section class="stage-evidence-block stage-evidence-block--questions"><h3>' +
+          (document.documentElement.lang === 'en' ? 'Open questions' : '未决问题') +
           '</h3><ul class="stage-question-list">' + questions + '</ul></section>' : '') +
-        (sources ? '<section class="stage-evidence-block"><h3>' +
-          (document.documentElement.lang === 'en' ? 'Evidence used' : '本阶段证据') +
+        (sources ? '<section class="stage-evidence-block stage-evidence-block--sources"><h3>' +
+          (document.documentElement.lang === 'en' ? 'Evidence sources' : '证据来源') +
           '</h3><div class="stage-source-links ui-link-row">' + sources + '</div></section>' : '');
       if (window.SecFusionUI) {
         window.SecFusionUI.enhance(panel);
@@ -94,7 +103,7 @@
     function setStages(nextStages, requestedId) {
       stages = Array.isArray(nextStages) ? nextStages : [];
       list.innerHTML = stages.map(function (stage, index) {
-        return '<button class="step-button rail-item" role="tab" data-stage="' + escapeHtml(stage.id) + '">' +
+        return '<button class="step-button rail-item step-button--' + escapeHtml(stage.id) + '" role="tab" data-stage="' + escapeHtml(stage.id) + '">' +
           '<span class="step-no">' + String(index + 1).padStart(2, '0') + '</span><span>' + escapeHtml(stage.title) + '</span></button>';
       }).join('');
       bindButtons();

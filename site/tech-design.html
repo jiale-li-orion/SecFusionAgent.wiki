@@ -6,7 +6,7 @@
 <title>技术设计视图 · SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css?v=20260927c">
+<link rel="stylesheet" href="assets/experience.css?v=20260927e">
 </head>
 <body class="page-editorial page-diagram page-tech-design">
 <header class="topbar">
@@ -20,12 +20,21 @@
   <span class="spacer"></span>
   <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="tech-design.en.html">English</a>
 </header>
+<section class="diagram-console-head diagram-console-head--tech">
+  <div class="diagram-console-index">TD</div>
+  <div class="diagram-console-copy">
+    <span class="diagram-console-kicker">TECHNICAL DESIGN / SYSTEM PLANES</span>
+    <h1>数据平面与 Agent 执行平面</h1>
+    <p>M1–M3 Data Plane · M4–M6 Perception / Investigation / Execution</p>
+  </div>
+  <div class="diagram-console-tags"><span>DATA</span><span>QUERY</span><span>AGENT</span><span>EVAL</span></div>
+</section>
 <div class="diagram-shell diagram-shell--switchable">
   <nav class="diagram-switcher" aria-label="技术架构图">
-    <a href="diagrams/tech-design.zh.html" target="tech-design-frame"><strong>Technical Design 1</strong><span>M1–M3 · contract frozen</span></a>
-    <a href="diagrams/tech-design-lower.zh.html" target="tech-design-frame" aria-current="page"><strong>Technical Design 2</strong><span>M4–M6 · 技术评审 / 实现细化</span></a>
+    <a href="diagrams/tech-design.zh.html?v=20260927e" target="tech-design-frame"><strong>01 / DATA PLANE</strong><span>M1–M3 · evidence substrate</span></a>
+    <a href="diagrams/tech-design-lower.zh.html?v=20260927e" target="tech-design-frame" aria-current="page"><strong>02 / AGENT PLANE</strong><span>M4–M6 · perception / investigation / execution</span></a>
   </nav>
-  <iframe name="tech-design-frame" title="技术设计视图" src="diagrams/tech-design-lower.zh.html"></iframe>
+  <iframe name="tech-design-frame" title="技术设计视图" src="diagrams/tech-design-lower.zh.html?v=20260927e"></iframe>
 </div>
 <script src="assets/ui.js"></script>
 </body>

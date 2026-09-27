@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-preset="classic">
+<html lang="zh-CN" data-theme="dark" data-preset="signal-flow">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -4973,6 +4973,43 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       svg [data-node-id], svg [data-edge-from], svg [data-detail], svg [data-detail-anchor], svg [data-legend-hit], svg { transition: none !important; }
     }
   </style>
+
+  <style id="secfusion-domain-view">
+    :root { --domain-accent:#855cff; --domain-accent-2:#e84f73; --domain-accent-3:#20b9bd; }
+    body {
+      background:
+        radial-gradient(circle at 8% 0%,rgba(133,92,255,.16),transparent 28rem),
+        radial-gradient(circle at 92% 8%,rgba(232,79,115,.10),transparent 26rem),
+        radial-gradient(circle at 55% 110%,rgba(32,185,189,.08),transparent 32rem),
+        var(--bg) !important;
+    }
+    .toolbar button {
+      min-height:2.55rem; border-radius:.58rem .18rem .58rem .18rem;
+      border-color:color-mix(in srgb,var(--domain-accent) 22%,var(--toolbar-border));
+      background:linear-gradient(145deg,color-mix(in srgb,var(--domain-accent) 7%,var(--toolbar-bg)),var(--toolbar-bg));
+    }
+    .header { margin-bottom:.75rem; }
+    .header-row h1 { font-size:1.8rem; line-height:1.04; letter-spacing:-.045em; }
+    .header-row h1::before {
+      content:"AGENT PLANE / M4–M6";
+      display:block; margin-bottom:.28rem; color:var(--domain-accent-2);
+      font:750 .58rem/1 var(--mono); letter-spacing:.16em;
+    }
+    .pulse-dot {
+      width:11px; height:11px;
+      background:linear-gradient(145deg,var(--domain-accent-2),var(--domain-accent));
+      box-shadow:0 0 0 6px rgba(232,79,115,.08),0 0 26px rgba(133,92,255,.34);
+    }
+    .diagram-container {
+      border-left:4px solid var(--domain-accent) !important;
+      border-right:1px solid color-mix(in srgb,var(--domain-accent-3) 28%,var(--panel-border)) !important;
+      border-color:color-mix(in srgb,var(--domain-accent) 28%,var(--panel-border));
+      border-radius:.18rem 1.1rem 1.1rem .18rem;
+      box-shadow:0 24px 66px rgba(65,40,140,.14);
+    }
+    .guided-views { border-color:color-mix(in srgb,var(--domain-accent-3) 24%,var(--panel-border)); }
+  </style>
+
 </head>
 <body>
   <!-- Toolbar: theme, live visual style, trace motion, presentation stage, and export.
@@ -5130,7 +5167,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / 图版 04">
-      <svg viewBox="0 0 1280 570" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase">
+      <svg viewBox="0 0 1280 570" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="signal-flow" data-quality-profile="showcase">
         <title id="archify-diagram-title">SecFusionAgent Technical Design 2：任务、调查与执行平面</title>
         <desc id="archify-diagram-description">由 Archify 生成的架构图。</desc>
         <!-- Definitions -->

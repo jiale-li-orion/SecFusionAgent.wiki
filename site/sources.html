@@ -7,7 +7,7 @@
 <meta name="description" content="SecFusionAgent 的八类情报来源、处理方式、留存策略与输出结果。">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css?v=20260927c">
+<link rel="stylesheet" href="assets/experience.css?v=20260927d">
 </head>
 <body class="page-editorial page-sources page-sources-v6">
 <header class="topbar">
@@ -35,7 +35,7 @@
   <section class="section source-basis-v6">
     <div class="section-head">
       <h2>来源分类条件</h2>
-      <p class="section-intro">系统按四个维度决定一条来源如何采集、更新和保存。</p>
+      <p class="section-intro">四个维度共同决定采集频率、版本策略、留存方式和失效行为。</p>
     </div>
     <div class="basis-row-v6">
       <article><span>01</span><div><h3>事实归属</h3><p>区分权威漏洞记录、项目修复、一手厂商结论、独立复现、规范要求和现实观测，明确每条来源能够直接支撑哪些事实。</p></div></article>
@@ -96,7 +96,7 @@
       <article class="processing-card-v6 processing-card-v6--incident">
         <header><span>04</span><div><h3>安全事件监测</h3><p>高时效 · 证据逐步完整 · 持续演化</p></div></header>
         <div class="route-source-v6"><span>事件与新闻信号</span><span>遥测</span><span>一手确认</span><span>取证分析</span><span>权威通告</span></div>
-        <div class="route-reason-v6"><strong>独立生命周期原因</strong><p>事件最早阶段往往只有新闻或研究员信号，随后一手确认、链上/IOC 遥测和取证材料持续改变事实状态。共享同一上游来源的转载不会增加独立证据数。</p></div>
+        <div class="route-reason-v6"><strong>独立生命周期原因</strong><p>事件从新闻或研究员信号起步；一手确认、链上/IOC 遥测和取证材料随后更新事实状态。共享上游的转载折叠为同一证据来源。</p></div>
         <div class="incident-flow-v6"><span>事件信号</span><i>→</i><span>事件候选</span><i>→</i><span>来源跟进</span><i>→</i><span>长期事件</span></div>
         <div class="route-path-v6"><span>事件信号 → 关联同一事件 → 一手确认 → 长期时间线</span></div>
         <p class="route-detail-v6">晋升后，支撑时间线和结论的一手材料与取证材料固定为长期证据；事件结束后的技术复盘继续进入研究与规范语料。</p>
@@ -113,7 +113,7 @@
   <section class="section handoff-v6">
     <div class="section-head">
       <h2>从来源到可用情报</h2>
-      <p class="section-intro">无论来源类型如何变化，公开处理逻辑保持一致：先发现材料，再保存原始证据，随后归一对象并建立关系，最后输出可追溯的当前状态。</p>
+      <p class="section-intro">所有来源进入同一基础处理链：发现与采集 → 证据保存 → 归一与关联 → 可追溯情报状态。</p>
     </div>
     <div class="stage-rail-v6">
       <article><span>01</span><h3>发现与采集</h3><p>按来源更新方式获取新记录、文档、代码对象或事件信号。</p></article><i>→</i>

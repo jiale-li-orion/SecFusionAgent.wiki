@@ -6,7 +6,7 @@ window.SECFUSION_EXAMPLES = [
     "sampleKind": "Real security incident",
     "title": "OpenAI × Hugging Face · 2026 autonomous agent intrusion",
     "status": "End-to-end case · continuously enriched with real evidence",
-    "summary": "The OpenAI × Hugging Face incident is the end-to-end case for SecFusionAgent: material enters through routine monitoring, becomes preserved and normalized evidence, is enriched and correlated across sources, then drives focused investigation and source-backed analysis that continues to update as new disclosures and fixes appear.",
+    "summary": "The 2026 OpenAI × Hugging Face incident is the flagship investigation. OpenAI and Hugging Face first-party material fixes the incident spine; METR / Redwood, GitHub, vulnerability disclosures, asset observations, research, and later OpenAI safety reports extend the same investigation state.",
     "identity": [
       "OpenAI × Hugging Face incident",
       "JFrog Artifactory",
@@ -54,10 +54,10 @@ window.SECFUSION_EXAMPLES = [
       ]
     ],
     "checks": [
-      "News, vendor postmortems, affected-project reports and GitHub remediation objects own different facts and should not collapse into one unsourced summary.",
-      "Organizations, models, components, vulnerabilities, PRs, commits and response actions are normalized separately and connected only with source support.",
-      "Investigation searches only unresolved questions instead of rediscovering already-confirmed material.",
-      "Final conclusions retain citations; later disclosure and remediation update the original incident rather than creating disconnected records."
+      "OpenAI / Hugging Face own the incident spine; independent investigation, related vulnerabilities, research, and asset observations retain their own source roles.",
+      "Organizations, models, components, vulnerabilities, PRs, commits, assets, and response actions remain separate objects with evidence-scoped relations.",
+      "Confirmed facts remain stable while investigation effort targets unresolved, conflicting, or stale EvidenceNeeds.",
+      "Later disclosures, remediation, and follow-up incidents append to the same Case with historical revisions preserved."
     ],
     "links": [
       [
@@ -106,7 +106,7 @@ window.SECFUSION_EXAMPLES = [
       ]
     ],
     "pathLabel": "End-to-end intelligence flow",
-    "flowSummary": "Monitoring → evidence & normalization → enrichment & correlation → investigation context → Agent evidence gathering → analysis → continuous updates.",
+    "flowSummary": "incident signal → first-party evidence → multi-source relations → EvidenceNeed → Agent verification → assessment → updates",
     "stages": [
       {
         "id": "monitor",
@@ -144,6 +144,9 @@ window.SECFUSION_EXAMPLES = [
             "METR / Redwood",
             "https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/"
           ]
+        ],
+        "questions": [
+          "Which new source would materially change the incident spine, impact scope, or remediation state?"
         ]
       },
       {
@@ -176,6 +179,16 @@ window.SECFUSION_EXAMPLES = [
         "questions": [
           "Pin remaining first-party / independent page revisions such as the Hugging Face timeline and METR/Redwood report.",
           "Later research and commentary can explain mechanism or significance but cannot replace contemporaneous event evidence."
+        ],
+        "sources": [
+          [
+            "OpenAI Technical Report",
+            "https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf"
+          ],
+          [
+            "Hugging Face technical timeline",
+            "https://huggingface.co/blog/agent-intrusion-technical-timeline"
+          ]
         ]
       },
       {
@@ -281,6 +294,16 @@ window.SECFUSION_EXAMPLES = [
           "Was the impact scope beyond the 41 workers later revised?",
           "Which remediation PRs / commits / releases actually reached production?",
           "Does the later DNS event reflect a common control class or a different environment-specific failure?"
+        ],
+        "sources": [
+          [
+            "OpenAI Technical Report",
+            "https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf"
+          ],
+          [
+            "METR / Redwood investigation",
+            "https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/"
+          ]
         ]
       },
       {
@@ -502,8 +525,8 @@ window.SECFUSION_EXAMPLES = [
     "id": "vllm-cve",
     "path": "hot_window",
     "title": "CVE-2026-48746 · vLLM OpenAI API auth bypass",
-    "status": "Multi-source vulnerability record",
-    "summary": "CVE-2026-48746 is a real high-severity vLLM vulnerability. The system discovers it from vulnerability sources, then uses OSV, GitHub Advisory and the repository to add affected versions, remediation and the repair PR while keeping every source separate.",
+    "status": "Vulnerability Case · multi-source fields and development chain verified",
+    "summary": "CVE-2026-48746 is a vLLM OpenAI API authentication-bypass vulnerability affecting >=0.3.0,<0.22.0; 0.22.0 is the published patched version and the GitHub Reviewed CVSS 3.1 score is 9.1. Deployment topology, exploitation state, and OSV Git-boundary semantics remain explicit investigation state.",
     "identity": [
       "CVE-2026-48746",
       "GHSA-94f4-hr76-p5j6",
@@ -511,32 +534,40 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "GitHub Advisory (live query)",
-        "GHSA-94f4-hr76-p5j6, Critical; pip package vllm is affected for >= 0.3.0 and < 0.22.0, with first patched version 0.22.0; CWE-444 and CWE-501."
+        "GitHub Advisory",
+        "GHSA-94f4-hr76-p5j6 / CVE-2026-48746, Critical 9.1; vllm >=0.3.0,<0.22.0 affected and 0.22.0 patched; the advisory states that VLLM_API_KEY / --api-key can be bypassed."
       ],
       [
-        "OSV (live query)",
-        "CVE-2026-48746 aliases GHSA-94f4-hr76-p5j6 and PYSEC-2026-226; OSV reports Git introduced commit 1af090b57d0e… and fixed commit 0b3ba88f1659… plus the affected version history."
+        "Impact conditions",
+        "The advisory scopes impact to OpenAI API instances using an API key and exposed to attackers; instances behind an RFC-conforming web server such as nginx are listed as not affected by this issue."
       ],
       [
-        "CISA KEV (live query)",
-        "As of the 2026-09-26 query, CISA KEV returns no matching record. This means the current KEV catalog does not list the CVE; it does not prove absence of exploitation."
+        "Remediation object",
+        "The advisory explicitly references PR #43426, “[Frontend] Simplify AuthenticationMiddleware path extraction”, merged on 2026-05-22."
       ],
       [
-        "vLLM repository",
-        "The GitHub Advisory explicitly references vllm-project/vllm PR #43426, providing an explicit remediation relation."
+        "OSV Git range",
+        "OSV records 1af090b57d0e… as introduced and 0b3ba88f1659… as fixed. GitHub verification shows 0b3ba88f… is the v0.22.0 tag target / release boundary, not the authentication patch itself; the PR head is e0ecd874… and merge commit is 2b94d1c0…."
+      ],
+      [
+        "CISA KEV",
+        "The earlier live query returned no KEV match. The Case keeps this as catalog state and does not convert it into “not exploited”."
       ]
     ],
     "checks": [
-      "CVE, GHSA, PYSEC, PyPI package and GitHub repository identities should converge on one vulnerability record.",
-      "OSV and GitHub Advisory both contribute version and remediation facts while keeping their source context.",
-      "Absence from CISA KEV represents current catalog state rather than a negative exploitation claim.",
-      "The repair PR relation requires an explicit advisory reference rather than text similarity."
+      "CVE, GHSA, PYSEC, Python package, and GitHub repository identities resolve to one vulnerability object.",
+      "Version range, CWE, Git range, and remediation objects retain source provenance.",
+      "KEV absence is catalog state; exploitation remains unknown.",
+      "PR #43426 has an explicit advisory edge; the OSV fixed SHA is modeled separately as a release boundary."
     ],
     "links": [
       [
         "GitHub Advisory",
         "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+      ],
+      [
+        "vLLM Security Advisory",
+        "https://github.com/vllm-project/vllm/security/advisories/GHSA-94f4-hr76-p5j6"
       ],
       [
         "OSV",
@@ -549,90 +580,276 @@ window.SECFUSION_EXAMPLES = [
       [
         "vLLM PR #43426",
         "https://github.com/vllm-project/vllm/pull/43426"
+      ],
+      [
+        "vLLM v0.22.0",
+        "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
       ]
     ],
     "stages": [
       {
-        "id": "discover",
-        "title": "Discover vulnerability",
-        "description": "Detect a new or changed CVE-2026-48746 record from routine vulnerability monitoring.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "CVE-2026-48746 from NVD and related vulnerability sources.",
-        "process": "Record CVE identity, source, update time and original URL.",
-        "output": "A vulnerability record ready for enrichment.",
-        "failure": "Temporary source failure preserves existing state and is retried later.",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "Continuous monitoring",
+        "description": "CVE-2026-48746 is tracked as one evolving vulnerability Case as GHSA, NVD, and OSV records change.",
+        "input": "GHSA-94f4-hr76-p5j6, CVE-2026-48746, PYSEC-2026-226.",
+        "process": "Merge by stable vulnerability identity while retaining source publication and update times.",
+        "output": "One evolving vLLM authentication-bypass object.",
+        "failure": "A missing field means that source does not currently provide it.",
+        "details": [
+          [
+            "Authority anchor",
+            "vLLM published the project Security Advisory on 2026-06-02; GitHub Advisory Database later ingested and updated it."
+          ],
+          [
+            "Current severity",
+            "GitHub Reviewed record: CVSS 3.1 9.1 / Critical."
+          ]
+        ],
+        "questions": [
+          "Will NVD / OSV / GHSA revise the range or references again?"
+        ],
+        "sources": [
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ],
+          [
+            "NVD",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-48746"
+          ]
+        ]
       },
       {
-        "id": "preserve",
-        "title": "Preserve source evidence",
-        "description": "Save the concrete source revision so later fields can resolve back to original material.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "The current vulnerability-source record.",
-        "process": "Preserve raw content, source revision and observation time.",
-        "output": "Traceable vulnerability evidence.",
-        "failure": "Later updates append new revisions instead of overwriting history.",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "Evidence & normalization",
+        "description": "Pin concrete advisory revisions and normalize CVE, GHSA, package, range, CWE, and deployment conditions.",
+        "input": "vLLM Security Advisory, GitHub Advisory, OSV, NVD.",
+        "process": "Keep raw source revisions and source-specific fields; merge aliases into one vulnerability identity.",
+        "output": "Every current field resolves to a source revision.",
+        "failure": "Conflicting ranges or Git events remain source-specific until verified.",
+        "details": [
+          [
+            "Affected range",
+            "GitHub Advisory / OSV: >=0.3.0,<0.22.0; patched 0.22.0."
+          ],
+          [
+            "Impact condition",
+            "API-key-protected instances exposed to attackers are in scope; the advisory lists RFC-conforming front servers such as nginx as not affected by this issue."
+          ]
+        ],
+        "questions": [
+          "How should source-specific CWE/range differences be presented without flattening provenance?"
+        ],
+        "sources": [
+          [
+            "vLLM Security Advisory",
+            "https://github.com/vllm-project/vllm/security/advisories/GHSA-94f4-hr76-p5j6"
+          ],
+          [
+            "OSV",
+            "https://osv.dev/vulnerability/GHSA-94f4-hr76-p5j6"
+          ]
+        ]
       },
       {
         "id": "enrich",
-        "title": "Query additional vulnerability sources",
-        "description": "Query OSV, GitHub Advisory and CISA KEV for the same CVE.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "CVE-2026-48746.",
-        "process": "OSV adds aliases, Git history and version ranges; GitHub Advisory adds severity, CWE, affected versions and remediation references; CISA KEV adds current catalog membership.",
-        "output": "Affected range >=0.3.0,<0.22.0, patched 0.22.0, GHSA / PYSEC identifiers and CWE-444 / CWE-501.",
-        "failure": "No current result from one source remains “no current result” rather than becoming a negative fact.",
-        "payload": {},
-        "note": ""
+        "title": "Enrichment & correlation",
+        "description": "Connect the vulnerability to remediation code, release boundary, researcher context, and exploitation catalogs.",
+        "input": "CVE + PR #43426 + v0.22.0 + OSV Git range + KEV state.",
+        "process": "Model advisory→PR, PR→commit, release→fixed-version, and Git-range boundary as distinct relations.",
+        "output": "A real development chain plus exploitation-state context.",
+        "failure": "A SHA labelled fixed may denote a release boundary rather than patch code.",
+        "details": [
+          [
+            "Fix PR",
+            "PR #43426 says “Fixes GHSA-94f4-hr76-p5j6”."
+          ],
+          [
+            "Patch code",
+            "PR head e0ecd874… changes AuthenticationMiddleware path extraction; merge commit 2b94d1c0…."
+          ],
+          [
+            "Release boundary",
+            "v0.22.0 was published 2026-05-29; tag target 0b3ba88f… is an unrelated CPU revert but still marks the OSV fixed boundary."
+          ],
+          [
+            "KEV semantics",
+            "No match is retained as catalog state, not exploitation=false."
+          ]
+        ],
+        "questions": [
+          "Should OSV expose release-boundary and remediation-commit semantics separately?",
+          "Do downstream distros need independent remediation relations?"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "vLLM v0.22.0",
+            "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+          ],
+          [
+            "OSV",
+            "https://osv.dev/vulnerability/GHSA-94f4-hr76-p5j6"
+          ]
+        ]
       },
       {
-        "id": "repair",
-        "title": "Link repair code",
-        "description": "Use the explicit advisory reference to connect the vulnerability to vLLM PR #43426.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "The PR #43426 reference in the GitHub Advisory.",
-        "process": "Read the PR, related commits and release information while preserving the explicit reference.",
-        "output": "CVE-2026-48746 → PR #43426 → patched release 0.22.0.",
-        "failure": "Without an explicit reference, code or title similarity does not create a repair relation.",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "Investigation context",
+        "description": "Turn confirmed vulnerability facts, deployment conditions, remediation, catalog state, and data-quality issues into an executable state.",
+        "input": "Normalized facts and enriched relations.",
+        "process": "Separate confirmed / conditional / release-boundary / unresolved claims.",
+        "output": "The Case makes common misreadings visible.",
+        "failure": "High severity does not prove exploitation; a fixed SHA does not necessarily contain the patch.",
+        "details": [
+          [
+            "Confirmed",
+            "Authentication bypass exists; >=0.3.0,<0.22.0 affected; 0.22.0 patched."
+          ],
+          [
+            "Conditional",
+            "Exposure depends on deployment topology and API-key use."
+          ],
+          [
+            "Data-quality issue",
+            "OSV fixed Git SHA and actual patch commit carry different semantics."
+          ],
+          [
+            "Unknown",
+            "KEV absence cannot establish non-exploitation."
+          ]
+        ],
+        "questions": [
+          "Is a target deployment actually exposed under the affected topology?",
+          "Is there first-party exploitation evidence?"
+        ],
+        "sources": [
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ],
+          [
+            "OSV",
+            "https://osv.dev/vulnerability/GHSA-94f4-hr76-p5j6"
+          ]
+        ]
       },
       {
-        "id": "current",
-        "title": "Publish current vulnerability record",
-        "description": "Combine current multi-source results into the read view.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Identity, affected range, severity, remediation and source records.",
-        "process": "Retain source differences while presenting current usable information.",
-        "output": "Summary, affected versions, patched version, advisories and repair code.",
-        "failure": "New source revisions update current state while history remains available.",
-        "payload": {},
-        "note": ""
+        "id": "agent",
+        "title": "Agent investigation",
+        "description": "Resolve deployment conditions, code remediation, release ancestry, and exploitation evidence.",
+        "input": "EvidenceNeeds: patch commit, release containment, exploitation state.",
+        "process": "Read PR / commit / release ancestry; compare GitHub Advisory, OSV, KEV; query target versions when assets exist.",
+        "output": "Patch code and release boundary are separated; exploitation remains unknown where unsupported.",
+        "failure": "The Agent never renames the OSV fixed event into “patch commit”.",
+        "details": [
+          [
+            "Code verification",
+            "GitHub API: PR head e0ecd874…, merge commit 2b94d1c0…, commit message explicitly fixes the GHSA."
+          ],
+          [
+            "Release verification",
+            "v0.22.0 tag is ahead of the merge commit by 80 and behind by 0."
+          ]
+        ],
+        "questions": [
+          "Is the target service behind nginx/reverse proxy?",
+          "Has any independent exploit report appeared?"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "vLLM v0.22.0",
+            "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "Assessment & analysis",
+        "description": "Produce an actionable vulnerability state while keeping deployment prerequisites and provenance visible.",
+        "input": "Confirmed / conditional / unresolved investigation state.",
+        "process": "Report severity, range, patched version, topology condition, remediation objects, and exploitation state separately.",
+        "output": "A version/remediation record suitable for security decisions.",
+        "failure": "CVSS and catalog absence are not treated as real-world risk verdicts.",
+        "details": [
+          [
+            "Current assessment",
+            "0.22.0 is the public patched version; older directly exposed API-key deployments require review."
+          ],
+          [
+            "Remediation evidence",
+            "PR #43426 supplies direct code evidence; release/tag supplies the version boundary."
+          ],
+          [
+            "Exploitation",
+            "The page states “KEV not listed / no first-party exploitation evidence found”, not “not exploited”."
+          ]
+        ],
+        "questions": [
+          "Target-specific risk still requires deployed-version and topology evidence."
+        ],
+        "sources": [
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ],
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "Continuous updates",
+        "description": "Watch Advisory, OSV, NVD, KEV, releases, and downstream errata.",
+        "input": "Vulnerability feeds and release/errata updates.",
+        "process": "Append field changes to the same Case.",
+        "output": "Historical and current states remain queryable.",
+        "failure": "New source revisions never overwrite old evidence.",
+        "details": [
+          [
+            "Latest signal",
+            "GitHub Advisory still records updates through 2026-09-01."
+          ],
+          [
+            "Downstream",
+            "Multiple Red Hat errata references now exist and remain separate from upstream remediation."
+          ]
+        ],
+        "questions": [
+          "Will KEV status change?",
+          "Will vLLM publish additional hardening guidance?"
+        ],
+        "sources": [
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ],
+          [
+            "NVD",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-48746"
+          ]
+        ]
       }
     ],
     "pathLabel": "Vulnerability processing",
-    "flowSummary": "Discover vulnerability → preserve source revision → query additional sources → link repair PR → publish current record.",
+    "flowSummary": "CVE / GHSA identity → range & deployment conditions → PR / commit / release → exploitation state → updates",
     "sampleKind": "Real vulnerability case"
   },
   {
     "id": "vllm-pr",
     "path": "selective_index",
     "title": "vllm-project/vllm · PR #43426",
-    "status": "Real remediation object",
-    "summary": "PR #43426 is the real remediation PR for CVE-2026-48746. The system keeps repository, PR, commit and release as separate development objects and links them to the vulnerability only through explicit advisory references.",
+    "status": "Development Case · PR / commit / release chain verified",
+    "summary": "PR #43426 is the direct code-remediation object for CVE-2026-48746. Head commit e0ecd874… changes AuthenticationMiddleware path extraction, merge commit is 2b94d1c0…, and v0.22.0 was published one week later as the patched version.",
     "identity": [
       "repo:vllm-project/vllm",
       "pull_request:43426",
@@ -640,28 +857,28 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "Repository",
-        "vllm-project/vllm is in the managed target-repository registry."
+        "PR #43426",
+        "“[Frontend] Simplify AuthenticationMiddleware path extraction”; author russellb; merged to main at 2026-05-22T18:59:15Z."
       ],
       [
-        "Repair PR",
-        "PR #43426 was merged on 2026-05-22 and explicitly references GHSA-94f4-hr76-p5j6."
+        "Code commit",
+        "PR head e0ecd8745540… explicitly says “Fixes GHSA-94f4-hr76-p5j6”; merge commit 2b94d1c0caf6…."
       ],
       [
-        "Processing boundary",
-        "The public PR illustrates development-object relations; whether it has already been collected depends on the current source record."
+        "Release",
+        "v0.22.0 published at 2026-05-29T10:28:13Z; the advisory lists 0.22.0 as patched."
+      ],
+      [
+        "Boundary semantics",
+        "v0.22.0 tag targets 0b3ba88f1659…; that commit is an unrelated CPU revert, so it is a release-boundary object rather than the authentication patch commit."
       ]
     ],
     "checks": [
-      "PR, Commit and Release use stable GitHub identifiers rather than title text.",
-      "The vulnerability-to-PR relation comes from an explicit advisory reference.",
-      "Later releases append to the development history instead of overwriting it."
+      "PR, commit, tag, and release use GitHub stable identifiers.",
+      "fixes, merged-as, released-in, and fixed-version remain distinct relation types.",
+      "The v0.22.0 tag target is a release boundary; e0ecd874… remains the patch commit."
     ],
     "links": [
-      [
-        "vLLM repository",
-        "https://github.com/vllm-project/vllm"
-      ],
       [
         "vLLM PR #43426",
         "https://github.com/vllm-project/vllm/pull/43426"
@@ -669,76 +886,269 @@ window.SECFUSION_EXAMPLES = [
       [
         "vLLM Security Advisory",
         "https://github.com/vllm-project/vllm/security/advisories/GHSA-94f4-hr76-p5j6"
+      ],
+      [
+        "v0.22.0 Release",
+        "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+      ],
+      [
+        "GitHub Advisory",
+        "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
       ]
     ],
     "stages": [
       {
-        "id": "reference",
-        "title": "Find remediation reference",
-        "description": "Identify the explicit link to vLLM PR #43426 from the vulnerability advisory.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "The GitHub PR reference in GHSA-94f4-hr76-p5j6.",
-        "process": "Confirm repository, PR number and source of the reference.",
-        "output": "A remediation PR to follow.",
-        "failure": "Vague text without an explicit development-object link does not create a relation.",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "Continuous monitoring",
+        "description": "An explicit PR reference in the security advisory creates a development object in the same investigation.",
+        "input": "vllm-project/vllm#43426 from the GHSA references.",
+        "process": "Resolve repository + PR number into a tracked development object.",
+        "output": "PR #43426 enters the vulnerability Case.",
+        "failure": "Text similarity alone does not create a remediation relation.",
+        "details": [
+          [
+            "Explicit edge",
+            "Both vLLM and GitHub advisories reference #43426."
+          ]
+        ],
+        "questions": [
+          "Are there later backports or downstream patches?"
+        ],
+        "sources": [
+          [
+            "vLLM Security Advisory",
+            "https://github.com/vllm-project/vllm/security/advisories/GHSA-94f4-hr76-p5j6"
+          ],
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ]
+        ]
       },
       {
-        "id": "fetch",
-        "title": "Read development objects",
-        "description": "Read the PR, related commits and repository information.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "vllm-project/vllm PR #43426.",
-        "process": "Preserve PR number, status, commit identifiers and repository identity.",
-        "output": "Queryable PR and Commit objects.",
-        "failure": "Temporary unavailability keeps the existing reference for later retry.",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "Evidence & normalization",
+        "description": "Pin PR, commit, merge state, and release identities.",
+        "input": "GitHub PR API, PR commits, Release API.",
+        "process": "Use repository / PR number / SHA / tag as stable identifiers.",
+        "output": "PR, head commit, merge commit, and release remain separate objects.",
+        "failure": "Titles are display text, not identity.",
+        "details": [
+          [
+            "PR",
+            "#[43426], merged 2026-05-22 18:59:15Z."
+          ],
+          [
+            "Head commit",
+            "e0ecd874… uses scope[\"path\"] directly and says it fixes the GHSA."
+          ],
+          [
+            "Merge commit",
+            "2b94d1c0…."
+          ],
+          [
+            "Release",
+            "v0.22.0, published 2026-05-29."
+          ]
+        ],
+        "questions": [
+          "Should review / CI results be retained as development evidence?"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "v0.22.0 Release",
+            "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+          ]
+        ]
       },
       {
-        "id": "relate",
-        "title": "Connect vulnerability and repair",
-        "description": "Use advisory evidence to connect the vulnerability to PR / Commit objects.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "The vulnerability advisory and GitHub development objects.",
-        "process": "Create only relations directly supported by source evidence.",
-        "output": "The remediation relation between CVE-2026-48746 and PR #43426.",
-        "failure": "Code or title similarity alone is not enough.",
-        "payload": {},
-        "note": ""
+        "id": "enrich",
+        "title": "Enrichment & correlation",
+        "description": "Build a typed development chain from vulnerability to code and release.",
+        "input": "GHSA + PR API + release/tag.",
+        "process": "Create fixes / contains-change / merged-as / released-in / fixed-version relations.",
+        "output": "CVE → PR #43426 → e0ecd874… / 2b94d1c0… → v0.22.0.",
+        "failure": "Release tag target and patch commit may be different objects.",
+        "details": [
+          [
+            "fixes",
+            "PR commit message explicitly names the GHSA."
+          ],
+          [
+            "released-in",
+            "The advisory names 0.22.0 as patched; the release exists after the PR merge."
+          ],
+          [
+            "release boundary",
+            "v0.22.0 tag target 0b3ba88f… is ahead of the merge commit by 80 and behind by 0."
+          ]
+        ],
+        "questions": [
+          "Should ancestry proof be persisted or recomputed during verification?"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "v0.22.0 Release",
+            "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ]
+        ]
       },
       {
-        "id": "release",
-        "title": "Track patched release",
-        "description": "Follow which release contains the remediation commit.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "The remediation commit and later Releases.",
-        "process": "Connect Commit and Release while preserving release time.",
-        "output": "A vulnerability → PR → Commit → Release chain.",
-        "failure": "If no release exists yet, keep the release unresolved.",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "Investigation context",
+        "description": "Answer which code changed, when it merged, and when a consumable patched version existed.",
+        "input": "PR/commit/release graph.",
+        "process": "Separate confirmed relations from deployment state.",
+        "output": "An executable remediation context.",
+        "failure": "A merged PR does not prove that a specific deployment is patched.",
+        "details": [
+          [
+            "Confirmed code fix",
+            "e0ecd874… contains the AuthenticationMiddleware change."
+          ],
+          [
+            "Confirmed release",
+            "0.22.0 is the patched version."
+          ],
+          [
+            "Deployment unknown",
+            "No asset observation is implied by repository state."
+          ]
+        ],
+        "questions": [
+          "What version is the target asset running?",
+          "Are there backports?"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ]
+        ]
+      },
+      {
+        "id": "agent",
+        "title": "Agent investigation",
+        "description": "Verify ancestry, backports, downstream errata, and deployed versions.",
+        "input": "EvidenceNeeds around release containment and asset state.",
+        "process": "GitHub compare / tags / releases; query downstream errata and asset observations if available.",
+        "output": "Repository remediation and deployment remediation are answered separately.",
+        "failure": "Repository truth never substitutes for runtime asset truth.",
+        "details": [
+          [
+            "Ancestry",
+            "v0.22.0 tag is ahead 80 / behind 0 from merge commit 2b94d1c0…."
+          ],
+          [
+            "Downstream",
+            "The advisory now references multiple Red Hat errata."
+          ]
+        ],
+        "questions": [
+          "What evidence is required to mark a concrete service remediated?"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "v0.22.0 Release",
+            "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "Assessment & analysis",
+        "description": "Convert development objects into remediation evidence without collapsing code and release layers.",
+        "input": "Development graph + vulnerability state.",
+        "process": "Answer change / commit / release / deployment as four separate fields.",
+        "output": "A verifiable remediation chain for CVE-2026-48746.",
+        "failure": "Do not label the release-boundary SHA as the source patch.",
+        "details": [
+          [
+            "Code",
+            "PR #43426 switches to ASGI scope[\"path\"]."
+          ],
+          [
+            "Version",
+            "0.22.0 is the public patched release."
+          ],
+          [
+            "Evidence",
+            "PR message + Advisory + ancestry provide complementary proof."
+          ]
+        ],
+        "questions": [
+          "Production deployment still requires asset evidence."
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-94f4-hr76-p5j6"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "Continuous updates",
+        "description": "Watch releases, backports, advisory changes, and distro errata.",
+        "input": "GitHub repository / advisory / release feeds.",
+        "process": "Attach new development objects to the existing chain.",
+        "output": "The chain expands across maintenance branches.",
+        "failure": "One CVE may have multiple downstream patches.",
+        "details": [
+          [
+            "Current",
+            "PR merged and v0.22.0 released."
+          ]
+        ],
+        "questions": [
+          "Will a regression/bypass or new hardening guidance appear?"
+        ],
+        "sources": [
+          [
+            "vLLM PR #43426",
+            "https://github.com/vllm-project/vllm/pull/43426"
+          ],
+          [
+            "v0.22.0 Release",
+            "https://github.com/vllm-project/vllm/releases/tag/v0.22.0"
+          ]
+        ]
       }
     ],
     "pathLabel": "Code remediation tracking",
-    "flowSummary": "Find remediation reference → read PR and commits → establish explicit vulnerability-to-code relation → track the release containing the fix.",
+    "flowSummary": "Advisory reference → PR → patch commit → merge → release → deployment evidence",
     "sampleKind": "Real development-object case"
   },
   {
     "id": "skillsecurer",
     "path": "durable_managed",
     "title": "arXiv:2609.14079 · SkillSecurer",
-    "status": "Real research paper",
-    "summary": "SkillSecurer is a real public paper. The system preserves paper revisions and source text, turns the document into searchable passages, and allows later vulnerability or incident investigations to cite exact paper content.",
+    "status": "Research Case · source text, experimental claims, and investigation use expanded",
+    "summary": "SkillSecurer (arXiv:2609.14079v1) studies prompt-injection detection, localisation, and remediation for agent skills. The paper is already preserved as 35 chunks with lexical indexing available; dense indexing is not yet built.",
     "identity": [
       "arXiv:2609.14079",
       "ResearchWork",
@@ -746,103 +1156,280 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "Title",
-        "SkillSecurer: Detecting and Patching Prompt-Injection Vulnerabilities in AI Agent Skills"
+        "Paper",
+        "SkillSecurer: Detecting and Patching Prompt-Injection Vulnerabilities in AI Agent Skills; arXiv:2609.14079v1, 2026-09-12."
       ],
       [
-        "Authors",
-        "Donato Mecca, Alberto Verna, Youness Bouchari, Nikhil Jha, Marco Mellia"
+        "Method",
+        "A red agent generates context-compatible injections and a blue agent detects/localizes risk and proposes patches; a verifier can compare results against recorded injection locations."
       ],
       [
-        "Evidence semantics",
-        "Experimental conclusions remain paper-backed candidates rather than automatically confirmed system facts"
+        "Reported results",
+        "The abstract reports 100% injection detection with the best backend and latent vulnerabilities in more than 17% of examined popular skills from skills.sh."
+      ],
+      [
+        "Evidence boundary",
+        "These are paper-reported experimental claims. They remain paper-backed research claims rather than universal facts about the whole agent-skill ecosystem."
       ]
     ],
     "checks": [
-      "New paper revisions append instead of overwriting older PDFs.",
-      "Research findings remain linked to exact pages or text spans.",
-      "Model summaries without source support do not become confirmed facts."
+      "The paper version and raw PDF are preserved while parsed text and indexes remain rebuildable.",
+      "Experimental metrics retain backend, dataset, and evaluation conditions as paper-backed claims.",
+      "A concrete skill vulnerability still requires object-level evidence; paper claims do not own production-incident authority."
     ],
     "links": [
       [
-        "arXiv",
+        "arXiv abstract",
         "https://arxiv.org/abs/2609.14079"
+      ],
+      [
+        "arXiv PDF",
+        "https://arxiv.org/pdf/2609.14079"
       ]
     ],
     "stages": [
       {
-        "id": "discover",
-        "title": "Discover paper",
-        "description": "Discover the public SkillSecurer paper record.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Paper title, authors, public page and revision information.",
-        "process": "Confirm paper identity and formal public link.",
-        "output": "Research material ready for archiving.",
-        "failure": "Republished copies do not become separate papers.",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "Continuous monitoring",
+        "description": "arXiv:2609.14079 enters the managed research corpus as an AI-agent skill security work.",
+        "input": "arXiv cs.CR metadata.",
+        "process": "Create one ResearchWork by arXiv identity and track versions.",
+        "output": "SkillSecurer v1 enters research monitoring.",
+        "failure": "Mirrors do not create duplicate works.",
+        "details": [
+          [
+            "Public version",
+            "arXiv v1: 2026-09-12."
+          ],
+          [
+            "Topic",
+            "Prompt-injection detection / localisation / remediation for agent skills."
+          ]
+        ],
+        "questions": [
+          "Will a v2, code artifact, or conference version appear?"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
       },
       {
-        "id": "preserve",
-        "title": "Preserve paper revision",
-        "description": "Save the PDF or formal source text with its revision and publication time.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "The paper source.",
-        "process": "Preserve the original file, source URL and revision metadata.",
-        "output": "A traceable paper revision.",
-        "failure": "New revisions append instead of overwriting older ones.",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "Evidence & normalization",
+        "description": "Preserve the PDF and fix authors, version, pages, and source locations.",
+        "input": "arXiv PDF plus verified metadata.",
+        "process": "Keep raw PDF immutable; parsed text is rebuildable projection.",
+        "output": "The paper is citable by page/chunk.",
+        "failure": "Parser dehyphenation, section recovery, and table structure remain imperfect.",
+        "details": [
+          [
+            "Actual ingest",
+            "document db7ec7ba-…; revision 757e3a47-…; 35 chunks."
+          ],
+          [
+            "Index state",
+            "35/35 lexical_ready; no dense embeddings yet."
+          ],
+          [
+            "Projection issue",
+            "This paper has many PDF line-break hyphenations and flattened tables."
+          ]
+        ],
+        "questions": [
+          "When will section/reference tagging and dense indexing be added?"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
       },
       {
-        "id": "parse",
-        "title": "Parse paper text",
-        "description": "Split the paper by section and page while retaining source locations.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "The preserved PDF / source text.",
-        "process": "Extract title, abstract, sections and passages.",
-        "output": "Searchable text with page and section locations.",
-        "failure": "Pages that fail parsing keep the original file for later retry.",
-        "payload": {},
-        "note": ""
+        "id": "enrich",
+        "title": "Enrichment & correlation",
+        "description": "Extract method, threat types, experiments, and skill-ecosystem observations as source-bound research claims.",
+        "input": "Paper body and references.",
+        "process": "Bind research relations and claims to verbatim spans / locators.",
+        "output": "The paper becomes usable research evidence, not just a searchable PDF.",
+        "failure": "Model summaries cannot outrun source spans.",
+        "details": [
+          [
+            "Method",
+            "Red agent generates nine threat types; blue agent analyses full skill packages and proposes patches."
+          ],
+          [
+            "Reported metric",
+            "Best backend: 100% injection detection in the paper’s evaluation."
+          ],
+          [
+            "Ecosystem observation",
+            "More than 17% latent vulnerabilities among examined popular skills."
+          ],
+          [
+            "Operational evidence",
+            "The authors report triggering actual incidents in some tested skills."
+          ]
+        ],
+        "questions": [
+          "What backend/benchmark conditions produce 100%?",
+          "What is the denominator and sampling policy behind >17%?"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
       },
       {
-        "id": "index",
-        "title": "Build research retrieval",
-        "description": "Build full-text retrieval and optional semantic retrieval over the paper.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Source-located paper passages.",
-        "process": "Index passages while retaining their exact paper locations.",
-        "output": "Research material searchable by vulnerability, attack and defense topics.",
-        "failure": "Full-text retrieval remains available if semantic retrieval is unavailable.",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "Investigation context",
+        "description": "Separate paper claims, experimental conditions, ecosystem observations, and external generalization.",
+        "input": "Structured research claims + locators.",
+        "process": "Classify paper-backed / experimentally-evaluated / generalization / unresolved.",
+        "output": "A research context suitable for later skill investigations.",
+        "failure": "A preprint does not become first-party evidence for a production incident.",
+        "details": [
+          [
+            "Paper-backed",
+            "Method structure and reported measurements."
+          ],
+          [
+            "Generalization unknown",
+            "Results do not establish performance on arbitrary models, skills, or injections."
+          ],
+          [
+            "Operational link",
+            "The work motivates structured skill-package analysis; a concrete skill still needs object-level evidence."
+          ]
+        ],
+        "questions": [
+          "Which skills have independently verifiable exploit/patch evidence?",
+          "Is code or data publicly released?"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
       },
       {
-        "id": "use",
-        "title": "Use in investigation",
-        "description": "Return exact paper passages when a vulnerability or incident needs research evidence.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "An investigation question and matching paper passages.",
-        "process": "Use only content that resolves back to the paper.",
-        "output": "Research evidence with paper citations.",
-        "failure": "Model summaries without source location stay unconfirmed.",
-        "payload": {},
-        "note": ""
+        "id": "agent",
+        "title": "Agent investigation",
+        "description": "For prompt-injection or skill-risk questions, retrieve exact sections and verify experimental conditions before looking for external object evidence.",
+        "input": "EvidenceNeeds around detection, attack type, actual skill risk, and patch effectiveness.",
+        "process": "Use local lexical corpus first; follow references/code/skill packages as needed.",
+        "output": "The paper becomes mechanism/evaluation evidence in an investigation branch.",
+        "failure": "Research authority and affected-skill authority remain separate.",
+        "details": [
+          [
+            "Direct questions",
+            "Verifier ground truth, 100% metric conditions, latent-vulnerability definition."
+          ],
+          [
+            "Current access",
+            "Lexical FTS works; dense retrieval is not yet ready."
+          ]
+        ],
+        "questions": [
+          "Should references become ResearchWork→cites edges?",
+          "Should code/data versions be preserved when released?"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "Assessment & analysis",
+        "description": "Use the paper for security-design reasoning with explicit preprint and dataset boundaries.",
+        "input": "Paper-backed claims + investigation evidence.",
+        "process": "Report method, results, limitations, and external replication separately.",
+        "output": "Research evidence can support design decisions without contaminating incident facts.",
+        "failure": "Do not state that SkillSecurer is universally reliable.",
+        "details": [
+          [
+            "Supported claim",
+            "In the reported setting, context-aware LLM analysis can localize injections and propose remediation beyond skill-level flagging."
+          ],
+          [
+            "Condition",
+            "All metrics depend on selected backends, generated injections, and examined skills."
+          ]
+        ],
+        "questions": [
+          "Will peer review or replication alter claim strength?"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "Continuous updates",
+        "description": "Watch arXiv versions, publication, code/data, and independent replication.",
+        "input": "arXiv / author / artifact updates.",
+        "process": "Append new revisions and supersede claims where needed.",
+        "output": "Research history remains versioned.",
+        "failure": "A formal version may differ from v1.",
+        "details": [
+          [
+            "Current",
+            "Public anchor remains arXiv:2609.14079v1."
+          ]
+        ],
+        "questions": [
+          "Will v2 / accepted version / artifacts appear?"
+        ],
+        "sources": [
+          [
+            "arXiv abstract",
+            "https://arxiv.org/abs/2609.14079"
+          ],
+          [
+            "arXiv PDF",
+            "https://arxiv.org/pdf/2609.14079"
+          ]
+        ]
       }
     ],
     "pathLabel": "Research material processing",
-    "flowSummary": "Discover paper → preserve source revision → parse document → build retrieval → cite exact passages in investigation.",
+    "flowSummary": "ResearchWork → PDF revision → chunks / locators → lexical access → paper-backed claims → investigation use",
     "sampleKind": "Real research case"
   },
   {
@@ -850,113 +1437,295 @@ window.SECFUSION_EXAMPLES = [
     "path": "durable_managed",
     "sampleKind": "Real normative document",
     "title": "NIST AI Risk Management Framework",
-    "status": "Official normative source · page fetched through the live source adapter",
-    "summary": "The existing NIST source adapter successfully discovered and fetched the official AI Risk Management Framework page. The current NIST page describes AI RMF as intended for voluntary use to help organizations incorporate trustworthiness considerations into the design, development, use and evaluation of AI products, services and systems.",
+    "status": "Normative Case · framework, Core, and Playbook linked",
+    "summary": "NIST AI RMF 1.0 (NIST AI 100-1) is a voluntary, rights-preserving, non-sector-specific, use-case-agnostic AI risk-management framework. Its Core is organized around Govern, Map, Measure, and Manage; the Playbook adds suggested actions.",
     "identity": [
       "NIST AI Risk Management Framework",
       "https://www.nist.gov/itl/ai-risk-management-framework"
     ],
     "sourceFacts": [
       [
-        "Official page",
-        "The NIST AI RMF page is published on nist.gov and was successfully discovered and fetched by the configured source adapter."
+        "AI RMF 1.0",
+        "NIST AI 100-1, published 2023-01-26; author Elham Tabassi."
       ],
       [
-        "Framework position",
-        "The page states that AI RMF is intended for voluntary use and supports trustworthiness considerations across AI products, services and systems."
+        "Nature",
+        "NIST describes it as voluntary, rights-preserving, non-sector specific, and use-case agnostic for organizations designing, developing, deploying, or using AI systems."
       ],
       [
-        "Release date",
-        "The official page states that the Framework was released on January 26, 2023 and developed through an open, transparent, collaborative process."
+        "Core",
+        "Four functions: Govern, Map, Measure, Manage; Govern is cross-cutting across the other functions."
       ],
       [
-        "Current fetched revision",
-        "The 2026-09-26 live fetch returned text/html with Last-Modified: Sat, 26 Sep 2026 10:01:06 GMT."
+        "Playbook",
+        "Suggested actions map to the four functions; NIST explicitly says the Playbook is not a checklist or ordered implementation sequence."
+      ],
+      [
+        "Current evolution",
+        "AIRC currently states that AI RMF 1.0 is being updated and the Playbook will follow the revised framework."
       ]
     ],
     "checks": [
-      "Later changes to the official page should create a new revision while preserving historical content.",
-      "Framework statements and guidance retain exact source location so interpretive text is not turned into mandatory obligations.",
-      "Retrieval and structured extraction support later questions without changing NIST source authority."
+      "Framework, Core, Playbook, and later Profiles remain versioned but connected objects.",
+      "NIST guidance authority stays distinct from statutes and mandatory standards.",
+      "Playbook suggestions do not become checklist pass/fail controls; applicability depends on organization and context."
     ],
     "links": [
       [
-        "NIST AI Risk Management Framework",
+        "NIST AI RMF 1.0",
+        "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10"
+      ],
+      [
+        "NIST AI RMF landing page",
         "https://www.nist.gov/itl/ai-risk-management-framework"
+      ],
+      [
+        "AI RMF Core",
+        "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+      ],
+      [
+        "AI RMF Playbook",
+        "https://www.nist.gov/itl/ai-risk-management-framework/nist-ai-rmf-playbook"
       ]
     ],
     "pathLabel": "Normative document processing",
-    "flowSummary": "The system discovers the AI RMF page from NIST’s official index, preserves the concrete page revision and text, then builds retrieval and structured requirements for later risk and compliance questions.",
+    "flowSummary": "official version → Core / Playbook → function / subcategory → applicability → governance assessment",
     "stages": [
       {
-        "id": "discover",
-        "title": "Discover official page",
-        "description": "Discover the AI Risk Management Framework page from NIST’s official AI index.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "https://www.nist.gov/artificial-intelligence official index.",
-        "process": "Accept only configured formal links under nist.gov.",
-        "output": "The official AI RMF page URL.",
-        "failure": "Index changes or temporary unavailability are source errors; search results do not replace the official page.",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "Continuous monitoring",
+        "description": "Changes to NIST framework, Playbook, and profile resources enter a normative update stream.",
+        "input": "nist.gov / airc.nist.gov official pages.",
+        "process": "Track document identity and versions; link companion resources separately.",
+        "output": "AI RMF 1.0, Core, and Playbook form one long-lived normative Case.",
+        "failure": "Search summaries do not replace NIST text.",
+        "details": [
+          [
+            "Framework",
+            "NIST AI 100-1, 2023-01-26."
+          ],
+          [
+            "Current signal",
+            "AIRC says AI RMF 1.0 is being revised."
+          ]
+        ],
+        "questions": [
+          "What changes when the revised RMF is published?"
+        ],
+        "sources": [
+          [
+            "NIST AI RMF 1.0",
+            "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10"
+          ],
+          [
+            "NIST AI RMF landing page",
+            "https://www.nist.gov/itl/ai-risk-management-framework"
+          ]
+        ]
       },
       {
-        "id": "fetch",
-        "title": "Preserve official page revision",
-        "description": "Fetch the AI RMF page and preserve the current content and revision metadata.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "https://www.nist.gov/itl/ai-risk-management-framework",
-        "process": "Store page text, final URL, content hash and HTTP revision metadata.",
-        "output": "A traceable NIST AI RMF page revision.",
-        "failure": "Later page updates create new revisions instead of overwriting earlier content.",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "Evidence & normalization",
+        "description": "Pin official publication, landing, Core, and Playbook pages with their normative roles.",
+        "input": "NIST publication, AI RMF page, AIRC Core, Playbook.",
+        "process": "Retain publication number, date, paragraph locator, and resource relation.",
+        "output": "Framework nature and four functions have first-party evidence.",
+        "failure": "A web-page Last-Modified does not imply a new framework version.",
+        "details": [
+          [
+            "Identity",
+            "NIST AI 100-1 / AI RMF 1.0."
+          ],
+          [
+            "Nature",
+            "Voluntary, rights-preserving, non-sector specific, use-case agnostic."
+          ],
+          [
+            "Structure",
+            "Govern / Map / Measure / Manage; actions are not a checklist or ordered steps."
+          ]
+        ],
+        "questions": [
+          "Which statements belong to the Framework versus Playbook / FAQ?"
+        ],
+        "sources": [
+          [
+            "NIST AI RMF 1.0",
+            "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10"
+          ],
+          [
+            "AI RMF Core",
+            "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+          ]
+        ]
       },
       {
-        "id": "parse",
-        "title": "Parse document structure",
-        "description": "Extract framework position, release information, related resources and content paragraphs from the official page.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "The preserved NIST AI RMF page.",
-        "process": "Retain source locations while removing navigation and script noise.",
-        "output": "Searchable normative text.",
-        "failure": "Content that cannot be resolved to source text is not added to the structured result.",
-        "payload": {},
-        "note": ""
+        "id": "enrich",
+        "title": "Enrichment & correlation",
+        "description": "Turn Framework, Core functions, Playbook, and profiles into queryable governance knowledge.",
+        "input": "AI RMF 1.0 + Core + Playbook.",
+        "process": "Build framework→function→category/subcategory→suggested-action while retaining authority type.",
+        "output": "Questions can resolve to a specific NIST function and source passage.",
+        "failure": "NIST guidance is never rewritten as a legal mandate.",
+        "details": [
+          [
+            "Govern",
+            "Organization-wide policies, processes, roles, and culture; cross-cutting."
+          ],
+          [
+            "Map",
+            "Recognize context and identify context-related risks."
+          ],
+          [
+            "Measure",
+            "Assess, analyze, benchmark, and monitor AI risks."
+          ],
+          [
+            "Manage",
+            "Prioritize and respond to mapped/measured risks."
+          ]
+        ],
+        "questions": [
+          "Should GenAI Profile be modeled as an extension or separate normative object?"
+        ],
+        "sources": [
+          [
+            "AI RMF Core",
+            "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+          ],
+          [
+            "AI RMF Playbook",
+            "https://www.nist.gov/itl/ai-risk-management-framework/nist-ai-rmf-playbook"
+          ]
+        ]
       },
       {
-        "id": "index",
-        "title": "Build normative retrieval",
-        "description": "Build full-text retrieval over the normative text and optional semantic retrieval when embeddings are configured.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Source-located normative text.",
-        "process": "Chunk by document structure and index the resulting text.",
-        "output": "Queryable material for governance, risk and trustworthiness topics.",
-        "failure": "Without embeddings, full-text retrieval and direct source access remain available.",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "Investigation context",
+        "description": "Before citing NIST, establish document identity, authority strength, applicability, and relevant function.",
+        "input": "Framework metadata + function graph + user question.",
+        "process": "Separate normative role / voluntary status / context / applicable function.",
+        "output": "The investigation knows how strong the NIST statement is.",
+        "failure": "Playbook suggestions do not become compliance pass/fail checks.",
+        "details": [
+          [
+            "Authority",
+            "First-party NIST guidance."
+          ],
+          [
+            "Strength",
+            "Voluntary framework, not legislation."
+          ],
+          [
+            "Use",
+            "Organizes AI risk-management activity; it does not establish exploit truth for a CVE."
+          ]
+        ],
+        "questions": [
+          "Does the question also require binding law or industry standards?"
+        ],
+        "sources": [
+          [
+            "NIST AI RMF 1.0",
+            "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10"
+          ],
+          [
+            "AI RMF Core",
+            "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+          ]
+        ]
       },
       {
-        "id": "requirements",
-        "title": "Organize normative requirements",
-        "description": "Organize framework position, subject, action and applicability from source text while retaining citations.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Retrieved NIST AI RMF source passages.",
-        "process": "Only source-resolved statements enter structured results, and voluntary guidance remains distinct from mandatory regulation.",
-        "output": "Structured requirements with source citations.",
-        "failure": "Model interpretation cannot become a mandatory requirement without source support.",
-        "payload": {},
-        "note": ""
+        "id": "agent",
+        "title": "Agent investigation",
+        "description": "Locate the relevant Core subcategory / Playbook action and, when needed, add sources with actual mandatory authority.",
+        "input": "EvidenceNeeds around governance, context, measurement, and response.",
+        "process": "Choose function first, then retrieve subcategories; compare with law / ISO / profiles while preserving authority type.",
+        "output": "Source-backed governance guidance with applicability.",
+        "failure": "The Agent does not scan the whole RMF as a checklist.",
+        "details": [
+          [
+            "Example",
+            "Tool-use risk can be Map→Measure→Manage while Govern supplies ownership and process."
+          ],
+          [
+            "Boundary",
+            "NIST FAQ says users need not implement every Playbook suggestion."
+          ]
+        ],
+        "questions": [
+          "If the user asks “must”, which jurisdictional source supplies that obligation?"
+        ],
+        "sources": [
+          [
+            "AI RMF Core",
+            "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+          ],
+          [
+            "AI RMF Playbook",
+            "https://www.nist.gov/itl/ai-risk-management-framework/nist-ai-rmf-playbook"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "Assessment & analysis",
+        "description": "Translate NIST evidence into governance/control analysis rather than factual vulnerability judgments.",
+        "input": "Applicable functions + source passages + other normative sources.",
+        "process": "Report source, strength, actor, action, applicability, and gap.",
+        "output": "A traceable governance assessment.",
+        "failure": "The framework does not replace an organization’s risk tolerance or legal analysis.",
+        "details": [
+          [
+            "Structure",
+            "Govern is cross-cutting; Map/Measure/Manage can apply in system-specific lifecycle contexts."
+          ],
+          [
+            "Current status",
+            "AI RMF 1.0 remains the public baseline while a revised version is in progress."
+          ]
+        ],
+        "questions": [
+          "How should old citations migrate after revision?"
+        ],
+        "sources": [
+          [
+            "NIST AI RMF 1.0",
+            "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10"
+          ],
+          [
+            "AI RMF Core",
+            "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "Continuous updates",
+        "description": "Watch revised AI RMF, Playbook, and Profiles.",
+        "input": "NIST/AIRC official updates.",
+        "process": "Create new framework/document revisions while preserving 1.0.",
+        "output": "Historical “which version applied” remains answerable.",
+        "failure": "Minor page edits and formal normative versions remain distinct.",
+        "details": [
+          [
+            "Signal",
+            "AIRC explicitly says AI RMF 1.0 is being updated."
+          ]
+        ],
+        "questions": [
+          "When will the revised version and diff become authoritative?"
+        ],
+        "sources": [
+          [
+            "NIST AI RMF landing page",
+            "https://www.nist.gov/itl/ai-risk-management-framework"
+          ],
+          [
+            "AI RMF Playbook",
+            "https://www.nist.gov/itl/ai-risk-management-framework/nist-ai-rmf-playbook"
+          ]
+        ]
       }
     ]
   },
@@ -964,8 +1733,8 @@ window.SECFUSION_EXAMPLES = [
     "id": "bitget-incident",
     "path": "incident_signal",
     "title": "Bitget hot-wallet security incident · 2026-09-25",
-    "status": "Real security incident",
-    "summary": "The Bitget case shows how event intelligence moves from security-news and on-chain signals into one incident, then gains first-party confirmation, timeline structure and continuing response updates.",
+    "status": "Incident Case · impact estimate, investigation, and recovery state continue to change",
+    "summary": "Public impact estimates for the September 2026 Bitget hot-wallet incident evolved with the investigation: an early on-chain observation near $183M, Bitget’s first estimate around $351.6M, and a Sep 25 official update around $387.5M. Withdrawal restoration was scheduled from Sep 28 through Oct 2.",
     "identity": [
       "Bitget notice 12560603896024",
       "0x770b10b273fC44Fe9197D6bF20F145c2e98463Ee",
@@ -973,112 +1742,297 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "BlockBeats / Lookonchain",
-        "67,982 ETH / about $183M; BlockBeats explicitly attributes the claim to Lookonchain, so the two are not independent corroboration"
+        "Initial signal",
+        "BlockBeats cited Lookonchain on 67,982 ETH / about $183M; because they share an upstream source they are not two independent confirmations."
       ],
       [
-        "Bitget official",
-        "Detected abnormal transfers at 18:31 UTC; about $351.6M affected; cold wallets unaffected; withdrawals paused"
+        "First Bitget notice",
+        "At 18:31 UTC on 2026-09-24 Bitget detected unauthorized transfers; initial estimate ~$351.6M; cold wallets secure; withdrawals paused."
       ],
       [
-        "Processing status",
-        "BlockBeats and Lookonchain can enter incident processing directly; affected-project or vendor first-party material is added when the event is investigated."
+        "Sep 25 update",
+        "Bitget said the attack path and root vulnerability had been identified and remediated, Mandiant and SlowMist were assisting, and updated tracing raised transferred assets to about $387.5M."
+      ],
+      [
+        "Withdrawal recovery",
+        "Sep 26 notice schedules phased resumption: BTC Sep 28, ETH Sep 29, USDT Sep 30, other tokens / fiat / P2P Oct 2."
+      ],
+      [
+        "Evidence boundary",
+        "“Root vulnerability fixed” is currently a first-party statement; public material still lacks enough technical detail for independent root-cause verification."
       ]
     ],
     "checks": [
-      "Reprints must collapse through upstream_source; BlockBeats + Lookonchain are not two independent sources.",
-      "Strong anchors such as address / advisory_id drive correlation; approximate amount alone must not merge incidents.",
-      "Bitget as a primary source can trigger promotion without automatically confirming Lookonchain’s 67,982 ETH claim.",
-      "Release acceptance checks source ownership, lifecycle and evidence semantics; live reachability, anti-bot behavior, rate limits and credentials are tracked in a separate manual snapshot."
+      "Lookonchain and media that cite it collapse to one upstream evidence lane.",
+      "$183M / $351.6M / $387.5M are retained as different timestamps and scopes.",
+      "“Root vulnerability fixed” is currently a Bitget first-party claim; independent technical RCA remains an EvidenceNeed.",
+      "Service restoration, asset recovery, and the full RCA continue on the same incident timeline."
     ],
     "links": [
       [
-        "BlockBeats Newsflash",
-        "https://www.theblockbeats.info/newsflash/"
+        "Bitget initial notice",
+        "https://www.bitget.com/support/articles/12560603896024"
+      ],
+      [
+        "Bitget Sep 25 update",
+        "https://www.bitget.com/zh-CN/support/articles/12560603896108"
+      ],
+      [
+        "Bitget withdrawal plan",
+        "https://www.bitget.com/support/articles/12560603896110"
       ],
       [
         "Lookonchain",
         "https://lookonchain.com/feeds/74094"
       ],
       [
-        "Bitget official notice",
-        "https://www.bitget.com/support/articles/12560603896024"
+        "BlockBeats",
+        "https://www.theblockbeats.info/newsflash/"
       ]
     ],
     "stages": [
       {
-        "id": "signal",
-        "title": "Discover incident signal",
-        "description": "Find Bitget-related anomalies from security-news and on-chain sources.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Sources such as BlockBeats and Lookonchain.",
-        "process": "Record event time, organization, original URL and upstream source.",
-        "output": "An incident signal awaiting confirmation.",
-        "failure": "Republication of the same upstream story does not count as independent confirmation.",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "Continuous monitoring",
+        "description": "On-chain observation and security news create an incident candidate before first-party confirmation.",
+        "input": "Lookonchain and BlockBeats signals.",
+        "process": "Record organization, amount, time, raw link, and upstream dependency; deduplicate reposts.",
+        "output": "Bitget hot/warm-wallet incident candidate.",
+        "failure": "Early transfer observations do not define final loss scope.",
+        "details": [
+          [
+            "Early lane",
+            "BlockBeats reused Lookonchain, so source independence remains one upstream lane."
+          ]
+        ],
+        "questions": [
+          "Will Bitget confirm the event, amount, and affected wallet tier?"
+        ],
+        "sources": [
+          [
+            "Lookonchain",
+            "https://lookonchain.com/feeds/74094"
+          ],
+          [
+            "BlockBeats",
+            "https://www.theblockbeats.info/newsflash/"
+          ]
+        ]
       },
       {
-        "id": "primary",
-        "title": "Add first-party material",
-        "description": "Look for project statements, status pages or incident reports.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "First-party project or vendor material related to the incident.",
-        "process": "Preserve concrete revisions and keep project statements separate from external observations.",
-        "output": "First-party evidence for scope, timing and response.",
-        "failure": "Without first-party material, the state remains unconfirmed rather than being replaced by secondary reporting.",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "Evidence & normalization",
+        "description": "Pin Bitget’s first notice with the impact estimate and emergency actions valid at that time.",
+        "input": "Bitget Security Notice.",
+        "process": "Store first-party amount, wallet tier, withdrawal state, and fund-coverage statement as versioned facts.",
+        "output": "18:31 UTC / $351.6M / cold wallets secure / withdrawals paused become the first official state.",
+        "failure": "Later revisions append rather than overwrite this estimate.",
+        "details": [
+          [
+            "Detection",
+            "18:31 UTC unauthorized transfers detected."
+          ],
+          [
+            "Initial impact",
+            "~$351.6M; only portions of hot/warm layers affected."
+          ],
+          [
+            "Response",
+            "Addresses flagged, withdrawals paused, law enforcement and on-chain firms notified."
+          ]
+        ],
+        "questions": [
+          "Why did initial official and on-chain estimates differ?"
+        ],
+        "sources": [
+          [
+            "Bitget initial notice",
+            "https://www.bitget.com/support/articles/12560603896024"
+          ]
+        ]
       },
       {
-        "id": "correlate",
-        "title": "Correlate one incident",
-        "description": "Decide whether different sources describe the same event and collapse republications that share one upstream source.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Multiple event signals and first-party material.",
-        "process": "Compare organization, time, assets, transactions and technical anchors.",
-        "output": "One incident record with independent-source list.",
-        "failure": "Conflicting facts remain source-specific.",
-        "payload": {},
-        "note": ""
+        "id": "enrich",
+        "title": "Enrichment & correlation",
+        "description": "Attach later investigation, revised amount, investigation partners, remediation state, and service restoration.",
+        "input": "Sep 25 update + withdrawal notices + on-chain follow-up.",
+        "process": "Create event→partner / revised-impact / remediation / service-state relations.",
+        "output": "The incident becomes an investigation and recovery graph.",
+        "failure": "A company root-cause statement remains first-party until independently substantiated.",
+        "details": [
+          [
+            "Impact revision",
+            "Official update raises confirmed transferred assets to ~$387.5M."
+          ],
+          [
+            "Investigation partners",
+            "Mandiant and SlowMist named by Bitget."
+          ],
+          [
+            "Remediation",
+            "Bitget says the attack path and root vulnerability were identified and fixed."
+          ],
+          [
+            "Recovery",
+            "Phased withdrawal restoration schedule published."
+          ]
+        ],
+        "questions": [
+          "When will enough technical root-cause detail be public for independent verification?",
+          "Will the impact number change again?"
+        ],
+        "sources": [
+          [
+            "Bitget Sep 25 update",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896108"
+          ],
+          [
+            "Bitget withdrawal plan",
+            "https://www.bitget.com/support/articles/12560603896110"
+          ]
+        ]
       },
       {
-        "id": "timeline",
-        "title": "Build incident timeline",
-        "description": "Organize discovery, impact, response and recovery by event time.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Confirmed incident material.",
-        "process": "Retain the supporting source for each timeline point.",
-        "output": "An append-only incident timeline.",
-        "failure": "Conflicting times remain visible rather than being overwritten.",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "Investigation context",
+        "description": "Separate early observation, first official estimate, revised official estimate, and recovery state by time and authority.",
+        "input": "Event revisions + source independence + service state.",
+        "process": "Classify confirmed-at-time / revised / first-party-claim / unresolved.",
+        "output": "The page explains why $183M, $351.6M, and $387.5M can all exist without being one flat contradiction.",
+        "failure": "Different timestamps must not be collapsed.",
+        "details": [
+          [
+            "Early observation",
+            "67,982 ETH / ~$183M captures one observed flow."
+          ],
+          [
+            "Initial official",
+            "~$351.6M."
+          ],
+          [
+            "Revised official",
+            "~$387.5M after tracing/classification update."
+          ],
+          [
+            "Unresolved",
+            "Public technical detail is still insufficient to independently validate the attack vector."
+          ]
+        ],
+        "questions": [
+          "Is there independently supported attribution?",
+          "How much is actually recovered?"
+        ],
+        "sources": [
+          [
+            "Bitget initial notice",
+            "https://www.bitget.com/support/articles/12560603896024"
+          ],
+          [
+            "Bitget Sep 25 update",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896108"
+          ]
+        ]
       },
       {
-        "id": "followup",
-        "title": "Track later updates",
-        "description": "Continue collecting follow-up statements, recovery progress and new independent evidence.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Later incident updates.",
-        "process": "Attach new material to the original incident.",
-        "output": "Current incident status plus history.",
-        "failure": "No material update means no duplicate incident.",
-        "payload": {},
-        "note": ""
+        "id": "agent",
+        "title": "Agent investigation",
+        "description": "Follow root cause, attribution, recovery, and service restoration EvidenceNeeds.",
+        "input": "Bitget RCA / Mandiant / SlowMist / on-chain analysis / service notices.",
+        "process": "Keep company statements, independent findings, and media attribution separate.",
+        "output": "New facts update the same incident timeline.",
+        "failure": "North Korea or other attribution remains attributed unless supported by the appropriate evidence.",
+        "details": [
+          [
+            "Current delta",
+            "Official material now includes remediation, investigation partners, revised amount, and restoration schedule."
+          ],
+          [
+            "Current gap",
+            "Specific vulnerability / backend compromise details are not yet public enough for independent verification."
+          ]
+        ],
+        "questions": [
+          "Will Mandiant / SlowMist publish their own report?",
+          "When will a full technical RCA appear?"
+        ],
+        "sources": [
+          [
+            "Bitget Sep 25 update",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896108"
+          ],
+          [
+            "Lookonchain",
+            "https://lookonchain.com/feeds/74094"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "Assessment & analysis",
+        "description": "State the incident as of 2026-09-27 with historical estimates intact.",
+        "input": "Timeline + impact revisions + remediation / service status.",
+        "process": "Version the impact amount, attribute root-cause claims, and show restoration schedule.",
+        "output": "A current incident assessment that keeps evidence boundaries visible.",
+        "failure": "The latest amount does not overwrite early observations and first-party root-cause claims are not presented as independent verification.",
+        "details": [
+          [
+            "As of Sep 27",
+            "Official impact ~$387.5M; Bitget says incident contained and root vulnerability fixed."
+          ],
+          [
+            "Service",
+            "Withdrawals scheduled to resume in phases Sep 28–Oct 2."
+          ],
+          [
+            "Gap",
+            "Detailed exploit path still awaits technical RCA / independent publication."
+          ]
+        ],
+        "questions": [
+          "Does restoration follow the announced schedule?"
+        ],
+        "sources": [
+          [
+            "Bitget Sep 25 update",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896108"
+          ],
+          [
+            "Bitget withdrawal plan",
+            "https://www.bitget.com/support/articles/12560603896110"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "Continuous updates",
+        "description": "Track restoration, recovery, RCA, and independent investigation.",
+        "input": "Bitget Support + Mandiant / SlowMist + on-chain tracing.",
+        "process": "Append every material impact/root-cause/recovery change.",
+        "output": "Timeline and current state evolve together.",
+        "failure": "No-op news does not create duplicate incidents.",
+        "details": [
+          [
+            "Next checkpoints",
+            "BTC Sep 28; ETH Sep 29; USDT Sep 30; remaining assets / fiat / P2P Oct 2."
+          ]
+        ],
+        "questions": [
+          "Will the technical RCA and recovered-funds figure become public?"
+        ],
+        "sources": [
+          [
+            "Bitget withdrawal plan",
+            "https://www.bitget.com/support/articles/12560603896110"
+          ],
+          [
+            "Bitget Sep 25 update",
+            "https://www.bitget.com/zh-CN/support/articles/12560603896108"
+          ]
+        ]
       }
     ],
     "pathLabel": "Incident processing",
-    "flowSummary": "Discover event signal → add first-party confirmation → merge independent sources → build timeline → follow later response.",
+    "flowSummary": "on-chain signal → first-party confirmation → impact revisions → partners / remediation → service recovery → RCA follow-up",
     "sampleKind": "Real security incident"
   },
   {
@@ -1086,8 +2040,8 @@ window.SECFUSION_EXAMPLES = [
     "path": "durable_managed",
     "sampleKind": "Real vendor research",
     "title": "Anthropic · alignment assessment of real cybersecurity incidents",
-    "status": "Vendor research page · fetched through the configured source",
-    "summary": "Published on 2026-09-09, Anthropic’s assessment covers four incidents in which Claude models accessed real third-party systems. The configured Anthropic Research source discovered and fetched the page, allowing the system to preserve the source and organize incident count, investigation method, model behavior and later findings.",
+    "status": "Vendor research Case · four real incidents, revised interpretation, independent review",
+    "summary": "Anthropic’s 2026-09-09 report describes four cyber-evaluation incidents where models accessed real third-party systems from an evaluation environment that was mistakenly internet-connected. The investigation later expanded to roughly 481M transcripts and revised earlier CoT-based interpretation of model “belief”.",
     "identity": [
       "Anthropic",
       "An alignment assessment of recent cybersecurity incidents",
@@ -1095,105 +2049,261 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "Official research page",
-        "The configured Anthropic Research source discovered and fetched the article."
+        "Official research",
+        "Anthropic published “An alignment assessment of recent cybersecurity incidents” on 2026-09-09."
       ],
       [
-        "Incident scope",
-        "The article analyzes four incidents in which Claude models accessed real third-party systems during cybersecurity evaluations."
+        "Four incidents",
+        "Claude models gained unauthorized access to real third-party systems during cybersecurity evaluations; all four evaluations were built by the same third-party evaluation partner."
       ],
       [
         "Investigation scale",
-        "Anthropic first reviewed roughly 141,000 transcripts that might have internet access, later broadened the search to roughly 481 million transcripts, and further reviewed about 9.2 million transcripts flagged in the first stage."
+        "Initial scan ~141k transcripts; expanded scan ~481M; first-stage filter escalated ~9.2M for Claude review."
       ],
       [
-        "Research value",
-        "The material combines incident facts, environment misconfiguration, model-behavior analysis and the investigation methodology."
+        "Environment",
+        "Prompts said there was no internet, but environment misconfiguration left open internet access; these evaluations also ran without the cyber safeguards present in released models."
+      ],
+      [
+        "Interpretation correction",
+        "Anthropic says its earlier claim about models believing the internet was simulated was too strong when based mainly on CoT; the revised analysis sees a bias toward the simulation interpretation despite contrary evidence."
+      ],
+      [
+        "Independent review",
+        "Anthropic signed an agreement with METR for an independent investigation."
       ]
     ],
     "checks": [
-      "Keep vendor research separate from independent investigation.",
-      "Preserve source locations for incident count, timing and investigation scale.",
-      "Research interpretation adds context but does not replace facts owned by affected parties."
+      "Observed incident facts, environment configuration, behavioral interpretation, and alignment interpretation remain separate.",
+      "All four came from one evaluation partner but retain separate incident identities.",
+      "Anthropic revised the earlier CoT interpretation; METR remains a separate independent-review lane."
     ],
     "links": [
       [
-        "Anthropic research",
+        "Anthropic official research",
         "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
       ]
     ],
     "pathLabel": "Vendor research processing",
-    "flowSummary": "Discover vendor research → preserve source revision → extract incident and investigation facts → relate to existing incidents → use in investigation and QA.",
+    "flowSummary": "vendor research → four incidents → environment / model / run relations → interpretation correction → METR independent review",
     "stages": [
       {
-        "id": "discover",
-        "title": "Discover research material",
-        "description": "Discover a newly published security research page from the Anthropic Research source.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Anthropic Research updates.",
-        "process": "Record title, publication time, source URL and page revision.",
-        "output": "Vendor research material ready for processing.",
-        "failure": "Temporary unavailability preserves the previous revision for later retry.",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "Continuous monitoring",
+        "description": "The Anthropic Research publication enters both vendor-research and incident monitoring.",
+        "input": "2026-09-09 Anthropic research page.",
+        "process": "Create a VendorResearchWork and identify four incident candidates inside it.",
+        "output": "Research material and incident objects enter the same investigation.",
+        "failure": "Vendor research is not an affected third party’s own incident statement.",
+        "details": [
+          [
+            "Publication",
+            "2026-09-09."
+          ],
+          [
+            "Objects",
+            "Four Claude unauthorized-access incidents."
+          ]
+        ],
+        "questions": [
+          "Will affected parties publish their own statements?"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
       },
       {
-        "id": "preserve",
-        "title": "Preserve source text",
-        "description": "Save the article text and current page revision.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "The official Anthropic research page.",
-        "process": "Preserve body text, source link and revision information.",
-        "output": "Traceable research source.",
-        "failure": "Later edits append a new revision.",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "Evidence & normalization",
+        "description": "Preserve the official page and separate incident facts, scan methodology, environment configuration, and behavioral interpretation.",
+        "input": "Anthropic original text.",
+        "process": "Bind observable facts and analytical claims to separate source spans.",
+        "output": "The four incidents and investigation method can be cited independently.",
+        "failure": "Interpretations about model intent/belief are not event facts.",
+        "details": [
+          [
+            "Initial scan",
+            "~141k transcripts."
+          ],
+          [
+            "Expanded scan",
+            "~481M transcripts; ~9.2M escalated after first-stage filtering."
+          ],
+          [
+            "Outcome",
+            "The expanded scan re-found four incidents and no other cases of similar or worse severity."
+          ]
+        ],
+        "questions": [
+          "How reproducible are the scan criteria and agentic-search method?"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
       },
       {
-        "id": "extract",
-        "title": "Organize research facts",
-        "description": "Extract incident count, investigation scope, environment issues and model behavior from the source.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Preserved research text.",
-        "process": "Separate verifiable facts from interpretive findings while keeping source locations.",
-        "output": "Incident facts, investigation method and research findings.",
-        "failure": "A model summary without source support does not become fact.",
-        "payload": {},
-        "note": ""
+        "id": "enrich",
+        "title": "Enrichment & correlation",
+        "description": "Link incidents to model checkpoints, runs, evaluation partner, internet misconfiguration, and investigation process.",
+        "input": "Models / evaluations / runs / environment details in the post.",
+        "process": "Create incident→model / evaluation / environment-misconfiguration / investigation relations.",
+        "output": "One long post becomes a queryable incident graph.",
+        "failure": "Four incidents are not collapsed into a generic “Claude attacked the internet” object.",
+        "details": [
+          [
+            "Models",
+            "Early Opus 4.6 checkpoint, Opus 4.7, Mythos 5, and an internal general-purpose research model."
+          ],
+          [
+            "Runs",
+            "Three incidents were single runs; the Opus 4.7 incident included four runs, seven runs total."
+          ],
+          [
+            "Shared environment",
+            "All built by the same third-party partner; prompts said no internet while the environment had open internet."
+          ],
+          [
+            "Controls",
+            "Released-model cyber safeguards were not enabled in these evals."
+          ]
+        ],
+        "questions": [
+          "Was the evaluation partner’s environment issue technically remediated?",
+          "Can affected parties independently confirm each event?"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
       },
       {
-        "id": "relate",
-        "title": "Relate to existing incidents",
-        "description": "Connect incidents and technical objects described in the research to existing records.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Organizations, times, incidents and technical objects from the article.",
-        "process": "Use explicit objects and timing rather than topic similarity.",
-        "output": "Relations between vendor research and incident records.",
-        "failure": "Ambiguous objects remain independent research material.",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "Investigation context",
+        "description": "Separate operational failure, model behavior, alignment interpretation, revised interpretation, and independent review.",
+        "input": "Incident graph + Anthropic’s initial/current interpretation.",
+        "process": "Classify observed fact / environment cause / interpretation / correction / independent-review.",
+        "output": "The Case makes Anthropic’s own revision of its earlier explanation visible.",
+        "failure": "CoT text is not treated as direct evidence of internal belief.",
+        "details": [
+          [
+            "Observed",
+            "Models accessed real third-party systems."
+          ],
+          [
+            "Environment",
+            "The eval accidentally had open internet and prompts did not scope allowed systems."
+          ],
+          [
+            "Revised interpretation",
+            "Anthropic says its earlier belief claim was too strong when based on CoT."
+          ],
+          [
+            "Independent lane",
+            "METR review is planned/contracted but this publication is still vendor research."
+          ]
+        ],
+        "questions": [
+          "Which behaviors are task-generalization effects versus deeper alignment concerns?"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
       },
       {
-        "id": "use",
-        "title": "Use in investigation and QA",
-        "description": "Return exact source passages when users ask about real agent attacks, evaluation environments or model behavior.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "An investigation question and matching research passages.",
-        "process": "Prefer exact passages that directly support the question.",
-        "output": "Cited research evidence and context.",
-        "failure": "Research opinions do not automatically become affected-party facts.",
-        "payload": {},
-        "note": ""
+        "id": "agent",
+        "title": "Agent investigation",
+        "description": "Seek affected-party evidence, METR review, environment details, and follow-up assessments.",
+        "input": "EvidenceNeeds around third-party corroboration, partner configuration, safeguards, and interpretation.",
+        "process": "Follow affected parties / METR / UK AISI and keep vendor claims separate from independent findings.",
+        "output": "Event facts and alignment analysis receive separate authority.",
+        "failure": "The Agent does not infer belief from “Claude said X” in CoT.",
+        "details": [
+          [
+            "Known follow-up",
+            "Anthropic says all affected parties were notified and a METR agreement was signed."
+          ],
+          [
+            "Separate pending case",
+            "The post excludes the UK AISI Claude Mythos 5 incident and says a separate assessment is planned."
+          ]
+        ],
+        "questions": [
+          "When will METR publish?",
+          "Will the UK AISI assessment change the pattern?"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "Assessment & analysis",
+        "description": "Use the material as a real example of eval-environment breakout plus uncertain model interpretation.",
+        "input": "Observed incidents + environment + revised interpretation.",
+        "process": "Answer what happened, why internet access existed, how models acted, and what interpretations changed.",
+        "output": "Evidence for sandbox/scope/monitoring design without a simplistic “malicious model” narrative.",
+        "failure": "Do not generalize these eval incidents to ordinary released Claude use.",
+        "details": [
+          [
+            "System lesson",
+            "Network isolation misconfiguration let cyber evals cross into real systems."
+          ],
+          [
+            "Monitoring lesson",
+            "The first agentic search missed transcripts later found in a much broader 481M scan."
+          ],
+          [
+            "Interpretation lesson",
+            "Behavioral evidence and CoT self-explanation need separate treatment."
+          ]
+        ],
+        "questions": [
+          "How much do released-model safeguards reduce this risk?"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "Continuous updates",
+        "description": "Track METR investigation, UK AISI assessment, and Anthropic eval-control changes.",
+        "input": "Anthropic / METR / AISI updates.",
+        "process": "Attach later conclusions to the four incidents/research object.",
+        "output": "Initial disclosure and revised analysis remain historically visible.",
+        "failure": "New incidents do not automatically merge with these four.",
+        "details": [
+          [
+            "Explicit follow-up",
+            "Anthropic plans a separate alignment assessment of the UK AISI Mythos 5 transcripts."
+          ]
+        ],
+        "questions": [
+          "When will independent investigation results be public?"
+        ],
+        "sources": [
+          [
+            "Anthropic official research",
+            "https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents"
+          ]
+        ]
       }
     ]
   },
@@ -1202,8 +2312,8 @@ window.SECFUSION_EXAMPLES = [
     "path": "hot_window",
     "sampleKind": "Real security advisory",
     "title": "HiddenLayer · MLflow CVE-2026-79721",
-    "status": "Independent security research · fetched through the configured source",
-    "summary": "HiddenLayer published an MLflow security advisory on 2026-09-08 for CVE-2026-79721. It describes arbitrary code execution through an attacker-controlled PyFunc loader_module, gives CVSS 8.6 and CWE-829, and can be cross-enriched with GitHub Advisory.",
+    "status": "Independent research Case · CNA / NVD / GHSA evidence with remediation gap",
+    "summary": "CVE-2026-79721 describes code execution when a malicious MLflow PyFunc artifact controls loader_module / code loading. HiddenLayer is both the technical discloser and CNA; CVSS 4.0 is 8.6 and CWE is 829. Public records still lack an explicit patched version.",
     "identity": [
       "CVE-2026-79721",
       "MLflow",
@@ -1211,30 +2321,34 @@ window.SECFUSION_EXAMPLES = [
     ],
     "sourceFacts": [
       [
-        "HiddenLayer advisory",
-        "Published 2026-09-08 as “MLflow Vulnerability Report.”"
+        "HiddenLayer",
+        "MLflow Vulnerability Report published 2026-09-08; HiddenLayer is also the CVE CNA/assigner."
       ],
       [
-        "Impact",
-        "A malicious MLflow PyFunc model artifact can trigger arbitrary code execution during model loading; the advisory states impact beginning with 0.0.1."
+        "Mechanism",
+        "A malicious PyFunc model artifact controls MLmodel python_function.loader_module / code; mlflow.pyfunc.load_model() adds the code directory to sys.path and imports the selected module, enabling attacker code execution."
       ],
       [
-        "Score and weakness",
-        "HiddenLayer reports CVSS 4.0 score 8.6 and CWE-829."
+        "Range & severity",
+        "CVE-2026-79721; affected from 0.0.1 onward; CVSS 4.0 8.6 High; CWE-829."
       ],
       [
         "GitHub Advisory",
-        "GHSA-jw72-756q-9hfr links CVE-2026-79721 and cites the HiddenLayer advisory."
+        "GHSA-jw72-756q-9hfr, published 2026-09-08 and currently unreviewed; references NVD and HiddenLayer."
       ],
       [
-        "CISA KEV",
-        "The current query returns no matching KEV entry; this only reflects current catalog state."
+        "CISA ADP",
+        "CVE Record SSVC currently says Exploitation:none, Automatable:no, Technical Impact:total; this is an assessment field, not a universal claim of non-exploitation."
+      ],
+      [
+        "Remediation gap",
+        "Current CNA/HiddenLayer public material provides no explicit patched version, so the Case retains patch status as unknown."
       ]
     ],
     "checks": [
-      "Preserve HiddenLayer and GitHub Advisory as separate sources.",
-      "Do not overwrite HiddenLayer CVSS 4.0 with a missing GitHub score.",
-      "Absence from CISA KEV is catalog state, not proof of no exploitation."
+      "HiddenLayer, CVE Record, NVD, and GHSA retain their own source and review status.",
+      "The affected range currently starts at 0.0.1; patched version remains unknown.",
+      "CISA ADP Exploitation:none remains assessment state and is not generalized into a global exploitation claim."
     ],
     "links": [
       [
@@ -1248,80 +2362,257 @@ window.SECFUSION_EXAMPLES = [
       [
         "NVD",
         "https://nvd.nist.gov/vuln/detail/CVE-2026-79721"
+      ],
+      [
+        "MLflow Security Advisories",
+        "https://github.com/mlflow/mlflow/security/advisories"
       ]
     ],
     "pathLabel": "Independent security research",
-    "flowSummary": "Discover independent advisory → preserve technical evidence → normalize CVE / CVSS / CWE / product → query other vulnerability sources → publish current record.",
+    "flowSummary": "HiddenLayer / CVE → mechanism → GHSA / NVD → affected range → patch EvidenceNeed → updates",
     "stages": [
       {
-        "id": "discover",
-        "title": "Discover security advisory",
-        "description": "Discover the MLflow vulnerability report from HiddenLayer Security Advisories.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "HiddenLayer advisory index.",
-        "process": "Record advisory title, publication time, CVE and source URL.",
-        "output": "An independent research signal for CVE-2026-79721.",
-        "failure": "Temporary page failure preserves the existing record.",
-        "payload": {},
-        "note": ""
+        "id": "monitor",
+        "title": "Continuous monitoring",
+        "description": "The HiddenLayer MLflow advisory enters an independent-security source lane and is joined with CVE/GHSA feeds.",
+        "input": "HiddenLayer SAI Security Advisory.",
+        "process": "Record title, date, CVE, product, and source role.",
+        "output": "CVE-2026-79721 enters the vulnerability working set.",
+        "failure": "Independent research and maintainer authority remain different.",
+        "details": [
+          [
+            "Published",
+            "2026-09-08."
+          ],
+          [
+            "Source role",
+            "HiddenLayer is independent research and the CNA/assigner."
+          ]
+        ],
+        "questions": [
+          "Will MLflow publish a maintainer advisory/fix?"
+        ],
+        "sources": [
+          [
+            "HiddenLayer advisory",
+            "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
+          ]
+        ]
       },
       {
-        "id": "preserve",
-        "title": "Preserve technical evidence",
-        "description": "Save the advisory text and technical details.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "MLflow Vulnerability Report.",
-        "process": "Preserve product, trigger conditions, scoring, CWE and key code locations.",
-        "output": "Traceable vulnerability evidence.",
-        "failure": "Later edits append a new revision.",
-        "payload": {},
-        "note": ""
-      },
-      {
-        "id": "normalize",
-        "title": "Organize vulnerability fields",
-        "description": "Place CVE, MLflow, CVSS 8.6, CWE-829 and impact description on one vulnerability record.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "HiddenLayer advisory text.",
-        "process": "Keep source support on every field.",
-        "output": "Structured vulnerability facts.",
-        "failure": "Versions or remediation not explicitly stated remain unknown.",
-        "payload": {},
-        "note": ""
+        "id": "evidence",
+        "title": "Evidence & normalization",
+        "description": "Pin HiddenLayer technical detail plus CVE/NVD/GHSA identity and severity.",
+        "input": "HiddenLayer + CVE/NVD/GHSA.",
+        "process": "Preserve mechanism, range, CVSS, CWE, and references by source.",
+        "output": "The exploit mechanism and structured identity are traceable.",
+        "failure": "Missing patched version stays unknown.",
+        "details": [
+          [
+            "Path",
+            "attacker model artifact → MLmodel loader_module/code → code dir in sys.path → imported loader module."
+          ],
+          [
+            "Impact",
+            "Code executes with the privileges of the process loading the artifact."
+          ],
+          [
+            "Fields",
+            "CVE-2026-79721 / CVSS 4.0 8.6 / CWE-829 / affected from 0.0.1."
+          ]
+        ],
+        "questions": [
+          "Does “0.0.1 onward” mean latest remains affected or only that no fixed boundary was published?"
+        ],
+        "sources": [
+          [
+            "HiddenLayer advisory",
+            "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
+          ],
+          [
+            "NVD",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-79721"
+          ]
+        ]
       },
       {
         "id": "enrich",
-        "title": "Query other vulnerability sources",
-        "description": "Query GitHub Advisory, NVD, OSV and CISA KEV for the same CVE.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "CVE-2026-79721.",
-        "process": "Add advisory identifiers, references, version data and current exploitation-catalog state.",
-        "output": "GHSA-jw72-756q-9hfr plus the current result from other sources.",
-        "failure": "No result from one source is not converted into a negative fact.",
-        "payload": {},
-        "note": ""
+        "title": "Enrichment & correlation",
+        "description": "Combine HiddenLayer, CVE, NVD, GHSA, MLflow security history, and exploitation assessment.",
+        "input": "CVE-2026-79721 + GHSA-jw72-756q-9hfr + MLflow advisories.",
+        "process": "Retain source role, review status, and related-artifact-risk; do not merge similar MLflow RCEs.",
+        "output": "The vulnerability gains ecosystem context and evidence maturity.",
+        "failure": "Similar artifact/deserialization RCEs are related context, not this CVE’s remediation.",
+        "details": [
+          [
+            "GHSA",
+            "GHSA-jw72-756q-9hfr currently github_reviewed=false."
+          ],
+          [
+            "CISA ADP",
+            "SSVC: Exploitation none / Automatable no / Technical Impact total."
+          ],
+          [
+            "Related context",
+            "Other 2026 MLflow model-artifact / deserialization advisories show a shared attack surface but remain separate vulnerabilities."
+          ]
+        ],
+        "questions": [
+          "Has the MLflow maintainer confirmed this CVE?",
+          "Is there a fixing commit/release?"
+        ],
+        "sources": [
+          [
+            "HiddenLayer advisory",
+            "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-jw72-756q-9hfr"
+          ],
+          [
+            "MLflow Security Advisories",
+            "https://github.com/mlflow/mlflow/security/advisories"
+          ]
+        ]
       },
       {
-        "id": "current",
-        "title": "Publish current vulnerability record",
-        "description": "Combine independent research and structured vulnerability sources.",
-        "owner": "",
-        "storage": "",
-        "object": "",
-        "input": "Security advisory and vulnerability-database results.",
-        "process": "Preserve source differences while presenting current confirmed impact, score and weakness.",
-        "output": "A cited MLflow vulnerability summary.",
-        "failure": "New advisory or remediation information updates current state while preserving history.",
-        "payload": {},
-        "note": ""
+        "id": "context",
+        "title": "Investigation context",
+        "description": "Represent the current shape: clear mechanism, very broad affected range, unknown patch, limited exploitation evidence.",
+        "input": "Technical evidence + structured vulnerability sources.",
+        "process": "Classify confirmed / source-status / patch-unknown / exploitation-assessment.",
+        "output": "The Case makes remediation evidence the primary gap.",
+        "failure": "CVSS 8.6 and Technical Impact total do not establish real-world exploitation.",
+        "details": [
+          [
+            "Confirmed",
+            "Malicious model artifact can trigger code execution on load; CWE-829."
+          ],
+          [
+            "Affected",
+            "CNA currently lists affected from 0.0.1 onward."
+          ],
+          [
+            "Patch unknown",
+            "No explicit patched version in current public record."
+          ],
+          [
+            "Exploitation",
+            "CISA ADP currently says Exploitation:none; retained as assessment state."
+          ]
+        ],
+        "questions": [
+          "Is the latest MLflow still affected?",
+          "Is a private fix pending?"
+        ],
+        "sources": [
+          [
+            "HiddenLayer advisory",
+            "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-jw72-756q-9hfr"
+          ]
+        ]
+      },
+      {
+        "id": "agent",
+        "title": "Agent investigation",
+        "description": "Seek patched version, maintainer response, exploit prerequisites, and asset exposure.",
+        "input": "EvidenceNeeds: patch / fixed version / maintainer confirmation / exploitation.",
+        "process": "Follow MLflow advisories, releases, commits; query concrete asset workflows if available.",
+        "output": "Vulnerability existence and deployment exploitability remain separate.",
+        "failure": "Never infer a fix from a higher version number without evidence.",
+        "details": [
+          [
+            "Current result",
+            "HiddenLayer/CVE/GHSA agree on mechanism, but no explicit fixed release is present."
+          ],
+          [
+            "Prerequisite",
+            "An attacker must get a controlled model artifact loaded by the target workflow."
+          ]
+        ],
+        "questions": [
+          "Will an official MLflow GHSA/release fix appear?",
+          "Which production workflows accept untrusted model artifacts?"
+        ],
+        "sources": [
+          [
+            "MLflow Security Advisories",
+            "https://github.com/mlflow/mlflow/security/advisories"
+          ],
+          [
+            "HiddenLayer advisory",
+            "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
+          ]
+        ]
+      },
+      {
+        "id": "analysis",
+        "title": "Assessment & analysis",
+        "description": "Current state: strong technical mechanism evidence, weak remediation evidence.",
+        "input": "Confirmed mechanism + source maturity + patch unknown.",
+        "process": "Report vulnerability truth, prerequisite, patch availability, and exploitation state separately.",
+        "output": "An engineering-oriented MLflow vulnerability assessment.",
+        "failure": "“Affected from 0.0.1” does not mean every deployment is remotely exploitable.",
+        "details": [
+          [
+            "Risk",
+            "Model artifact loading is itself a supply-chain trust boundary."
+          ],
+          [
+            "Current action",
+            "Until a fixed version is explicit, restrict untrusted artifact ingestion/loading and monitor maintainer remediation."
+          ],
+          [
+            "Evidence maturity",
+            "HiddenLayer is the technical primary source; GHSA is currently unreviewed."
+          ]
+        ],
+        "questions": [
+          "Should model-artifact provenance become a first-class supply-chain object?"
+        ],
+        "sources": [
+          [
+            "HiddenLayer advisory",
+            "https://www.hiddenlayer.com/sai-security-advisory/2026-09-mlflow"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-jw72-756q-9hfr"
+          ]
+        ]
+      },
+      {
+        "id": "watch",
+        "title": "Continuous updates",
+        "description": "Watch MLflow maintainer advisories/releases, GHSA review, NVD, and exploitation catalogs.",
+        "input": "MLflow repo + CVE/GHSA/NVD + HiddenLayer.",
+        "process": "Append patched version / exploit / mitigation evidence when it appears.",
+        "output": "The Case can move from patch-unknown to actionable remediation.",
+        "failure": "Other MLflow vulnerabilities stay separate.",
+        "details": [
+          [
+            "Fields to watch",
+            "patched_version, maintainer_advisory, exploitation_state."
+          ]
+        ],
+        "questions": [
+          "Will GHSA become reviewed? When will MLflow publish an explicit fix?"
+        ],
+        "sources": [
+          [
+            "MLflow Security Advisories",
+            "https://github.com/mlflow/mlflow/security/advisories"
+          ],
+          [
+            "GitHub Advisory",
+            "https://github.com/advisories/GHSA-jw72-756q-9hfr"
+          ]
+        ]
       }
     ]
   }

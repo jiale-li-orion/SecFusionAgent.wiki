@@ -7,7 +7,7 @@
 <title>数据流样例 · SecFusionAgent</title>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css?v=20260927c">
+<link rel="stylesheet" href="assets/experience.css?v=20260927e">
 </head>
 <body class="page-dense page-lifecycle">
 <header class="topbar">
@@ -27,7 +27,7 @@
     <div>
       <div class="hero-status">8 个真实案例 · 覆盖漏洞、代码、研究、规范、安全公告与安全事件</div>
       <h1>数据流样例</h1>
-      <p class="lead">这里选取真实漏洞、代码修复、研究论文、规范文件和安全事件，直接展示这些信息进入 SecFusionAgent 后会经历什么处理，以及用户最后能看到什么。</p>
+      <p class="lead">8 个真实案例沿同一条情报链展开：来源监测、证据固定、富化关联、调查上下文、Agent 补证、研判与持续更新。每一步保留实际材料、状态变化与未决问题。</p>
     </div>
     <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="示例说明">
       <div class="summary-title">范围</div>
@@ -41,7 +41,7 @@
     <div class="featured-case-copy">
       <div class="featured-case-kicker">重点案例 · 2026-07</div>
       <h2 id="featured-case-title">OpenAI × Hugging Face 事件</h2>
-      <p>这个案例贯穿整套处理流程：从现有监测源发现事件，保存 OpenAI 与 Hugging Face 一手材料，再补充漏洞公告、GitHub 修复、安全社区、独立调查和受影响基础设施信息；系统把这些材料组织成调查上下文，继续由 Agent 补证，最后形成带来源的事件研判。</p>
+      <p>OpenAI 与 Hugging Face 一手材料构成事件主链；漏洞公告、GitHub 修复、独立调查、资产观测、研究论文和后续安全信号持续补入同一调查状态。</p>
       <div class="featured-case-actions">
         <a class="ui-button ui-button--primary ui-button--sm" href="#example=huggingface-agent-intrusion">进入案例数据流</a>
         <a class="ui-button ui-button--outline ui-button--sm" href="https://openai.com/zh-Hans-CN/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noreferrer">OpenAI 官方复盘</a>
@@ -68,9 +68,9 @@
     <div class="section-head">
       <div>
         <span class="section-kicker">旗舰 Case · 交互调查回放</span>
-        <h2 id="investigation-replay-title">调查不是一段摘要，它会随着证据一起生长</h2>
+        <h2 id="investigation-replay-title">调查状态随证据持续演进</h2>
       </div>
-      <p class="section-intro">播放真实材料进入后的状态变化：哪些关系被确认、哪些被降级、哪些问题被重新打开。</p>
+      <p class="section-intro">按时间播放证据进入、关系强度变化、EvidenceNeed 打开与后续状态更新。</p>
     </div>
     <div id="investigation-replay" aria-live="polite"></div>
   </section>
@@ -78,7 +78,7 @@
   <section class="section">
     <div class="section-head">
       <h2>处理案例</h2>
-      <p class="section-intro">选择一个案例，就能看到系统从哪些来源拿到信息、怎样整理和关联，以及最终形成什么结果。</p>
+      <p class="section-intro">8 个案例使用同一条七阶段处理链；每个阶段展示已获得结果、未决问题和证据来源。</p>
     </div>
     <div class="examples-layout">
       <div class="example-list rail-list" id="example-list" aria-label="数据流样例"></div>
@@ -99,11 +99,11 @@
 </main>
 
 <footer><div class="footer-row"><span>SecFusionAgent · 从真实来源到持续更新的安全情报</span></div></footer>
-<script src="data/examples.zh.js?v=20260927c"></script>
-<script src="data/replay.zh.js?v=20260927c"></script>
+<script src="data/examples.zh.js?v=20260927d"></script>
+<script src="data/replay.zh.js?v=20260927d"></script>
 <script src="assets/ui.js"></script>
-<script src="assets/lifecycle.js?v=20260927a"></script>
-<script src="assets/examples.js?v=20260927b"></script>
-<script src="assets/investigation-replay.js?v=20260927b"></script>
+<script src="assets/lifecycle.js?v=20260927d"></script>
+<script src="assets/examples.js?v=20260927d"></script>
+<script src="assets/investigation-replay.js?v=20260927d"></script>
 </body>
 </html>
