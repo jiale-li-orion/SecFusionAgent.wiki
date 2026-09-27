@@ -57,7 +57,7 @@ window.SECFUSION_EXAMPLES = [
       "新闻、厂商复盘、受影响项目说明和 GitHub 修复对象承担不同事实责任，来源不能混成一段摘要。",
       "事件中的组织、模型、组件、漏洞、PR、Commit 和响应动作分别识别，再通过明确证据建立关系。",
       "调查阶段只围绕尚未确认的问题继续找材料，已经确认的事实不重复搜索。",
-      "最终结论必须带来源；新公告和修复出现后更新原事件，而不是重新生成一条孤立记录。"
+      "最终结论必须带来源；新公告和修复出现后继续更新原事件，避免产生孤立记录。"
     ],
     "links": [
       [
@@ -181,13 +181,13 @@ window.SECFUSION_EXAMPLES = [
       {
         "id": "enrich",
         "title": "富化与关联",
-        "description": "把事件主链与漏洞、代码修复、独立调查、资产观测和机制研究真正连接起来，同时保留关系强度。",
+        "description": "连接事件主链、漏洞、代码修复、独立调查、资产观测和机制研究，并保留关系强度。",
         "owner": "",
         "storage": "",
         "object": "",
         "input": "OpenAI/HF 一手事件材料 + JFrog/GHSA + GitHub + METR/Redwood + Shodan InternetDB + arXiv 研究。",
         "process": "分别建立 direct-event、related-vulnerability、development-followup、independent-investigation、asset-observation、mechanism-research 等关系；只有来源明确支持时才升级关系强度。",
-        "output": "一个可区分“主链事实 / 相关上下文 / 机制解释 / 资产上下文”的富化事件图，而不是扁平摘要。",
+        "output": "形成区分“主链事实 / 相关上下文 / 机制解释 / 资产上下文”的富化事件图。",
         "failure": "相关性不等于因果：JFrog 后续 CVE、共享 CDN 边缘、后续论文都不能自动写成历史攻击链步骤。",
         "payload": {},
         "note": "",
@@ -244,13 +244,13 @@ window.SECFUSION_EXAMPLES = [
       {
         "id": "context",
         "title": "建立调查上下文",
-        "description": "把富化结果真正压成可调查状态：confirmed、related、context-only、mechanism 与 unknown 分层，而不是一句“建立上下文”。",
+        "description": "把富化结果整理成可调查状态：confirmed、related、context-only、mechanism 与 unknown 分层。",
         "owner": "",
         "storage": "",
         "object": "",
         "input": "已经富化的事件图、source role、时间线、漏洞/修复关系、资产观测和研究材料。",
         "process": "先锁定一手确认事实，再把后续 CVE、资产快照、论文和专家解释分别放入较弱关系层；最后只把仍缺证据的项转成待补问题。",
-        "output": "一份可继续执行的调查状态：哪些已经确认、哪些只是相关、哪些只能当机制解释，以及下一轮真正要补什么。",
+        "output": "一份可继续执行的调查状态：哪些已经确认、哪些只是相关、哪些只能当机制解释，以及下一轮要补什么。",
         "failure": "不允许用研究论文、专家评论或相似后续事件反向填补历史攻击链空白。",
         "payload": {},
         "note": "",
@@ -279,14 +279,14 @@ window.SECFUSION_EXAMPLES = [
         "questions": [
           "HF 事件中哪些具体漏洞/配置缺口可以被公开证据逐步绑定到每个攻击步骤？",
           "41 个 Worker 之外是否存在后来确认的更大或更小影响范围？",
-          "修复 PR / Commit / Release 哪些已经真正进入生产版本？",
+          "修复 PR / Commit / Release 哪些已经进入生产版本？",
           "后续 DNS egress 信号反映的是同一种系统性控制缺口，还是不同环境下的独立问题？"
         ]
       },
       {
         "id": "agent",
         "title": "Agent 调查",
-        "description": "围绕已经显式化的 EvidenceNeed 分支补证，并把每条新材料更新到对应关系层；展示的是这个 Case 已经得到的调查增量，而不是“再搜一遍”。",
+        "description": "围绕显式 EvidenceNeed 分支补证，并把每条新材料更新到对应关系层；页面直接展示这个 Case 已获得的调查增量。",
         "owner": "",
         "storage": "",
         "object": "",
@@ -383,7 +383,7 @@ window.SECFUSION_EXAMPLES = [
         ],
         "questions": [
           "哪些“行业教训”来自一手事件事实，哪些只是研究者或媒体的解释？",
-          "后续更强模型是否会让这类窄通道环境发现更频繁，需要持续新证据而不是从单个案例外推。"
+          "后续更强模型是否会让这类窄通道环境发现更频繁，需要持续新增证据才能判断。"
         ],
         "sources": [
           [

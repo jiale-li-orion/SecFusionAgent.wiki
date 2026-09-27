@@ -1,7 +1,7 @@
 window.SECFUSION_REPLAY = {
   "kicker": "Investigation Replay · HF-2026-07",
   "title": "Watch scattered evidence become an investigation",
-  "intro": "This replays the evolution of system knowledge rather than attack commands: primary evidence arrives, relations are confirmed or downgraded, EvidenceNeeds open, and later material changes investigation priority.",
+  "intro": "This replays how investigation state evolves as primary evidence arrives, relations are confirmed or downgraded, EvidenceNeeds open, and later material changes priority.",
   "badge": "Real public material · 8 investigation checkpoints",
   "metricLabels": {
     "step": "checkpoint",
@@ -205,7 +205,7 @@ window.SECFUSION_REPLAY = {
       "relations": 1,
       "questions": 4,
       "streamTitle": "Open a long-lived Case",
-      "streamText": "Move from incident signal to persistent investigation rather than one-shot news summarization."
+      "streamText": "The incident signal becomes a persistent investigation with durable Case state."
     },
     {
       "at": "2026-07 · first-party reconstruction",
@@ -249,7 +249,7 @@ window.SECFUSION_REPLAY = {
       "typeLabel": "RELATED",
       "kind": "related",
       "title": "JFrog / GHSA adds real vulnerability context",
-      "summary": "CVE-2026-65617, 65923, and 66018 add Artifactory CVSS, CWE, version, and remediation data. Without sufficient first-party binding they remain related-vulnerability records rather than confirmed historical exploit steps.",
+      "summary": "CVE-2026-65617, 65923, and 66018 add Artifactory CVSS, CWE, version, and remediation data. Without sufficient first-party binding they remain related-vulnerability records outside the confirmed historical chain.",
       "change": "The relation becomes more accurate by being weaker: relevant vulnerability ≠ confirmed attack-chain step.",
       "open": "Does any first-party source explicitly bind one of these CVEs to a historical exploit step?",
       "lanes": 4,
@@ -273,7 +273,7 @@ window.SECFUSION_REPLAY = {
       "relations": 4,
       "questions": 5,
       "streamTitle": "Add mechanism research",
-      "streamText": "The paper becomes a hypothesis generator rather than a replacement for historical evidence."
+      "streamText": "The paper acts as a hypothesis generator while historical evidence keeps its own authority."
     },
     {
       "at": "2026-09-20 / 09-25",
@@ -290,7 +290,7 @@ window.SECFUSION_REPLAY = {
       "relations": 5,
       "questions": 5,
       "streamTitle": "A later signal wakes the Case",
-      "streamText": "A new event does not rewrite history, but it changes the priority of follow-up investigation."
+      "streamText": "The new event leaves historical facts intact and changes follow-up priority."
     },
     {
       "at": "2026-09-27",

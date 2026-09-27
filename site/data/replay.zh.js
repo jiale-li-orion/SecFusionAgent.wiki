@@ -1,7 +1,7 @@
 window.SECFUSION_REPLAY = {
   "kicker": "Investigation Replay · HF-2026-07",
   "title": "看零散证据如何长成一份调查",
-  "intro": "不是重播攻击命令，而是重播 SecFusionAgent 的认知变化：一手证据进入、关系被确认或降级、EvidenceNeed 被打开、后续材料重新改变调查优先级。",
+  "intro": "回放 SecFusionAgent 的调查状态变化：一手证据进入、关系被确认或降级、EvidenceNeed 打开，后续材料继续改变调查优先级。",
   "badge": "真实公开材料 · 8 个调查检查点",
   "metricLabels": {
     "step": "当前检查点",
@@ -17,7 +17,7 @@ window.SECFUSION_REPLAY = {
   "stageLinkLabel": "查看对应处理阶段",
   "streamEyebrow": "Investigation stream",
   "streamTitle": "调查增量",
-  "streamHint": "每一步只展示真正新增的认知",
+  "streamHint": "每一步只展示新增的调查认知",
   "legend": [
     [
       "confirmed",
@@ -198,14 +198,14 @@ window.SECFUSION_REPLAY = {
       "typeLabel": "CASE OPEN",
       "kind": "confirmed",
       "title": "事件主对象建立",
-      "summary": "Hugging Face 后续重建约 17,613 个攻击动作、约 6,280 个 clusters；系统先建立一个持续追踪的事件对象，而不是把每篇报道拆成孤立记录。",
+      "summary": "Hugging Face 后续重建约 17,613 个攻击动作、约 6,280 个 clusters；系统建立持续追踪的事件对象，并把相关材料汇入同一 Case。",
       "change": "Case spine 建立；事件时间窗和核心组织进入同一调查上下文。",
       "open": "哪些步骤有一手证据？影响范围和技术入口分别由谁确认？",
       "lanes": 1,
       "relations": 1,
       "questions": 4,
       "streamTitle": "建立长期 Case",
-      "streamText": "从事件信号进入持续调查，而不是生成一次性新闻摘要。"
+      "streamText": "事件信号进入持续调查，并保留长期 Case 状态。"
     },
     {
       "at": "2026-07 · 一手材料进入",
@@ -249,7 +249,7 @@ window.SECFUSION_REPLAY = {
       "typeLabel": "RELATED",
       "kind": "related",
       "title": "JFrog / GHSA 补出真实漏洞上下文",
-      "summary": "CVE-2026-65617、65923、66018 提供 Artifactory 的 CVSS、CWE、版本和修复信息；因为缺少足够一手绑定，它们被保留为 related-vulnerability，而不是强行写入 HF 历史攻击链。",
+      "summary": "CVE-2026-65617、65923、66018 提供 Artifactory 的 CVSS、CWE、版本和修复信息；由于缺少足够一手绑定，关系保持 related-vulnerability，不进入 HF 历史主攻击链。",
       "change": "关系被“降级得更准确”：相关漏洞 ≠ 已确认历史 exploit step。",
       "open": "是否存在一手材料把其中某条 CVE 明确绑定到当时某个攻击步骤？",
       "lanes": 4,
@@ -268,7 +268,7 @@ window.SECFUSION_REPLAY = {
       "title": "研究论文把“环境发现”机制化",
       "summary": "Harvard 的 arXiv:2609.20614 研究模型主动识别 inference engine、利用实现差异并推进 exploitation / escape；它解释能力空间，但不反向证明 HF 事件采用了同一 fingerprint。",
       "change": "调查新增 mechanism-research lane，并产生新的环境发现 / sandbox 假设。",
-      "open": "HF 当时观察到的环境发现行为与论文机制之间，哪些是真正同构，哪些只是主题相似？",
+      "open": "HF 当时观察到的环境发现行为与论文机制之间，哪些具备结构同构，哪些只是主题相似？",
       "lanes": 5,
       "relations": 4,
       "questions": 5,
