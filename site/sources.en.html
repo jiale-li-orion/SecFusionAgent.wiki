@@ -7,7 +7,7 @@
 <meta name="description" content="SecFusionAgent source classes, processing paths, retention strategy, and intelligence outputs.">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css?v=20260927d">
+<link rel="stylesheet" href="assets/experience.css?v=20260927f">
 </head>
 <body class="page-editorial page-sources page-sources-v6">
 <header class="topbar">
@@ -17,6 +17,7 @@
     <a href="tech-design.en.html">Technical Design</a>
     <a href="sources.en.html" aria-current="page">Sources & Processing</a>
     <a href="lifecycle.en.html">Data Samples</a>
+    <a href="console.en.html">Runtime Workbench</a>
   </nav>
   <span class="spacer"></span>
   <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="sources.html">中文</a>
@@ -29,7 +30,23 @@
       <h1>Sources & Processing</h1>
       <p class="lead">Eight source classes describe the external information space. Processing then groups them by fact ownership, update rate, retrieval cost, and durable local value. Shared acquisition and retention mechanics preserve each source's authority, evidence maturity, and applicability.</p>
     </div>
-    <div class="source-count-v6" aria-label="Eight source classes"><strong>8</strong><span>source classes</span></div>
+    <aside class="source-radar-v8" aria-label="Eight intelligence source classes">
+      <div class="source-radar-head">
+        <span>EXTERNAL SIGNAL SPACE</span>
+        <div><strong>8</strong><small>source classes</small></div>
+      </div>
+      <div class="source-radar-list">
+        <a href="source-catalog.en.html#vulnerability" style="--radar-tone:#2f7df0"><span>01</span><strong>Vulnerability</strong><i></i><small>CVE · GHSA · NVD</small></a>
+        <a href="source-catalog.en.html#development" style="--radar-tone:#7d63e8"><span>02</span><strong>Development</strong><i></i><small>PR · Commit · Release</small></a>
+        <a href="source-catalog.en.html#academic" style="--radar-tone:#d49a25"><span>03</span><strong>Research</strong><i></i><small>arXiv · DOI · Proceedings</small></a>
+        <a href="source-catalog.en.html#vendor" style="--radar-tone:#16a999"><span>04</span><strong>Vendor</strong><i></i><small>PSIRT · Advisory · Report</small></a>
+        <a href="source-catalog.en.html#independent" style="--radar-tone:#dc5364"><span>05</span><strong>Independent</strong><i></i><small>CERT · Research · PoC</small></a>
+        <a href="source-catalog.en.html#normative" style="--radar-tone:#49a06f"><span>06</span><strong>Normative</strong><i></i><small>NIST · ISO · GB/T</small></a>
+        <a href="source-catalog.en.html#assets" style="--radar-tone:#20a8c0"><span>07</span><strong>Assets</strong><i></i><small>Shodan · Censys · FOFA</small></a>
+        <a href="source-catalog.en.html#incidents" style="--radar-tone:#c77a43"><span>08</span><strong>Incidents</strong><i></i><small>Signal · Telemetry · RCA</small></a>
+      </div>
+      <div class="source-radar-foot"><span>99 source entries</span><span>63 fixed sources</span><span>on-demand assets</span></div>
+    </aside>
   </section>
 
   <section class="section source-basis-v6">

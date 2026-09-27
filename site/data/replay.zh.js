@@ -232,7 +232,7 @@ window.SECFUSION_REPLAY = {
       "typeLabel": "INDEPENDENT",
       "kind": "independent",
       "title": "METR / Redwood 进入独立调查 lane",
-      "summary": "独立调查不替代厂商事实，而是用来交叉核验时间线、模型行为、监控与运营假设；共享上游的转载不被计作独立 corroboration。",
+      "summary": "独立调查承担时间线、模型行为、监控与运营假设的交叉核验；共享上游的转载不计为独立 corroboration。",
       "change": "Case 从单一厂商叙述扩展为“first-party + independent investigation”双证据面。",
       "open": "哪些行为解释在一手材料与独立调查之间存在差异？",
       "lanes": 3,

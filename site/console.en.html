@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SecFusionAgent Runtime Workbench for inspecting Sources, Knowledge, Cases, Tasks, and M6 runtime state.">
+<title>Runtime Workbench · SecFusionAgent</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/experience.css?v=20260927f">
+</head>
+<body class="page-editorial page-workbench">
+<header class="topbar">
+  <a class="name" href="index.html">SecFusionAgent</a>
+  <nav aria-label="Primary navigation">
+    <a href="requirements.en.html">Requirements</a>
+    <a href="tech-design.en.html">Technical Design</a>
+    <a href="sources.en.html">Sources</a>
+    <a href="lifecycle.en.html">Data Flow</a>
+    <a href="console.en.html" aria-current="page">Runtime Workbench</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="console.html">中文</a>
+</header>
+
+<main class="page workbench-page">
+  <section class="intro workbench-intro">
+    <div>
+      <div class="hero-status">Live backend · M1–M7 inspection surface</div>
+      <h1>Runtime Workbench</h1>
+      <p class="lead">Reads current backend state and invokes bounded actions through the existing admission, state-gate, and worker paths. Use it to verify the running system against the design.</p>
+    </div>
+    <aside class="workbench-connection ui-surface">
+      <label for="api-base">API Base</label>
+      <div class="workbench-inline-form">
+        <input id="api-base" class="workbench-input" value="http://127.0.0.1:8000" spellcheck="false">
+        <button id="connect-api" class="ui-button ui-button--primary ui-button--sm">Connect</button>
+      </div>
+      <div id="connection-state" class="workbench-connection-state"><span></span>Not connected</div>
+      <small>Local development permits cross-origin access by default. Production does not expose mutation surfaces automatically.</small>
+    </aside>
+  </section>
+
+  <section class="workbench-summary" aria-label="Runtime summary">
+    <article><span>Knowledge revision</span><strong id="metric-revision">—</strong></article>
+    <article><span>Sources</span><strong id="metric-sources">—</strong></article>
+    <article><span>Objects</span><strong id="metric-objects">—</strong></article>
+    <article><span>Cases / active</span><strong id="metric-cases">—</strong></article>
+    <article><span>Tasks / live</span><strong id="metric-tasks">—</strong></article>
+    <article><span>Model</span><strong id="metric-model">—</strong></article>
+  </section>
+
+  <section class="section workbench-section">
+    <div class="section-head workbench-section-head">
+      <div><span class="workbench-kicker">M1 / M8</span><h2>Source runtime health</h2></div>
+      <button class="ui-button ui-button--outline ui-button--sm" data-refresh="sources">Refresh</button>
+    </div>
+    <div id="coverage-strip" class="workbench-coverage-strip"></div>
+    <div class="workbench-table-wrap">
+      <table class="ui-table workbench-table">
+        <thead><tr><th>Source</th><th>Class / role</th><th>Processing path</th><th>Last success</th><th>Failures</th><th>Next due</th></tr></thead>
+        <tbody id="source-rows"><tr><td colspan="6" class="workbench-empty">Connect to read source runtime.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section workbench-section">
+    <div class="section-head">
+      <div><span class="workbench-kicker">M2 / M3</span><h2>Knowledge & enrichment</h2></div>
+      <p class="section-intro">Read canonical Knowledge by CVE. Enrichment submits the existing background workflow and does not write Knowledge directly.</p>
+    </div>
+    <div class="workbench-query-row">
+      <input id="cve-query" class="workbench-input workbench-input--wide" placeholder="CVE-2025-XXXXX" spellcheck="false">
+      <button id="lookup-cve" class="ui-button ui-button--primary">Query</button>
+      <button id="enrich-cve" class="ui-button ui-button--outline" disabled>Trigger enrichment</button>
+    </div>
+    <div id="knowledge-panel" class="workbench-detail ui-surface workbench-empty">Select a CVE already materialized in Knowledge.</div>
+  </section>
+
+  <section class="section workbench-section workbench-split-section">
+    <div class="workbench-column">
+      <div class="section-head workbench-section-head">
+        <div><span class="workbench-kicker">M4</span><h2>Case / Investigation State</h2></div>
+        <button class="ui-button ui-button--outline ui-button--sm" data-refresh="cases">Refresh</button>
+      </div>
+      <form id="case-create-form" class="workbench-form ui-surface">
+        <h3>Create investigation Case</h3>
+        <label>CVE / canonical object<input id="case-cve" class="workbench-input" placeholder="CVE-2025-XXXXX"></label>
+        <label>Investigation goal<textarea id="case-goal" class="workbench-textarea" rows="2" placeholder="Confirm affected versions and remediation boundary"></textarea></label>
+        <label>Initial EvidenceNeed<textarea id="case-question" class="workbench-textarea" rows="2" placeholder="Which version first contains the fix?"></textarea></label>
+        <button class="ui-button ui-button--primary" type="submit">Create Case</button>
+      </form>
+      <div id="case-list" class="workbench-list"><div class="workbench-empty">No Cases.</div></div>
+    </div>
+    <div class="workbench-column workbench-column--detail">
+      <div class="section-head"><div><span class="workbench-kicker">State inspector</span><h2>Current investigation state</h2></div></div>
+      <div id="case-detail" class="workbench-detail ui-surface workbench-empty">Select a Case from the left.</div>
+    </div>
+  </section>
+
+  <section class="section workbench-section workbench-split-section">
+    <div class="workbench-column">
+      <div class="section-head workbench-section-head">
+        <div><span class="workbench-kicker">Task Runtime</span><h2>Task / Role</h2></div>
+        <button class="ui-button ui-button--outline ui-button--sm" data-refresh="tasks">Refresh</button>
+      </div>
+      <div id="task-list" class="workbench-list"><div class="workbench-empty">No TaskRuns.</div></div>
+    </div>
+    <div class="workbench-column workbench-column--detail">
+      <div class="section-head"><div><span class="workbench-kicker">Duplex event plane</span><h2>Contract / Context / Event</h2></div></div>
+      <div id="task-detail" class="workbench-detail ui-surface workbench-empty">Select a TaskRun from the left.</div>
+    </div>
+  </section>
+
+  <section class="section workbench-section">
+    <div class="section-head">
+      <div><span class="workbench-kicker">M6</span><h2>Decision output</h2></div>
+      <p class="section-intro">Run the Decision Runtime for the selected Case. Insufficient evidence returns a continuation and opens an EvidenceNeed in M4.</p>
+    </div>
+    <div class="workbench-action-row">
+      <button id="run-decision" class="ui-button ui-button--primary" disabled>Run M6 for current Case</button>
+      <span id="decision-hint" class="workbench-muted">Select a Case first; a model endpoint must also be configured.</span>
+    </div>
+    <pre id="decision-output" class="workbench-code">Not run yet.</pre>
+  </section>
+</main>
+
+<footer><div class="footer-row"><span>SecFusionAgent · Runtime Workbench</span></div></footer>
+<script src="assets/site.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/workbench.js?v=20260927f"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SecFusionAgent 系统验证台：直接检查来源、Knowledge、Case、Task 与 M6 运行状态。">
+<title>系统验证台 · SecFusionAgent</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/experience.css?v=20260927f">
+</head>
+<body class="page-editorial page-workbench">
+<header class="topbar">
+  <a class="name" href="index.html">SecFusionAgent</a>
+  <nav aria-label="主导航">
+    <a href="requirements.html">需求视图</a>
+    <a href="tech-design.html">技术设计</a>
+    <a href="sources.html">数据源与处理</a>
+    <a href="lifecycle.html">数据流样例</a>
+    <a href="console.html" aria-current="page">系统验证台</a>
+  </nav>
+</header>
+
+<main class="page workbench-page">
+  <section class="intro workbench-intro">
+    <div>
+      <div class="hero-status">Live backend · M1–M7 inspection surface</div>
+      <h1>系统验证台</h1>
+      <p class="lead">读取后端当前状态，并通过现有 admission / state gate / worker path 触发有限操作；核验设计约束与实际运行状态的一致性。</p>
+    </div>
+    <aside class="workbench-connection ui-surface">
+      <label for="api-base">API Base</label>
+      <div class="workbench-inline-form">
+        <input id="api-base" class="workbench-input" value="http://127.0.0.1:8000" spellcheck="false">
+        <button id="connect-api" class="ui-button ui-button--primary ui-button--sm">连接</button>
+      </div>
+      <div id="connection-state" class="workbench-connection-state"><span></span>尚未连接</div>
+      <small>本地开发默认允许跨域；生产 mutation surface 仍由部署策略显式控制。</small>
+    </aside>
+  </section>
+
+  <section class="workbench-summary" aria-label="系统运行摘要">
+    <article><span>Knowledge revision</span><strong id="metric-revision">—</strong></article>
+    <article><span>Sources</span><strong id="metric-sources">—</strong></article>
+    <article><span>Objects</span><strong id="metric-objects">—</strong></article>
+    <article><span>Cases / active</span><strong id="metric-cases">—</strong></article>
+    <article><span>Tasks / live</span><strong id="metric-tasks">—</strong></article>
+    <article><span>Model</span><strong id="metric-model">—</strong></article>
+  </section>
+
+  <section class="section workbench-section">
+    <div class="section-head workbench-section-head">
+      <div><span class="workbench-kicker">M1 / M8</span><h2>来源与运行健康</h2></div>
+      <button class="ui-button ui-button--outline ui-button--sm" data-refresh="sources">刷新</button>
+    </div>
+    <div id="coverage-strip" class="workbench-coverage-strip"></div>
+    <div class="workbench-table-wrap">
+      <table class="ui-table workbench-table">
+        <thead><tr><th>来源</th><th>类型 / role</th><th>处理路径</th><th>最后成功</th><th>失败</th><th>下一次</th></tr></thead>
+        <tbody id="source-rows"><tr><td colspan="6" class="workbench-empty">连接后读取 source runtime。</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section workbench-section">
+    <div class="section-head">
+      <div><span class="workbench-kicker">M2 / M3</span><h2>Knowledge 与富化</h2></div>
+      <p class="section-intro">按 CVE 读取 canonical Knowledge。富化按钮只发起现有 background enrichment，不直接写 Knowledge。</p>
+    </div>
+    <div class="workbench-query-row">
+      <input id="cve-query" class="workbench-input workbench-input--wide" placeholder="CVE-2025-XXXXX" spellcheck="false">
+      <button id="lookup-cve" class="ui-button ui-button--primary">查询</button>
+      <button id="enrich-cve" class="ui-button ui-button--outline" disabled>触发富化</button>
+    </div>
+    <div id="knowledge-panel" class="workbench-detail ui-surface workbench-empty">选择一个已进入 Knowledge 的 CVE。</div>
+  </section>
+
+  <section class="section workbench-section workbench-split-section">
+    <div class="workbench-column">
+      <div class="section-head workbench-section-head">
+        <div><span class="workbench-kicker">M4</span><h2>Case / Investigation State</h2></div>
+        <button class="ui-button ui-button--outline ui-button--sm" data-refresh="cases">刷新</button>
+      </div>
+      <form id="case-create-form" class="workbench-form ui-surface">
+        <h3>创建可调查 Case</h3>
+        <label>CVE / canonical object<input id="case-cve" class="workbench-input" placeholder="CVE-2025-XXXXX"></label>
+        <label>调查目标<textarea id="case-goal" class="workbench-textarea" rows="2" placeholder="确认受影响版本与修复边界"></textarea></label>
+        <label>首个 EvidenceNeed<textarea id="case-question" class="workbench-textarea" rows="2" placeholder="哪个版本首次包含修复？"></textarea></label>
+        <button class="ui-button ui-button--primary" type="submit">创建 Case</button>
+      </form>
+      <div id="case-list" class="workbench-list"><div class="workbench-empty">暂无 Case。</div></div>
+    </div>
+    <div class="workbench-column workbench-column--detail">
+      <div class="section-head"><div><span class="workbench-kicker">State inspector</span><h2>当前调查状态</h2></div></div>
+      <div id="case-detail" class="workbench-detail ui-surface workbench-empty">从左侧选择一个 Case。</div>
+    </div>
+  </section>
+
+  <section class="section workbench-section workbench-split-section">
+    <div class="workbench-column">
+      <div class="section-head workbench-section-head">
+        <div><span class="workbench-kicker">Task Runtime</span><h2>Task / Role</h2></div>
+        <button class="ui-button ui-button--outline ui-button--sm" data-refresh="tasks">刷新</button>
+      </div>
+      <div id="task-list" class="workbench-list"><div class="workbench-empty">暂无 TaskRun。</div></div>
+    </div>
+    <div class="workbench-column workbench-column--detail">
+      <div class="section-head"><div><span class="workbench-kicker">Duplex event plane</span><h2>Contract / Context / Event</h2></div></div>
+      <div id="task-detail" class="workbench-detail ui-surface workbench-empty">从左侧选择一个 TaskRun。</div>
+    </div>
+  </section>
+
+  <section class="section workbench-section">
+    <div class="section-head">
+      <div><span class="workbench-kicker">M6</span><h2>研判输出</h2></div>
+      <p class="section-intro">选中 Case 后调用 Decision Runtime。证据不足时返回 continuation，并在 M4 打开 EvidenceNeed。</p>
+    </div>
+    <div class="workbench-action-row">
+      <button id="run-decision" class="ui-button ui-button--primary" disabled>对当前 Case 运行 M6</button>
+      <span id="decision-hint" class="workbench-muted">需要先选择 Case；模型端点也必须已配置。</span>
+    </div>
+    <pre id="decision-output" class="workbench-code">尚未运行。</pre>
+  </section>
+</main>
+
+<footer><div class="footer-row"><span>SecFusionAgent · Runtime Workbench</span></div></footer>
+<script src="assets/site.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/workbench.js?v=20260927f"></script>
+</body>
+</html>

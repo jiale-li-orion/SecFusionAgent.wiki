@@ -7,7 +7,7 @@
 <meta name="description" content="SecFusionAgent 的八类情报来源、处理方式、留存策略与输出结果。">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css?v=20260927d">
+<link rel="stylesheet" href="assets/experience.css?v=20260927f">
 </head>
 <body class="page-editorial page-sources page-sources-v6">
 <header class="topbar">
@@ -17,6 +17,7 @@
     <a href="tech-design.html">技术设计</a>
     <a href="sources.html" aria-current="page">数据源与处理</a>
     <a href="lifecycle.html">数据流样例</a>
+    <a href="console.html">系统验证台</a>
   </nav>
   <span class="spacer"></span>
   <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="sources.en.html">English</a>
@@ -29,7 +30,23 @@
       <h1>数据源与处理</h1>
       <p class="lead">八类来源描述系统面对的外部信息空间。数据进入系统后，根据事实归属、更新频率、重新获取成本和本地长期价值归并处理；共享采集与留存机制的同时，来源权威、证据成熟度和适用范围持续保留。</p>
     </div>
-    <div class="source-count-v6" aria-label="八类来源"><strong>8</strong><span>类来源</span></div>
+    <aside class="source-radar-v8" aria-label="八类情报来源">
+      <div class="source-radar-head">
+        <span>EXTERNAL SIGNAL SPACE</span>
+        <div><strong>8</strong><small>source classes</small></div>
+      </div>
+      <div class="source-radar-list">
+        <a href="source-catalog.html#vulnerability" style="--radar-tone:#2f7df0"><span>01</span><strong>漏洞</strong><i></i><small>CVE · GHSA · NVD</small></a>
+        <a href="source-catalog.html#development" style="--radar-tone:#7d63e8"><span>02</span><strong>开发</strong><i></i><small>PR · Commit · Release</small></a>
+        <a href="source-catalog.html#academic" style="--radar-tone:#d49a25"><span>03</span><strong>研究</strong><i></i><small>arXiv · DOI · Proceedings</small></a>
+        <a href="source-catalog.html#vendor" style="--radar-tone:#16a999"><span>04</span><strong>厂商</strong><i></i><small>PSIRT · Advisory · Report</small></a>
+        <a href="source-catalog.html#independent" style="--radar-tone:#dc5364"><span>05</span><strong>独立安全</strong><i></i><small>CERT · Research · PoC</small></a>
+        <a href="source-catalog.html#normative" style="--radar-tone:#49a06f"><span>06</span><strong>规范</strong><i></i><small>NIST · ISO · GB/T</small></a>
+        <a href="source-catalog.html#assets" style="--radar-tone:#20a8c0"><span>07</span><strong>资产</strong><i></i><small>Shodan · Censys · FOFA</small></a>
+        <a href="source-catalog.html#incidents" style="--radar-tone:#c77a43"><span>08</span><strong>事件</strong><i></i><small>Signal · Telemetry · RCA</small></a>
+      </div>
+      <div class="source-radar-foot"><span>99 条来源记录</span><span>63 个固定来源</span><span>按需资产观测</span></div>
+    </aside>
   </section>
 
   <section class="section source-basis-v6">
