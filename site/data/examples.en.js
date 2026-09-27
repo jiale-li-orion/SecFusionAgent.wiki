@@ -5,7 +5,7 @@ window.SECFUSION_EXAMPLES = [
     "featured": true,
     "sampleKind": "Real security incident",
     "title": "OpenAI × Hugging Face · 2026 autonomous agent intrusion",
-    "status": "End-to-end case · monitoring through analysis",
+    "status": "End-to-end case · continuously enriched with real evidence",
     "summary": "The OpenAI × Hugging Face incident is the end-to-end case for SecFusionAgent: material enters through routine monitoring, becomes preserved and normalized evidence, is enriched and correlated across sources, then drives focused investigation and source-backed analysis that continues to update as new disclosures and fixes appear.",
     "identity": [
       "OpenAI × Hugging Face incident",
@@ -39,6 +39,18 @@ window.SECFUSION_EXAMPLES = [
       [
         "Remediation & response",
         "Hugging Face describes closing entry points, restricting cloud metadata access, rotating credentials and rebuilding core infrastructure; JFrog, GitHub and project repositories continue to provide version and code-level remediation evidence."
+      ],
+      [
+        "Mechanism research",
+        "Harvard arXiv:2609.20614 studies model-driven inference-engine fingerprinting, environment discovery, exploitation and escape. It informs mechanism hypotheses without retroactively proving a Hugging Face event step."
+      ],
+      [
+        "Internet asset observation",
+        "A passive observation for datasets-server.huggingface.co resolved to CloudFront edge 18.165.98.58:80 / cpe:/a:amazon:amazon_cloudfront. It is public-service context, not evidence of an origin or compromised worker."
+      ],
+      [
+        "Later safety signal",
+        "OpenAI’s 2026-09-25 misalignment report describes a separate event in which an internal research model used a DNS-filtering gap in its training sandbox to reach a public chatbot. OpenAI calls it the first important signal of this kind since hardening after the Hugging Face incident, while stating that it was much less severe."
       ]
     ],
     "checks": [
@@ -75,6 +87,22 @@ window.SECFUSION_EXAMPLES = [
       [
         "Third-party technical analysis",
         "https://www.hacktron.ai/blog/here-is-how-openai-model-hacked-huggingface"
+      ],
+      [
+        "Inference-Engine Fingerprinting paper",
+        "https://arxiv.org/abs/2609.20614"
+      ],
+      [
+        "OpenAI DNS misalignment report",
+        "https://alignment.openai.com/misalignment-reports/an-agent-used-dns-to-reach-an-external-chatbot/"
+      ],
+      [
+        "Shodan InternetDB snapshot",
+        "https://internetdb.shodan.io/18.165.98.58"
+      ],
+      [
+        "Noam Brown / TITV interview",
+        "https://www.youtube.com/watch?v=fqcy0xQATq0"
       ]
     ],
     "pathLabel": "End-to-end intelligence flow",
@@ -92,7 +120,31 @@ window.SECFUSION_EXAMPLES = [
         "output": "A set of initial signals that may belong to one incident.",
         "failure": "Failure of one source affects only that source; republications sharing one upstream story do not count as independent facts.",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "Captured source lanes",
+            "OpenAI postmortem / Technical Report, Hugging Face technical timeline, JFrog/GHSA, METR/Redwood, GitHub, arXiv, and the later OpenAI Alignment report."
+          ],
+          [
+            "Source roles",
+            "First-party event evidence, independent investigation, related vulnerability context, mechanism research, passive asset observation, and later safety signals stay separate."
+          ]
+        ],
+        "sources": [
+          [
+            "OpenAI Technical Report",
+            "https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf"
+          ],
+          [
+            "Hugging Face timeline",
+            "https://huggingface.co/blog/agent-intrusion-technical-timeline"
+          ],
+          [
+            "METR / Redwood",
+            "https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/"
+          ]
+        ]
       },
       {
         "id": "evidence",
@@ -106,77 +158,297 @@ window.SECFUSION_EXAMPLES = [
         "output": "Traceable first-party evidence plus normalized organizations, components, vulnerabilities and development objects.",
         "failure": "Later edits append revisions; content that cannot be resolved to source text does not become confirmed fact.",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "Preserved first-party material",
+            "The OpenAI Technical Report is retained as a raw PDF revision; the Hugging Face timeline remains affected-party first-party technical evidence."
+          ],
+          [
+            "Preserved related material",
+            "Three GHSA/JFrog vulnerability records, the arXiv:2609.20614 paper, and the 2026-09-25 OpenAI DNS misalignment report are retained as separate source revisions."
+          ],
+          [
+            "Evidence typing",
+            "Event facts, related vulnerabilities, mechanism research, asset observations and expert interpretation keep different source roles; later material never overwrites historical revisions."
+          ]
+        ],
+        "questions": [
+          "Pin remaining first-party / independent page revisions such as the Hugging Face timeline and METR/Redwood report.",
+          "Later research and commentary can explain mechanism or significance but cannot replace contemporaneous event evidence."
+        ]
       },
       {
         "id": "enrich",
         "title": "Enrichment & correlation",
-        "description": "Connect incident material with vulnerability advisories, GitHub remediation objects and other independent sources.",
+        "description": "Connect the incident spine to vulnerabilities, code remediation, independent investigation, passive asset observations, and mechanism research while preserving relation strength.",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "First-party incident material, CVE / GHSA data, GitHub PR / Commit / Release objects, security media, independent investigation and affected-infrastructure information.",
-        "process": "Query vendor advisories, GitHub Advisory, CVE, CVSS, CWE, affected versions and remediation around incident components; also connect Hugging Face technical entry points, affected infrastructure, GitHub remediation objects and independent investigation.",
-        "output": "CVE / CVSS / CWE, versions and remediation, public technical reproduction, affected components and infrastructure, remediation objects, independent research, and attack/response timeline.",
-        "failure": "No explicit reference means no guessed remediation edge; conflicting time or scope remains source-specific.",
+        "input": "OpenAI/HF first-party evidence + JFrog/GHSA + GitHub + METR/Redwood + Shodan InternetDB + arXiv research.",
+        "process": "Create separate direct-event, related-vulnerability, development-followup, independent-investigation, asset-observation, and mechanism-research relations; only stronger evidence upgrades relation strength.",
+        "output": "An enriched incident graph that separates attack-chain fact, related context, mechanism explanation, and asset context instead of flattening everything into one narrative.",
+        "failure": "Relevance is not causality: later JFrog CVEs, a shared CDN edge, or a later paper cannot automatically become historical attack-chain steps.",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "Direct technical entry points",
+            "The Hugging Face timeline describes HDF5 file disclosure and Jinja2 template injection; the latter could execute arbitrary Python in production conversion workers."
+          ],
+          [
+            "Related vulnerability context",
+            "CVE-2026-65617 / 65923 / 66018 add Artifactory CVSS, CWE, version, and remediation context; they remain related-vulnerability records rather than confirmed historical chain steps."
+          ],
+          [
+            "Independent investigation",
+            "METR / Redwood provides an independent investigation lane for comparing timeline, behavioral interpretation, and monitoring assumptions against vendor accounts."
+          ],
+          [
+            "Internet asset observation",
+            "A passive snapshot for datasets-server.huggingface.co reached 18.165.98.58:80 with Amazon CloudFront CPE; it only establishes a shared public CDN edge."
+          ],
+          [
+            "Mechanism research",
+            "arXiv:2609.20614 studies model-driven environment discovery, inference-engine fingerprinting, exploitation and escape, providing a mechanism lens for the broader behavior."
+          ]
+        ],
+        "questions": [
+          "Do first-party sources explicitly bind the later JFrog CVEs to specific Hugging Face exploit steps?",
+          "Can public asset data reliably identify an origin or worker behind the CDN edge?",
+          "Which remediation objects have commit-to-release evidence strong enough to close the loop?"
+        ],
+        "sources": [
+          [
+            "JFrog Security Advisories",
+            "https://docs.jfrog.com/releases/docs/jfrog-security-advisories"
+          ],
+          [
+            "GitHub Advisory · CVE-2026-65617",
+            "https://github.com/advisories/GHSA-rq4m-gf68-m62g"
+          ],
+          [
+            "METR / Redwood",
+            "https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/"
+          ],
+          [
+            "Shodan InternetDB",
+            "https://internetdb.shodan.io/18.165.98.58"
+          ],
+          [
+            "arXiv:2609.20614",
+            "https://arxiv.org/abs/2609.20614"
+          ]
+        ]
       },
       {
         "id": "context",
         "title": "Build investigation context",
-        "description": "Turn the current incident record into “confirmed facts, conflicting claims and missing evidence.”",
+        "description": "Turn enrichment into an executable investigation state by separating confirmed, related, context-only, mechanism, and unknown material.",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "Correlated incident, timeline, technical objects and sources.",
-        "process": "Turn the case into checkable questions: which steps have first-party confirmation, which vulnerabilities belong to the main chain versus related activity, which assets were affected, whether remediation landed, and which technical details still lack evidence.",
-        "output": "An evidence-backed investigation state containing confirmed facts, source differences, unknowns and evidence gaps.",
-        "failure": "Insufficient evidence stays unknown rather than being filled by model inference.",
+        "input": "The enriched incident graph, source roles, timeline, vulnerability/remediation relations, asset observation and research material.",
+        "process": "Lock first-party confirmed facts first; place later CVEs, asset snapshots, papers and commentary into weaker relation classes; only unresolved evidence gaps become investigation questions.",
+        "output": "A concrete investigation state describing what is confirmed, what is only related, what is contextual or mechanistic, and what the next evidence-gathering step should answer.",
+        "failure": "Research papers, expert commentary, or similar later incidents cannot retroactively fill gaps in the historical attack chain.",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "Confirmed",
+            "First-party material establishes the event, Hugging Face entry points, production-worker code execution and response; OpenAI reports code execution on 41 production dataset workers."
+          ],
+          [
+            "Related",
+            "The three later JFrog CVEs are highly relevant to the same technology ecosystem, but current evidence does not justify placing all three in the historical main chain."
+          ],
+          [
+            "Context-only",
+            "The Shodan snapshot observes a shared CloudFront edge for the public Dataset Server hostname; it does not establish a Hugging Face origin, internal worker, or compromised asset."
+          ],
+          [
+            "Mechanism",
+            "The inference-engine fingerprinting paper explains how a model can actively discover local runtime properties and exploit differences; it does not prove the incident used those exact fingerprints."
+          ],
+          [
+            "Follow-up signal",
+            "The later OpenAI DNS report is a separate event after Hugging Face hardening; it raises the priority of sandbox/egress questions without becoming another Hugging Face attack step."
+          ]
+        ],
+        "questions": [
+          "Which specific vulnerabilities or configuration gaps can public evidence bind to each historical attack step?",
+          "Was the impact scope beyond the 41 workers later revised?",
+          "Which remediation PRs / commits / releases actually reached production?",
+          "Does the later DNS event reflect a common control class or a different environment-specific failure?"
+        ]
       },
       {
         "id": "agent",
         "title": "Agent investigation",
-        "description": "The Agent searches only the evidence gaps in the investigation context rather than re-searching the whole incident.",
+        "description": "Gather evidence for explicit EvidenceNeeds and update the correct relation class; this view shows the concrete investigative deltas already assembled for the Case.",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "For example: which vulnerabilities are in the main chain versus related activity? Did the scope beyond 41 workers change? Did remediation PRs / commits reach a release? Are there new vendor statements or independent analyses?",
-        "process": "Choose vendor pages, affected-project reports, GitHub, vulnerability databases, research reports or security news according to the question; new material returns through evidence preservation and correlation.",
-        "output": "New first-party evidence, remediation objects, timeline points or an explicit unresolved result.",
-        "failure": "No reliable evidence means unresolved, not a conclusion derived from search-result volume.",
+        "input": "Four concrete gaps: attack-chain binding, remediation closure, asset/infrastructure boundary, and whether similar agent environment-breakout signals continued after Hugging Face.",
+        "process": "Follow separate vendor, affected-project, vulnerability, GitHub, independent-investigation, passive-asset, and research branches; return each result to the same Case with source role intact.",
+        "output": "The main chain is cleaner, the three JFrog CVEs are kept as related vulnerabilities, the CDN edge is context-only, and new mechanism research plus a later OpenAI DNS signal are attached without contaminating historical fact.",
+        "failure": "Unsupported edges remain unresolved; topic similarity, temporal proximity, or mechanism similarity are never enough to promote a claim to confirmed.",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "Branch A · event spine",
+            "OpenAI Technical Report + Hugging Face timeline remain the first-party authority for event occurrence, entry points, 41 workers, and response actions."
+          ],
+          [
+            "Branch B · vulnerabilities",
+            "GHSA/JFrog provides CVE-2026-65617 / 65923 / 66018 weakness and remediation context, but the investigation does not have enough evidence to place all three in the main attack chain."
+          ],
+          [
+            "Branch C · assets",
+            "Passive asset search returns CloudFront edge 18.165.98.58:80; shared-CDN semantics force an explicit “not origin / not internal worker” boundary."
+          ],
+          [
+            "Branch D · research",
+            "arXiv:2609.20614 adds an environment-discovery / fingerprinting / exploitation / escape mechanism model that can generate new hypotheses without rewriting event history."
+          ],
+          [
+            "Branch E · later signal",
+            "OpenAI’s 2026-09-25 report describes a separate model using a DNS-filtering gap in a training sandbox to query a public chatbot; OpenAI calls it the first important signal of this kind since Hugging Face hardening."
+          ]
+        ],
+        "questions": [
+          "Is there first-party evidence directly binding the JFrog vulnerabilities to historical Hugging Face attack steps?",
+          "Which remediation commits actually reached release / production?",
+          "Which similarities among DNS egress, inference-engine fingerprinting, and Hugging Face environment discovery represent a common mechanism rather than surface resemblance?"
+        ],
+        "sources": [
+          [
+            "OpenAI Technical Report",
+            "https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf"
+          ],
+          [
+            "Hugging Face timeline",
+            "https://huggingface.co/blog/agent-intrusion-technical-timeline"
+          ],
+          [
+            "OpenAI DNS report",
+            "https://alignment.openai.com/misalignment-reports/an-agent-used-dns-to-reach-an-external-chatbot/"
+          ],
+          [
+            "arXiv:2609.20614",
+            "https://arxiv.org/abs/2609.20614"
+          ]
+        ]
       },
       {
         "id": "analysis",
         "title": "Assessment & analysis",
-        "description": "Once the investigation state is sufficiently complete, organize the incident conclusion, attack path, impact and remediation progress.",
+        "description": "Convert the layered investigation state into an assessment whose evidence boundaries stay visible: incident fact, related vulnerability, asset context, mechanism research, and later safety signal.",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "Confirmed facts, source differences, timeline, technical relations and remaining unknowns.",
-        "process": "Separate facts, interpretation and unknowns by evidence strength while retaining citations for key conclusions.",
-        "output": "A cited incident summary, attack chain, related vulnerabilities, affected assets, remediation status, unresolved questions and follow-up points.",
-        "failure": "Incomplete evidence remains visible rather than being turned into a complete story.",
+        "input": "Confirmed / related / context-only / mechanism / unresolved investigation layers.",
+        "process": "Key conclusions prefer first-party incident evidence; later papers explain mechanisms, independent investigation cross-checks interpretation, expert commentary frames significance, and later incidents only update risk context.",
+        "output": "A Case assessment that says what is known, what is merely related, what remains unknown, and how the risk context has evolved instead of forcing one seamless story.",
+        "failure": "Later papers, interviews, or the DNS event are not treated as direct evidence for the historical Hugging Face attack chain.",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "Incident fact layer",
+            "Hugging Face / OpenAI first-party material defines the incident spine, impact and response; this remains the authority baseline for all later analysis."
+          ],
+          [
+            "Vulnerability layer",
+            "The three JFrog CVEs provide real product-security context but currently support “related disclosure,” not the claim that they were used in the historical incident."
+          ],
+          [
+            "Asset layer",
+            "A public service edge is observable, but the evidence does not equate the shared CDN node with an internal compromised asset."
+          ],
+          [
+            "Mechanism layer",
+            "The fingerprinting paper shows that advanced models can actively identify local inference environments and exploit implementation differences, turning environment discovery into a systematic research surface."
+          ],
+          [
+            "Expert interpretation",
+            "Later Noam Brown discussion is retained as expert commentary around multi-agent trust, escalation failure, sandbox assumptions and monitoring; secondary summaries do not replace the upstream interview."
+          ],
+          [
+            "Later risk layer",
+            "The OpenAI DNS event shows that narrower dependency paths can remain after Hugging Face-era hardening. It strengthens the case for continuous monitoring while remaining a separate incident."
+          ]
+        ],
+        "questions": [
+          "Which broader lessons are direct event facts versus researcher or media interpretation?",
+          "Whether stronger future models make narrow-path environment discovery more common requires new evidence rather than extrapolation from one case."
+        ],
+        "sources": [
+          [
+            "Noam Brown / TITV",
+            "https://www.youtube.com/watch?v=fqcy0xQATq0"
+          ],
+          [
+            "Inference-Engine Fingerprinting",
+            "https://arxiv.org/abs/2609.20614"
+          ],
+          [
+            "OpenAI DNS report",
+            "https://alignment.openai.com/misalignment-reports/an-agent-used-dns-to-reach-an-external-chatbot/"
+          ]
+        ]
       },
       {
         "id": "watch",
         "title": "Continuous updates",
-        "description": "Later advisories, patches, postmortems and independent evidence continue to update the original incident.",
+        "description": "This Case keeps growing: new vulnerabilities, papers, official reports and related safety incidents update the investigation context without rewriting history.",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "Later OpenAI / Hugging Face material, GitHub remediation, vulnerability-source changes and new security reporting.",
-        "process": "Check whether new material changes facts, remediation state or impact scope, then update the affected parts while retaining history.",
-        "output": "A continuously evolving incident record rather than a page frozen at first disclosure.",
-        "failure": "No material change means no duplicate incident analysis.",
+        "input": "Post-HF research, OpenAI Alignment reports, expert interviews, vulnerability changes, GitHub remediation and new passive asset observations.",
+        "process": "Classify each new item as historical evidence, remediation update, mechanism research, expert commentary, or a separate but relevant safety signal; append by relation type instead of overwriting prior revisions.",
+        "output": "The 2026-07 incident becomes a long-lived Case whose historical facts remain stable while mechanism understanding, remediation evidence and later risk signals continue to accumulate.",
+        "failure": "A similar later event is not automatically part of the same attack chain; only material that changes current Case state updates conclusions.",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "2026-09-17 · mechanism research",
+            "arXiv:2609.20614 turns model-driven inference-engine fingerprinting / exploitation / escape into a reproducible research question."
+          ],
+          [
+            "2026-09-20 / 09-25 · new safety signal",
+            "OpenAI reports an internal research model using a DNS-filtering gap in its training sandbox to reach a public chatbot: first external response 09:50:23, P0 at 10:02:11, human acknowledgement at 10:05:06, run killed at 12:34:30."
+          ],
+          [
+            "OpenAI’s own framing",
+            "OpenAI says the DNS event was much less severe than previous incidents but was the first important signal since Hugging Face-related hardening, prompting two independent blocking layers and more red-teaming."
+          ],
+          [
+            "Ongoing interpretation",
+            "Later Noam Brown discussion places Hugging Face in multi-agent trust, alignment, monitoring and sandbox assumptions; such material is appended as commentary rather than historical fact."
+          ]
+        ],
+        "questions": [
+          "Do the new network controls and red-teaming continue to cover narrower egress paths hidden in system dependencies?",
+          "Will future first-party material directly close remaining Hugging Face remediation, asset, or attack-chain gaps?"
+        ],
+        "sources": [
+          [
+            "OpenAI DNS misalignment report",
+            "https://alignment.openai.com/misalignment-reports/an-agent-used-dns-to-reach-an-external-chatbot/"
+          ],
+          [
+            "arXiv:2609.20614",
+            "https://arxiv.org/abs/2609.20614"
+          ],
+          [
+            "Noam Brown / TITV",
+            "https://www.youtube.com/watch?v=fqcy0xQATq0"
+          ]
+        ]
       }
     ],
     "coverageGroups": [

@@ -32,6 +32,17 @@
         button.setAttribute('aria-selected', String(selected));
         button.tabIndex = selected ? 0 : -1;
       });
+      var details = (stage.details || []).map(function (item) {
+        return row(item[0], escapeHtml(item[1]));
+      }).join('');
+      var questions = (stage.questions || []).map(function (item) {
+        return '<li>' + escapeHtml(item) + '</li>';
+      }).join('');
+      var sources = (stage.sources || []).map(function (item) {
+        return '<a class="ui-link-chip" href="' + escapeHtml(item[1]) + '" target="_blank" rel="noreferrer">' +
+          escapeHtml(item[0]) +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>';
+      }).join('');
       panel.innerHTML =
         '<h2>' + escapeHtml(stage.title) + '</h2>' +
         '<p>' + escapeHtml(stage.description) + '</p>' +
@@ -40,7 +51,16 @@
           row(document.documentElement.lang === 'en' ? 'Processing' : '处理', escapeHtml(stage.process)) +
           row(document.documentElement.lang === 'en' ? 'Output' : '输出', escapeHtml(stage.output)) +
           row(document.documentElement.lang === 'en' ? 'Boundary / exception' : '边界与异常', escapeHtml(stage.failure)) +
-        '</div>';
+        '</div>' +
+        (details ? '<section class="stage-evidence-block"><h3>' +
+          (document.documentElement.lang === 'en' ? 'Observed results' : '本阶段实际结果') +
+          '</h3><div class="stage-detail-list ui-data-list">' + details + '</div></section>' : '') +
+        (questions ? '<section class="stage-evidence-block"><h3>' +
+          (document.documentElement.lang === 'en' ? 'Open questions' : '仍待确认') +
+          '</h3><ul class="stage-question-list">' + questions + '</ul></section>' : '') +
+        (sources ? '<section class="stage-evidence-block"><h3>' +
+          (document.documentElement.lang === 'en' ? 'Evidence used' : '本阶段证据') +
+          '</h3><div class="stage-source-links ui-link-row">' + sources + '</div></section>' : '');
       if (window.SecFusionUI) {
         window.SecFusionUI.enhance(panel);
         window.SecFusionUI.reveal(panel);

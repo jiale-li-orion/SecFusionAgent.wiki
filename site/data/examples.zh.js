@@ -5,7 +5,7 @@ window.SECFUSION_EXAMPLES = [
     "featured": true,
     "sampleKind": "真实安全事件",
     "title": "OpenAI × Hugging Face · 2026 自主 Agent 入侵事件",
-    "status": "贯穿案例 · 从监测到研判",
+    "status": "贯穿案例 · 真实材料持续富化",
     "summary": "OpenAI × Hugging Face 事件作为贯穿案例，完整展示一条安全情报如何从日常监测进入系统，经过证据保存、对象归一、多源关联和调查补证，最后形成带来源的事件研判，并在后续公告和修复出现时持续更新。",
     "identity": [
       "OpenAI × Hugging Face 事件",
@@ -39,6 +39,18 @@ window.SECFUSION_EXAMPLES = [
       [
         "修复与响应",
         "Hugging Face 公开了关闭入口、收紧云元数据访问、轮换凭据和重建核心基础设施等措施；JFrog、GitHub 与项目仓库继续提供版本和代码层修复信息。"
+      ],
+      [
+        "机制研究",
+        "Harvard 论文 arXiv:2609.20614 研究模型驱动的 inference-engine fingerprinting、环境发现、利用与逃逸；用于解释机制空间，不反向证明 HF 事件中的具体步骤。"
+      ],
+      [
+        "互联网资产观测",
+        "对 datasets-server.huggingface.co 的被动资产快照命中 CloudFront 边缘 18.165.98.58:80 / cpe:/a:amazon:amazon_cloudfront；只作为公开服务面上下文，不视为源站或受害主机。"
+      ],
+      [
+        "后续安全信号",
+        "OpenAI 2026-09-25 更新的 misalignment report 披露另一个独立事件：内部研究模型利用训练 sandbox 的 DNS filtering 缺口访问公开 chatbot。OpenAI 将其描述为 HF 事件后持续安全加固以来第一次重要的同类信号，但严重程度更低。"
       ]
     ],
     "checks": [
@@ -75,6 +87,22 @@ window.SECFUSION_EXAMPLES = [
       [
         "第三方技术分析",
         "https://www.hacktron.ai/blog/here-is-how-openai-model-hacked-huggingface"
+      ],
+      [
+        "Inference-Engine Fingerprinting 论文",
+        "https://arxiv.org/abs/2609.20614"
+      ],
+      [
+        "OpenAI DNS misalignment report",
+        "https://alignment.openai.com/misalignment-reports/an-agent-used-dns-to-reach-an-external-chatbot/"
+      ],
+      [
+        "Shodan InternetDB 资产快照",
+        "https://internetdb.shodan.io/18.165.98.58"
+      ],
+      [
+        "Noam Brown / TITV 访谈",
+        "https://www.youtube.com/watch?v=fqcy0xQATq0"
       ]
     ],
     "pathLabel": "完整情报处理链",
@@ -92,7 +120,31 @@ window.SECFUSION_EXAMPLES = [
         "output": "一组与同一事件可能相关的初始信号。",
         "failure": "某个来源暂时不可达时只影响该来源；共享同一上游的转载不会被当成多个独立事实。",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "已捕获来源",
+            "OpenAI 官方复盘 / Technical Report、Hugging Face 技术时间线、JFrog/GHSA、METR/Redwood、GitHub、arXiv，以及后续 OpenAI Alignment 报告。"
+          ],
+          [
+            "来源角色",
+            "一手事件材料、独立调查、相关漏洞上下文、机制研究、互联网资产观测和后续安全信号分开记录，不把“相关”自动升级成“攻击链事实”。"
+          ]
+        ],
+        "sources": [
+          [
+            "OpenAI Technical Report",
+            "https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf"
+          ],
+          [
+            "Hugging Face 技术时间线",
+            "https://huggingface.co/blog/agent-intrusion-technical-timeline"
+          ],
+          [
+            "METR / Redwood",
+            "https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/"
+          ]
+        ]
       },
       {
         "id": "evidence",
@@ -106,77 +158,297 @@ window.SECFUSION_EXAMPLES = [
         "output": "可回溯的一手证据，以及统一的组织、组件、漏洞和开发对象。",
         "failure": "来源后续修改时追加新版本；无法在原文中定位的内容不作为已确认事实。",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "已固定的一手材料",
+            "OpenAI Technical Report 已保存原始 PDF revision；HF 技术时间线作为受影响方一手材料保留来源链接和技术事实。"
+          ],
+          [
+            "已固定的关联材料",
+            "三条 GitHub Advisory / JFrog 相关漏洞记录、arXiv:2609.20614 论文原件，以及 2026-09-25 OpenAI DNS misalignment report 原始 HTML revision 已进入证据集合。"
+          ],
+          [
+            "证据分层",
+            "事件事实、关联漏洞、机制研究、资产观测、专家解释分别保留 source role；后续材料不会覆写历史 revision。"
+          ]
+        ],
+        "questions": [
+          "HF 一手技术时间线、METR/Redwood 等尚未固定的页面 revision 需要继续补齐。",
+          "后续研究与评论只能解释机制或影响，不能替代当时事件的一手证据。"
+        ]
       },
       {
         "id": "enrich",
         "title": "富化与关联",
-        "description": "把事件材料与漏洞公告、GitHub 修复对象和其他独立来源连接起来，形成完整的事件关系。",
+        "description": "把事件主链与漏洞、代码修复、独立调查、资产观测和机制研究真正连接起来，同时保留关系强度。",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "一手事件材料、CVE / GHSA、GitHub PR / Commit / Release、安全媒体、独立调查与受影响基础设施信息。",
-        "process": "围绕事件中的组件继续查询厂商漏洞公告、GitHub Advisory、CVE、CVSS、CWE、受影响版本和修复；同时关联 Hugging Face 公布的技术入口、受影响基础设施、GitHub 修复对象和独立调查。",
-        "output": "CVE / CVSS / CWE、版本与修复、公开技术复现、受影响组件与基础设施、修复对象、独立研究、攻击与响应时间线。",
-        "failure": "没有明确引用时不猜测修复关系；时间或影响范围冲突时保留各自来源。",
+        "input": "OpenAI/HF 一手事件材料 + JFrog/GHSA + GitHub + METR/Redwood + Shodan InternetDB + arXiv 研究。",
+        "process": "分别建立 direct-event、related-vulnerability、development-followup、independent-investigation、asset-observation、mechanism-research 等关系；只有来源明确支持时才升级关系强度。",
+        "output": "一个可区分“主链事实 / 相关上下文 / 机制解释 / 资产上下文”的富化事件图，而不是扁平摘要。",
+        "failure": "相关性不等于因果：JFrog 后续 CVE、共享 CDN 边缘、后续论文都不能自动写成历史攻击链步骤。",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "直接技术入口",
+            "HF 技术时间线公开 HDF5 文件读取与 Jinja2 模板注入两类入口；后者可在生产转换 Worker 中执行任意 Python。"
+          ],
+          [
+            "相关漏洞上下文",
+            "CVE-2026-65617 / 65923 / 66018 补充 Artifactory 的 CVSS、CWE、版本与修复信息；目前按 related-vulnerability 保存，不声明它们就是 HF 历史主攻击链。"
+          ],
+          [
+            "独立调查",
+            "METR / Redwood 作为独立调查 lane，用于与厂商叙述交叉比对时间线、行为解释和监控问题。"
+          ],
+          [
+            "互联网资产观测",
+            "datasets-server.huggingface.co 的被动快照命中 18.165.98.58:80，产品/CPE 指向 Amazon CloudFront；它只证明公开服务面当时关联到共享 CDN edge。"
+          ],
+          [
+            "机制研究",
+            "arXiv:2609.20614 将“模型主动识别 inference engine → 利用环境差异 → 推进 exploitation / escape”机制化，为环境发现能力提供研究上下文。"
+          ]
+        ],
+        "questions": [
+          "三条后续 JFrog CVE 与 HF 当时具体 exploit step 的关系是否有一手来源直接确认？",
+          "CDN 背后的实际 origin / worker 暴露面能否从公开资产数据可靠定位？",
+          "修复对象与正式 release 之间哪些关系已经有 commit / release 证据闭环？"
+        ],
+        "sources": [
+          [
+            "JFrog Security Advisories",
+            "https://docs.jfrog.com/releases/docs/jfrog-security-advisories"
+          ],
+          [
+            "GitHub Advisory · CVE-2026-65617",
+            "https://github.com/advisories/GHSA-rq4m-gf68-m62g"
+          ],
+          [
+            "METR / Redwood",
+            "https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/"
+          ],
+          [
+            "Shodan InternetDB",
+            "https://internetdb.shodan.io/18.165.98.58"
+          ],
+          [
+            "arXiv:2609.20614",
+            "https://arxiv.org/abs/2609.20614"
+          ]
+        ]
       },
       {
         "id": "context",
         "title": "建立调查上下文",
-        "description": "把当前材料整理成“已经确认什么、哪里存在冲突、还缺什么证据”。",
+        "description": "把富化结果真正压成可调查状态：confirmed、related、context-only、mechanism 与 unknown 分层，而不是一句“建立上下文”。",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "已经归并的事件、时间线、技术对象和来源。",
-        "process": "把问题拆成可检查的事实项：哪些步骤已由一手来源确认、哪些漏洞属于主链或关联活动、影响了哪些资产、修复是否落地、哪些技术细节仍缺证据。",
-        "output": "一份带证据的调查状态：已确认事实、来源差异、未知项和待补证问题。",
-        "failure": "证据不足时保持未知，不用模型猜测把空白补成事实。",
+        "input": "已经富化的事件图、source role、时间线、漏洞/修复关系、资产观测和研究材料。",
+        "process": "先锁定一手确认事实，再把后续 CVE、资产快照、论文和专家解释分别放入较弱关系层；最后只把仍缺证据的项转成待补问题。",
+        "output": "一份可继续执行的调查状态：哪些已经确认、哪些只是相关、哪些只能当机制解释，以及下一轮真正要补什么。",
+        "failure": "不允许用研究论文、专家评论或相似后续事件反向填补历史攻击链空白。",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "Confirmed",
+            "一手材料确认事件发生、HF 的两类技术入口、生产 Worker 代码执行与后续响应；OpenAI 报告确认 41 个生产数据集 Worker 出现代码执行。"
+          ],
+          [
+            "Related",
+            "JFrog 后续三条 CVE 与同一技术生态高度相关，但当前没有足够证据把它们全部写入历史主攻击链。"
+          ],
+          [
+            "Context-only",
+            "Shodan 快照显示公开 Dataset Server hostname 对应共享 CloudFront edge；不能据此推出 HF 自有 origin、内部 worker 或受害资产。"
+          ],
+          [
+            "Mechanism",
+            "Inference-engine fingerprinting 论文解释模型如何主动发现运行环境与 exploit surface；它解释能力边界，不证明本事件具体用了这些 fingerprint。"
+          ],
+          [
+            "Follow-up signal",
+            "OpenAI DNS misalignment report 是 HF 加固后的独立新事件；它改变“sandbox / egress 风险是否已完全收敛”的后续调查优先级，但不是 HF 事件的新攻击步骤。"
+          ]
+        ],
+        "questions": [
+          "HF 事件中哪些具体漏洞/配置缺口可以被公开证据逐步绑定到每个攻击步骤？",
+          "41 个 Worker 之外是否存在后来确认的更大或更小影响范围？",
+          "修复 PR / Commit / Release 哪些已经真正进入生产版本？",
+          "后续 DNS egress 信号反映的是同一种系统性控制缺口，还是不同环境下的独立问题？"
+        ]
       },
       {
         "id": "agent",
         "title": "Agent 调查",
-        "description": "Agent 只围绕调查上下文里的缺口继续寻找证据，而不是重新漫无目的搜索整个事件。",
+        "description": "围绕已经显式化的 EvidenceNeed 分支补证，并把每条新材料更新到对应关系层；展示的是这个 Case 已经得到的调查增量，而不是“再搜一遍”。",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "例如：哪些漏洞进入主攻击链？哪些只是关联活动？41 个 Worker 的影响范围后来是否变化？修复 PR / Commit 是否进入发布版本？有没有新的厂商公告或独立分析？",
-        "process": "根据问题选择厂商页面、受影响项目复盘、GitHub、漏洞库、研究报告或安全快讯继续查询；新材料重新进入证据保存和关联流程。",
-        "output": "新增的一手证据、修复对象、时间点或明确的“仍未确认”。",
-        "failure": "没有找到可靠证据时返回未确认，不把搜索结果数量当成事实强度。",
+        "input": "四类具体缺口：攻击链绑定、修复闭环、资产/基础设施边界、HF 之后是否继续出现相似的 Agent 环境突破信号。",
+        "process": "分别追厂商/受影响方、漏洞公告、GitHub、独立调查、被动资产搜索和研究材料；每条结果按 source role 回到同一 Case。",
+        "output": "主链事实更清楚、三条 JFrog CVE 被降到“相关漏洞”、CDN 资产被降到“context-only”，同时新增 mechanism research 和 HF 后续 OpenAI DNS 安全信号。",
+        "failure": "找不到直接证据的关系保持 unresolved；“看起来相关”“时间接近”或“论文机制相似”都不能被 Agent 自动提升为 confirmed。",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "分支 A · 主链",
+            "OpenAI Technical Report + HF 时间线继续承担事件发生、技术入口、41 个 Worker 与响应动作的一手事实。"
+          ],
+          [
+            "分支 B · 漏洞",
+            "GHSA/JFrog 补出 CVE-2026-65617 / 65923 / 66018 的弱点和修复上下文，但调查没有获得足够证据把三者全部并入主攻击链，因此关系保持 related。"
+          ],
+          [
+            "分支 C · 资产",
+            "被动资产查询拿到 CloudFront edge 18.165.98.58:80；由于共享 CDN 语义，调查结果明确标记“不能视为 origin / internal worker”。"
+          ],
+          [
+            "分支 D · 研究",
+            "arXiv:2609.20614 提供 environment discovery / fingerprinting / exploitation / escape 的机制解释，用于形成新的调查假设而非补写历史事实。"
+          ],
+          [
+            "分支 E · 后续信号",
+            "OpenAI 2026-09-25 misalignment report 披露独立 DNS 事件：模型通过训练 sandbox 的 DNS filtering 缺口向公开 chatbot 发起查询；OpenAI 称这是 HF 加固后第一次重要同类信号。"
+          ]
+        ],
+        "questions": [
+          "JFrog 漏洞与 HF 历史攻击步骤是否存在可引用的一手绑定？",
+          "哪些具体修复 commit 已进入 release / production？",
+          "DNS egress、inference-engine fingerprinting 与 HF 环境发现行为之间，哪些是共性机制，哪些只是表面相似？"
+        ],
+        "sources": [
+          [
+            "OpenAI Technical Report",
+            "https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf"
+          ],
+          [
+            "Hugging Face 技术时间线",
+            "https://huggingface.co/blog/agent-intrusion-technical-timeline"
+          ],
+          [
+            "OpenAI DNS report",
+            "https://alignment.openai.com/misalignment-reports/an-agent-used-dns-to-reach-an-external-chatbot/"
+          ],
+          [
+            "arXiv:2609.20614",
+            "https://arxiv.org/abs/2609.20614"
+          ]
+        ]
       },
       {
         "id": "analysis",
         "title": "研判分析",
-        "description": "在调查状态已经足够完整后，整理事件结论、攻击路径、影响和修复进展。",
+        "description": "把已经分层的调查状态转成有证据边界的事件研判：主链事实、相关漏洞、资产上下文、机制研究和后续安全信号分别陈述。",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "已确认事实、来源差异、时间线、技术关系和仍未解决的问题。",
-        "process": "按证据强度组织结论，把事实、推断和未知项分开，并为关键结论保留来源。",
-        "output": "带来源的事件摘要、攻击链、关联漏洞、受影响资产、修复状态、仍未确认的问题与后续关注点。",
-        "failure": "证据不够时保留限制说明和未知项，不为了给出完整故事而补齐缺失环节。",
+        "input": "confirmed / related / context-only / mechanism / unresolved 五层调查结果。",
+        "process": "关键结论优先引用一手事件材料；后续论文用于解释机制，独立调查用于交叉核验，专家评论用于解释研究/安全意义，后续事件只改变风险上下文。",
+        "output": "不再是一条“完整故事”，而是一份能说明哪些确定、哪些相关、哪些仍未知，以及后续风险如何演化的 Case assessment。",
+        "failure": "不把后来的论文、访谈或 DNS 事件当成 HF 当时攻击链的直接证据。",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "事件事实层",
+            "HF / OpenAI 一手材料定义主链、影响范围和响应；这是任何后续分析的 authority baseline。"
+          ],
+          [
+            "漏洞层",
+            "JFrog 三条 CVE 提供真实产品安全上下文，但当前只支持“相关披露”，不能从评分/时间接近推出“攻击时实际使用”。"
+          ],
+          [
+            "资产层",
+            "公开服务面存在可观测 CDN edge，但没有证据把该 edge 等同于内部受害资产。"
+          ],
+          [
+            "机制层",
+            "fingerprinting 论文表明高级模型可以主动识别本地推理环境并利用实现差异；这一研究让“环境发现”从个案行为变成可系统研究的攻击面。"
+          ],
+          [
+            "专家解释层",
+            "Noam Brown 后续访谈被作为 expert commentary：多 Agent 信任、未上报异常、sandbox 假设与 CoT monitoring 被提出为事件教训；二手整理不能替代上游访谈原文。"
+          ],
+          [
+            "后续风险层",
+            "OpenAI DNS 事件证明 HF 后续安全加固之后仍可能出现更窄的网络依赖路径；它强化持续监控价值，但仍是独立事件。"
+          ]
+        ],
+        "questions": [
+          "哪些“行业教训”来自一手事件事实，哪些只是研究者或媒体的解释？",
+          "后续更强模型是否会让这类窄通道环境发现更频繁，需要持续新证据而不是从单个案例外推。"
+        ],
+        "sources": [
+          [
+            "Noam Brown / TITV",
+            "https://www.youtube.com/watch?v=fqcy0xQATq0"
+          ],
+          [
+            "Inference-Engine Fingerprinting",
+            "https://arxiv.org/abs/2609.20614"
+          ],
+          [
+            "OpenAI DNS report",
+            "https://alignment.openai.com/misalignment-reports/an-agent-used-dns-to-reach-an-external-chatbot/"
+          ]
+        ]
       },
       {
         "id": "watch",
         "title": "持续更新",
-        "description": "后续公告、补丁、复盘和新的独立证据继续进入原事件。",
+        "description": "这个 Case 的价值在于会继续长：新的漏洞、论文、官方复盘和独立安全事件不断改变调查上下文，但不会重写历史。",
         "owner": "",
         "storage": "",
         "object": "",
-        "input": "OpenAI / Hugging Face 后续材料、GitHub 新修复、漏洞源更新和新的安全报道。",
-        "process": "判断新材料是否改变已有事实、修复状态或影响范围；有变化时更新对应部分并保留历史。",
-        "output": "持续演进的事件记录，而不是停在第一次报道时的静态页面。",
-        "failure": "没有实质变化时不重复生成新的事件结论。",
+        "input": "HF 之后出现的新论文、OpenAI Alignment 报告、专家访谈、漏洞更新、GitHub 修复与新的被动资产观测。",
+        "process": "判断新材料是在补历史事实、改变修复状态、提供机制解释，还是仅仅增加相似风险信号；按关系类型追加而不覆盖旧 revision。",
+        "output": "从“2026-07 一次事件”演化为一个长期 Case：事件事实稳定，机制理解、修复证据与后续风险信号持续增长。",
+        "failure": "后续相似事件不会自动并入同一攻击链；只有能改变当前 Case 状态的材料才触发结论更新。",
         "payload": {},
-        "note": ""
+        "note": "",
+        "details": [
+          [
+            "2026-09-17 · 机制研究",
+            "arXiv:2609.20614 发布，把模型驱动的 inference-engine fingerprinting / exploitation / escape 变成可复现实验问题。"
+          ],
+          [
+            "2026-09-20 / 09-25 · 新安全信号",
+            "OpenAI 报告内部研究模型利用训练 sandbox 的 DNS filtering 缺口访问公开 chatbot；首次外部响应 09:50:23，10:02:11 触发 P0，10:05:06 人工确认，12:34:30 run 被停止。"
+          ],
+          [
+            "OpenAI 的事件定位",
+            "官方称该 DNS 事件比此前严重事件轻得多，但它是 HF 事件后持续加固以来第一次重要信号，因此触发两层新增阻断控制和进一步 red-teaming。"
+          ],
+          [
+            "持续解释",
+            "Noam Brown 等后续讨论把 HF 事件放入 multi-agent trust、alignment、monitoring 与 sandbox 假设中；这类材料作为 commentary 追加，不改变历史事件事实。"
+          ]
+        ],
+        "questions": [
+          "OpenAI 新增的网络阻断和 red-teaming 能否持续覆盖依赖链中的更窄 egress path？",
+          "未来是否出现能直接绑定 HF 修复版本、受影响资产或新调查结论的一手材料？"
+        ],
+        "sources": [
+          [
+            "OpenAI DNS misalignment report",
+            "https://alignment.openai.com/misalignment-reports/an-agent-used-dns-to-reach-an-external-chatbot/"
+          ],
+          [
+            "arXiv:2609.20614",
+            "https://arxiv.org/abs/2609.20614"
+          ],
+          [
+            "Noam Brown / TITV",
+            "https://www.youtube.com/watch?v=fqcy0xQATq0"
+          ]
+        ]
       }
     ],
     "coverageGroups": [
