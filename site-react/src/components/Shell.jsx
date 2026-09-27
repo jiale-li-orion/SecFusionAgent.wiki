@@ -20,13 +20,14 @@ const navEn = [
 
 export function Shell({ lang = "zh", page, children }) {
   const nav = lang === "zh" ? navZh : navEn
-  const rootPrefix = window.location.pathname.includes("/next/") ? "../" : ""
-  const otherHref =
-    page === "overview"
-      ? lang === "zh" ? "index.en.html" : "index.html"
-      : page === "sources"
-        ? lang === "zh" ? "sources.en.html" : "sources.html"
-        : lang === "zh" ? "lifecycle.en.html" : "lifecycle.html"
+  const otherHrefMap = {
+    overview: ["index.en.html", "index.html"],
+    requirements: ["requirements.en.html", "requirements.html"],
+    tech: ["tech-design.en.html", "tech-design.html"],
+    sources: ["sources.en.html", "sources.html"],
+    lifecycle: ["lifecycle.en.html", "lifecycle.html"]
+  }
+  const otherHref = otherHrefMap[page]?.[lang === "zh" ? 0 : 1] || (lang === "zh" ? "index.en.html" : "index.html")
 
   return (
     <div className="min-h-screen bg-[#f4f7fb] text-slate-950 selection:bg-sky-200/70">
@@ -40,7 +41,7 @@ export function Shell({ lang = "zh", page, children }) {
           </a>
           <nav className="hidden items-center gap-1 md:flex">
             {nav.map(([href, label, id]) => (
-              <a key={href} href={(id === "requirements" || id === "tech") ? rootPrefix + href : href} className={cn("rounded-md px-3 py-2 text-xs font-medium transition", page === id ? "bg-slate-900 text-white shadow-sm" : "text-slate-500 hover:bg-white hover:text-slate-900")}>
+              <a key={href} href={href} className={cn("rounded-md px-3 py-2 text-xs font-medium transition", page === id ? "bg-slate-900 text-white shadow-sm" : "text-slate-500 hover:bg-white hover:text-slate-900")}>
                 {label}
               </a>
             ))}

@@ -1,6 +1,6 @@
 import { ArrowRight, Boxes, Clock3, Database, Layers3 } from "lucide-react"
 import { Shell } from "../components/Shell"
-import { Metric, Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui"
+import { Button, Metric, Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui"
 import { SignalCard } from "../components/SignalCard"
 import { sources } from "../data"
 
@@ -25,6 +25,7 @@ const routes = {
 
 export function Sources({ lang }) {
   const zh = lang === "zh"
+  const catalogHref = (window.location.pathname.includes("/next/") ? "../" : "") + (zh ? "source-catalog.html" : "source-catalog.en.html")
 
   return (
     <Shell lang={lang} page="sources">
@@ -37,6 +38,9 @@ export function Sources({ lang }) {
               <p className="mt-5 max-w-xl text-sm leading-7 text-slate-500">
                 {zh ? "八类来源描述系统面对的外部信息空间。来源权威、更新频率、重新获取成本与长期价值持续保留，并决定后续处理路径。" : "Eight source classes describe the external information space. Authority, change rate, reacquisition cost and long-term value remain explicit and drive processing."}
               </p>
+              <div className="mt-6">
+                <a href={catalogHref}><Button variant="secondary">{zh ? "完整来源目录" : "Full source catalog"} <ArrowRight className="size-4"/></Button></a>
+              </div>
             </div>
             <div className="mt-8 grid grid-cols-3 divide-x divide-slate-200 border-t border-slate-200 pt-5">
               <Metric value="8" label={zh?"来源类别":"classes"}/>

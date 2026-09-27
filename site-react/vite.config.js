@@ -14,7 +14,11 @@ export default defineConfig({
         sources: resolve(__dirname, "sources.html"),
         sourcesEn: resolve(__dirname, "sources.en.html"),
         lifecycle: resolve(__dirname, "lifecycle.html"),
-        lifecycleEn: resolve(__dirname, "lifecycle.en.html")
+        lifecycleEn: resolve(__dirname, "lifecycle.en.html"),
+        requirements: resolve(__dirname, "requirements.html"),
+        requirementsEn: resolve(__dirname, "requirements.en.html"),
+        techDesign: resolve(__dirname, "tech-design.html"),
+        techDesignEn: resolve(__dirname, "tech-design.en.html")
       }
     }
   }
