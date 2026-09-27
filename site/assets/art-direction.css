@@ -1,0 +1,654 @@
+/*
+ * SecFusionAgent page art direction
+ * Page composition only. Component primitives stay in palette.css.
+ * Home = narrative product story.
+ * Lifecycle = investigation workspace.
+ */
+
+/* --------------------------------------------------------------------------
+   HOME — one narrative spine instead of a stack of equally weighted sections.
+   -------------------------------------------------------------------------- */
+body.page-home main.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, .75fr);
+  column-gap: clamp(2rem, 5vw, 4.8rem);
+  row-gap: 0;
+}
+
+body.page-home .intro {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, .75fr);
+  gap: clamp(2.4rem, 5vw, 5rem);
+  align-items: center;
+  min-height: 520px;
+  padding: 2.5rem 0 4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+body.page-home .intro > div:first-child {
+  max-width: 780px;
+  min-width: 0;
+}
+
+body.page-home .intro > aside { min-width: 0; }
+
+body.page-home .intro h1 {
+  max-width: 11ch;
+  margin: .9rem 0 1.15rem;
+  font-size: clamp(4rem, 8vw, 7.7rem);
+  line-height: .86;
+  letter-spacing: -.075em;
+}
+
+body.page-home .intro .lead {
+  max-width: 700px;
+  font-size: 1.03rem;
+  line-height: 1.75;
+}
+
+body.page-home .intro .actions {
+  margin-top: 1.5rem;
+}
+
+body.page-home .project-pulse {
+  align-self: end;
+  margin-bottom: .2rem;
+  box-shadow: none;
+}
+
+body.page-home .project-pulse-head {
+  padding-bottom: .9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+body.page-home .project-pulse-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+body.page-home .project-pulse-metrics > div {
+  min-width: 0;
+  padding: 1rem .8rem;
+}
+
+body.page-home .project-pulse-metrics strong {
+  font-size: 1.55rem;
+  letter-spacing: -.04em;
+}
+
+/* Real intelligence is the visual subject of the page. */
+body.page-home .home-core-case {
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  grid-template-areas:
+    "copy facts"
+    "open open";
+  gap: 1.6rem 2.4rem;
+  align-self: start;
+  margin-top: 4.6rem;
+  padding: 2.15rem 2.25rem 1.25rem;
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+body.page-home .home-core-case-copy { grid-area: copy; }
+body.page-home .home-core-case-facts {
+  grid-area: facts;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-left: 1px solid var(--border);
+}
+body.page-home .home-core-case-facts span {
+  padding: .25rem 0 1rem 1.3rem;
+  border-bottom: 1px solid var(--border);
+}
+body.page-home .home-core-case-facts span:last-child { border-bottom: 0; }
+body.page-home .home-core-case-facts strong {
+  display: block;
+  font-size: 1.45rem;
+  letter-spacing: -.045em;
+}
+body.page-home .home-core-case-facts small {
+  display: block;
+  margin-top: .22rem;
+  color: var(--muted-foreground);
+  line-height: 1.45;
+}
+body.page-home .home-core-case-open {
+  grid-area: open;
+  margin: .1rem -1rem -0.05rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* Current capability becomes the compact second column, not another full-width chapter. */
+body.page-home .engineering-status-section {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  margin-top: 4.6rem;
+  padding-top: 0;
+}
+
+body.page-home .engineering-status-section .section-head {
+  margin-bottom: 1rem;
+}
+
+body.page-home .engineering-status-section .section-head h2 {
+  font-size: 1.35rem;
+  letter-spacing: -.035em;
+}
+
+body.page-home .engineering-status-section .section-intro {
+  display: none;
+}
+
+body.page-home .engineering-status-rail,
+body.page-home .engineering-status-rail--four {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+body.page-home .engineering-status-item {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  grid-template-areas:
+    "marker title";
+  gap: .65rem;
+  align-items: center;
+  min-height: 64px;
+  padding: .75rem .9rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.page-home .engineering-status-item:first-child { border-top: 0; }
+body.page-home .engineering-status-item::before { display: none; }
+
+body.page-home .engineering-status-marker {
+  grid-area: marker;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+
+body.page-home .engineering-status-marker span {
+  color: #2563eb;
+  font-size: .65rem;
+  font-weight: 760;
+}
+
+body.page-home .engineering-status-marker strong {
+  display: none;
+}
+
+body.page-home .engineering-status-item h3 {
+  grid-area: title;
+  margin: 0;
+  color: var(--foreground);
+  font-size: .8rem;
+  font-weight: 660;
+}
+
+body.page-home .engineering-status-item p {
+  display: none;
+}
+
+body.page-home .engineering-status-section > .actions {
+  margin-top: .85rem;
+}
+
+body.page-home .engineering-status-section > .actions .ui-button {
+  width: 100%;
+  justify-content: center;
+}
+
+/* The pipeline is the second narrative beat: wide, quiet, easy to scan. */
+body.page-home .product-flow-section {
+  grid-column: 1 / -1;
+  margin-top: 5.8rem;
+}
+
+body.page-home .product-flow-section .section-head {
+  display: grid;
+  grid-template-columns: minmax(220px, .65fr) minmax(0, 1.35fr);
+  gap: 2rem;
+  align-items: end;
+}
+
+body.page-home .product-flow-section .section-head h2 {
+  font-size: clamp(2.2rem, 4vw, 3.3rem);
+  letter-spacing: -.055em;
+}
+
+body.page-home .product-flow-section .section-intro {
+  max-width: 720px;
+  justify-self: end;
+  margin: 0;
+}
+
+body.page-home .product-pipeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: visible;
+  gap: .8rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.page-home .product-pipeline::before { display: none; }
+
+body.page-home .product-pipeline .pipeline-step {
+  position: relative;
+  min-height: 215px;
+  padding: 1.35rem 1.3rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--shadow-xs);
+}
+
+body.page-home .product-pipeline .pipeline-step:nth-child(4) {
+  border-color: #bfdbfe;
+  background: #f8fbff;
+}
+
+body.page-home .product-pipeline .pipeline-index {
+  margin-bottom: 1.2rem;
+}
+
+body.page-home .product-pipeline .pipeline-step h3 {
+  font-size: 1rem;
+}
+
+body.page-home .support-band {
+  margin-top: .8rem;
+  border: 0;
+  background: transparent;
+}
+
+body.page-home .support-item,
+body.page-home .support-item:nth-child(2),
+body.page-home .support-item:nth-child(3) {
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: transparent;
+}
+
+body.page-home .support-item:first-child { border-left: 0; }
+
+
+/* --------------------------------------------------------------------------
+   LIFECYCLE — top half tells the story; lower half behaves like a workspace.
+   -------------------------------------------------------------------------- */
+body.page-lifecycle main.page {
+  display: grid;
+  grid-template-columns: minmax(270px, .72fr) minmax(0, 1.8fr);
+  column-gap: 1.25rem;
+  align-items: start;
+}
+
+body.page-lifecycle main.page > .intro,
+body.page-lifecycle main.page > .featured-case,
+body.page-lifecycle main.page > .investigation-replay-section {
+  grid-column: 1 / -1;
+}
+
+body.page-lifecycle .intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) 260px;
+  gap: 3rem;
+  align-items: end;
+  min-height: 330px;
+  padding: 2rem 0 3rem;
+  border-bottom: 1px solid var(--border);
+}
+
+body.page-lifecycle .intro h1 {
+  margin: .75rem 0 1rem;
+  font-size: clamp(4rem, 7vw, 6.8rem);
+  line-height: .88;
+  letter-spacing: -.07em;
+}
+
+body.page-lifecycle .intro .lead {
+  max-width: 760px;
+  font-size: 1rem;
+  line-height: 1.72;
+}
+
+body.page-lifecycle .intro .summary {
+  box-shadow: none;
+}
+
+/* Flagship case becomes a dossier, not a promotional card. */
+body.page-lifecycle .featured-case {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(300px, .7fr);
+  grid-template-areas:
+    "copy metrics"
+    "coverage coverage"
+    "chain chain";
+  gap: 1.3rem 2rem;
+  margin-top: 3.2rem;
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+body.page-lifecycle .featured-case-copy { grid-area: copy; }
+body.page-lifecycle .featured-case-metrics {
+  grid-area: metrics;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  align-self: start;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+body.page-lifecycle .featured-case-metrics > div {
+  min-height: 105px;
+  padding: 1rem;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: #f8fafc;
+}
+body.page-lifecycle .featured-case-metrics > div:nth-child(2n) { border-right: 0; }
+body.page-lifecycle .featured-case-metrics > div:nth-last-child(-n+2) { border-bottom: 0; }
+body.page-lifecycle .featured-case-metrics strong {
+  display: block;
+  color: var(--foreground);
+  font-size: 1.35rem;
+  letter-spacing: -.04em;
+}
+body.page-lifecycle .featured-case-metrics span {
+  display: block;
+  margin-top: .28rem;
+  color: var(--muted-foreground);
+  font-size: .68rem;
+  line-height: 1.45;
+}
+body.page-lifecycle .featured-case-coverage {
+  grid-area: coverage;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .75rem;
+}
+body.page-lifecycle .featured-case-coverage > div {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+body.page-lifecycle .featured-case-coverage > div > strong {
+  display: block;
+  margin-bottom: .7rem;
+  color: var(--foreground);
+  font-size: .75rem;
+}
+body.page-lifecycle .featured-case-tags {
+  gap: .35rem;
+}
+body.page-lifecycle .featured-case-tags span {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #64748b;
+}
+body.page-lifecycle .featured-case-chain {
+  grid-area: chain;
+  justify-content: flex-start;
+  gap: .55rem;
+  overflow-x: auto;
+  padding: .9rem 0 .1rem;
+  border-top: 1px solid var(--border);
+}
+body.page-lifecycle .featured-case-chain span {
+  white-space: nowrap;
+  color: #475569;
+  font-size: .68rem;
+  font-weight: 650;
+}
+body.page-lifecycle .featured-case-chain i { color: #94a3b8; }
+
+/* Replay is a single strong analytical surface. */
+body.page-lifecycle .investigation-replay-section {
+  margin-top: 4.5rem;
+}
+
+body.page-lifecycle .investigation-replay-section .section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, .72fr);
+  gap: 2rem;
+  align-items: end;
+}
+
+body.page-lifecycle .investigation-replay-section h2 {
+  max-width: 10ch;
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -.055em;
+}
+
+/* Lower half: case rail on the left, selected investigation on the right. */
+body.page-lifecycle main.page > .section:nth-of-type(4) {
+  grid-column: 1;
+  position: sticky;
+  top: 82px;
+  margin-top: 4.8rem;
+  min-width: 0;
+}
+
+body.page-lifecycle main.page > .section:nth-of-type(5) {
+  grid-column: 2;
+  margin-top: 4.8rem;
+  min-width: 0;
+}
+
+body.page-lifecycle main.page > .section:nth-of-type(4) .section-head,
+body.page-lifecycle main.page > .section:nth-of-type(5) .section-head {
+  min-height: 86px;
+  margin-bottom: .8rem;
+}
+
+body.page-lifecycle main.page > .section:nth-of-type(4) .section-head h2,
+body.page-lifecycle main.page > .section:nth-of-type(5) .section-head h2 {
+  font-size: 1.25rem;
+  letter-spacing: -.035em;
+}
+
+body.page-lifecycle main.page > .section:nth-of-type(4) .section-intro,
+body.page-lifecycle main.page > .section:nth-of-type(5) .section-intro {
+  font-size: .72rem;
+  line-height: 1.5;
+}
+
+body.page-lifecycle main.page > .section:nth-of-type(4) .section-intro {
+  display: none;
+}
+
+body.page-lifecycle .examples-layout,
+body.page-lifecycle .explorer-layout {
+  display: block;
+}
+
+body.page-lifecycle .example-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .35rem;
+  padding: .45rem;
+  max-height: 650px;
+  overflow-y: auto;
+  border-radius: 12px;
+}
+
+body.page-lifecycle .example-button,
+body.page-lifecycle .example-button:nth-child(n) {
+  min-height: 72px;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-content: center;
+  padding: .75rem .75rem;
+}
+
+body.page-lifecycle .example-button .example-title {
+  font-size: .72rem;
+  line-height: 1.35;
+}
+
+body.page-lifecycle .example-button .example-origin {
+  display: none;
+}
+
+body.page-lifecycle .example-panel {
+  display: none;
+}
+
+body.page-lifecycle .step-list {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-bottom: .7rem;
+}
+
+body.page-lifecycle .step-button {
+  min-height: 76px;
+  padding: 2.35rem .55rem .55rem;
+}
+
+body.page-lifecycle .step-button .step-no {
+  top: .55rem;
+  left: .55rem;
+}
+
+body.page-lifecycle .step-panel.ui-surface {
+  min-height: 620px;
+}
+
+body.page-lifecycle .stage-panel-head {
+  grid-template-columns: 72px minmax(0, 1fr);
+}
+
+body.page-lifecycle .stage-panel-no {
+  width: 64px;
+  height: 64px;
+}
+
+body.page-lifecycle .stage-panel-head h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+body.page-lifecycle .stage-facts.ui-data-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+body.page-lifecycle .stage-facts .ui-data-row {
+  min-height: 118px;
+}
+
+
+@media (max-width: 1040px) {
+  body.page-home main.page {
+    grid-template-columns: 1fr;
+  }
+  body.page-home .home-core-case,
+  body.page-home .engineering-status-section,
+  body.page-home .product-flow-section {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  body.page-home .engineering-status-section { margin-top: 3rem; }
+  body.page-home .engineering-status-rail,
+  body.page-home .engineering-status-rail--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.page-lifecycle main.page {
+    grid-template-columns: 1fr;
+  }
+  body.page-lifecycle main.page > .intro,
+  body.page-lifecycle main.page > .featured-case,
+  body.page-lifecycle main.page > .investigation-replay-section,
+  body.page-lifecycle main.page > .section:nth-of-type(4),
+  body.page-lifecycle main.page > .section:nth-of-type(5) {
+    grid-column: 1;
+  }
+  body.page-lifecycle main.page > .section:nth-of-type(4) {
+    position: static;
+  }
+  body.page-lifecycle .example-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 760px) {
+  body.page-home .intro {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding: 2rem 0 2.5rem;
+  }
+  body.page-home .intro h1 {
+    font-size: clamp(2.7rem, 12vw, 4.7rem);
+  }
+  body.page-home .home-core-case {
+    grid-template-columns: 1fr;
+    grid-template-areas: "copy" "facts" "open";
+    padding: 1.3rem;
+  }
+  body.page-home .home-core-case-facts {
+    grid-template-columns: repeat(3, 1fr);
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  body.page-home .home-core-case-facts span {
+    padding: .9rem .55rem 0;
+    border-bottom: 0;
+    border-left: 1px solid var(--border);
+  }
+  body.page-home .home-core-case-facts span:first-child { border-left: 0; }
+  body.page-home .engineering-status-rail,
+  body.page-home .engineering-status-rail--four {
+    grid-template-columns: 1fr;
+  }
+  body.page-home .product-flow-section .section-head {
+    grid-template-columns: 1fr;
+  }
+  body.page-home .product-flow-section .section-intro { justify-self: start; }
+  body.page-home .product-pipeline { grid-template-columns: 1fr; }
+
+  body.page-lifecycle .intro {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding: 2rem 0 2.5rem;
+  }
+  body.page-lifecycle .intro h1 {
+    font-size: clamp(3.4rem, 17vw, 5.2rem);
+  }
+  body.page-lifecycle .featured-case {
+    grid-template-columns: 1fr;
+    grid-template-areas: "copy" "metrics" "coverage" "chain";
+    padding: 1.3rem;
+  }
+  body.page-lifecycle .featured-case-coverage { grid-template-columns: 1fr; }
+  body.page-lifecycle .investigation-replay-section .section-head {
+    grid-template-columns: 1fr;
+  }
+  body.page-lifecycle .example-list { grid-template-columns: 1fr; }
+  body.page-lifecycle .step-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.page-lifecycle .stage-facts.ui-data-list { grid-template-columns: 1fr; }
+  body.page-lifecycle .step-panel.ui-surface { min-height: 0; }
+}
