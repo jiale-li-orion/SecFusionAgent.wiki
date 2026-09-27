@@ -5,6 +5,8 @@
 * [需求基线](Requirements-SPEC) · [EN](Requirements-SPEC.en)
 * [技术设计 1](Technical-Design-1) · [EN](Technical-Design-1.en)
 * [技术设计 2](Technical-Design-2) · [EN](Technical-Design-2.en)
+* [技术设计 2A · Application Backend](Technical-Design-2A)
+* [技术设计 3 · Measurement & Evaluation](Technical-Design-3)
 * 架构图 1：[中文](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design.zh.html) · [EN](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design.en.html)
 * 架构图 2：[中文](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.zh.html) · [EN](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.en.html)
 * [项目网站](https://jiale-li-orion.github.io/SecFusionAgent/)

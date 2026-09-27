@@ -1,0 +1,1417 @@
+# SecFusionAgent Technical Design 2A
+
+中文 · Application Backend & Product Interface | [Technical Design 1](Technical-Design-1) | [Technical Design 2](Technical-Design-2) | [Technical Design 3](Technical-Design-3)
+
+本文补齐 Technical Design 1 与 Technical Design 2 之间此前没有独立 owner 的 Application Backend / Product Interface。TD1 已冻结 M1–M3 Data Plane，TD2 已冻结 M4–M8 Task / Context / Perception / Capability / Policy / Decision Runtime；当前实现进一步证明，中间仍需要一层稳定的 application composition：用户的一次产品操作如何进入已有 domain runtime、哪些步骤同步完成、哪些步骤创建 durable TaskRun、HTTP 返回什么、前端读取什么、长任务如何继续更新。
+
+本设计不修改 M1–M8 ownership，不重做 Agent Runtime，也不把 HTTP / UI 语义下沉到 domain package。本文只冻结 Presentation → Application → Domain Runtime → Infrastructure 四层边界，并定义第一版 Product API、Use Case、Read Model、错误、幂等、SSE、健康检查与测试 contract。
+
+### 设计状态 — 2026-09-27
+
+本文在 TD2 已进入实现后补充，优先解决已经出现的 integration friction，而不是提前设计未来产品。第一版以 FastAPI + REST + OpenAPI + SSE 为产品接口基线；WebSocket、GraphQL、BFF、多租户 IAM、复杂 API Gateway 不作为当前前置条件。内部 Task Event Plane 继续使用 PostgreSQL durable log + Redis Streams；前端产品接口不直接复用内部 TaskEvent schema。
+
+实现 checkpoint（2026-09-27）：**Slice A / Slice B 已进入 executable 状态**。`apps/api/dependencies.py` 已统一 request-scoped database session 与 `RequestContext`；HTTP edge 生成/回传 `X-Request-ID`，Product validation / Application failure 已映射为 RFC 9457 风格 `ProblemDetail`；`/health/live`、`/health/ready`、`/health` 已分离；Product OpenAPI 已出现稳定 `investigations` schema/tag。`apps/application` 已建立独立 owner，`StartInvestigationUseCase` 完成 target resolve → Case/EvidenceNeed → Task admission → Context/Budget/Execution/TaskRun → queue 的组合，`InvestigationQueries` 输出不泄漏 TaskContract/ContextManifest 的 `InvestigationView` 与 cursor page；`POST/GET /api/v1/investigations` 已可执行。Workbench 的 Investigation Task 启动也已改为复用同一个 `InvestigationTaskLauncher`，不再维护第二份 admission/budget/execution wiring。当前 Slice C–G 尚未宣称完成：Question routing、cancel/resume/idempotency、ProductEvent/SSE、完整 Product read surface 与 canonical Product E2E 继续按本文后续切片推进。
+
+当前代码已经存在三类 surface，本文首先把它们分轨：
+
+1. Product API：面向最终用户和比赛产品，要求稳定 DTO、Use Case、错误和版本 contract。
+2. Runtime Workbench：面向开发、测试和比赛复验的内部观察面，允许查看 TaskContract、ContextManifest、TaskEvent、M7 coordinates 等内部状态，但只在 dev/test + feature flag 下开放。
+3. A2A Adapter：面向 Agent-to-Agent interoperability，遵循 A2A 协议，不等价于 Product API。
+
+三类 surface 可以读取同一套 TD1/TD2 runtime，但不共享 transport contract。
+
+---
+
+## 1. 当前实现基线与问题定位
+
+本设计直接基于 2026-09-27 本地代码状态，而不是从空白系统推演。
+
+### 1.1 已经正确形成的边界
+
+当前 apps/api/main.py 保持较薄，只负责 FastAPI lifespan、数据库 session factory、router 注册和 dev/test 静态 Workbench 挂载。apps/worker 负责 Celery worker / scheduler；TD2 Investigation / Enrichment 的真实执行已经进入统一 TaskRun / ExecutionRun / Role Runtime，而不是由 HTTP request 持有长任务。
+
+顶层 apps/ 下已经存在一批 composition module：
+
+- task_admission.py：把 Enrichment / Investigation compiler 与 Runtime Policy 组合成统一 TaskContractService；
+- investigation_runtime.py：组合 ModelProvider、ContextMaterializer、PerceptionRuntime、Delegation、Budget、Execution；
+- decision_runtime.py：组合 M6 DecisionService 与 M4 DecisionCommit / Continuation gate；
+- enrichment_runtime.py、perception_execution.py、investigation_delegation.py、watch_runtime.py：完成对应 runtime wiring。
+
+这些模块已经承担“把多个 domain package 组合成可运行能力”的职责。2A 不重新制造另一套 Runtime，只在其上增加产品 Use Case owner。
+
+### 1.2 当前 Workbench 为什么会变重
+
+apps/api/routes/workbench.py 当前约 700 行，同时承担：
+
+- Pydantic request / response model；
+- 直接 SQL aggregation 和 list query；
+- Case / EvidenceNeed 创建；
+- Task admission；
+- ContextManifest 构造；
+- Budget / ExecutionEnvelope 创建；
+- TaskRun queue transition；
+- Celery enrichment trigger；
+- M6 DecisionRuntime wiring；
+- citation source assembly；
+- HTTPException 映射。
+
+这些代码多数没有绕过 TD1/TD2 domain gate，因此不是“业务规则写错了”；问题是 Application Use Case 没有独立 owner，导致 route 被迫同时承担 transport、query composition 与 workflow orchestration。随着 Product API 增加，继续沿这个模式扩展会让 route 成为新的 god layer。
+
+### 1.3 当前 Workbench 不是 Product API
+
+现有 apps/web 明确是 operator/test frontend。它故意展示：
+
+- TaskRun / TaskContract / ContextManifest；
+- TaskEvent；
+- Case / InvestigationState / EvidenceNeed；
+- M7 trajectory / snapshot coordinates；
+- raw Decision runtime output。
+
+这些信息对工程复验有价值，不应为了“产品化”全部隐藏。本文只规定：Product Frontend 不依赖这些 internal schema；Runtime Workbench 可以继续存在并直接观察内部状态，且不承诺 public compatibility。
+
+### 1.4 当前 Product Read Path
+
+GET /api/v1/vulnerabilities/{cve_id} 已经通过 packages.intelligence.knowledge.read.get_vulnerability_by_cve 读取 Evidence-rich KnowledgeObjectView，并保持 read-only。该 route 是当前最接近 Product API 的稳定 read seam，应保留，不因 2A 重构而打断。
+
+---
+
+## 2. 四层架构与 Ownership
+
+系统产品路径固定为四层：
+
+~~~text
+Presentation
+HTTP / SSE / OpenAPI / A2A transport adapter
+validation / serialization / request context / public error
+        ↓
+Application
+Use Case / Command / Query / Read Model / ProductEvent
+product workflow / sync-async boundary / idempotency
+        ↓
+Domain Runtime
+TD1 Evidence/Knowledge + TD2 Task/State/Agent/Decision
+business truth / runtime state / policy / capability
+        ↓
+Infrastructure
+PostgreSQL / Redis / Celery / S3 / Model / External Provider
+physical persistence / delivery / provider implementation
+~~~
+
+### 2.1 Presentation
+
+Presentation 持有 HTTP method/path、query/path/body validation、request/response serialization、authentication bootstrap、request correlation、OpenAPI、SSE framing 与 public error mapping。
+
+Presentation 不持有：
+
+- 漏洞、Incident、Evidence 的业务判断；
+- EvidenceNeed 创建/关闭条件；
+- Task state transition；
+- Capability / Policy 规则；
+- Knowledge / Case 的数据库查询策略；
+- Agent planning。
+
+### 2.2 Application
+
+Application 持有“一个稳定产品行为如何编排现有 domain runtime”。
+
+例如 StartInvestigation 负责：
+
+~~~text
+resolve target
+→ build TaskIntent
+→ Task admission
+→ create/bind Case
+→ bind ContextManifest
+→ create TaskRun / Budget / Execution
+→ queue run
+→ return InvestigationView
+~~~
+
+其中每一步的业务 invariant 仍归原 domain owner；Application 只持有顺序、产品语义、sync/async boundary、public idempotency 和 read model projection。
+
+### 2.3 Domain Runtime
+
+TD1 / TD2 owner 不变：
+
+- Knowledge / Evidence：M1–M3；
+- InvestigationState / EvidenceNeed：M4；
+- InvestigationRole / Perception：M5；
+- DecisionResult：M6；
+- Replay / Evaluation：M7；
+- Capability / Policy / Budget / Sandbox / Telemetry：共享 runtime / M8。
+
+Application 可以调用这些 port，但不能复制其规则。
+
+### 2.4 Infrastructure
+
+Infrastructure 持有 SQLAlchemy/PostgreSQL、Redis、Celery、S3、ModelProvider、external source、sandbox substrate 和网络实现。Infrastructure exception 先翻译成可归属的 failure，再进入 Application / Presentation；原始 SDK exception 不成为 public API contract。
+
+### 2.5 依赖方向
+
+~~~text
+Presentation
+    ↓
+Application
+    ↓
+Domain Port
+    ↓
+Infrastructure Port
+    ↓
+Infrastructure Implementation
+~~~
+
+禁止：
+
+- domain import FastAPI / HTTP status；
+- repository 返回 HTTP response；
+- Product route 直接写 ORM query；
+- Product frontend 依赖 ORM row / TaskEvent / StatePatch；
+- Application 重写 M4/M5/M6 invariant；
+- provider error 原样泄漏到客户端。
+
+---
+
+## 3. 三类 API Surface 分轨
+
+### 3.1 Product API
+
+目标：稳定、可版本化、可供正式前端和外部 client 使用。
+
+要求：
+
+- stable DTO / read model；
+- OpenAPI；
+- 统一 error contract；
+- idempotency；
+- pagination；
+- authorization seam；
+- request / task trace linkage；
+- sync / async 明确。
+
+### 3.2 Runtime Workbench
+
+路径继续使用 /api/v1/workbench/*。
+
+用途：
+
+- 开发调试；
+- 比赛复验；
+- 观察 TD1/TD2 内部 state；
+- 手工启动 Case / Task / Enrichment / Decision；
+- 查看 TaskEvent / ContextManifest / trajectory / snapshot。
+
+Workbench 可以：
+
+- 直接查询内部 storage model 形成 diagnostic view；
+- 暴露内部 runtime field；
+- 返回 Celery task id；
+- 不承诺长期 public DTO 稳定。
+
+Workbench 不可以：
+
+- 绕过 domain write gate 直接修改 canonical Knowledge / M4 state；
+- 在 prod 默认开放；
+- 成为正式 Product Frontend 的唯一 backend contract。
+
+### 3.3 A2A Adapter
+
+路径 /api/v1/a2a/* 保持协议适配职责。A2A Task / Artifact / Message / Stream semantics 与 Product Investigation / Decision UI 不共用 DTO。A2A inbound message 如果未来进入真实执行，仍必须通过 authenticated principal、TaskIntent normalization 和 shared Task admission。
+
+---
+
+## 4. Application Use Case 是产品行为的 Owner
+
+Application 不建立单一 ApplicationService god object。每个稳定产品行为对应独立 command/query handler；输入是 typed request，输出是 public view 或 operation reference。
+
+### 4.1 Intelligence Read
+
+| Use Case | 类型 | Domain Owner | 输出 |
+|---|---|---|---|
+| GetVulnerability | Query | TD1 Knowledge / Projection | VulnerabilityView |
+| SearchIntelligence | Query | TD1 Retrieval | SearchResultPage |
+| GetIncident | Query | TD1 Incident | IncidentView |
+| GetEvidence | Query | TD1 Evidence | EvidenceView |
+| GetDocument | Query | TD1 Document | DocumentView |
+
+普通 GET 只读取当前世界，不在 miss 时隐式触发 enrichment、资产扫描或外部搜索。
+
+### 4.2 Question / Decision
+
+| Use Case | 类型 | Domain Owner | 输出 |
+|---|---|---|---|
+| AskQuestion | Command-like Query | Task admission + M6 | QuestionResultView |
+| GetDecision | Query | M6 / M4 | DecisionView |
+
+AskQuestion 是 Product API 的 routing point：
+
+~~~text
+Question
+→ TaskIntent / admission
+→ ExecutionProfile
+
+DIRECT
+→ current Knowledge / M4
+→ M6
+→ synchronous Decision
+
+RETRIEVE
+→ bounded Perception
+→ M6
+→ synchronous Decision when interactive budget allows
+
+VERIFY / INVESTIGATE
+→ durable Case + TaskRun
+→ 202 Accepted
+
+WATCH
+→ durable Case
+→ 202 Accepted / waiting
+~~~
+
+### 4.3 Investigation Lifecycle
+
+| Use Case | 类型 | Domain Owner | 输出 |
+|---|---|---|---|
+| StartInvestigation | Command | M4/M5 + Task Runtime | InvestigationView |
+| GetInvestigation | Query | M4 read | InvestigationView |
+| ListInvestigations | Query | Application read projection | InvestigationPage |
+| CancelInvestigation | Command | Task lifecycle | OperationView |
+| ResumeInvestigation | Command | Task lifecycle | OperationView |
+| GetInvestigationActivity | Query | TaskEvent / Trajectory projection | ActivityPage |
+| StreamInvestigation | Stream | ProductEvent projection | SSE |
+
+当前 Workbench 的 create_case + create_run 是工程复验用的两步操作；Product Use Case 可以把它们组合成 StartInvestigation，同时继续调用相同 CaseService、InvestigationStateService、TaskContractService、BudgetGovernor、ExecutionRunService 和 TaskRun storage gate。
+
+### 4.4 Monitoring / Operations
+
+| Use Case | 类型 | Domain Owner | 输出 |
+|---|---|---|---|
+| ListSources | Query | M1 | SourcePage |
+| GetSourceStatus | Query | M1/M8 | SourceStatusView |
+| GetSystemOverview | Query | Application aggregate | SystemOverviewView |
+| GetHealth | Query | M8 / process | HealthView |
+
+source enable/disable、credential mutation、policy revision 暂不进入公开 Product API；这些属于未来 admin/control plane。
+
+---
+
+## 5. Command / Query 分离
+
+不要求引入完整 CQRS 基础设施，但所有 Product Use Case 在语义上区分 Command 与 Query。
+
+### Query
+
+Query 只读取 projection / read port，不产生不可见副作用。页面刷新、详情读取、列表读取不能改变 Task / Case / Enrichment state。
+
+### Command
+
+Command 创建或改变系统状态，包括：
+
+- ask 触发长调查；
+- start investigation；
+- cancel / resume；
+- 显式 refresh / re-investigate；
+- 未来 human review。
+
+每个 Command 必须定义：
+
+- authorization；
+- idempotency；
+- expected revision；
+- sync / async；
+- public failure code；
+- audit / trace。
+
+### 禁止隐藏副作用
+
+禁止：
+
+- GET vulnerability miss 后自动启动外部采集；
+- GET investigation 因 stale 自动创建新 TaskRun；
+- 前端刷新触发 enrichment；
+- 列表查询改变 Case status。
+
+---
+
+## 6. HTTP Request Pipeline
+
+所有 Product route 共用统一 edge pipeline：
+
+~~~text
+HTTP Request
+→ Request ID / Trace Context
+→ Authentication Bootstrap
+→ Rate / Payload Guard
+→ Path / Query / Body Validation
+→ RequestContext
+→ Route Adapter
+→ Application Use Case
+→ Public DTO
+→ HTTP Response
+
+Exception
+→ Global Error Mapper
+→ ProblemDetail
+~~~
+
+### 6.1 RequestContext
+
+~~~text
+RequestContext
+  request_id
+  trace_id?
+  principal
+  client_id?
+  idempotency_key?
+  request_started_at
+  api_version
+~~~
+
+RequestContext 属于 HTTP/Application edge，不替代 TD2 ExecutionEnvelope。创建 TaskRun 后建立 request_id → task_run_id / execution_id trace linkage，Agent 后续 episode 不依赖原 HTTP connection。
+
+### 6.2 Validation Boundary
+
+Pydantic request model 负责 transport shape。Domain validation 仍由 domain owner 执行：
+
+- 字符串是否像 CVE：boundary normalization；
+- 某 TaskKind 是否允许 admission：Task Runtime；
+- EvidenceNeed transition 是否有效：M4；
+- Capability 是否允许：Policy；
+- citation 是否支持结论：M6。
+
+---
+
+## 7. DTO、Domain Model、Persistence Model 分离
+
+### Transport DTO
+
+服务 HTTP / OpenAPI / SSE / frontend。
+
+### Domain Model
+
+服务 TD1/TD2 invariant，例如 Observation、Claim、Relation、TaskContract、InvestigationState、DecisionResult。
+
+### Persistence Model
+
+服务 SQLAlchemy / Redis / S3 / migration / index。
+
+~~~text
+Public DTO
+  ↕ mapper
+Application / Domain
+  ↕ repository mapper
+Persistence Model
+~~~
+
+Product API 禁止：
+
+- response_model 直接绑定 ORM model；
+- 原样 dump ContextManifest / PolicyDecision / CapabilityBinding；
+- storage migration 无意改变 public JSON；
+- frontend 根据内部 event / table field 推断产品状态。
+
+当前 Workbench 可以继续暴露内部 schema，因为它明确是 diagnostic surface。
+
+---
+
+## 8. Public Read Model
+
+Read Model 只定义前端真正需要的稳定语义，不复制全部 domain object。第一版可以由现有 read port 即时装配；只有 benchmark 证明需要时再物化独立 projection。
+
+### 8.1 VulnerabilityView
+
+当前 GET /api/v1/vulnerabilities/{cve_id} 的 KnowledgeObjectView 保持兼容。Product frontend 若需要更稳定的聚合字段，在 Application 层增加 VulnerabilityView mapper，不要求立即破坏现有 route。
+
+至少覆盖：
+
+- identity / canonical id；
+- summary / severity；
+- affected / fixed information；
+- exploit / incident relation（可用时）；
+- conflict / unknown；
+- evidence summary；
+- revision / freshness。
+
+### 8.2 EvidenceView
+
+至少覆盖：
+
+- evidence id；
+- source / source class / authority；
+- published / fetched time；
+- locator；
+- excerpt / artifact media type；
+- revision。
+
+内部 S3 URI、filesystem path、credential 不直接暴露。
+
+### 8.3 InvestigationView
+
+至少覆盖：
+
+- case_id / revision；
+- status / execution profile；
+- target / goal；
+- confirmed findings；
+- conflicts；
+- unknowns；
+- open EvidenceNeed summary；
+- current activity；
+- latest decision；
+- terminal reason；
+- timestamps。
+
+Progress 不使用模型自由生成的百分比。如果没有可靠 denominator，使用 phase、open/closed EvidenceNeed 和 Task terminal state。
+
+### 8.4 DecisionView
+
+至少覆盖：
+
+- decision_id；
+- answer；
+- fact / inference / recommendation；
+- citation；
+- conflict / unknown / assumption；
+- stop reason；
+- created_at。
+
+### 8.5 SourceStatusView
+
+至少覆盖：
+
+- source id / class / role；
+- enabled / schedule state；
+- health；
+- last attempt / success；
+- next due；
+- degraded reason。
+
+### 8.6 SystemOverviewView
+
+面向 Product Overview 聚合：
+
+- source health summary；
+- recent intelligence；
+- active investigation；
+- recent decision；
+- runtime degraded component；
+- generated_at。
+
+该 view 是 Application projection，不成为 canonical truth。
+
+---
+
+## 9. RuntimeActivityView：产品可解释性与内部 Trace 分离
+
+比赛需要展示 Agent 自主调查过程，但 Product Frontend 不应直接 dump TaskEvent、PromptAssembly 或完整 trajectory。Application 提供脱敏 RuntimeActivityView：
+
+~~~text
+RuntimeActivityView
+  activity_id
+  case_id
+  seq
+  actor_role
+  activity_type
+  summary
+  evidence_need?
+  selected_capability?
+  child_task_ref?
+  result_summary?
+  status
+  started_at?
+  finished_at?
+~~~
+
+允许的 activity type：
+
+~~~text
+task_started
+evidence_need_selected
+retrieval_planned
+capability_selected
+external_observation
+child_task_started
+child_task_completed
+state_updated
+decision_ready
+waiting
+completed
+failed
+~~~
+
+不暴露：
+
+- 模型私有推理文本；
+- 完整 prompt；
+- secret / credential；
+- raw PolicyDecision；
+- 未经 redaction 的 tool output；
+- sandbox filesystem path。
+
+Workbench 仍可以查看更底层的 TaskEvent / ContextManifest；Product UI 只看 RuntimeActivityView。
+
+---
+
+## 10. 第一版 Product API
+
+Public namespace 继续使用 /api/v1。
+
+### Intelligence
+
+~~~text
+GET /api/v1/vulnerabilities/{cve_id}        # 保留现有 read seam
+GET /api/v1/intelligence/search
+GET /api/v1/incidents/{incident_id}
+GET /api/v1/evidence/{evidence_id}
+~~~
+
+### QA
+
+~~~text
+POST /api/v1/questions
+GET  /api/v1/decisions/{decision_id}
+~~~
+
+QuestionResultView：
+
+~~~text
+request_id
+mode = completed | accepted
+execution_profile
+decision?         # completed
+investigation?    # accepted
+~~~
+
+DIRECT / bounded RETRIEVE 可以 200；VERIFY / INVESTIGATE / WATCH 返回 202。
+
+### Investigation
+
+~~~text
+POST /api/v1/investigations
+GET  /api/v1/investigations
+GET  /api/v1/investigations/{case_id}
+POST /api/v1/investigations/{case_id}/cancel
+POST /api/v1/investigations/{case_id}/resume
+GET  /api/v1/investigations/{case_id}/activity
+GET  /api/v1/investigations/{case_id}/events
+~~~
+
+events 使用 SSE。
+
+### Operations
+
+~~~text
+GET /api/v1/sources
+GET /api/v1/sources/{source_id}
+GET /api/v1/system/overview
+GET /health/live
+GET /health/ready
+GET /health
+~~~
+
+当前 /api/v1/workbench/* 不迁移成 Product API；后续 Product Use Case 可以复用其已经验证过的 domain composition，但 transport contract 独立。
+
+---
+
+## 11. Sync / Async Boundary
+
+HTTP latency contract 与 Agent execution duration 分离。
+
+### 同步
+
+优先同步：
+
+- exact / current projection read；
+- 普通 structured / lexical read；
+- 已有 Evidence World 上的 DIRECT；
+- 满足 interactive budget 的 bounded RETRIEVE；
+- status / evidence / read model。
+
+Requirements 的普通 QA ≤5s 目标由这条 fast path 承担。
+
+### 异步
+
+以下 workload 默认异步：
+
+- 需要新 external evidence 的 VERIFY；
+- INVESTIGATE；
+- WATCH；
+- sandbox / browser / long provider chain；
+- 超过 interactive budget 的任务。
+
+返回：
+
+~~~text
+202 Accepted
+Location: /api/v1/investigations/{case_id}
+~~~
+
+客户端以后通过 stable resource ID + GET/SSE 继续，不暴露 Celery task id 作为 Product contract。
+
+---
+
+## 12. ProductEvent 与 SSE
+
+内部 TaskEvent 是 runtime protocol，ProductEvent 是产品协议。Application 增加投影器：
+
+~~~text
+TaskEvent / M4 state change / M6 Decision
+→ ProductEventProjector
+→ ProductEvent
+→ SSE
+~~~
+
+ProductEvent：
+
+~~~text
+event_id
+stream_id
+seq
+type
+resource_revision?
+occurred_at
+data
+~~~
+
+第一版事件：
+
+- investigation.started
+- investigation.status_changed
+- investigation.progress
+- investigation.finding_added
+- investigation.conflict_changed
+- investigation.evidence_need_changed
+- investigation.decision_ready
+- investigation.waiting
+- investigation.completed
+- investigation.failed
+- investigation.canceled
+
+SSE：
+
+~~~text
+GET /api/v1/investigations/{case_id}/events
+Accept: text/event-stream
+Last-Event-ID: ...
+~~~
+
+Redis Streams 只承担内部实时 delivery；SSE reconnect 不能依赖 Redis 尚未淘汰的 transient message，必要状态从 durable TaskEvent / current read model 恢复。
+
+第一版选择 SSE，因为主要是 server → client 状态更新。只有未来 computer-use、协同操作或高频双向控制出现后才重新评估 WebSocket。
+
+---
+
+## 13. 分页、过滤与排序
+
+可能无界增长的列表默认 cursor pagination：
+
+- intelligence search；
+- incidents；
+- investigations；
+- activity；
+- source runs；
+- evidence list。
+
+~~~text
+GET ...?limit=50&cursor=...
+
+Page[T]
+  items[]
+  next_cursor?
+  has_more
+~~~
+
+Cursor 是 opaque token。Filter 和 sort 使用 allowlist，不把任意数据库 column 暴露成 public query language。
+
+Workbench 当前 limit-only diagnostic list 可以保留；Product API 新增时按本 contract 实现。
+
+---
+
+## 14. Public Error Contract
+
+当前 Product path 仍有简单 HTTPException(detail=...)；2A 将正式 Product API 错误统一为 RFC 9457 风格 ProblemDetail，并增加稳定 code、request_id、retryable。
+
+~~~text
+ProblemDetail
+  type
+  title
+  status
+  detail
+  code
+  instance?
+  request_id
+  retryable
+  context?
+~~~
+
+第一版 public code：
+
+- validation_error
+- authentication_required
+- permission_denied
+- resource_not_found
+- revision_conflict
+- idempotency_conflict
+- task_not_cancelable
+- task_not_resumable
+- provider_unavailable
+- capability_unavailable
+- budget_exhausted
+- deadline_exceeded
+- rate_limited
+- dependency_unavailable
+- internal_error
+
+HTTP mapping：
+
+| Failure | HTTP |
+|---|---:|
+| transport validation | 422 |
+| unauthenticated | 401 |
+| unauthorized | 403 |
+| missing resource | 404 |
+| revision / lifecycle / idempotency conflict | 409 |
+| rate limit | 429 |
+| async accepted | 202 |
+| temporary dependency/provider unavailable | 503 |
+| unknown server failure | 500 |
+
+Evidence unknown 与 provider unavailable 必须区分。Public body 不返回 traceback、SQL、internal path、secret、raw SDK exception。
+
+Workbench 可以暂时保留简单 HTTPException；Product route 使用统一 mapper。
+
+---
+
+## 15. Public Command Idempotency
+
+当前 Workbench 创建 run 时使用内部随机 trigger_ref，适合人工复验，但正式 Product Command 必须支持 client retry。
+
+以下 endpoint 第一版支持 Idempotency-Key：
+
+- POST /api/v1/questions
+- POST /api/v1/investigations
+- POST /api/v1/investigations/{case_id}/cancel
+- POST /api/v1/investigations/{case_id}/resume
+
+Application 持有 IdempotencyRecord：
+
+~~~text
+principal_scope
+operation
+key
+request_digest
+response_ref
+status
+created_at
+expires_at?
+~~~
+
+相同 scope + key + 相同 request digest 返回既有结果；相同 key + 不同 request digest 返回 409 idempotency_conflict。
+
+这不替代 TD1/TD2 内部 Observation/Event/Task idempotency，只处理 public command retry。
+
+---
+
+## 16. Revision 与并发控制
+
+需要基于当前状态发出的 command 携带 expected revision。Transport 可以使用 If-Match 或 body expected_revision，Application 转换成 domain revision check。
+
+适用：
+
+- cancel / resume；
+- future human review；
+- 基于 Case state 的修改动作。
+
+revision mismatch 返回 409 revision_conflict，不静默覆盖新状态。
+
+---
+
+## 17. Frontend State Ownership
+
+正式 Product Frontend 把状态分成三类。
+
+### Server State
+
+API / SSE 持有权威版本：
+
+- vulnerability / incident / evidence；
+- investigation；
+- decision；
+- source / overview。
+
+### UI-local State
+
+只属于前端：
+
+- 当前 tab；
+- filter / sort；
+- panel 展开状态；
+- draft question；
+- pagination cursor history；
+- transient notification。
+
+### Durable Workflow State
+
+只属于后端：
+
+- TaskRun；
+- InvestigationState；
+- EvidenceNeed；
+- ContextManifest；
+- PolicyDecision；
+- Budget；
+- CapabilityInvocation；
+- Trajectory。
+
+Product Frontend 页面刷新后通过 case_id / decision_id 恢复，不把 Agent durable state 存到 localStorage。
+
+当前 apps/web 是 Runtime Workbench，不受“不能展示内部 Task/Context”这一限制；它只是不能成为正式 Product API contract 的依赖依据。
+
+---
+
+## 18. OpenAPI 是 Product Contract
+
+FastAPI 生成的 OpenAPI 作为 Product API 的机器可读 contract，至少覆盖：
+
+- path / method；
+- request / response schema；
+- error schema；
+- auth scheme；
+- pagination；
+- status code；
+- example；
+- SSE endpoint 说明。
+
+前端类型优先从 OpenAPI 生成或校验，不维护平行手写 DTO。
+
+CI 增加 Product API contract gate：
+
+- OpenAPI 可以生成；
+- schema ref 可解析；
+- public response 不泄漏 persistence/internal runtime model；
+- breaking change 必须显式进入 API version review。
+
+Workbench route 可以留在同一 OpenAPI document，但标记 internal/workbench tag；如果后续需要对外发布 spec，则生成 product-only filtered spec。
+
+---
+
+## 19. Authentication / Authorization Seam
+
+比赛 / 本地 demo 可以使用简化 principal，但 Product Application 从第一版携带 principal 概念。
+
+Presentation：
+
+- 解析 session / API key / credential；
+- 构造 RequestContext principal；
+- 处理 401。
+
+Application / Domain：
+
+- 资源级 access；
+- command permission；
+- TD2 Policy / Capability execution authorization。
+
+前端隐藏按钮不能替代 authorization。单用户 demo 可以使用固定 local principal，但不能把固定身份写死进 domain model。
+
+Workbench 继续由 environment + feature flag 保护；它不是最终 production admin auth 方案。
+
+---
+
+## 20. Health、Readiness 与 Degraded State
+
+当前只有 /health/live。第一版补：
+
+### /health/live
+
+只表示 process 活着。外部 provider 失败不影响 liveness。
+
+### /health/ready
+
+表示 instance 是否能承接核心请求。至少检查：
+
+- PostgreSQL；
+- 必要 migration；
+- required runtime configuration。
+
+optional source / asset / model provider 不应默认让整个 API unready。
+
+### /health
+
+聚合：
+
+~~~text
+overall = healthy | degraded | unhealthy
+components[]
+  component
+  status
+  checked_at
+  detail_code?
+~~~
+
+典型语义：
+
+- PostgreSQL down → unhealthy；
+- Redis Task Event delivery degraded，但 direct read 可用 → degraded；
+- 单个 source 403 → degraded；
+- optional model provider 未配置且系统可 lexical-only → degraded / disabled；
+- optional provider 无 credential → disabled，不伪装成核心系统故障。
+
+---
+
+## 21. Logging、Trace 与 Audit
+
+HTTP edge 创建 request_id / trace context。创建 TaskRun 后形成：
+
+~~~text
+request_id
+→ task_run_id
+→ execution_id
+→ capability_invocation_id
+→ evidence / decision
+~~~
+
+Structured log 至少包含：
+
+- request_id；
+- route / use_case；
+- case_id / task_run_id；
+- status；
+- latency；
+- public error code；
+- trace_id；
+- 可记录时的 principal_id。
+
+Audit 与 debug log 分离。Cancel / Resume / future human review 记录谁对哪个 revision 做了什么动作。Secret / credential 不进入日志。
+
+更细的 ModelAttempt、token / context attribution 留给 TD3。
+
+---
+
+## 22. Transaction Boundary
+
+Application 表达 workflow intent，但不持有跨所有 subsystem 的超级事务。
+
+保持：
+
+- TD1 KnowledgeChange + outbox 的既有 transaction；
+- TaskRun / TaskEvent 的既有 durable boundary；
+- M4 State transition / DecisionCommit 的既有 transaction；
+- S3 / Redis / Celery 使用各自可靠性 contract。
+
+跨 subsystem workflow 依靠 durable state + idempotency + event / retry / compensation，不引入分布式数据库事务。
+
+StartInvestigation 的产品逻辑顺序：
+
+~~~text
+admit TaskContract
+→ create/bind Case
+→ open/bind EvidenceNeed when required
+→ bind Context
+→ create TaskRun / Budget / Execution
+→ transition queued
+→ dispatch
+→ return InvestigationView
+~~~
+
+当前 workbench create_investigation_run 已经验证了其中大部分步骤；2A 的任务是把这段编排从 route-level implementation 提升为 reusable Product Use Case。
+
+---
+
+## 23. Repository / Query Ownership
+
+Product route 不直接查询 ORM。Application Query 调用：
+
+1.已有 domain read service；或
+2.明确的 Application read repository / query service。
+
+当前 workbench 的 overview、task list、case list 直接 SQL 可以保留，因为它是 diagnostic surface；同样 SQL 不复制到 Product route。
+
+Repository 持有：
+
+- persistence query；
+- mapping；
+- pagination；
+- transaction-local data access。
+
+Repository 不持有：
+
+- 产品策略；
+- task admission；
+- policy；
+- “CVSS 高就自动调查”一类业务动作；
+- provider fallback policy。
+
+---
+
+## 24. 代码映射：尽量补 seam，不搬家
+
+现状已经存在 apps/*.py composition module，不进行大规模移动。第一阶段只新增 Product Application 子层：
+
+~~~text
+apps/
+├── api/
+│   ├── main.py
+│   ├── routes/
+│   │   ├── knowledge.py       # existing compatibility read
+│   │   ├── workbench.py       # dev/test diagnostic surface
+│   │   ├── a2a.py             # interoperability
+│   │   ├── questions.py       # Product API
+│   │   ├── investigations.py  # Product API
+│   │   ├── sources.py         # Product API
+│   │   └── health.py
+│   ├── dependencies.py
+│   └── errors.py
+│
+├── application/
+│   ├── commands/
+│   │   ├── ask_question.py
+│   │   ├── start_investigation.py
+│   │   ├── cancel_investigation.py
+│   │   └── resume_investigation.py
+│   ├── queries/
+│   │   ├── intelligence.py
+│   │   ├── investigations.py
+│   │   ├── decisions.py
+│   │   ├── sources.py
+│   │   └── overview.py
+│   ├── views/
+│   ├── events/
+│   ├── idempotency/
+│   └── errors.py
+│
+├── task_admission.py          # existing composition
+├── decision_runtime.py        # existing composition
+├── investigation_runtime.py   # existing composition
+├── enrichment_runtime.py
+├── perception_execution.py
+├── investigation_delegation.py
+└── watch_runtime.py
+~~~
+
+Application Use Case 可以依赖现有 apps-level composition module；后续如果这些 module 自然形成稳定 application runtime package，再统一移动。当前不为了目录纯度制造大范围 churn。
+
+packages/ 下的 TD1/TD2 owner 不因 2A 重排。
+
+现有 tests/test_architecture_dependencies.py 已把 packages 之间的依赖方向变成 executable invariant，并明确禁止 package code 反向 import apps。将 Product Application 放在 apps/application 下可以保持这一约束：Application 作为顶层 composition 层允许组合多个 package，而任何 domain package 都不需要认识 Product Use Case。若未来把 Application 下沉到 packages/application，则必须重新设计依赖矩阵，不能仅为目录命名修改 architecture test。
+
+---
+
+## 25. Workbench 重构边界
+
+workbench.py 当前变重，但不要求立即重写为 Product API。收敛原则：
+
+### 保留
+
+- internal DTO；
+- direct diagnostic SQL；
+- TaskContract / Context / Event inspection；
+- source coverage；
+- M7 coordinates；
+- dev/test mutation；
+- raw runtime detail。
+
+### 逐步抽取
+
+凡 Product API 也需要的 workflow，优先抽成 Application Use Case：
+
+- 创建 Investigation；
+- 启动 Investigation Task；
+- 运行 Question / Decision；
+- source / overview product projection；
+- 可复用 citation/evidence mapping。
+
+之后：
+
+~~~text
+Workbench Route
+→ Application Use Case / Domain diagnostic port
+
+Product Route
+→ same Application Use Case
+→ Product DTO
+~~~
+
+两类 route 可共用 Use Case，但 response model 可以不同。
+
+### 不追求
+
+不为了把 workbench.py 变短而把所有 SQL 包一层无语义 service。只有可复用的产品行为和稳定 query 才获得独立 owner。
+
+---
+
+## 26. Frontend Contract Mapping
+
+当前 apps/web 继续作为 Runtime Workbench。正式 Product Frontend 至少需要以下 surface：
+
+| Product View | Backend View |
+|---|---|
+| Overview | SystemOverviewView |
+| Intelligence Search | SearchResultPage |
+| Vulnerability Detail | VulnerabilityView + EvidenceView |
+| Incident Detail | IncidentView |
+| Investigation | InvestigationView + Activity + SSE |
+| Ask / QA | QuestionResultView + DecisionView |
+| Operations | SourceStatusView + HealthView |
+
+Product Frontend 不理解 TaskContract、ContextManifest、StatePatch、PolicyDecision、CapabilityBinding、Budget row。
+
+比赛如果需要“展示 Agent 在干什么”，使用 RuntimeActivityView；需要专家调试时进入 Workbench。
+
+---
+
+## 27. Testing Strategy
+
+现有 apps/api/tests 已经在做 FastAPI component test，并验证 Workbench 创建真实 Case / EvidenceNeed / policy-admitted TaskRun。这一层保留。
+
+2A 增加四类测试。
+
+### 27.1 Application Use Case Test
+
+用 fake / test domain port 验证编排：
+
+- DIRECT 不创建 TaskRun；
+- VERIFY / INVESTIGATE 创建 durable Investigation；
+- duplicate Idempotency-Key 不重复创建；
+- stale revision 返回 conflict；
+- cancel/resume 只通过 Task lifecycle owner。
+
+### 27.2 Product API Component Test
+
+通过 ASGITransport 验证：
+
+- validation；
+- status code；
+- ProblemDetail；
+- request_id；
+- DTO serialization；
+- sync / async response。
+
+### 27.3 Infrastructure Integration Test
+
+使用真实 PostgreSQL / Redis / object-store test profile 验证：
+
+- StartInvestigation durable path；
+- idempotency；
+- cursor；
+- SSE reconnect；
+- health degraded state。
+
+SQLite component test 可以继续承担快速 HTTP contract 检查，但不替代依赖 PostgreSQL transaction / locking 语义的 integration test。
+
+### 27.4 Product E2E
+
+第一版固定：
+
+~~~text
+Lookup vulnerability
+→ Ask direct question
+→ synchronous Decision
+→ Ask verification question
+→ 202 Investigation
+→ observe Activity / SSE
+→ terminal Decision
+→ open Citation / Evidence
+~~~
+
+以及一个 degraded flow：
+
+~~~text
+Start Investigation
+→ provider unavailable
+→ explicit degraded / partial state
+→ retry or fallback
+→ terminal result
+~~~
+
+E2E 验证产品 contract，不重复 M7 的模型质量 benchmark。
+
+---
+
+## 28. Health / Product / Workbench 的测试分层
+
+- /health/live：进程级 smoke；
+- /health/ready：必要 dependency readiness；
+- /health：聚合 degraded semantics；
+- Product API：稳定 contract；
+- Workbench：内部 runtime observability；
+- M7：Task / Agent replay 与质量评测。
+
+不使用 Workbench test 数量代替 Product API completeness，也不使用 Product E2E 代替 M7 benchmark。
+
+---
+
+## 29. 第一版实现切片
+
+2A 以减少当前后端 coding friction 为目标，不要求一次重构完。
+
+### Slice A — Edge Baseline
+
+- shared database/session dependency；
+- RequestContext / request_id；
+- global Product error mapper；
+- health/live/ready；
+- Product OpenAPI tag / schema boundary。
+
+### Slice B — Application Skeleton
+
+- apps/application；
+- StartInvestigationUseCase；
+- Get/List Investigation Query；
+- Product View mapper；
+- 复用现有 task_admission / CaseService / StateService / Budget / Execution。
+
+### Slice C — QA Routing
+
+- AskQuestionUseCase；
+- DIRECT / RETRIEVE sync seam；
+- VERIFY / INVESTIGATE async seam；
+- QuestionResultView / DecisionView。
+
+### Slice D — Investigation Lifecycle
+
+- cancel / resume；
+- idempotency；
+- revision conflict；
+- activity projection。
+
+### Slice E — Product Event / SSE
+
+- TaskEvent / State → ProductEvent；
+- SSE；
+- Last-Event-ID reconnect；
+- terminal decision notification。
+
+### Slice F — Product Read Surface
+
+- source / system overview；
+- evidence；
+- intelligence search；
+- 必要的 Vulnerability product mapper。
+
+### Slice G — Contract Gate
+
+- OpenAPI validation；
+- component tests；
+- real DB integration；
+- canonical Product E2E。
+
+Workbench 在上述过程中继续可用，不作为重构 blocker。
+
+---
+
+## 30. API Review Checklist
+
+每个新增 Product endpoint 必须回答：
+
+1. Query 还是 Command？
+2. Use Case owner 在哪里？
+3. 是否有隐藏副作用？
+4. sync 还是 async？
+5. 是否需要 Idempotency-Key？
+6. 是否需要 expected revision？
+7. DTO 是否泄漏 ORM / TaskEvent / ContextManifest？
+8. collection 是否有 pagination / bound？
+9. failure 是否有稳定 public code？
+10. request_id 是否能追到 TaskRun / Execution？
+11.长任务为什么用 SSE / 为什么不需要 SSE？
+12.页面刷新后是否只凭 stable resource ID 恢复？
+13.是否存在 component / integration test？
+14. OpenAPI 是否同步？
+
+---
+
+## 31. 与 TD1 / TD2 的边界
+
+### TD1 不变
+
+2A 不重新拥有 Source、Acquisition、Evidence、Knowledge、Incident、Projection、Retrieval、Artifact、M1–M3 reliability。
+
+### TD2 不变
+
+2A 不重新拥有 TaskIntent、TaskContract、TaskRun、ContextManifest、InvestigationState、EvidenceNeed、Perception、Skill、Capability、Policy、Budget、Sandbox、Agent loop、DecisionResult、Replay、Telemetry seam。
+
+### 2A 新增稳定 owner
+
+仅新增：
+
+~~~text
+Product Use Case
+Product Command / Query
+Public DTO / Read Model
+Product Error Contract
+Public Idempotency
+ProductEvent / SSE
+Product Health / Overview
+Frontend server-state boundary
+~~~
+
+---
+
+## 32. 设计原则摘要
+
+2A 的目标不是“再加一层抽象”，而是消除三类已经出现的耦合。
+
+### HTTP 不侵入 Domain
+
+Route 负责 transport，Use Case 负责产品编排，TD1/TD2 Runtime 持有业务 invariant。
+
+### Domain 不直接泄漏 Product Frontend
+
+正式前端读取 Product View；内部 Task / Context / Event 留在 Workbench 或脱敏 RuntimeActivityView。
+
+### Product 行为必须有 owner
+
+跨多个 domain service 的稳定产品动作不能长期散落在 route、worker 和前端。
+
+最终稳定链路：
+
+~~~text
+HTTP / SSE
+→ Application Use Case
+→ TD1 / TD2 Domain Port
+→ Infrastructure
+
+Domain State / Result
+→ Application Read Model
+→ Public DTO
+→ Product Frontend
+~~~
+
+长任务：
+
+~~~text
+Product Command
+→ durable Case / TaskRun
+→ 202 Accepted
+→ internal TaskEvent / State Change
+→ ProductEvent projection
+→ SSE
+→ frontend refreshes stable Read Model
+~~~
+
+Runtime Workbench 则保留另一条明确的工程观察链：
+
+~~~text
+Workbench
+→ diagnostic query / existing domain gate
+→ internal Task / Context / State / Replay detail
+~~~
+
+这两条链共享真实系统，但不共享产品 contract。
+
+---
+
+## 33. 参考
+
+以下资料用于补充 application/backend engineering practice，不覆盖 SecFusionAgent 自身 ownership：
+
+- goldbergyoni/nodebestpractices
+  https://github.com/goldbergyoni/nodebestpractices
+- futurice/backend-best-practices
+  https://github.com/futurice/backend-best-practices
+- psenger/Best-Practices-For-Rest-API
+  https://github.com/psenger/Best-Practices-For-Rest-API
+- khasky/backend-architecture-playbook
+  https://github.com/khasky/backend-architecture-playbook
+- RFC 9457 — Problem Details for HTTP APIs
+  https://www.rfc-editor.org/rfc/rfc9457

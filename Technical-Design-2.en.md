@@ -1390,37 +1390,39 @@ M8 also owns system health for provider status, Celery queue, Task Event Stream 
 
 ## Interfaces
 
-Stable v1 ports expose Task/Context/Capability/Policy boundaries without leaking physical providers or transports upward:
+Stable v1 ports expose Task/Context/Capability/Policy boundaries without leaking physical providers or transports upward. The list below also reflects current implementation owners; a conceptual port does not need to become a same-named god service:
 
 ```text
 TaskIntentParser.parse -> TaskIntent
-TaskContractService.admit / patch / cancel -> TaskContract
-RoleRegistry.resolve -> RoleProfile
-ContextBinder.bind -> ContextManifest
+TaskContractService.admit -> TaskContract
+canonical_roles -> RoleProfile
+domain admission compiler + Context service -> ContextManifest
 ContextMaterializer.materialize -> PromptAssembly
-TaskRuntime.start / resume / delegate / wait / complete
-TaskEventStore.append / replay
-TaskEventBus.publish / subscribe
+create_task_run / transition_task_run / create_child_task_run / update_task_context
+append_task_event / list_task_events
+dispatch_pending_task_events / read_task_event_messages / ack_task_event_message
 A2AAdapter.export / import
-QueryConstructor.build -> QueryIntent / PhysicalQuery
 PerceptionPlanner.plan -> PhysicalPerceptionPlan
 PerceptionRuntime.execute -> Percept
-StateRepository.append_event / materialize / snapshot
-StateIntegrationGate.validate_and_commit -> StateChange
+InvestigationStateService.open_evidence_need / apply_patch / commit_decision / get_state_at_revision
 SkillStore.search_manifests / get_procedure / get_step / get_provenance
 SkillResolver.resolve -> SkillSelection
 ExperienceStore.retrieve_patterns
 ExperienceCompressor.extract / merge / propose_patch
-CapabilityRegistry.visible_cards / get_schema_view
-CapabilityBindingRegistry.resolve
-CapabilityBroker.plan / invoke
+CapabilityRegistry.visible_capabilities / schema_view / resolve_binding
+CapabilityBroker.invoke
 PolicyEngine.evaluate -> PolicyDecision
 BudgetGovernor.reserve / commit / release
 SandboxBroker.create / exec / export / destroy
-InvestigationRuntime.run_episode
-TrajectoryStore.append
+InvestigationRoleRuntime.run
+TrajectoryStore.start / append_event / finish
 DecisionService.decide -> DecisionResult
+ReplayCheckpointService.capture / prepare
+M7ReplayService.compare
+SkillPromotionGate.evaluate / promote
 ```
+
+TaskContract patch/cancel are lifecycle operations over an existing contract/run rather than methods on the admission service. L0/L1 query normalization and physical read planning are currently split across `TaskIntentParser`, `packages.intelligence.retrieval`, and `investigation.perception`; no empty `QueryConstructor` package is created merely to mirror the design diagram. A separate query owner should appear only if L2/L3 planning gains independent state/evaluation.
 
 Both M3 EnrichmentRole evidence acquisition and M5 InvestigationRole external observation reuse TD1 `AcquisitionService / EvidenceIngress / Knowledge Writer`; there is no Agent-only network/write side channel. ModelProvider receives ContextMaterializer output only and owns no source authority, credential, or durable state-write permission.
 
@@ -1435,17 +1437,18 @@ packages/
 │   └── ...               # existing M3 operators/processors/state owner
 │
 ├── investigation/
-│   ├── query/
 │   ├── perception/
 │   ├── state/            # M4 InvestigationState / EvidenceNeed / Gate
 │   ├── skills/
 │   ├── runtime/          # InvestigationRole episode / WATCH
 │   ├── cases/
 │   ├── trajectory/
-│   └── experience/
+│   ├── experience/
+│   └── replay/           # M7 checkpoint / historical M4 reconstruction
 │
 ├── task_runtime/
 │   ├── contracts/        # TaskIntent / TaskContract / TaskRun / RoleProfile
+│   ├── admission/        # TaskIntent -> domain compiler -> policy-admitted TaskContract
 │   ├── context/          # ContextManifest / materializer / revision handling
 │   ├── events/           # durable TaskEvent + Redis Streams adapter
 │   ├── scheduler/        # run/dependency/wake/delegation
@@ -1455,18 +1458,27 @@ packages/
 │   ├── capability/       # ToolImplementation / CapabilityContract / Binding / View / Request / Result / Broker
 │   ├── policy/           # PolicyRequest / Decision / obligation enforcement
 │   ├── budget/
-│   ├── identity/
-│   ├── network/
 │   ├── sandbox/          # OpenShell adapter / Firecracker adapter / profiles
-│   └── audit/
+│   ├── execution/        # ExecutionEnvelope lifecycle / bounded loop
+│   └── artifacts/        # runtime artifact != Evidence
 │
-└── reasoning/
+├── reasoning/
     ├── decision.py
     ├── citation.py
     └── model.py
+│
+└── evaluation/
+    ├── m7_replay.py
+    └── skill_promotion.py
 ```
 
-`apps/api` is request/session/A2A HTTP adapter only. `apps/worker` handles coarse-grained task dispatch, WATCH wake-up, and background jobs. The Task Event Plane does not use Celery queues as pub/sub.
+`runtime/identity`, `runtime/network`, and an independent `runtime/audit` package are not physically split yet: their constraints already travel through ExecutionEnvelope, Policy, Sandbox, and owner-local durable audit records. Empty packages are not created before they own an independent lifecycle. `apps/api` remains an HTTP/application-composition boundary; its local Runtime Workbench composes existing Case/Admission/Decision gates and does not own domain write authority. `apps/worker` handles coarse-grained task dispatch, WATCH wake-up, and background jobs. The Task Event Plane does not use Celery queues as pub/sub.
+
+### Implementation consistency review — 2026-09-27
+
+Current code preserves the TD1→TD2 authority split: M1–M3 own Evidence/Knowledge and provider lifecycle; M4 owns InvestigationState/EvidenceNeed/Decision durable writes; M5 works only through Perception, Task delegation, and controlled Capability paths; M6 consumes materialized M4 state and proposes typed final/continuation results; M7 evaluates frozen coordinates and promotion without becoming an online runtime owner. The packaging differences above do not change these owners.
+
+Executable Task entry has also converged: background enrichment and Runtime Workbench Investigation tasks both go through `TaskIntent → domain binding/compiler → TASK_ADMISSION Policy → TaskContract → Context/Budget/ExecutionEnvelope → TaskRun`. A2A inbound remains at TaskIntent mapping until authenticated principal, classification, and authoritative domain binding exist.
 
 ## Implementation slices
 

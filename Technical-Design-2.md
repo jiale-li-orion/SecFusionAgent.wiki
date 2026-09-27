@@ -1,6 +1,6 @@
 # SecFusionAgent Technical Design 2
 
-[English](Technical-Design-2.en.md) | 中文 · 2 | [Technical Design 1](Technical-Design-1)
+[English](Technical-Design-2.en.md) | 中文 · 2 | [Technical Design 1](Technical-Design-1) | [Technical Design 2A · Application Backend](Technical-Design-2A) | [Technical Design 3 · Measurement](Technical-Design-3)
 
 > 交互视图：**M4–M6 调查与执行平面** — [中文](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.zh.html) · [English](https://jiale-li-orion.github.io/SecFusionAgent/diagrams/tech-design-lower.en.html)
 
@@ -1390,37 +1390,39 @@ M8 还负责系统级健康状态：provider health、Celery queue、Task Event 
 
 ## 接口
 
-第一版稳定 port 以 Task/Context/Capability/Policy 为主，不把物理 provider 或 transport 泄漏给上层：
+第一版稳定 port 以 Task/Context/Capability/Policy 为主，不把物理 provider 或 transport 泄漏给上层。下表同时标出当前实现 owner；设计语义不要求每个概念 port 都对应一个同名 god service：
 
 ```text
 TaskIntentParser.parse -> TaskIntent
-TaskContractService.admit / patch / cancel -> TaskContract
-RoleRegistry.resolve -> RoleProfile
-ContextBinder.bind -> ContextManifest
+TaskContractService.admit -> TaskContract
+canonical_roles -> RoleProfile
+domain admission compiler + Context service -> ContextManifest
 ContextMaterializer.materialize -> PromptAssembly
-TaskRuntime.start / resume / delegate / wait / complete
-TaskEventStore.append / replay
-TaskEventBus.publish / subscribe
+create_task_run / transition_task_run / create_child_task_run / update_task_context
+append_task_event / list_task_events
+dispatch_pending_task_events / read_task_event_messages / ack_task_event_message
 A2AAdapter.export / import
-QueryConstructor.build -> QueryIntent / PhysicalQuery
 PerceptionPlanner.plan -> PhysicalPerceptionPlan
 PerceptionRuntime.execute -> Percept
-StateRepository.append_event / materialize / snapshot
-StateIntegrationGate.validate_and_commit -> StateChange
+InvestigationStateService.open_evidence_need / apply_patch / commit_decision / get_state_at_revision
 SkillStore.search_manifests / get_procedure / get_step / get_provenance
 SkillResolver.resolve -> SkillSelection
 ExperienceStore.retrieve_patterns
 ExperienceCompressor.extract / merge / propose_patch
-CapabilityRegistry.visible_cards / get_schema_view
-CapabilityBindingRegistry.resolve
-CapabilityBroker.plan / invoke
+CapabilityRegistry.visible_capabilities / schema_view / resolve_binding
+CapabilityBroker.invoke
 PolicyEngine.evaluate -> PolicyDecision
 BudgetGovernor.reserve / commit / release
 SandboxBroker.create / exec / export / destroy
-InvestigationRuntime.run_episode
-TrajectoryStore.append
+InvestigationRoleRuntime.run
+TrajectoryStore.start / append_event / finish
 DecisionService.decide -> DecisionResult
+ReplayCheckpointService.capture / prepare
+M7ReplayService.compare
+SkillPromotionGate.evaluate / promote
 ```
+
+`TaskContract patch/cancel` 属于已创建 contract/run 的生命周期操作，不属于 admission service；L0/L1 query normalization 与 physical read planning 当前由 `TaskIntentParser`、`packages.intelligence.retrieval` 和 `investigation.perception` 协作完成，因此没有为了目录图单独制造 `QueryConstructor` package。若后续 L2/L3 query planning 演化出独立状态/评测，再拆 owner。
 
 M3 EnrichmentRole 获取新证据与 M5 InvestigationRole 获取外部观测时，都复用 TD1 的 `AcquisitionService / EvidenceIngress / Knowledge Writer`；不存在 Agent-only network/write side channel。ModelProvider 只接收 ContextMaterializer 产生的 instruction/data，不持有 source authority、credential 或 durable state write permission。
 
@@ -1435,17 +1437,18 @@ packages/
 │   └── ...               # existing M3 operators/processors/state owner
 │
 ├── investigation/
-│   ├── query/
 │   ├── perception/
 │   ├── state/            # M4 InvestigationState / EvidenceNeed / Gate
 │   ├── skills/
 │   ├── runtime/          # InvestigationRole episode / WATCH
 │   ├── cases/
 │   ├── trajectory/
-│   └── experience/
+│   ├── experience/
+│   └── replay/           # M7 checkpoint / historical M4 reconstruction
 │
 ├── task_runtime/
 │   ├── contracts/        # TaskIntent / TaskContract / TaskRun / RoleProfile
+│   ├── admission/        # TaskIntent -> domain compiler -> policy-admitted TaskContract
 │   ├── context/          # ContextManifest / materializer / revision handling
 │   ├── events/           # durable TaskEvent + Redis Streams adapter
 │   ├── scheduler/        # run/dependency/wake/delegation
@@ -1455,18 +1458,27 @@ packages/
 │   ├── capability/       # ToolImplementation / CapabilityContract / Binding / View / Request / Result / Broker
 │   ├── policy/           # PolicyRequest / Decision / obligation enforcement
 │   ├── budget/
-│   ├── identity/
-│   ├── network/
 │   ├── sandbox/          # OpenShell adapter / Firecracker adapter / profiles
-│   └── audit/
+│   ├── execution/        # ExecutionEnvelope lifecycle / bounded loop
+│   └── artifacts/        # runtime artifact != Evidence
 │
-└── reasoning/
+├── reasoning/
     ├── decision.py
     ├── citation.py
     └── model.py
+│
+└── evaluation/
+    ├── m7_replay.py
+    └── skill_promotion.py
 ```
 
-`apps/api` 只做 request/session/A2A HTTP adapter；`apps/worker` 负责 coarse-grained task dispatch、WATCH wake 与 background work。Task Event Plane 不使用 Celery queue 充当 pub/sub。
+`runtime/identity`、`runtime/network`、独立 `runtime/audit` 当前没有物理拆包：对应约束已经进入 ExecutionEnvelope、Policy、Sandbox 与各 owner 的 durable audit record。没有独立生命周期前不创建空 package。`apps/api` 只做 HTTP transport 与 application composition；除稳定 read/A2A route 外，local Runtime Workbench 也只组合 Case/Admission/Decision 等既有 gate，不持有 domain write authority。`apps/worker` 负责 coarse-grained task dispatch、WATCH wake 与 background work。Task Event Plane 不使用 Celery queue 充当 pub/sub。
+
+### 实现一致性复验 — 2026-09-27
+
+TD1→TD2 的 authority boundary 与当前代码一致：M1–M3 仍持有 Evidence/Knowledge 与 provider lifecycle；M4 持有 InvestigationState/EvidenceNeed/Decision durable write；M5 只通过 Perception、Task delegation 与受控 Capability 工作；M6 只消费物化 M4 state 并提出 typed final/continuation；M7 只评测 frozen coordinate 与 promotion，不反向成为 online runtime owner。当前实现中的目录合并（query、identity/network/audit）属于 physical packaging 差异，没有改变 owner 语义。
+
+Task 入口也已统一：background enrichment 和 Runtime Workbench 的 Investigation Task 都经过 `TaskIntent → domain binding/compiler → TASK_ADMISSION Policy → TaskContract → Context/Budget/ExecutionEnvelope → TaskRun`。A2A inbound 仍停在 TaskIntent mapping，直到 authenticated principal、classification 与 authoritative domain binding 完成后才允许 SendMessage 创建 executable work。
 
 ## 实现切片
 
