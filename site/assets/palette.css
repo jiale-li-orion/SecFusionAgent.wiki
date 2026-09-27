@@ -1,0 +1,627 @@
+/* ==========================================================================
+   SecFusionAgent palette system v1
+   Method adapted from zhongguo-traditional-colors:
+   neutral/gray-tone ground, one anchor, one analogous support,
+   restrained complementary accent, semantic status colors.
+   Source colors:
+   黛蓝 #2A3C5C · 蜻蜓蓝 #3B818C · 苍黄 #806332
+   月白 #EEF7F2 · 荷叶绿 #1A6840 · 朱红 #ED5126 · 玄色 #1A1A1A
+   ========================================================================== */
+
+body:not(.page-workbench) {
+  /* primitive references */
+  --sf-paper: #f7f7f4;
+  --sf-paper-cool: #eef7f2;     /* 月白 */
+  --sf-ink: #1a1a1a;            /* 玄色 */
+  --sf-anchor: #2a3c5c;         /* 黛蓝 */
+  --sf-support: #3b818c;        /* 蜻蜓蓝 */
+  --sf-support-ink: #2e5a6f;    /* 黛青山：小字/正文级 support */
+  --sf-accent: #806332;         /* 苍黄 */
+  --sf-success: #1a6840;        /* 荷叶绿 */
+  --sf-danger: #ed5126;         /* 朱红 */
+  --sf-danger-ink: #862617;     /* 赭石：白底 danger 文本 */
+
+  /* semantic surface tokens */
+  --bg: var(--sf-paper);
+  --canvas: var(--sf-paper);
+  --panel: #fff;
+  --fg: #202226;
+  --ink: #202226;
+  --ink-soft: #4f5559;
+  --muted: #667077;
+  --faint: #858d91;
+  --line: color-mix(in srgb, var(--sf-anchor) 15%, var(--sf-paper));
+  --line-strong: color-mix(in srgb, var(--sf-anchor) 28%, var(--sf-paper));
+  --accent: var(--sf-anchor);
+
+  /* collapse legacy decorative spectrum into one coherent family */
+  --signal: var(--sf-anchor);
+  --signal-2: var(--sf-support);
+  --violet: var(--sf-anchor);
+  --source-cyan: var(--sf-support);
+  --source-red: var(--sf-danger);
+  --green: var(--sf-success);
+  --amber: var(--sf-accent);
+  --red: var(--sf-danger);
+  --ui-primary: var(--sf-anchor);
+
+  background: var(--sf-paper);
+  color: var(--fg);
+}
+
+/* chrome stays neutral: color belongs to content and state */
+body:not(.page-workbench) .topbar {
+  min-height: 58px;
+  border-bottom-color: color-mix(in srgb, var(--sf-anchor) 14%, var(--sf-paper));
+  background: color-mix(in srgb, var(--sf-paper) 94%, transparent);
+  box-shadow: none;
+  backdrop-filter: blur(14px);
+}
+body:not(.page-workbench) .topbar .name {
+  color: var(--sf-anchor);
+  font-weight: 760;
+}
+body:not(.page-workbench) .topbar .name::before {
+  background: var(--sf-anchor);
+  box-shadow: none;
+}
+body:not(.page-workbench) .topbar nav a {
+  color: #687178;
+}
+body:not(.page-workbench) .topbar nav a:hover,
+body:not(.page-workbench) .topbar nav a[aria-current="page"] {
+  color: var(--sf-anchor);
+  background: transparent;
+}
+body:not(.page-workbench) .topbar nav a[aria-current="page"]::after {
+  height: 2px;
+  background: var(--sf-anchor);
+}
+body:not(.page-workbench) .lang-link {
+  border-color: var(--line);
+  background: transparent;
+  color: #687178;
+}
+
+/* type carries hierarchy before color does */
+body:not(.page-workbench) h1,
+body:not(.page-workbench) h2,
+body:not(.page-workbench) h3 {
+  color: var(--sf-anchor);
+}
+body:not(.page-workbench) .lead,
+body:not(.page-workbench) .section-intro {
+  color: #657078;
+}
+body:not(.page-workbench) .section {
+  border-top-color: color-mix(in srgb, var(--sf-anchor) 12%, var(--sf-paper));
+}
+body:not(.page-workbench) .section::after {
+  background: linear-gradient(90deg, var(--sf-anchor), transparent);
+  opacity: .65;
+}
+body:not(.page-workbench) .section-kicker,
+body:not(.page-workbench) .eyebrow {
+  color: var(--sf-support-ink);
+}
+body:not(.page-workbench) .ui-surface {
+  border-color: var(--line);
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(42,60,92,.045);
+}
+body:not(.page-workbench) .ui-button--primary {
+  border-color: var(--sf-anchor);
+  background: var(--sf-anchor);
+  color: #fff;
+}
+body:not(.page-workbench) .ui-button--primary:hover {
+  border-color: color-mix(in srgb, var(--sf-anchor) 82%, black);
+  background: color-mix(in srgb, var(--sf-anchor) 88%, black);
+}
+body:not(.page-workbench) .ui-button--ghost {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--sf-anchor);
+}
+body:not(.page-workbench) .ui-link-chip {
+  border-color: color-mix(in srgb, var(--sf-anchor) 16%, var(--sf-paper));
+  background: color-mix(in srgb, var(--sf-paper-cool) 55%, white);
+  color: var(--sf-anchor);
+}
+
+/* --------------------------------------------------------------------------
+   Home — neutral paper, one dark anchor surface, tiny warm accent.
+   -------------------------------------------------------------------------- */
+body.page-home {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--sf-paper-cool) 26%, var(--sf-paper)), var(--sf-paper) 23rem);
+}
+body.page-home .hero-brand {
+  color: var(--sf-anchor);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+body.page-home .hero-status {
+  border-color: color-mix(in srgb, var(--sf-support) 22%, var(--sf-paper));
+  background: color-mix(in srgb, var(--sf-paper-cool) 65%, white);
+  color: var(--sf-anchor);
+}
+body.page-home .hero-status::before {
+  background: var(--sf-support);
+  box-shadow: none;
+}
+body.page-home .project-pulse {
+  border: 0;
+  border-left: 4px solid var(--sf-support);
+  border-radius: 2px 8px 8px 2px;
+  background: var(--sf-anchor);
+  box-shadow: 0 18px 42px rgba(42,60,92,.13);
+}
+body.page-home .project-pulse::before,
+body.page-home .project-pulse::after {
+  display: none;
+}
+body.page-home .project-pulse-head,
+body.page-home .project-pulse-phase > strong,
+body.page-home .project-pulse-metrics strong {
+  color: #f7f7f4;
+}
+body.page-home .project-pulse-phase > span,
+body.page-home .project-pulse-metrics span,
+body.page-home .project-pulse-next > span {
+  color: #b7c0c5;
+}
+body.page-home .project-pulse-next > strong {
+  color: #d7c6a2;
+}
+body.page-home .project-pulse-dot {
+  background: var(--sf-support);
+  box-shadow: none;
+}
+body.page-home .project-pulse-phase,
+body.page-home .project-pulse-metrics,
+body.page-home .project-pulse-metrics > div {
+  border-color: rgba(238,247,242,.13);
+}
+
+/* incident emphasis: red is evidence/status, not decoration */
+body.page-home .home-core-case {
+  border-color: color-mix(in srgb, var(--sf-danger) 20%, var(--line));
+  border-left-color: var(--sf-danger);
+  background: #fff;
+}
+body.page-home .home-core-case-label {
+  color: var(--sf-danger-ink);
+}
+body.page-home .home-core-case-facts strong {
+  color: var(--sf-anchor);
+}
+body.page-home .home-core-case-open {
+  background: color-mix(in srgb, var(--sf-paper-cool) 42%, #fff);
+}
+
+/* M1–M6 is one system, so stages share an analogous family. */
+body.page-home .product-pipeline {
+  --m1: var(--sf-anchor);
+  --m2: var(--sf-support);
+  --m3: var(--sf-anchor);
+  --m4: var(--sf-support);
+  --m5: var(--sf-anchor);
+  --m6: var(--sf-support);
+  border-color: color-mix(in srgb, var(--sf-anchor) 24%, transparent);
+  border-radius: 2px 8px 8px 2px;
+  background: var(--sf-anchor);
+  box-shadow: 0 18px 44px rgba(42,60,92,.12);
+}
+body.page-home .product-pipeline::before {
+  background: linear-gradient(90deg, var(--sf-support), color-mix(in srgb,var(--sf-support) 36%,transparent));
+  opacity: .5;
+}
+body.page-home .product-pipeline .pipeline-step {
+  border-color: rgba(238,247,242,.12);
+  background: transparent;
+}
+body.page-home .product-pipeline .pipeline-index {
+  border-color: color-mix(in srgb, var(--sf-support) 65%, #fff);
+  background: transparent;
+  color: #f7f7f4;
+  box-shadow: none;
+}
+body.page-home .product-pipeline .pipeline-state {
+  border-color: rgba(238,247,242,.16);
+  background: rgba(238,247,242,.06);
+  color: #c7d5d6;
+}
+body.page-home .product-pipeline h3 { color: #f7f7f4; }
+body.page-home .product-pipeline p { color: #aebbc0; }
+body.page-home .product-pipeline .pipeline-step--planned h3 { color: #d9dfe0; }
+body.page-home .product-pipeline .pipeline-step--planned p { color: #8f9ca3; }
+body.page-home .support-band,
+body.page-home .support-item,
+body.page-home .support-item:nth-child(2),
+body.page-home .support-item:nth-child(3) {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--sf-paper-cool) 32%, #fff);
+}
+body.page-home .support-item strong { color: var(--sf-anchor); }
+body.page-home .support-item span { color: #6d767c; }
+
+/* --------------------------------------------------------------------------
+   Sources — no rainbow classification. Labels/numbers carry categories.
+   -------------------------------------------------------------------------- */
+body.page-sources-v6 {
+  --page-accent: var(--sf-anchor);
+  --page-accent-2: var(--sf-support);
+  --page-accent-3: var(--sf-accent);
+}
+.page-sources-v6 .source-hero-v6 {
+  border-color: color-mix(in srgb, var(--sf-anchor) 20%, transparent);
+  border-radius: 2px 10px 10px 2px;
+  background: var(--sf-anchor);
+  box-shadow: 0 18px 46px rgba(42,60,92,.12);
+}
+.page-sources-v6 .source-hero-v6::before {
+  opacity: .45;
+  background-image:
+    linear-gradient(rgba(238,247,242,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(238,247,242,.03) 1px, transparent 1px);
+}
+.page-sources-v6 .source-hero-v6::after {
+  border-color: rgba(238,247,242,.12);
+  color: #7f929d;
+}
+.page-sources-v6 .source-hero-v6 h1 { color: #f7f7f4; }
+.page-sources-v6 .source-hero-v6 .lead { color: #b6c1c4; }
+.page-sources-v6 .source-hero-v6 .hero-status {
+  border-color: rgba(238,247,242,.14);
+  background: rgba(238,247,242,.06);
+  color: #d6e1e0;
+}
+
+.source-radar-v8 {
+  border-color: rgba(238,247,242,.15);
+  border-left-color: var(--sf-support);
+  background: color-mix(in srgb, var(--sf-anchor) 86%, #1a1a1a);
+  box-shadow: none;
+}
+.source-radar-head,
+.source-radar-foot {
+  border-color: rgba(238,247,242,.12);
+}
+.source-radar-head > span,
+.source-radar-head small,
+.source-radar-foot span {
+  color: #90a1a7;
+}
+.source-radar-head strong { color: #f7f7f4; }
+.source-radar-list a {
+  --radar-tone: var(--sf-support) !important;
+  color: #d4dddf;
+}
+.source-radar-list a:nth-child(odd),
+.source-radar-list a:nth-child(-n+6),
+.source-radar-list a {
+  border-color: rgba(238,247,242,.08);
+}
+.source-radar-list a > span {
+  color: #b8d0d0;
+}
+.source-radar-list a > i {
+  background: linear-gradient(90deg, var(--sf-support), transparent);
+}
+.source-radar-list a > small { color: #7f9198; }
+.source-radar-list a:hover {
+  border-color: rgba(59,129,140,.34);
+  background: rgba(59,129,140,.10);
+}
+
+.page-sources-v6 .basis-row-v6 article {
+  --basis-tone: var(--sf-anchor) !important;
+}
+.page-sources-v6 .basis-row-v6 article:nth-child(2),
+.page-sources-v6 .basis-row-v6 article:nth-child(4) {
+  --basis-tone: var(--sf-support) !important;
+}
+.page-sources-v6 .basis-row-v6 article > span,
+.page-sources-v6 .basis-row-v6 h3 {
+  color: color-mix(in srgb, var(--basis-tone) 62%, var(--sf-anchor));
+}
+
+/* source classes remain distinguishable by number/name; color is one family */
+.page-sources-v6 .source-card-grid-v7 > a {
+  --source-tint: var(--sf-anchor) !important;
+  border-color: var(--line);
+  border-left-color: color-mix(in srgb, var(--sf-anchor) 70%, var(--sf-support));
+  background: #fff;
+}
+.page-sources-v6 .source-card-grid-v7 > a:nth-child(even) {
+  --source-tint: var(--sf-support) !important;
+}
+.page-sources-v6 .source-card-grid-v7 > a:hover {
+  border-color: color-mix(in srgb, var(--sf-support) 36%, var(--line));
+  background: color-mix(in srgb, var(--sf-paper-cool) 36%, #fff);
+}
+.page-sources-v6 .source-card-grid-v7 > a::after {
+  color: color-mix(in srgb, var(--sf-anchor) 18%, transparent);
+}
+
+/* only route semantics get limited role color */
+.page-sources-v6 .processing-card-v6 {
+  --route-accent: var(--sf-anchor) !important;
+  border-color: var(--line);
+  border-left-color: var(--sf-anchor);
+  background: #fff;
+}
+.page-sources-v6 .processing-card-v6--index,
+.page-sources-v6 .processing-card-v6--corpus {
+  --route-accent: var(--sf-support) !important;
+}
+.page-sources-v6 .processing-card-v6--incident {
+  --route-accent: var(--sf-danger) !important;
+}
+.page-sources-v6 .processing-card-v6:hover {
+  border-color: color-mix(in srgb, var(--route-accent) 34%, var(--line));
+}
+
+/* --------------------------------------------------------------------------
+   Source catalog — one information system, not eight mini brands.
+   -------------------------------------------------------------------------- */
+body.page-source-catalog {
+  --page-accent: var(--sf-anchor);
+  --page-accent-2: var(--sf-support);
+}
+.page-source-catalog .catalog-progress,
+.page-source-catalog .catalog-sidebar {
+  border-color: color-mix(in srgb, var(--sf-anchor) 20%, transparent);
+  border-radius: 2px 8px 8px 2px;
+  background: var(--sf-anchor);
+  box-shadow: 0 14px 36px rgba(42,60,92,.10);
+}
+.page-source-catalog .catalog-progress strong,
+.page-source-catalog .catalog-sidebar-title {
+  color: #f7f7f4;
+}
+.page-source-catalog .catalog-progress span,
+.page-source-catalog .catalog-legend,
+.page-source-catalog .catalog-nav-link {
+  color: #aab8bd;
+}
+.page-source-catalog .catalog-nav-link:hover,
+.page-source-catalog .catalog-nav-link[aria-current="true"] {
+  color: #f7f7f4;
+  background: rgba(59,129,140,.12);
+}
+.page-source-catalog .catalog-category {
+  --catalog-tone: var(--sf-anchor) !important;
+  border-left-color: var(--sf-anchor);
+  background: #fff;
+  box-shadow: none;
+}
+.page-source-catalog .catalog-category:nth-of-type(even) {
+  --catalog-tone: var(--sf-support) !important;
+}
+.page-source-catalog .catalog-category::before {
+  background: var(--catalog-tone);
+}
+.page-source-catalog .catalog-category-no {
+  border-color: color-mix(in srgb, var(--catalog-tone) 28%, var(--line));
+  background: color-mix(in srgb, var(--sf-paper-cool) 48%, #fff);
+  color: var(--catalog-tone);
+}
+.page-source-catalog .catalog-source-list {
+  border-left-color: color-mix(in srgb, var(--catalog-tone) 28%, var(--line));
+}
+.page-source-catalog .catalog-source-row:hover {
+  background: color-mix(in srgb, var(--sf-paper-cool) 34%, #fff);
+}
+
+/* --------------------------------------------------------------------------
+   Lifecycle — stage/category identity comes from labels and numbers.
+   Color is reserved for state: anchor/support, warning, confirmed, danger.
+   -------------------------------------------------------------------------- */
+body.page-lifecycle {
+  --sample-accent: var(--sf-anchor) !important;
+  --stage-tone: var(--sf-anchor) !important;
+  --stage-tone-2: var(--sf-support) !important;
+  --page-accent: var(--sf-anchor);
+  --page-accent-2: var(--sf-support);
+}
+body.page-lifecycle[data-stage],
+body.page-lifecycle[data-sample] {
+  --sample-accent: var(--sf-anchor) !important;
+  --stage-tone: var(--sf-anchor) !important;
+  --stage-tone-2: var(--sf-support) !important;
+}
+.page-lifecycle .example-list,
+.page-lifecycle .step-list {
+  border-color: color-mix(in srgb, var(--sf-anchor) 18%, transparent);
+  border-radius: 2px 8px 8px 2px;
+  background: var(--sf-anchor);
+  box-shadow: 0 14px 36px rgba(42,60,92,.10);
+}
+.page-lifecycle .example-button {
+  --item-accent: var(--sf-support) !important;
+  border-left-color: color-mix(in srgb, var(--sf-support) 54%, var(--sf-anchor));
+}
+.page-lifecycle .example-button[aria-current="true"] {
+  border-color: rgba(238,247,242,.16);
+  border-left-color: var(--sf-support);
+  background: rgba(59,129,140,.11);
+  box-shadow: inset 3px 0 var(--sf-support);
+}
+.page-lifecycle .example-button .example-kind,
+.page-lifecycle .example-seq {
+  color: #b9d0d0;
+}
+.page-lifecycle .example-button .example-title { color: #e6ecec; }
+.page-lifecycle .example-button .example-origin { color: #84969d; }
+
+.page-lifecycle .step-button,
+.page-lifecycle .step-button--monitor,
+.page-lifecycle .step-button--evidence,
+.page-lifecycle .step-button--enrich,
+.page-lifecycle .step-button--context,
+.page-lifecycle .step-button--agent,
+.page-lifecycle .step-button--analysis,
+.page-lifecycle .step-button--watch {
+  --step-tone: var(--sf-support) !important;
+}
+.page-lifecycle .step-button[aria-current="step"] {
+  background: rgba(59,129,140,.11);
+}
+.page-lifecycle .step-button[aria-current="step"]::after {
+  background: var(--sf-support);
+  box-shadow: none;
+}
+.page-lifecycle .step-button .step-no {
+  border-color: rgba(238,247,242,.24);
+  color: #b7c7cb;
+}
+.page-lifecycle .step-button[aria-current="step"] .step-no {
+  border-color: var(--sf-support);
+  background: var(--sf-support);
+  color: #fff;
+  box-shadow: none;
+}
+.page-lifecycle .step-panel.ui-surface,
+.page-lifecycle .example-panel.ui-surface {
+  border-color: var(--line);
+  border-top-color: var(--sf-anchor);
+  border-left-color: var(--sf-anchor);
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(42,60,92,.055);
+}
+.page-lifecycle .stage-panel-no {
+  border-color: color-mix(in srgb, var(--sf-anchor) 24%, var(--line));
+  background: color-mix(in srgb, var(--sf-paper-cool) 45%, #fff);
+  color: var(--sf-anchor);
+  box-shadow: none;
+}
+.page-lifecycle .stage-panel-eyebrow,
+.page-lifecycle .stage-facts .ui-data-key,
+.page-lifecycle .stage-detail-list .ui-data-key {
+  color: var(--sf-support-ink);
+}
+
+/* Results are neutral/anchor; open questions use the one warm complementary accent. */
+.page-lifecycle .stage-evidence-block--results {
+  --block-tone: var(--sf-anchor);
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--sf-paper-cool) 28%, #fff);
+}
+.page-lifecycle .stage-evidence-block--questions {
+  --block-tone: var(--sf-accent);
+  border-color: color-mix(in srgb, var(--sf-accent) 18%, var(--line));
+  background: color-mix(in srgb, #f7f7f4 88%, var(--sf-accent));
+}
+.page-lifecycle .stage-evidence-block--sources {
+  --block-tone: var(--sf-support);
+  border-color: var(--line);
+  background: #fff;
+}
+
+/* Investigation replay semantic palette:
+   confirmed=green, related/context=anchor family, unresolved=warm accent,
+   actual failure/danger=red. */
+body.page-lifecycle .investigation-replay-section {
+  --ir-red: var(--sf-success);
+  --ir-cyan: var(--sf-support);
+  --ir-amber: var(--sf-accent);
+  --ir-gray: #7c8588;
+  --ir-violet: var(--sf-anchor);
+  --ir-blue: var(--sf-support);
+}
+body.page-lifecycle .ir-replay {
+  border-color: color-mix(in srgb, var(--sf-anchor) 24%, transparent);
+  background: var(--sf-anchor);
+  box-shadow: 0 18px 46px rgba(42,60,92,.13);
+}
+body.page-lifecycle .ir-stage,
+body.page-lifecycle .ir-panel,
+body.page-lifecycle .ir-graph-shell {
+  border-color: rgba(238,247,242,.12);
+}
+body.page-lifecycle .ir-node {
+  background: color-mix(in srgb, var(--sf-anchor) 88%, #1a1a1a);
+}
+body.page-lifecycle .ir-node strong { color: #f3f5f3; }
+body.page-lifecycle .ir-node small { color: #98a9ad; }
+
+/* --------------------------------------------------------------------------
+   Requirements / Technical Design — same brand, different information planes.
+   Warm accent is a small cue, not an alternate page brand.
+   -------------------------------------------------------------------------- */
+body.page-diagram {
+  --diagram-domain: var(--sf-anchor);
+  --diagram-domain-2: var(--sf-support);
+  background: var(--sf-anchor);
+}
+body.page-requirements,
+body.page-tech-design {
+  --diagram-domain: var(--sf-anchor);
+  --diagram-domain-2: var(--sf-support);
+}
+body.page-diagram::before {
+  opacity: .10;
+  background-image:
+    linear-gradient(rgba(238,247,242,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(238,247,242,.055) 1px, transparent 1px);
+}
+body.page-diagram .topbar,
+body.page-diagram .diagram-shell,
+body.page-tech-design .diagram-switcher {
+  background: color-mix(in srgb, var(--sf-anchor) 90%, #1a1a1a);
+}
+.diagram-console-head {
+  border-color: rgba(238,247,242,.12);
+  background: var(--sf-anchor);
+}
+.diagram-console-head::before {
+  background: linear-gradient(90deg, var(--sf-support), color-mix(in srgb,var(--sf-support) 15%,transparent));
+}
+.diagram-console-head::after { display: none; }
+.diagram-console-index {
+  border-color: rgba(238,247,242,.22);
+  background: transparent;
+  color: #d7e2e1;
+  box-shadow: none;
+}
+.diagram-console-kicker { color: #a9c7c6; }
+.diagram-console-copy h1 { color: #f7f7f4; }
+.diagram-console-copy p,
+.diagram-console-tags span { color: #92a1a6; }
+.diagram-console-tags span {
+  border-color: rgba(238,247,242,.12);
+  background: transparent;
+}
+body.page-tech-design .diagram-switcher a {
+  border-color: rgba(238,247,242,.10);
+  color: #8e9da3;
+}
+body.page-tech-design .diagram-switcher a[aria-current="page"] {
+  background: rgba(59,129,140,.10);
+  color: #f7f7f4;
+  box-shadow: inset 0 -3px var(--sf-support);
+}
+body.page-tech-design .diagram-switcher a[aria-current="page"]::before {
+  color: #b7cecd;
+}
+
+/* Sharp, editorial geometry. Pills remain only where they carry tag/state meaning. */
+body:not(.page-workbench) .ui-surface,
+body:not(.page-workbench) .summary,
+body:not(.page-workbench) .home-core-case,
+body:not(.page-workbench) .featured-case,
+body:not(.page-workbench) .catalog-category,
+body:not(.page-workbench) .processing-card-v6 {
+  border-radius: 2px 7px 7px 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.page-workbench) *,
+  body:not(.page-workbench) *::before,
+  body:not(.page-workbench) *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

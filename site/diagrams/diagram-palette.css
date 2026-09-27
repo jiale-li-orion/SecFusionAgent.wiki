@@ -1,0 +1,105 @@
+/*
+ * SecFusionAgent diagram palette
+ * Neutral ground + 黛蓝 anchor + 蜻蜓蓝 support.
+ * 苍黄 = attention, 荷叶绿 = confirmed/success, 朱红 = security/danger.
+ */
+:root {
+  --domain-accent:#2a3c5c;
+  --domain-accent-2:#3b818c;
+  --domain-accent-3:#806332;
+}
+html[data-theme="light"] {
+  --bg:#f7f7f4;
+  --grid:#dfe8e3;
+  --text:#1a1a1a;
+  --text-muted:#5f676b;
+  --text-dim:#92999a;
+  --text-faint:#747e81;
+  --panel:rgba(255,255,255,.96);
+  --panel-border:#cbd6d1;
+  --lane-fill:rgba(238,247,242,.72);
+  --lane-stroke:#b9cbc5;
+  --mask:#fff;
+  --frontend-fill:rgba(59,129,140,.08);
+  --frontend-stroke:#3b818c;
+  --backend-fill:rgba(42,60,92,.065);
+  --backend-stroke:#2a3c5c;
+  --database-fill:rgba(42,60,92,.09);
+  --database-stroke:#536781;
+  --cloud-fill:rgba(128,99,50,.08);
+  --cloud-stroke:#806332;
+  --security-fill:rgba(237,81,38,.055);
+  --security-stroke:#862617;
+  --messagebus-fill:rgba(59,129,140,.06);
+  --messagebus-stroke:#5f8f95;
+  --external-fill:rgba(42,60,92,.045);
+  --external-stroke:#7b878d;
+  --arrow:#899597;
+  --arrow-emphasis:#1a6840;
+  --toolbar-bg:rgba(247,247,244,.96);
+  --toolbar-border:#cbd6d1;
+  --toolbar-text:#2a3c5c;
+  --toolbar-hover:#fff;
+  --toolbar-menu-bg:#fff;
+}
+
+html[data-theme="dark"] {
+  --bg:#202a3a;
+  --grid:#33445b;
+  --text:#f4f5f1;
+  --text-muted:#b2bec0;
+  --text-dim:#7f9097;
+  --text-faint:#95a4a9;
+  --panel:rgba(32,42,58,.94);
+  --panel-border:#4d6177;
+  --lane-fill:rgba(59,129,140,.055);
+  --lane-stroke:#526b78;
+  --mask:#202a3a;
+  --frontend-fill:rgba(59,129,140,.13);
+  --frontend-stroke:#78a8ad;
+  --backend-fill:rgba(238,247,242,.045);
+  --backend-stroke:#9aabb7;
+  --database-fill:rgba(59,129,140,.09);
+  --database-stroke:#709aa0;
+  --cloud-fill:rgba(128,99,50,.11);
+  --cloud-stroke:#b99b64;
+  --security-fill:rgba(237,81,38,.085);
+  --security-stroke:#df7a5e;
+  --messagebus-fill:rgba(59,129,140,.08);
+  --messagebus-stroke:#7ba6aa;
+  --external-fill:rgba(238,247,242,.045);
+  --external-stroke:#94a2a7;
+  --arrow:#71848d;
+  --arrow-emphasis:#6da183;
+  --toolbar-bg:rgba(32,42,58,.96);
+  --toolbar-border:#4d6177;
+  --toolbar-text:#eef3f0;
+  --toolbar-hover:#2a384b;
+  --toolbar-menu-bg:#253246;
+}
+
+html[data-preset="signal-flow"] body,
+html[data-preset="editorial"] body,
+html[data-preset="blueprint"] body {
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px;
+  background-position:-1px -1px;
+  background-attachment:fixed;
+}
+
+.toolbar button,
+.diagram-container,
+.guided-views {
+  box-shadow:none !important;
+}
+
+.pulse-dot {
+  background:#3b818c !important;
+  box-shadow:none !important;
+}
+
+.header-row h1::before {
+  color:#3b818c !important;
+}
