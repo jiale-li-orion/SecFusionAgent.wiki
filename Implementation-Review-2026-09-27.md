@@ -29,13 +29,13 @@
 | 多源自动监测 | 8 类 source taxonomy；99/99 catalog commitment；64 SourceDefinition；scheduler/cursor/backoff/outbox/worker；TD3 M1 runner 已固定 `scheduled acquisition + published_at → earliest Knowledge committed_at` 口径，并把 source coverage / latency 写入 durable BenchmarkRun | 当前正式窗口没有 `scheduled` 样本，因此 source category 8/8 已有证据，监测 latency 仍为 `not_evaluated`；下一步要积累真实 scheduled fixed window，而不是用 on-demand/promotion 回填伪造 ≤6h |
 | 富化维度 | canonical vocabulary 已定义 12 dimensions；OSV/GHSA/KEV、GitHub graph/fix boundary、document semantic、asset observation、incident lifecycle 已有实现 | 比赛最直观的 PoC、EPSS、统一 affected-version/applicability、asset→vulnerability join、paper/incident benchmark bridge 仍不完整；必须把“有 contract”继续变成“有真实结果” |
 | 富化准确率/召回率 | evidence-aware closed-set scorer + durable Benchmark Runtime 已在 6 个真实 CVE 上扩到 **49 formal gold facts**：`49 TP / 0 FP / 0 FN`，micro precision=`1.0`、recall=`1.0`。新增正式覆盖 `cvss_version`、canonical CWE/`has-weakness`、GitHub `fixed-version` 与 EPSS；每个 metric 可下钻 CaseRun / MetricObservation | 当前漂亮分数只代表这组已冻结 structured slice，不能当成 12 维全覆盖。最高优先级继续扩大真实 denominator：version applicability、advisory/reference、PoC、asset join、paper/incident，并扩大真实 CVE strata，要求每扩一维都继续用独立 provider gold 回归，而不是调 denominator 保分 |
-| 自然语言问答 | M4/M5/M6 runtime 已成立；TD3 已新增 evaluation-neutral `QAGold / QAPrediction / QAScore`、版本化 QA metric、durable QA runner，可分别测 answer accuracy、groundedness、citation correctness/completeness、multi-hop、unknown/conflict、completion 和 latency | scorer infrastructure 已不再是 blocker；当前仍缺 human/adjudicated real QA suite、Product/Decision→QAPrediction adapter、多轮 session 与 live interactive/investigation latency。仓库中的 synthetic smoke 只验 harness，明确不进入比赛 CompetitionReport |
+| 自然语言问答 | M4/M5/M6 runtime 已成立；TD3 已新增 evaluation-neutral `QAGold / QAPrediction / QAScore`、版本化 QA metric、durable QA runner；Product/Decision 与 continuation EvidenceNeed 已可投影成 `QAPrediction`，并纳入 assumption discipline 与 human adjudication gold provenance | scorer / Product adapter 已不再是 blocker；当前仍缺 human/adjudicated real QA suite、多轮 session 与 live interactive/investigation latency。仓库中的 synthetic smoke 只验 harness，明确不进入比赛 CompetitionReport |
 | Agent 自主决策 / 多角色协作 | EnrichmentRole + InvestigationRole、parent-child delegation、Task Event、WAIT/WATCH wake、bounded loop、Skill/Experience/replay | 外部 tool 能力 production binding 未接入，现场还不能完整展示“Agent 发现缺口→主动调用真实搜索/代码/资产工具→证据回流” |
 | 自动化与异常恢复 | durable outbox、Celery、独立 Task Event Redis、idempotency、dependency wake、budget/deadline、policy fail-closed、WATCH | 需要把这些 infra fault/recovery 用 1–2 个演示案例可视化，避免评委只看到后台工程而看不到自动化价值 |
 | 工程化 / 文档 | PostgreSQL/Redis/S3-compatible、container integration、architecture dependency gates、TD1/TD2/模块 README | OpenShell/Firecracker substrate acceptance、真实部署监控/告警仍未完整；文档应继续引用真实接口、测试和失败边界 |
 | 演示效果 | 新增 Runtime Workbench 可直接看 Source、Knowledge、Case、TaskEvent、M6 与 M7 coordinate | 需要把一条 canonical case 贯穿“监测→富化→缺口→调查→研判”，而不是让评委自己理解底层表和 runtime object |
 
-因此后续投入顺序应由赛题目的倒推，而不是继续横向扩 runtime：**当前第一优先级是 M3 富化能力和真实评测 closure**，继续把 `version applicability / advisory-reference / PoC / asset join / paper+incident` 从 diagnostic opportunity 变成 canonical Knowledge + formal denominator，并扩大真实 CVE strata，保持 evidence-aware P/R；第二优先级再把 M6 scorer 接到 Product/Decision 输出，形成真实 live QA benchmark；第三优先级接一组真实 external Capability，让 M5 的主动调查在现场成立；同时让 scheduler 积累 M1 scheduled fixed window。M1–M3 historical read、OpenShell/Firecracker 和 A2A full transport 属于重要工程边界，但不应挤掉这些直接形成比赛证据的工作。
+因此后续投入顺序应由赛题目的倒推，而不是继续横向扩 runtime：**当前第一优先级是 M3 富化能力和真实评测 closure**，继续把 `version applicability / advisory-reference / PoC / asset join / paper+incident` 从 diagnostic opportunity 变成 canonical Knowledge + formal denominator，并扩大真实 CVE strata，保持 evidence-aware P/R；第二优先级转为构造 human/adjudicated real QA suite，并从真实 Product Case 运行得到可复现 M6 指标；第三优先级接一组真实 external Capability，让 M5 的主动调查在现场成立；同时让 scheduler 积累 M1 scheduled fixed window。M1–M3 historical read、OpenShell/Firecracker 和 A2A full transport 属于重要工程边界，但不应挤掉这些直接形成比赛证据的工作。
 
 ## 3. 新增可验证接口
 
@@ -59,7 +59,7 @@ POST /api/v1/workbench/cases/{case_id}/decision
 
 1. M1–M3 versioned historical Knowledge read：M7 true historical Agent re-execution 的硬 blocker。
 2. Production external Capability catalog/binding/executor：M5 当前仍是 local-Perception-first。
-3. M6 real Product QA benchmark：scorer/runner 已有，仍缺 conversational/session product path、human/adjudicated frozen QA gold、Product/Decision→QAPrediction adapter 与 live latency。
+3. M6 real Product QA benchmark：scorer/runner 与 Product/Decision→`QAPrediction` adapter 已有，仍缺 conversational/session product path、human/adjudicated frozen QA gold content 与 live latency。
 4. M3 PoC / EPSS / unified applicability / asset join / paper+incident benchmark bridge。
 5. Reference-vs-summary context handoff 的真实实验数据。
 6. OpenShell/OCI/Firecracker substrate acceptance 与部署级监控告警。
