@@ -48,7 +48,7 @@ export function Shell({ lang = "zh", page, children }) {
                 href={href}
                 aria-current={page === id ? "page" : undefined}
                 className={cn(
-                  "relative flex h-full items-center px-3 text-[12px] font-medium transition-colors",
+                  "relative flex h-full items-center px-3 text-[13px] font-medium transition-colors",
                   page === id ? "text-white" : "text-slate-400 hover:text-slate-100"
                 )}
               >
@@ -61,13 +61,13 @@ export function Shell({ lang = "zh", page, children }) {
           <div className="ml-auto flex items-center gap-4">
             <a
               href="https://github.com/jiale-li-orion/SecFusionAgent"
-              className="hidden items-center gap-1.5 text-[11px] font-medium text-slate-400 transition hover:text-white sm:flex"
+              className="hidden items-center gap-1.5 text-[12px] font-medium text-slate-400 transition hover:text-white sm:flex"
             >
               <Github className="size-3.5" /> GitHub
             </a>
             <a
               href={otherHref}
-              className="border border-white/15 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 transition hover:border-white/30 hover:text-white"
+              className="border border-white/15 px-2.5 py-1.5 text-[12px] font-medium text-slate-300 transition hover:border-white/30 hover:text-white"
             >
               {lang === "zh" ? "EN" : "中文"}
             </a>
@@ -95,12 +95,12 @@ export function Shell({ lang = "zh", page, children }) {
                   href={href}
                   aria-current={page === id ? "page" : undefined}
                   className={cn(
-                    "flex items-center justify-between border-b border-white/[.07] py-3 text-[12px] font-medium last:border-b-0",
+                    "flex items-center justify-between border-b border-white/[.07] py-3.5 text-[13px] font-medium last:border-b-0",
                     page === id ? "text-white" : "text-slate-400"
                   )}
                 >
                   <span>{label}</span>
-                  <span className={cn("font-mono text-[9px]", page === id ? "text-blue-400" : "text-slate-700")}>
+                  <span className={cn("font-mono text-[11px]", page === id ? "text-blue-400" : "text-slate-700")}>
                     {page === id ? "CURRENT" : "→"}
                   </span>
                 </a>
@@ -113,9 +113,9 @@ export function Shell({ lang = "zh", page, children }) {
       {children}
 
       <footer className="mt-28 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-5 py-8 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-5 py-8 text-[13px] text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-8">
           <span>SecFusionAgent · AI security intelligence</span>
-          <span className="font-mono text-[10px] tracking-[.04em]">evidence-first / replayable / source-aware</span>
+          <span className="font-mono text-[12px] tracking-[.04em]">evidence-first / replayable / source-aware</span>
         </div>
       </footer>
     </div>

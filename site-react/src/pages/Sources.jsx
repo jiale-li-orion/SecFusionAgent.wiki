@@ -50,13 +50,13 @@ export function Sources({ lang }) {
             : "Source classes are defined by information responsibility. The system keeps authority, change rate, retention need and reacquisition cost explicit, then chooses acquisition, retention and enrichment paths accordingly."}
           meta={
             <div>
-              <div className="font-mono text-[9px] font-semibold tracking-[.12em] text-slate-400">SOURCE INVENTORY</div>
+              <div className="font-mono text-[11px] font-semibold tracking-[.1em] text-slate-400">SOURCE INVENTORY</div>
               <div className="mt-4 grid grid-cols-3 border-y border-slate-200">
                 <Metric value="8" label={zh?"来源类别":"classes"} className="py-4"/>
                 <Metric value="99" label={zh?"来源条目":"records"} className="border-l border-slate-200 py-4 pl-4"/>
                 <Metric value="63" label={zh?"固定来源":"fixed"} className="border-l border-slate-200 py-4 pl-4"/>
               </div>
-              <a href={catalogHref} className="mt-3 flex items-center justify-between text-[10px] font-semibold text-slate-600 transition hover:text-slate-950">
+              <a href={catalogHref} className="mt-3 flex items-center justify-between text-[12px] font-semibold text-slate-600 transition hover:text-slate-950">
                 <span>{zh?"完整来源目录":"Full source catalog"}</span><ArrowRight className="size-3.5"/>
               </a>
             </div>
@@ -81,11 +81,11 @@ export function Sources({ lang }) {
                   const copy=zh?s.zh:s.en
                   return (
                     <div key={s.id} className={"grid min-h-[150px] grid-cols-[44px_minmax(0,1fr)] gap-4 p-5 lg:p-6 " + (i?"md:border-l md:border-slate-200":"")}>
-                      <div><span className="font-mono text-[9px] text-blue-600">{s.no}</span><Icon className="mt-5 size-4 text-slate-300"/></div>
+                      <div><span className="font-mono text-[11px] text-blue-600">{s.no}</span><Icon className="mt-5 size-4 text-slate-300"/></div>
                       <div>
-                        <h3 className="text-[13px] font-semibold text-slate-900">{copy[0]}</h3>
-                        <p className="mt-2 text-[11px] leading-5 text-slate-500">{copy[1]}</p>
-                        <div className="mt-4 font-mono text-[9px] leading-4 text-slate-400">{copy[2]}</div>
+                        <h3 className="text-[15px] font-semibold text-slate-900">{copy[0]}</h3>
+                        <p className="mt-2 text-[13px] leading-6 text-slate-500">{copy[1]}</p>
+                        <div className="mt-4 font-mono text-[11px] leading-5 text-slate-400">{copy[2]}</div>
                       </div>
                     </div>
                   )
@@ -119,29 +119,29 @@ export function Sources({ lang }) {
                   aria-selected={routeId===id}
                   onClick={()=>setRouteId(id)}
                   className={cn(
-                    "flex w-full items-center justify-between px-5 py-4 text-left text-[11px] font-semibold transition",
+                    "flex w-full items-center justify-between px-5 py-4 text-left text-[13px] font-semibold transition",
                     i?"border-t border-slate-200":"",
                     routeId===id?"bg-slate-950 text-white":"text-slate-600 hover:bg-slate-50 hover:text-slate-950"
                   )}
                 >
-                  <span>{label}</span><span className={cn("font-mono text-[9px]",routeId===id?"text-blue-300":"text-slate-300")}>0{i+1}</span>
+                  <span>{label}</span><span className={cn("font-mono text-[11px]",routeId===id?"text-blue-300":"text-slate-300")}>0{i+1}</span>
                 </button>
               ))}
             </div>
             <div className="grid lg:grid-cols-[minmax(0,.72fr)_minmax(0,1.28fr)]">
               <div className="bg-[#0a0f18] p-6 text-white lg:p-8">
-                <div className="font-mono text-[9px] tracking-[.13em] text-blue-400">{routeId.toUpperCase()} ROUTE</div>
+                <div className="font-mono text-[11px] tracking-[.1em] text-blue-400">{routeId.toUpperCase()} ROUTE</div>
                 <h3 className="mt-4 text-2xl font-semibold tracking-[-.04em]">{current[0]}</h3>
-                <p className="mt-2 text-[10px] text-slate-400">{current[1]}</p>
-                <div className="mt-10 text-[10px] leading-5 text-blue-300">{current[3]}</div>
+                <p className="mt-2 text-[12px] text-slate-400">{current[1]}</p>
+                <div className="mt-10 text-[12px] leading-6 text-blue-300">{current[3]}</div>
               </div>
               <div className="p-6 lg:p-8">
-                <p className="max-w-2xl text-[13px] leading-7 text-slate-600">{current[2]}</p>
+                <p className="max-w-2xl text-[15px] leading-8 text-slate-600">{current[2]}</p>
                 <div className="mt-8 grid sm:grid-cols-2">
                   {ownership.map(([Icon,title,desc],i)=>(
                     <div key={title} className={"grid grid-cols-[24px_minmax(0,1fr)] gap-3 py-3 " + (i>1?"border-t border-slate-200":"") + (i%2?"sm:border-l sm:border-slate-200 sm:pl-4":"")}>
                       <Icon className="mt-0.5 size-3.5 text-slate-300"/>
-                      <div><div className="text-[10px] font-semibold text-slate-800">{title}</div><div className="mt-1 text-[9px] leading-4 text-slate-500">{desc}</div></div>
+                      <div><div className="text-[13px] font-semibold text-slate-800">{title}</div><div className="mt-1 text-[12px] leading-5 text-slate-500">{desc}</div></div>
                     </div>
                   ))}
                 </div>

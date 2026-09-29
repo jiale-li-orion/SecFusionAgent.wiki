@@ -37,12 +37,12 @@ export function TechDesign({ lang }) {
             : "Architecture is separated by state ownership: the data plane fixes external facts, query builds usable context, Agent execution advances explicit evidence gaps, and evaluation freezes reproducible evidence. Read capabilities may be shared; policy responsibility is not."}
           meta={
             <div>
-              <div className="font-mono text-[9px] font-semibold tracking-[.12em] text-slate-400">OWNERSHIP MAP</div>
+              <div className="font-mono text-[11px] font-semibold tracking-[.1em] text-slate-400">OWNERSHIP MAP</div>
               <div className="mt-3">
                 {planes.map(([m,title,desc],i)=>(
                   <div key={m} className={"py-2.5 " + (i?"border-t border-slate-200":"")}>
-                    <div className="flex items-center gap-3"><span className="w-10 font-mono text-[9px] text-blue-600">{m}</span><span className="text-[10px] font-semibold text-slate-800">{title}</span></div>
-                    <div className="mt-1 pl-[52px] text-[9px] leading-4 text-slate-500">{desc}</div>
+                    <div className="flex items-center gap-3"><span className="w-10 font-mono text-[11px] text-blue-600">{m}</span><span className="text-[13px] font-semibold text-slate-800">{title}</span></div>
+                    <div className="mt-1.5 pl-[52px] text-[12px] leading-5 text-slate-500">{desc}</div>
                   </div>
                 ))}
               </div>
@@ -62,10 +62,10 @@ export function TechDesign({ lang }) {
 
           <div className="mt-10 border-y border-slate-300 bg-white">
             <div className="flex flex-col gap-4 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="font-mono text-[9px] tracking-[.1em] text-blue-600">LIVE ARCHITECTURE VIEW</div>
+              <div className="font-mono text-[11px] tracking-[.08em] text-blue-600">LIVE ARCHITECTURE VIEW</div>
               <div className="inline-flex border border-slate-300 bg-white p-0.5">
-                <button onClick={()=>setView("data")} className={cn("px-4 py-2 text-[10px] font-semibold transition",view==="data"?"bg-slate-950 text-white":"text-slate-500 hover:bg-slate-100 hover:text-slate-900")}>01 / DATA PLANE</button>
-                <button onClick={()=>setView("agent")} className={cn("px-4 py-2 text-[10px] font-semibold transition",view==="agent"?"bg-slate-950 text-white":"text-slate-500 hover:bg-slate-100 hover:text-slate-900")}>02 / AGENT PLANE</button>
+                <button onClick={()=>setView("data")} className={cn("px-4 py-2 text-[12px] font-semibold transition",view==="data"?"bg-slate-950 text-white":"text-slate-500 hover:bg-slate-100 hover:text-slate-900")}>01 / DATA PLANE</button>
+                <button onClick={()=>setView("agent")} className={cn("px-4 py-2 text-[12px] font-semibold transition",view==="agent"?"bg-slate-950 text-white":"text-slate-500 hover:bg-slate-100 hover:text-slate-900")}>02 / AGENT PLANE</button>
               </div>
             </div>
             <iframe key={frame} title={zh ? "技术设计视图" : "Technical design view"} src={frame} className="block h-[980px] w-full border-0 bg-white" />
@@ -76,9 +76,9 @@ export function TechDesign({ lang }) {
           <div className="grid border-y border-slate-300 bg-white sm:grid-cols-2 lg:grid-cols-4">
             {planes.map(([m,title,desc,Icon],i)=>(
               <div key={m} className={"min-h-[165px] p-5 " + (i?"sm:border-l sm:border-slate-200":"")}>
-                <div className="flex items-center justify-between"><span className="font-mono text-[9px] text-blue-600">{m}</span><Icon className="size-4 text-slate-300"/></div>
-                <div className="mt-6 text-[12px] font-semibold text-slate-900">{title}</div>
-                <p className="mt-2 text-[10px] leading-5 text-slate-500">{desc}</p>
+                <div className="flex items-center justify-between"><span className="font-mono text-[11px] text-blue-600">{m}</span><Icon className="size-4 text-slate-300"/></div>
+                <div className="mt-6 text-[14px] font-semibold text-slate-900">{title}</div>
+                <p className="mt-2 text-[12px] leading-6 text-slate-500">{desc}</p>
               </div>
             ))}
           </div>

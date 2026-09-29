@@ -31,13 +31,13 @@ export function Lifecycle({ lang }) {
             : "Eight real cases share one state model. Switch Case and stage to inspect how monitoring, evidence fixation, enrichment, context, Agent evidence gathering, decision and continuous update act on the same investigation state."}
           meta={
             <div>
-              <div className="font-mono text-[9px] font-semibold tracking-[.12em] text-slate-400">WORKBENCH SCOPE</div>
+              <div className="font-mono text-[11px] font-semibold tracking-[.1em] text-slate-400">WORKBENCH SCOPE</div>
               <div className="mt-4 grid grid-cols-3 border-y border-slate-200">
                 <Metric value="8" label={zh?"真实案例":"cases"} className="py-4"/>
                 <Metric value="7" label={zh?"处理阶段":"stages"} className="border-l border-slate-200 py-4 pl-4"/>
                 <Metric value="1" label={zh?"共享状态模型":"state model"} className="border-l border-slate-200 py-4 pl-4"/>
               </div>
-              <div className="mt-3 font-mono text-[9px] leading-4 text-slate-400">revisioned / cited / continuation-ready</div>
+              <div className="mt-3 font-mono text-[11px] leading-5 text-slate-400">revisioned / cited / continuation-ready</div>
             </div>
           }
         />
@@ -57,8 +57,8 @@ export function Lifecycle({ lang }) {
               <aside className="min-w-0 border-b border-slate-200 bg-[#0a0f18] text-white lg:border-b-0 lg:border-r lg:border-slate-800">
                 <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
                   <div>
-                    <div className="font-mono text-[9px] tracking-[.11em] text-blue-400">CASE INDEX</div>
-                    <div className="mt-1 text-[11px] font-semibold text-slate-200">{zh?"真实调查样本":"Real investigation cases"}</div>
+                    <div className="font-mono text-[11px] tracking-[.09em] text-blue-400">CASE INDEX</div>
+                    <div className="mt-1 text-[13px] font-semibold text-slate-200">{zh?"真实调查样本":"Real investigation cases"}</div>
                   </div>
                   <Search className="size-3.5 text-slate-600"/>
                 </div>
@@ -76,10 +76,10 @@ export function Lifecycle({ lang }) {
                         )}
                       >
                         <div className="flex items-start gap-3">
-                          <span className={cn("mt-0.5 font-mono text-[9px]",selected?"text-blue-400":"text-slate-700")}>0{i+1}</span>
+                          <span className={cn("mt-0.5 font-mono text-[11px]",selected?"text-blue-400":"text-slate-700")}>0{i+1}</span>
                           <div className="min-w-0">
-                            <div className={cn("line-clamp-2 text-[10px] font-semibold leading-4",selected?"text-white":"text-slate-400")}>{c.title}</div>
-                            <div className="mt-1.5 line-clamp-1 font-mono text-[8px] text-slate-600">{c.sampleKind} · {c.status}</div>
+                            <div className={cn("line-clamp-2 text-[12px] font-semibold leading-5",selected?"text-white":"text-slate-400")}>{c.title}</div>
+                            <div className="mt-1.5 line-clamp-1 font-mono text-[11px] text-slate-600">{c.sampleKind} · {c.status}</div>
                           </div>
                         </div>
                       </button>
@@ -92,7 +92,7 @@ export function Lifecycle({ lang }) {
                 <div className="border-b border-slate-200 px-5 py-4 lg:px-6">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                     <div className="min-w-0">
-                      <div className="font-mono text-[9px] tracking-[.1em] text-blue-600">CASE {String(caseIndex).padStart(2,"0")} / {selectedCase.sampleKind}</div>
+                      <div className="font-mono text-[11px] tracking-[.08em] text-blue-600">CASE {String(caseIndex).padStart(2,"0")} / {selectedCase.sampleKind}</div>
                       <h2 className="mt-1.5 max-w-4xl text-xl font-semibold leading-tight tracking-[-.03em] text-slate-950">{selectedCase.title}</h2>
                     </div>
                     {caseId==="huggingface-agent-intrusion" ? (
@@ -100,7 +100,7 @@ export function Lifecycle({ lang }) {
                         {hfCase.metrics.slice(0,2).map(([v,z,e])=><Metric key={v} value={v} label={zh?z:e}/>)}
                       </div>
                     ) : (
-                      <div className="max-w-sm text-[10px] leading-5 text-slate-500">{selectedCase.summary}</div>
+                      <div className="max-w-sm text-[12px] leading-6 text-slate-500">{selectedCase.summary}</div>
                     )}
                   </div>
                 </div>
@@ -120,10 +120,10 @@ export function Lifecycle({ lang }) {
                           )}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className={cn("font-mono text-[8px]",current?"text-blue-300":"text-slate-400")}>{s.no}</span>
+                            <span className={cn("font-mono text-[11px]",current?"text-blue-300":"text-slate-400")}>{s.no}</span>
                             <Icon className={cn("size-3",current?"text-blue-300":"text-slate-300")}/>
                           </div>
-                          <div className="mt-2 text-[10px] font-semibold">{zh?s.zh[0]:s.en[0]}</div>
+                          <div className="mt-2 text-[12px] font-semibold">{zh?s.zh[0]:s.en[0]}</div>
                         </button>
                       )
                     })}
@@ -132,18 +132,18 @@ export function Lifecycle({ lang }) {
 
                 <div className="grid min-w-0 xl:grid-cols-[minmax(0,1.18fr)_minmax(320px,.82fr)]">
                   <div className="min-w-0 p-6 lg:p-8">
-                    <div className="font-mono text-[9px] tracking-[.09em] text-blue-600">STAGE {active.no}</div>
+                    <div className="font-mono text-[11px] tracking-[.08em] text-blue-600">STAGE {active.no}</div>
                     <h3 className="mt-2 text-[clamp(1.8rem,3vw,2.8rem)] font-semibold leading-[1] tracking-[-.045em] text-slate-950">{selectedStage.title}</h3>
-                    <p className="mt-5 max-w-3xl text-[13px] leading-7 text-slate-600">{selectedStage.description}</p>
+                    <p className="mt-5 max-w-3xl text-[15px] leading-8 text-slate-600">{selectedStage.description}</p>
 
                     <div className="mt-8 border-y border-slate-200">
                       <div className="grid gap-3 py-4 sm:grid-cols-[150px_minmax(0,1fr)]">
-                        <div className="flex items-center gap-2 text-[10px] font-semibold text-emerald-700"><CircleCheck className="size-4"/>{zh?"当前状态":"CURRENT STATE"}</div>
-                        <p className="text-[11px] leading-5 text-slate-600">{currentState}</p>
+                        <div className="flex items-center gap-2 text-[12px] font-semibold text-emerald-700"><CircleCheck className="size-4"/>{zh?"当前状态":"CURRENT STATE"}</div>
+                        <p className="text-[13px] leading-6 text-slate-600">{currentState}</p>
                       </div>
                       <div className="grid gap-3 border-t border-slate-200 py-4 sm:grid-cols-[150px_minmax(0,1fr)]">
-                        <div className="flex items-center gap-2 text-[10px] font-semibold text-amber-700"><CircleDashed className="size-4"/>EVIDENCE NEED</div>
-                        <p className="text-[11px] leading-5 text-slate-600">{evidenceNeed}</p>
+                        <div className="flex items-center gap-2 text-[12px] font-semibold text-amber-700"><CircleDashed className="size-4"/>EVIDENCE NEED</div>
+                        <p className="text-[13px] leading-6 text-slate-600">{evidenceNeed}</p>
                       </div>
                     </div>
 
@@ -158,8 +158,8 @@ export function Lifecycle({ lang }) {
 
                   <div className="min-w-0 border-t border-slate-800 bg-[#0a0f18] text-white xl:border-l xl:border-t-0">
                     <div className="border-b border-white/10 px-5 py-4">
-                      <div className="font-mono text-[9px] tracking-[.13em] text-blue-400">EVIDENCE TRACE</div>
-                      <div className="mt-1.5 text-[11px] font-semibold text-slate-200">{zh?"进入当前 Case 的来源事实":"Source facts entering the current Case"}</div>
+                      <div className="font-mono text-[11px] tracking-[.09em] text-blue-400">EVIDENCE TRACE</div>
+                      <div className="mt-1.5 text-[13px] font-semibold text-slate-200">{zh?"进入当前 Case 的来源事实":"Source facts entering the current Case"}</div>
                     </div>
                     <div className="px-5">
                       {evidenceRows.map(([name,detail],i)=>{
@@ -169,17 +169,17 @@ export function Lifecycle({ lang }) {
                           <div key={name} className="grid grid-cols-[10px_minmax(0,1fr)] gap-3 border-b border-white/10 py-3.5 last:border-b-0">
                             <span className={"mt-1 size-1.5 " + dot}/>
                             <div className="min-w-0">
-                              <div className="truncate text-[10px] font-medium text-slate-200">{name}</div>
-                              <div className="mt-1 line-clamp-2 text-[9px] leading-4 text-slate-500">{detail}</div>
-                              <div className="mt-1.5 font-mono text-[8px] uppercase tracking-[.05em] text-slate-600">{state}</div>
+                              <div className="truncate text-[12px] font-medium text-slate-200">{name}</div>
+                              <div className="mt-1.5 line-clamp-2 text-[11px] leading-5 text-slate-500">{detail}</div>
+                              <div className="mt-1.5 font-mono text-[11px] uppercase tracking-[.04em] text-slate-600">{state}</div>
                             </div>
                           </div>
                         )
                       })}
                     </div>
                     <div className="border-t border-white/10 px-5 py-4">
-                      <div className="flex items-center gap-2 text-[9px] font-semibold text-blue-300"><GitBranch className="size-3.5"/> EvidenceNeed → continuation</div>
-                      <p className="mt-2 text-[9px] leading-4 text-slate-600">{zh?"缺少直接证据时保持 unresolved；时间接近和机制相似不会自动升级关系。":"Without direct evidence, the relation stays unresolved; temporal proximity and mechanism similarity do not upgrade it."}</p>
+                      <div className="flex items-center gap-2 text-[11px] font-semibold text-blue-300"><GitBranch className="size-3.5"/> EvidenceNeed → continuation</div>
+                      <p className="mt-2 text-[11px] leading-5 text-slate-500">{zh?"缺少直接证据时保持 unresolved；时间接近和机制相似不会自动升级关系。":"Without direct evidence, the relation stays unresolved; temporal proximity and mechanism similarity do not upgrade it."}</p>
                     </div>
                   </div>
                 </div>

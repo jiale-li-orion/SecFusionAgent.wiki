@@ -30,12 +30,12 @@ export function Requirements({ lang }) {
             : "The requirement view answers four things: who is responsible, what objects the system changes, what evidence can support conclusions and how capability is verified. It constrains the design that follows."}
           meta={
             <div>
-              <div className="font-mono text-[9px] font-semibold tracking-[.12em] text-slate-400">CONTRACT</div>
+              <div className="font-mono text-[11px] font-semibold tracking-[.1em] text-slate-400">CONTRACT</div>
               <div className="mt-3">
                 {items.map(([no,title,desc],i)=>(
                   <div key={no} className={"py-2.5 " + (i?"border-t border-slate-200":"")}>
-                    <div className="flex items-center gap-3"><span className="font-mono text-[9px] text-blue-600">{no}</span><span className="text-[10px] font-semibold text-slate-800">{title}</span></div>
-                    <div className="mt-1 pl-7 text-[9px] leading-4 text-slate-500">{desc}</div>
+                    <div className="flex items-center gap-3"><span className="font-mono text-[11px] text-blue-600">{no}</span><span className="text-[13px] font-semibold text-slate-800">{title}</span></div>
+                    <div className="mt-1.5 pl-7 text-[12px] leading-5 text-slate-500">{desc}</div>
                   </div>
                 ))}
               </div>
@@ -55,8 +55,8 @@ export function Requirements({ lang }) {
 
           <div className="mt-10 border-y border-slate-300 bg-white">
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-              <span className="font-mono text-[9px] tracking-[.1em] text-blue-600">LIVE SPEC VIEW</span>
-              <span className="text-[9px] text-slate-400">{zh ? "Requirements-SPEC / Wiki owned" : "Requirements-SPEC / Wiki owned"}</span>
+              <span className="font-mono text-[11px] tracking-[.08em] text-blue-600">LIVE SPEC VIEW</span>
+              <span className="text-[11px] text-slate-400">{zh ? "Requirements-SPEC / Wiki owned" : "Requirements-SPEC / Wiki owned"}</span>
             </div>
             <iframe title={zh ? "需求视图" : "Requirements view"} src={frame} className="block h-[900px] w-full border-0 bg-white" />
           </div>
@@ -66,9 +66,9 @@ export function Requirements({ lang }) {
           <div className="grid gap-0 border-y border-slate-300 bg-white sm:grid-cols-2 lg:grid-cols-4">
             {items.map(([no,title,desc,Icon],i)=>(
               <div key={no} className={"min-h-[150px] p-5 " + (i?"sm:border-l sm:border-slate-200":"")}>
-                <div className="flex items-center justify-between"><span className="font-mono text-[9px] text-blue-600">{no}</span><Icon className="size-4 text-slate-300"/></div>
-                <div className="mt-6 text-[12px] font-semibold text-slate-900">{title}</div>
-                <p className="mt-2 text-[10px] leading-5 text-slate-500">{desc}</p>
+                <div className="flex items-center justify-between"><span className="font-mono text-[11px] text-blue-600">{no}</span><Icon className="size-4 text-slate-300"/></div>
+                <div className="mt-6 text-[14px] font-semibold text-slate-900">{title}</div>
+                <p className="mt-2 text-[12px] leading-6 text-slate-500">{desc}</p>
               </div>
             ))}
           </div>

@@ -53,10 +53,10 @@ export function Overview({ lang }) {
               : "A continuous investigation system for AI security intelligence. Vulnerabilities, vendor advisories, code fixes, research, standards, internet assets and real incidents converge into one traceable, updateable investigation state."}
             meta={
               <div>
-                <div className="font-mono text-[9px] font-semibold tracking-[.12em] text-slate-400">SYSTEM NOW</div>
+                <div className="font-mono text-[11px] font-semibold tracking-[.1em] text-slate-400">SYSTEM NOW</div>
                 <div className="mt-3">
                   {systemRows.map(([k,v],i)=>(
-                    <div key={k} className={"grid grid-cols-[76px_minmax(0,1fr)] gap-3 py-2.5 text-[10px] " + (i?"border-t border-slate-200":"")}>
+                    <div key={k} className={"grid grid-cols-[76px_minmax(0,1fr)] gap-3 py-3 text-[12px] " + (i?"border-t border-slate-200":"")}>
                       <span className="font-mono text-blue-600">{k}</span>
                       <span className="leading-4 text-slate-600">{v}</span>
                     </div>
@@ -73,12 +73,11 @@ export function Overview({ lang }) {
 
         <section className="mt-14 bg-[#0a0f18] text-white lg:mt-20">
           <div className="mx-auto max-w-[1400px] px-5 py-12 lg:px-8 lg:py-14">
-            <div className="grid gap-8 lg:grid-cols-[72px_280px_minmax(0,1fr)] lg:gap-10">
-              <div className="font-mono text-[9px] tracking-[.12em] text-slate-600">01</div>
+            <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-12">
               <div>
-                <div className="font-mono text-[9px] font-semibold tracking-[.12em] text-blue-400">ONE CONTINUOUS STATE</div>
+                <div className="font-mono text-[12px] font-semibold tracking-[.09em] text-blue-400">01 / ONE CONTINUOUS STATE</div>
                 <h2 className="mt-3 text-3xl font-semibold leading-[.98] tracking-[-.045em]">{zh ? "从外部信号到可引用结论" : "From external signal to cited decision"}</h2>
-                <p className="mt-4 text-[11px] leading-5 text-slate-500">
+                <p className="mt-4 text-[13px] leading-6 text-slate-400">
                   {zh ? "每一步更新同一条调查状态，避免监测、富化、Agent 和问答变成互不相干的功能岛。" : "Every step updates the same investigation state so monitoring, enrichment, Agent execution and QA do not become isolated features."}
                 </p>
               </div>
@@ -86,11 +85,11 @@ export function Overview({ lang }) {
                 {pipeline.map(([m,zhTitle,enTitle,zhDesc,enDesc,state],i)=>(
                   <div key={m} className={"min-h-[166px] p-5 " + (i%3?"xl:border-l xl:border-white/10":"") + (i>2?"xl:border-t xl:border-white/10":"") + (i%2?"sm:border-l sm:border-white/10 xl:border-l":"") + (i>1?"sm:border-t sm:border-white/10":"")}>
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-[9px] text-blue-400">{m}</span>
+                      <span className="font-mono text-[11px] text-blue-400">{m}</span>
                       <span className={"size-1.5 " + (state==="done"?"bg-emerald-400":"bg-blue-400")}/>
                     </div>
-                    <h3 className="mt-7 text-[12px] font-semibold text-slate-100">{zh?zhTitle:enTitle}</h3>
-                    <p className="mt-2 text-[10px] leading-5 text-slate-500">{zh?zhDesc:enDesc}</p>
+                    <h3 className="mt-7 text-[15px] font-semibold text-slate-100">{zh?zhTitle:enTitle}</h3>
+                    <p className="mt-2 text-[12px] leading-6 text-slate-500">{zh?zhDesc:enDesc}</p>
                   </div>
                 ))}
               </div>
@@ -109,14 +108,14 @@ export function Overview({ lang }) {
           <div className="mt-10 border-y border-slate-300 bg-white">
             <div className="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,.8fr)]">
               <div className="p-6 lg:p-8">
-                <div className="font-mono text-[9px] tracking-[.11em] text-rose-600">CASE DOSSIER</div>
+                <div className="font-mono text-[11px] tracking-[.09em] text-rose-600">CASE DOSSIER</div>
                 <h3 className="mt-3 max-w-[760px] text-[clamp(1.8rem,3vw,3rem)] font-semibold leading-[1.02] tracking-[-.045em] text-slate-950">{zh ? hfCase.titleZh : hfCase.titleEn}</h3>
-                <p className="mt-5 max-w-[780px] text-[12px] leading-6 text-slate-600">{zh ? hfCase.summaryZh : hfCase.summaryEn}</p>
+                <p className="mt-5 max-w-[780px] text-[14px] leading-7 text-slate-600">{zh ? hfCase.summaryZh : hfCase.summaryEn}</p>
                 <div className="mt-8 grid gap-0 border-t border-slate-200 sm:grid-cols-2">
                   {caseSignals.map(([Icon,title,desc],i)=>(
                     <div key={title} className={"grid grid-cols-[26px_minmax(0,1fr)] gap-3 py-4 " + (i%2?"sm:border-l sm:border-slate-200 sm:pl-5":"") + (i>1?"border-t border-slate-200":"")}>
                       <Icon className="mt-0.5 size-4 text-slate-400"/>
-                      <div><div className="text-[11px] font-semibold text-slate-800">{title}</div><div className="mt-1 text-[10px] leading-4 text-slate-500">{desc}</div></div>
+                      <div><div className="text-[13px] font-semibold text-slate-800">{title}</div><div className="mt-1 text-[12px] leading-5 text-slate-500">{desc}</div></div>
                     </div>
                   ))}
                 </div>
@@ -127,7 +126,7 @@ export function Overview({ lang }) {
                 ))}
               </div>
             </div>
-            <a href={zh ? "lifecycle.html" : "lifecycle.en.html"} className="flex items-center justify-between border-t border-slate-300 px-6 py-4 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50 lg:px-8">
+            <a href={zh ? "lifecycle.html" : "lifecycle.en.html"} className="flex items-center justify-between border-t border-slate-300 px-6 py-4 text-[13px] font-semibold text-slate-700 transition hover:bg-slate-50 lg:px-8">
               <span>{zh ? "进入真实 Case × stage 调查工作台" : "Open the real Case × stage investigation workbench"}</span>
               <ArrowRight className="size-4"/>
             </a>
@@ -139,9 +138,9 @@ export function Overview({ lang }) {
             <div className="grid border-y border-slate-300 bg-white sm:grid-cols-2 lg:grid-cols-4">
               {links.map(([no,title,desc,href],i)=>(
                 <a key={no} href={href} className={"group min-h-[150px] p-5 transition hover:bg-slate-50 " + (i?"sm:border-l sm:border-slate-200":"")}>
-                  <div className="flex items-center justify-between"><span className="font-mono text-[9px] text-blue-600">{no}</span><ArrowRight className="size-3.5 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-600"/></div>
-                  <div className="mt-7 text-[13px] font-semibold text-slate-900">{title}</div>
-                  <p className="mt-2 text-[10px] leading-5 text-slate-500">{desc}</p>
+                  <div className="flex items-center justify-between"><span className="font-mono text-[11px] text-blue-600">{no}</span><ArrowRight className="size-3.5 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-600"/></div>
+                  <div className="mt-7 text-[15px] font-semibold text-slate-900">{title}</div>
+                  <p className="mt-2 text-[12px] leading-6 text-slate-500">{desc}</p>
                 </a>
               ))}
             </div>
