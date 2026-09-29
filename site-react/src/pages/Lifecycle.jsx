@@ -1,10 +1,9 @@
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import {
   ExternalLink,
   Filter,
   GitBranch,
   MoreHorizontal,
-  Search,
   ShieldCheck,
 } from "lucide-react"
 import { Shell } from "../components/Shell"
@@ -35,17 +34,11 @@ export function Lifecycle({ lang }) {
   const initialCase = initialFromUrl && corpus[initialFromUrl] ? initialFromUrl : "huggingface-agent-intrusion"
   const [caseId, setCaseId] = useState(initialCase)
   const [stage, setStage] = useState("context")
-  const [query, setQuery] = useState("")
 
   const selectedCase = corpus[caseId] || corpus["huggingface-agent-intrusion"]
   const selectedStage = selectedCase.stages.find((item) => item.id === stage) || selectedCase.stages[0]
 
-  const caseList = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return caseData.order
-      .map((id) => [id, corpus[id]])
-      .filter(([, item]) => item && (!q || item.title.toLowerCase().includes(q) || item.summary?.toLowerCase().includes(q)))
-  }, [query, corpus])
+  const caseList = caseData.order.map((id) => [id, corpus[id]]).filter(([, item]) => item)
 
   return (
     <Shell lang={lang} page="lifecycle">
@@ -60,17 +53,12 @@ export function Lifecycle({ lang }) {
       <div className="mx-auto max-w-[1700px] px-3 py-4 sm:px-4 lg:px-5">
         <div className="grid min-h-[760px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_60px_rgba(42,60,92,.08)] lg:grid-cols-[270px_minmax(0,1fr)_340px]">
           <aside className="border-b border-slate-200 bg-[#F7F7F4] lg:border-b-0 lg:border-r">
-            <div className="border-b border-slate-200 p-3">
-              <div className="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 shadow-sm">
-                <Search className="size-4 text-slate-400" />
-                <input
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder={zh ? "搜索 Case…" : "Search cases…"}
-                  className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-slate-400"
-                />
-                <Filter className="size-4 text-slate-300" />
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+              <div>
+                <div className="text-[14px] font-semibold text-slate-900">{zh ? "真实 Case" : "Real cases"}</div>
+                <div className="mt-1 text-[14px] text-slate-500">{caseList.length} {zh ? "个调查对象" : "investigations"}</div>
               </div>
+              <Filter className="size-4 text-slate-300" />
             </div>
 
             <ScrollArea className="h-[250px] lg:h-[700px]">

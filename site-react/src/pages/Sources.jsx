@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Filter, List, Map, Search, SlidersHorizontal } from "lucide-react"
+import { Filter, List, Map, SlidersHorizontal } from "lucide-react"
 import { Shell } from "../components/Shell"
 import { SourceMatrix } from "../components/visuals"
 import { Badge, ButtonLink, SectionHeading, WorkspaceHeader } from "../components/ui"
@@ -18,7 +18,6 @@ import { sources } from "../data"
 export function Sources({ lang }) {
   const zh = lang === "zh"
   const [view, setView] = useState("table")
-  const [query, setQuery] = useState("")
   const [selected, setSelected] = useState(null)
   const [filter, setFilter] = useState("all")
   const catalogHref = (window.location.pathname.includes("/next/") ? "../" : "") + (zh ? "source-catalog.html" : "source-catalog.en.html")
@@ -35,15 +34,12 @@ export function Sources({ lang }) {
   }
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
     return sources.filter((source) => {
-      const copy = zh ? source.zh : source.en
-      const matchQuery = !q || copy.join(" ").toLowerCase().includes(q) || source.id.includes(q)
       const meta = metadata[source.id]
       const matchFilter = filter === "all" || (filter === "volatile" && ["high", "volatile", "event-driven", "高频", "高变化", "事件驱动"].includes(meta.cadence)) || (filter === "stable" && ["low", "continuous", "低频", "持续"].includes(meta.cadence))
-      return matchQuery && matchFilter
+      return matchFilter
     })
-  }, [query, filter, zh])
+  }, [filter, zh])
 
   const routes = zh
     ? [
@@ -71,17 +67,11 @@ export function Sources({ lang }) {
       />
 
       <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-5 lg:px-7 lg:py-8">
-        <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm md:flex-row md:items-center">
-          <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-[#F7F7F4] px-3">
-            <Search className="size-4 shrink-0 text-slate-400" />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={zh ? "搜索来源类别、provider、事实责任…" : "Search class, provider, factual role…"}
-              className="min-w-0 flex-1 bg-transparent text-[14px] text-slate-900 outline-none placeholder:text-slate-400"
-            />
+        <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 md:flex-row md:items-center md:justify-between">
+          <div className="text-[14px] text-slate-500">
+            {zh ? <>当前展示 <b className="font-semibold text-slate-900">{filtered.length}</b> / 8 类来源</> : <>Showing <b className="font-semibold text-slate-900">{filtered.length}</b> / 8 source classes</>}
           </div>
-
+          <div className="flex items-center gap-2">
           <Popover>
             <PopoverTrigger asChild>
               <button className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-[14px] font-medium text-slate-700 shadow-sm hover:border-slate-300">
@@ -103,6 +93,7 @@ export function Sources({ lang }) {
             <ToggleItem value="table" aria-label={zh ? "表格" : "Table"}><List className="size-4" /></ToggleItem>
             <ToggleItem value="matrix" aria-label={zh ? "矩阵" : "Matrix"}><Map className="size-4" /></ToggleItem>
           </ToggleGroup>
+          </div>
         </div>
 
         <div className="mt-5">

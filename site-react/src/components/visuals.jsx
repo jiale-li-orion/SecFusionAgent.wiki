@@ -29,6 +29,96 @@ const palette = {
   violet: "#7A67B8",
 }
 
+export function CaseConstellation({ lang = "zh" }) {
+  const zh = lang === "zh"
+  const nodes = [
+    { x: 15, y: 23, label: zh ? "OpenAI 一手报告" : "OpenAI report", tone: "#BCE5D6" },
+    { x: 13, y: 54, label: "Hugging Face", tone: "#1772B4" },
+    { x: 22, y: 79, label: "GitHub", tone: "#7A67B8" },
+    { x: 79, y: 20, label: "JFrog / CVE", tone: "#D9A40E" },
+    { x: 86, y: 49, label: "METR / Redwood", tone: "#BCE5D6" },
+    { x: 76, y: 78, label: "arXiv / Research", tone: "#7A67B8" },
+  ]
+
+  return (
+    <div className="relative h-[520px] overflow-hidden rounded-[28px] bg-[#172033] text-white shadow-[0_34px_100px_rgba(42,60,92,.24)]">
+      <div className="absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_20%_20%,rgba(23,114,180,.24),transparent_32%),radial-gradient(circle_at_80%_80%,rgba(188,229,214,.14),transparent_28%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,.045)_1px,transparent_1px)] bg-[size:42px_42px]" />
+
+      <div className="absolute left-6 top-6 z-10">
+        <div className="text-[14px] font-semibold tracking-[.12em] text-[#BCE5D6]">LIVE CASE / 2026</div>
+        <div className="mt-2 text-[15px] text-white/55">{zh ? "证据关系持续进入同一调查状态" : "Evidence keeps entering one investigation state"}</div>
+      </div>
+      <div className="absolute right-6 top-6 z-10 flex items-center gap-2 text-[14px] text-white/60">
+        <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_0_5px_rgba(52,211,153,.09)]" />
+        live
+      </div>
+
+      <svg className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M20 24 C34 24,38 45,48 50" stroke="#BCE5D6" strokeOpacity=".42" strokeWidth=".34" fill="none" />
+        <path d="M19 54 C31 54,37 51,48 50" stroke="#1772B4" strokeOpacity=".75" strokeWidth=".42" fill="none" />
+        <path d="M27 78 C38 72,41 59,48 50" stroke="#7A67B8" strokeOpacity=".5" strokeWidth=".34" fill="none" />
+        <path d="M56 50 C67 44,70 25,79 20" stroke="#D9A40E" strokeOpacity=".58" strokeWidth=".34" fill="none" />
+        <path d="M56 50 C70 50,75 49,84 49" stroke="#BCE5D6" strokeOpacity=".36" strokeWidth=".34" fill="none" />
+        <path d="M56 50 C67 58,70 73,76 78" stroke="#7A67B8" strokeOpacity=".5" strokeWidth=".34" fill="none" />
+        <path d="M49 54 C50 66,50 72,50 84" stroke="#D9A40E" strokeOpacity=".6" strokeDasharray="1.2 1.4" strokeWidth=".3" fill="none" />
+      </svg>
+
+      {nodes.map((node, index) => (
+        <motion.div
+          key={node.label}
+          initial={{ opacity: 0, scale: .85 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: .05 + index * .05, duration: .32 }}
+          className="absolute z-10 -translate-x-1/2 -translate-y-1/2"
+          style={{ left: node.x + "%", top: node.y + "%" }}
+        >
+          <div className="flex items-center gap-2 whitespace-nowrap text-[14px] font-medium text-white/78">
+            <span className="size-2.5 rounded-full shadow-[0_0_0_5px_rgba(255,255,255,.035)]" style={{ background: node.tone }} />
+            <span>{node.label}</span>
+          </div>
+        </motion.div>
+      ))}
+
+      <motion.div
+        initial={{ opacity: 0, scale: .82 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: .42 }}
+        className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"
+      >
+        <div className="relative grid size-[126px] place-items-center rounded-full border border-white/18 bg-white/[.055] text-center backdrop-blur">
+          <motion.span
+            animate={{ scale: [1, 1.08, 1], opacity: [.45, .15, .45] }}
+            transition={{ duration: 3.4, repeat: Infinity }}
+            className="absolute inset-[-14px] rounded-full border border-[#1772B4]/40"
+          />
+          <div>
+            <ShieldCheck className="mx-auto size-5 text-[#BCE5D6]" />
+            <div className="mt-2 text-[15px] font-semibold">CASE</div>
+            <div className="mt-1 text-[14px] text-white/45">HF intrusion</div>
+          </div>
+        </div>
+      </motion.div>
+
+      <div className="absolute bottom-[72px] left-1/2 z-10 -translate-x-1/2 text-center">
+        <div className="text-[14px] font-semibold text-[#D9A40E]">EvidenceNeed</div>
+        <div className="mt-1 text-[14px] text-white/45">{zh ? "修复版本部署范围仍待补证" : "production remediation still unresolved"}</div>
+      </div>
+
+      <div className="absolute inset-x-6 bottom-5 z-10 flex items-end justify-between border-t border-white/10 pt-4">
+        <div>
+          <div className="text-[14px] text-white/40">{zh ? "事件跨度" : "timeline"}</div>
+          <div className="mt-1 text-[20px] font-semibold">≈ 4.5d</div>
+        </div>
+        <div className="text-right">
+          <div className="text-[14px] text-white/40">{zh ? "已重建动作" : "reconstructed actions"}</div>
+          <div className="mt-1 text-[20px] font-semibold">≈ 17.6k</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function StatusChip({ children, color = "neutral", className }) {
   return <Badge tone={color === "slate" ? "neutral" : color} className={className}>{children}</Badge>
 }
