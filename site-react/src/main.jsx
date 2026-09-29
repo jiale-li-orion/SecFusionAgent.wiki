@@ -19,16 +19,16 @@ const titles = {
     overview: "SecFusionAgent · AI 安全情报",
     requirements: "需求与验收 · SecFusionAgent",
     tech: "技术设计 · SecFusionAgent",
-    sources: "数据源与处理 · SecFusionAgent",
-    lifecycle: "调查工作台 · SecFusionAgent"
+    sources: "数据源 · SecFusionAgent",
+    lifecycle: "调查工作台 · SecFusionAgent",
   },
   en: {
     overview: "SecFusionAgent · AI Security Intelligence",
     requirements: "Requirements · SecFusionAgent",
     tech: "Technical Design · SecFusionAgent",
-    sources: "Sources & Processing · SecFusionAgent",
-    lifecycle: "Investigation Workbench · SecFusionAgent"
-  }
+    sources: "Sources · SecFusionAgent",
+    lifecycle: "Investigation · SecFusionAgent",
+  },
 }
 
 document.title = titles[lang][pageKey]
@@ -45,17 +45,13 @@ if (pageKey === "requirements") Page = lazyNamed(() => import("./pages/Requireme
 if (pageKey === "tech") Page = lazyNamed(() => import("./pages/TechDesign"), "TechDesign")
 
 function BootFallback() {
-  return (
-    <div className="grid min-h-screen place-items-center bg-[#f7f8fa] text-slate-500">
-      <div className="font-mono text-[10px] tracking-[.12em]">SECFUSION / LOADING</div>
-    </div>
-  )
+  return <div className="grid min-h-screen place-items-center bg-white text-[15px] text-slate-500">Loading…</div>
 }
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <Suspense fallback={<BootFallback />}>
-      <Page lang={lang}/>
+      <Page lang={lang} />
     </Suspense>
   </React.StrictMode>
 )

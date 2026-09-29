@@ -1,22 +1,21 @@
 import { useState } from "react"
 import { Github, Menu, X } from "lucide-react"
 import { cn } from "../lib"
-import { FusionMark } from "./intelligence"
 
 const navZh = [
   ["index.html", "概览", "overview"],
-  ["requirements.html", "需求", "requirements"],
+  ["requirements.html", "需求与验收", "requirements"],
   ["tech-design.html", "技术设计", "tech"],
   ["sources.html", "数据源", "sources"],
-  ["lifecycle.html", "调查工作台", "lifecycle"]
+  ["lifecycle.html", "调查工作台", "lifecycle"],
 ]
 
 const navEn = [
   ["index.en.html", "Overview", "overview"],
   ["requirements.en.html", "Requirements", "requirements"],
-  ["tech-design.en.html", "Tech Design", "tech"],
+  ["tech-design.en.html", "Technical Design", "tech"],
   ["sources.en.html", "Sources", "sources"],
-  ["lifecycle.en.html", "Investigation", "lifecycle"]
+  ["lifecycle.en.html", "Investigation", "lifecycle"],
 ]
 
 export function Shell({ lang = "zh", page, children }) {
@@ -27,83 +26,75 @@ export function Shell({ lang = "zh", page, children }) {
     requirements: ["requirements.en.html", "requirements.html"],
     tech: ["tech-design.en.html", "tech-design.html"],
     sources: ["sources.en.html", "sources.html"],
-    lifecycle: ["lifecycle.en.html", "lifecycle.html"]
+    lifecycle: ["lifecycle.en.html", "lifecycle.html"],
   }
   const otherHref = otherHrefMap[page]?.[lang === "zh" ? 0 : 1] || (lang === "zh" ? "index.en.html" : "index.html")
 
   return (
-    <div className="min-h-screen bg-[#f7f8fa] text-[#111827] selection:bg-blue-200/70">
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a0f18]/95 text-white backdrop-blur-xl">
-        <div className="mx-auto flex h-[58px] max-w-[1400px] items-center px-5 lg:px-8">
-          <a href={lang === "zh" ? "index.html" : "index.en.html"} className="flex shrink-0 items-center gap-2.5">
-            <span className="grid size-8 place-items-center text-sky-300">
-              <FusionMark className="size-7" />
-            </span>
-            <span className="text-[14px] font-semibold tracking-[-.025em]">SecFusionAgent</span>
+    <div className="min-h-screen bg-white text-slate-950">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center px-5 lg:px-8">
+          <a href={lang === "zh" ? "index.html" : "index.en.html"} className="flex shrink-0 items-center gap-3">
+            <span className="grid size-8 place-items-center rounded-lg bg-blue-600 text-[15px] font-bold text-white">S</span>
+            <span className="text-[16px] font-semibold tracking-[-.02em] text-slate-950">SecFusionAgent</span>
           </a>
 
-          <nav className="ml-8 hidden h-full items-center md:flex">
+          <nav className="ml-10 hidden h-full items-center lg:flex">
             {nav.map(([href, label, id]) => (
               <a
                 key={href}
                 href={href}
                 aria-current={page === id ? "page" : undefined}
                 className={cn(
-                  "relative flex h-full items-center px-3 text-[13px] font-medium transition-colors",
-                  page === id ? "text-white" : "text-slate-400 hover:text-slate-100"
+                  "relative flex h-full items-center px-3 text-[15px] font-medium transition-colors",
+                  page === id ? "text-blue-700" : "text-slate-600 hover:text-slate-950"
                 )}
               >
                 {label}
-                {page === id ? <span className="absolute inset-x-3 bottom-0 h-[2px] bg-blue-400" /> : null}
+                {page === id ? <span className="absolute inset-x-3 bottom-0 h-0.5 bg-blue-600" /> : null}
               </a>
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-4">
+          <div className="ml-auto flex items-center gap-3">
             <a
               href="https://github.com/jiale-li-orion/SecFusionAgent"
-              className="hidden items-center gap-1.5 text-[12px] font-medium text-slate-400 transition hover:text-white sm:flex"
+              className="hidden items-center gap-2 rounded-md px-3 py-2 text-[14px] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 sm:flex"
             >
-              <Github className="size-3.5" /> GitHub
+              <Github className="size-4" /> GitHub
             </a>
             <a
               href={otherHref}
-              className="border border-white/15 px-2.5 py-1.5 text-[12px] font-medium text-slate-300 transition hover:border-white/30 hover:text-white"
+              className="rounded-md border border-slate-300 px-3 py-2 text-[14px] font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
             >
               {lang === "zh" ? "EN" : "中文"}
             </a>
             <button
               type="button"
-              className="grid size-8 place-items-center border border-white/15 text-slate-300 transition hover:border-white/30 hover:text-white md:hidden"
-              aria-label={
-                mobileOpen
-                  ? (lang === "zh" ? "关闭页面导航" : "Close page navigation")
-                  : (lang === "zh" ? "打开页面导航" : "Open page navigation")
-              }
+              className="grid size-10 place-items-center rounded-md border border-slate-300 text-slate-700 lg:hidden"
+              aria-label={mobileOpen ? (lang === "zh" ? "关闭导航" : "Close navigation") : (lang === "zh" ? "打开导航" : "Open navigation")}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((value) => !value)}
             >
-              {mobileOpen ? <X className="size-4" /> : <Menu className="size-4" />}
+              {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
           </div>
         </div>
+
         {mobileOpen ? (
-          <nav className="border-t border-white/10 bg-[#0a0f18] px-5 py-2 md:hidden">
-            <div className="mx-auto grid max-w-[1400px]">
+          <nav className="border-t border-slate-200 bg-white px-5 py-2 lg:hidden">
+            <div className="mx-auto max-w-[1280px]">
               {nav.map(([href, label, id]) => (
                 <a
                   key={href}
                   href={href}
                   aria-current={page === id ? "page" : undefined}
                   className={cn(
-                    "flex items-center justify-between border-b border-white/[.07] py-3.5 text-[13px] font-medium last:border-b-0",
-                    page === id ? "text-white" : "text-slate-400"
+                    "block border-b border-slate-100 py-3.5 text-[15px] font-medium last:border-b-0",
+                    page === id ? "text-blue-700" : "text-slate-700"
                   )}
                 >
-                  <span>{label}</span>
-                  <span className={cn("font-mono text-[11px]", page === id ? "text-blue-400" : "text-slate-700")}>
-                    {page === id ? "CURRENT" : "→"}
-                  </span>
+                  {label}
                 </a>
               ))}
             </div>
@@ -113,10 +104,10 @@ export function Shell({ lang = "zh", page, children }) {
 
       {children}
 
-      <footer className="mt-28 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-5 py-8 text-[13px] text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-8">
-          <span>SecFusionAgent · AI security intelligence</span>
-          <span className="font-mono text-[12px] tracking-[.04em]">evidence-first / replayable / source-aware</span>
+      <footer className="mt-24 border-t border-slate-200 bg-slate-50">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-2 px-5 py-8 text-[14px] text-slate-600 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+          <span>SecFusionAgent</span>
+          <span>{lang === "zh" ? "AI 安全情报监测、调查与问答" : "AI security intelligence monitoring, investigation and QA"}</span>
         </div>
       </footer>
     </div>
