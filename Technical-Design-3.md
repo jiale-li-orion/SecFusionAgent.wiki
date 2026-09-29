@@ -14,9 +14,11 @@ Benchmark Runtime 当前已持有 immutable `BenchmarkCase / BenchmarkSuite` rev
 
 2026-09-28 follow-up：M6 Product evaluation seam 已从 scorer contract 接到 durable product output。`apps.evaluation_runtime` 可把当前 M4/M6 `DecisionResult` 或 unresolved EvidenceNeed continuation 投影为 evaluation-neutral `QAPrediction`，`scripts/run_qa_benchmark.py` 可直接以 `product_case_id` 作为 prediction source。`DecisionResult.assumptions` 进入 prediction，只有 `QAGold.allowed_assumptions` 明确允许的假设才保持 answer accuracy；human adjudication 使用带 evidence、supersedes 与 terminal-final 约束的历史记录，并进入 `qa-gold:<digest>`，因此修改 adjudication history 会改变 gold revision。`make evaluation-check` 已把 Product adapter、manifest contract 和 adjudication regression 纳入同一 gate，当前为 **41/41 passed**。
 
+2026-09-29 follow-up：M6 live evaluation 已进一步拆成两个不同 denominator，避免把“直接执行 M6”误写成“Product QA”。`product_case_decision_live` 从一个现成 durable M4 Case 读取 state/citation，现场调用 M6 + M4 Decision/Continuation gate，再 rollback Case mutation；它测的是固定 Case 上的 reasoning/gate。`product_question_live` 则从真实 TD2A `AskQuestionUseCase` 进入 shared Task admission，创建 DecisionRole TaskRun / Budget / Execution，调用 RecordedModelProvider，最终读取 immutable DecisionResult 或 durable continuation；interactive latency 从 Product use case 开始到同步 Product result materialize 为止，prediction execution refs 可回溯 `product-request / model-request / task-run / execution / budget / decision`。两类 live source 都归 `LIVE_EXTERNAL`，runner 禁止在同一个 BenchmarkRun 里混入 offline source。FACT citation support 可以继承 M6 `DecisionService` 的 exact-confirmed-proposition + EvidenceRef invariant，inference citation support 仍要求显式 adjudication。当前 `evaluation-check` **52/52 passed**、`product-check` **26/26 passed**，全仓 `ruff` 通过，`mypy` **480 source files / 0 errors**。
+
 本次正式 benchmark substrate 先用 `deployment:9bd12a8441c82c035c2c82eb370992d0` 跑通 M1/M3/CompetitionReport：M1 `m1-monitoring-window@3` run=`7c583cc7-8c40-4df3-b624-dc123e49fe5a`，source-category count 为 8/8；该时间窗没有 `scheduled` 样本，因此 latency case 正确记录为 `skipped / no_scheduled_samples`，没有把手工 `on_demand` probe 混入分母。随后 M3 deterministic enrichment 继续修复并扩维：NVD 增加 `cvss_version` 与 canonical CWE/`has-weakness`，GitHub Advisory 增加 `fixed-version` 与 EPSS，processor-version refresh 修复了“相同 tuple 被 supersede 后不恢复 active”的 replay bug；同一 6-CVE real-data runner 已把 formal slice 从 26 facts 扩到 **49 facts**，当前结果为 **49 TP / 0 FP / 0 FN**，micro precision=`1.0`、micro recall=`1.0`。这只代表当前已冻结 structured slice，不代表 12 个 enrichment dimension 已完成；M3 后续仍以扩大真实 denominator 为第一优先级。
 
-当前仍开放：Budget 的 model token / cost / retry settlement 尚未接 exact usage；request/response RuntimeArtifact 默认仍关闭，R1 frozen model-input replay 尚未闭环；normative M3 semantic path 仍需完成同样 staged transaction 迁移；provider/model retry 若发生在 recorder wrapper 外部不会形成同一 logical request 下的多个 Attempt；Historical Knowledge Read / WorldSnapshot 仍是 R3 full Agent re-execution 的主要 blocker。Benchmark infrastructure 已成立，后续主要工作转为真实 benchmark content：M1 scheduled 窗口与 expected-event manifest、M3 PoC/EPSS/applicability/assets/papers/incidents denominator、M6 人工裁定 real QA suite / multi-turn SessionCase / live interactive-investigation latency、Agent/security/fault-injection case。
+当前仍开放：Budget 的 model token / cost / retry settlement 尚未接 exact usage；request/response RuntimeArtifact 默认仍关闭，R1 frozen model-input replay 尚未闭环；normative M3 semantic path 仍需完成同样 staged transaction 迁移；provider/model retry 若发生在 recorder wrapper 外部不会形成同一 logical request 下的多个 Attempt；Historical Knowledge Read / WorldSnapshot 仍是 R3 full Agent re-execution 的主要 blocker。Benchmark infrastructure 与单轮 live Product QA execution adapter 已成立，后续主要工作转为真实 benchmark content：M1 scheduled 窗口与 expected-event manifest、M3 PoC/EPSS/applicability/assets/papers/incidents denominator、M6 人工裁定 real QA suite + frozen world/source snapshot、多轮 SessionCase，以及长 Investigation 的 `time_to_final_decision` completion measurement；Agent/security/fault-injection case 仍需真实 frozen suite。
 
 本文基于当前本地实现：
 
@@ -26,7 +28,7 @@ Benchmark Runtime 当前已持有 immutable `BenchmarkCase / BenchmarkSuite` rev
 - Trajectory 已有 latency / tool_calls / cost 字段，ModelAttempt 现在提供独立 model-call operational record；跨层 trace/report 已能通过 BenchmarkCaseRun 与 execution/task refs 关联；
 - InvestigationSnapshot / ReplayCheckpoint 已经固定 Case / Context / Policy / Capability / model / prompt coordinate，但真实 historical Agent re-execution 被 M1–M3 latest-only Knowledge reader 阻塞；
 - packages.evaluation 已有 M1 monitoring、M3 evidence-aware enrichment P/R、evaluation-neutral M6 QA scorer、durable Benchmark Runtime、CompetitionReport、M7 replay compare 和 Skill promotion gate；当前比赛关键空白已从“评测框架不存在”转成“真实 frozen QA/Agent/fault benchmark content 尚未补齐”；
-- TD2A Product Application 已开始实现，request_id → TaskRun / Execution trace seam 已出现。
+- TD2A Product Application 的 Question seam 已可执行，`request_id → TaskRun → Execution → ModelRequest → DecisionResult / Investigation` 已进入 live benchmark provenance。
 
 因此 TD3 第一版优先冻结四个 owner：
 
@@ -846,6 +848,12 @@ apps adapter：
 ~~~text
 M6 DecisionResult / Product DecisionView
 → QAPrediction
+→ evaluation.qa scorer
+
+Product AskQuestionUseCase
+→ TaskRun / Execution / RecordedModelRequest
+→ DecisionResult | durable Continuation
+→ QAPrediction + measured interactive_latency
 → evaluation.qa scorer
 ~~~
 
