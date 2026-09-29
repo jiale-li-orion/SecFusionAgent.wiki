@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { ArrowRight, Boxes, Clock3, Database, Layers3 } from "lucide-react"
 import { Shell } from "../components/Shell"
-import { DarkSurface, Metric, PageHeader } from "../components/ui"
+import { ChapterHeader, Metric, SectionHeading } from "../components/ui"
 import { cn } from "../lib"
 import { sources } from "../data"
 
@@ -29,122 +29,124 @@ export function Sources({ lang }) {
   const [routeId, setRouteId] = useState("vuln")
   const catalogHref = (window.location.pathname.includes("/next/") ? "../" : "") + (zh ? "source-catalog.html" : "source-catalog.en.html")
 
-  const aside = (
-    <DarkSurface>
-      <div className="border-b border-white/10 px-4 py-3">
-        <div className="font-mono text-[9px] font-semibold tracking-[.12em] text-blue-400">SOURCE INVENTORY</div>
-      </div>
-      <div className="grid grid-cols-3">
-        <Metric dark value="8" label={zh?"来源类别":"source classes"} className="p-4"/>
-        <Metric dark value="99" label={zh?"来源条目":"source records"} className="border-l border-white/10 p-4"/>
-        <Metric dark value="63" label={zh?"固定来源":"fixed sources"} className="border-l border-white/10 p-4"/>
-      </div>
-      <a href={catalogHref} className="flex items-center justify-between border-t border-white/10 px-4 py-3 text-[11px] font-semibold text-slate-300 transition hover:bg-white/[.04] hover:text-white">
-        <span>{zh ? "完整来源目录" : "Full source catalog"}</span><ArrowRight className="size-4"/>
-      </a>
-    </DarkSurface>
-  )
-
   const ownership = [
-    [Layers3,zh?"事实归属":"Authority",zh?"一条来源能直接支撑哪些事实，不能靠聚合结果反推。":"What facts a source can directly support."],
-    [Clock3,zh?"变化频率":"Change rate",zh?"刷新、版本判断和失效策略随来源变化。":"Refresh, revision and staleness follow the source."],
-    [Database,zh?"重取成本":"Reacquisition cost",zh?"稳定数据库可按需重取；长文档和事件证据需要固定。":"Stable databases can be reacquired; documents and incident evidence need fixing."],
-    [Boxes,zh?"长期价值":"Long-term value",zh?"被调查、引用或形成关系的材料进入长期状态。":"Investigated, cited and relation-forming material becomes durable."]
+    [Layers3,zh?"事实归属":"Authority",zh?"一条来源能够直接支撑哪些事实。":"What facts the source can directly support."],
+    [Clock3,zh?"变化频率":"Change rate",zh?"刷新、revision 与失效策略随来源变化。":"Refresh, revision and staleness follow the source."],
+    [Database,zh?"重取成本":"Reacquisition",zh?"稳定数据库可重取，长文档和事件证据需要固定。":"Stable databases can be reacquired; documents and incident evidence need fixing."],
+    [Boxes,zh?"长期价值":"Durability",zh?"被调查、引用或形成关系的材料进入长期状态。":"Investigated, cited and relation-forming material becomes durable."]
   ]
+
+  const current = zh ? routes[routeId].zh : routes[routeId].en
 
   return (
     <Shell lang={lang} page="sources">
-      <main className="mx-auto max-w-[1400px] px-5 pt-14 lg:px-8 lg:pt-18">
-        <PageHeader
+      <main className="mx-auto max-w-[1400px] px-5 lg:px-8">
+        <ChapterHeader
+          index="03"
           eyebrow="SOURCE SPACE / AUTHORITY / RETENTION"
           title={zh ? "数据源与处理" : "Sources & processing"}
-          description={zh ? "八类来源描述系统面对的外部信息空间。来源权威、更新频率、重新获取成本与长期价值持续保留，并直接约束采集、留存和富化路径。" : "Eight source classes describe the external information space. Authority, change rate, reacquisition cost and long-term value remain explicit and constrain acquisition, retention and enrichment."}
-          aside={aside}
+          description={zh
+            ? "来源分类由信息责任决定。系统保留谁能支撑什么事实、变化有多快、材料是否需要固定、重新获取成本多高，再据此选择采集、留存与富化路径。"
+            : "Source classes are defined by information responsibility. The system keeps authority, change rate, retention need and reacquisition cost explicit, then chooses acquisition, retention and enrichment paths accordingly."}
+          meta={
+            <div>
+              <div className="font-mono text-[9px] font-semibold tracking-[.12em] text-slate-400">SOURCE INVENTORY</div>
+              <div className="mt-4 grid grid-cols-3 border-y border-slate-200">
+                <Metric value="8" label={zh?"来源类别":"classes"} className="py-4"/>
+                <Metric value="99" label={zh?"来源条目":"records"} className="border-l border-slate-200 py-4 pl-4"/>
+                <Metric value="63" label={zh?"固定来源":"fixed"} className="border-l border-slate-200 py-4 pl-4"/>
+              </div>
+              <a href={catalogHref} className="mt-3 flex items-center justify-between text-[10px] font-semibold text-slate-600 transition hover:text-slate-950">
+                <span>{zh?"完整来源目录":"Full source catalog"}</span><ArrowRight className="size-3.5"/>
+              </a>
+            </div>
+          }
         />
 
-        <section className="mt-12">
-          <div className="mb-5 flex items-end justify-between gap-6">
-            <div><div className="font-mono text-[9px] font-semibold tracking-[.12em] text-blue-600">SOURCE CLASSES</div><h2 className="mt-2 text-2xl font-semibold tracking-[-.035em]">{zh?"外部信息空间":"External information space"}</h2></div>
-            <div className="hidden text-[10px] text-slate-500 sm:block">{zh?"分类依据是信息责任，不是 provider 品牌":"Classified by information responsibility, not provider brand"}</div>
-          </div>
-          <div className="grid border-y border-slate-300 bg-white sm:grid-cols-2 lg:grid-cols-4">
-            {sources.map((s,i)=>{
-              const Icon=s.icon
-              const copy=zh?s.zh:s.en
-              return (
-                <div key={s.id} className={"min-h-[190px] p-5 " + (i%4 ? "lg:border-l lg:border-slate-200" : "") + (i>3 ? "lg:border-t lg:border-slate-200" : "") + (i%2 ? "sm:border-l sm:border-slate-200 lg:border-l" : "") + (i>1 ? "sm:border-t sm:border-slate-200" : "")}>
-                  <div className="flex items-center justify-between"><span className="font-mono text-[9px] text-blue-600">{s.no}</span><Icon className="size-4 text-slate-400"/></div>
-                  <h3 className="mt-8 text-[13px] font-semibold text-slate-900">{copy[0]}</h3>
-                  <p className="mt-2 text-[11px] leading-5 text-slate-500">{copy[1]}</p>
-                  <div className="mt-4 font-mono text-[9px] leading-4 text-slate-400">{copy[2]}</div>
-                </div>
-              )
-            })}
-          </div>
-        </section>
+        <section className="py-16 lg:py-20">
+          <SectionHeading
+            index="03.1"
+            eyebrow="SOURCE CLASSES"
+            title={zh ? "八类来源，一套 provenance 规则" : "Eight source classes, one provenance model"}
+            description={zh
+              ? "provider 名字可以变化，信息责任不会。下面八类覆盖漏洞、代码、研究、厂商、独立安全研究、规范、资产与事件。"
+              : "Provider names may change; information responsibility does not. The eight classes cover vulnerabilities, code, research, vendors, independent security research, standards, assets and incidents."}
+          />
 
-        <section className="mt-20 grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
-          <div>
-            <div className="font-mono text-[9px] font-semibold tracking-[.12em] text-blue-600">SOURCE OWNERSHIP</div>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-.045em]">{zh?"为什么分成八类":"Why eight classes"}</h2>
-            <p className="mt-4 text-sm leading-6 text-slate-600">{zh?"分类直接决定什么需要固定、什么可以重取、什么事实能够被该来源支撑。":"Classification directly determines what must be fixed, what can be reacquired and what facts the source may support."}</p>
-          </div>
-          <div className="border-t-2 border-slate-950 bg-white">
-            {ownership.map(([Icon,title,desc],i)=>(
-              <div key={title} className={"grid grid-cols-[36px_160px_minmax(0,1fr)] items-start gap-4 px-5 py-4 " + (i?"border-t border-slate-200":"")}>
-                <Icon className="mt-0.5 size-4 text-slate-400"/>
-                <div className="text-[11px] font-semibold text-slate-800">{title}</div>
-                <p className="text-[11px] leading-5 text-slate-500">{desc}</p>
+          <div className="mt-10 border-y border-slate-300 bg-white">
+            {Array.from({length: Math.ceil(sources.length/2)}, (_,row)=>(
+              <div key={row} className={"grid md:grid-cols-2 " + (row?"border-t border-slate-200":"")}>
+                {sources.slice(row*2,row*2+2).map((s,i)=>{
+                  const Icon=s.icon
+                  const copy=zh?s.zh:s.en
+                  return (
+                    <div key={s.id} className={"grid min-h-[150px] grid-cols-[44px_minmax(0,1fr)] gap-4 p-5 lg:p-6 " + (i?"md:border-l md:border-slate-200":"")}>
+                      <div><span className="font-mono text-[9px] text-blue-600">{s.no}</span><Icon className="mt-5 size-4 text-slate-300"/></div>
+                      <div>
+                        <h3 className="text-[13px] font-semibold text-slate-900">{copy[0]}</h3>
+                        <p className="mt-2 text-[11px] leading-5 text-slate-500">{copy[1]}</p>
+                        <div className="mt-4 font-mono text-[9px] leading-4 text-slate-400">{copy[2]}</div>
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             ))}
           </div>
         </section>
 
-        <section className="mt-20 border border-slate-300 bg-white">
-          <div className="flex flex-col gap-5 border-b border-slate-200 px-5 py-5 lg:flex-row lg:items-end lg:justify-between">
-            <div><div className="font-mono text-[9px] font-semibold tracking-[.12em] text-blue-600">PROCESSING ROUTES</div><h2 className="mt-2 text-2xl font-semibold tracking-[-.035em]">{zh?"四条主处理路径":"Four processing routes"}</h2></div>
-            <p className="max-w-xl text-[11px] leading-5 text-slate-500">{zh?"来源共享采集和留存基础设施，但事实、revision、观测时间与 source role 在汇总中保持可追溯。":"Sources share acquisition and retention infrastructure while keeping fact ownership, revision, observation time and source role traceable."}</p>
-          </div>
+        <section className="border-t border-slate-300 py-16 lg:py-20">
+          <SectionHeading
+            index="03.2"
+            eyebrow="PROCESSING ROUTES"
+            title={zh ? "处理路径跟随来源生命周期" : "Processing follows source lifecycle"}
+            description={zh
+              ? "共享底层采集与留存基础设施，路径层保留各类来源的刷新、revision、关系与长期状态语义。"
+              : "Sources share acquisition and retention infrastructure while route semantics preserve refresh, revision, relations and durable state."}
+          />
 
-          <div className="p-5">
-            <div className="grid w-full grid-cols-2 border border-slate-200 bg-white p-0.5 lg:w-auto lg:max-w-[560px] lg:grid-cols-4" role="tablist" aria-label={zh ? "处理路径" : "Processing routes"}>
+          <div className="mt-10 grid border-y border-slate-300 bg-white lg:grid-cols-[260px_minmax(0,1fr)]">
+            <div className="border-b border-slate-200 lg:border-b-0 lg:border-r">
               {[
                 ["vuln",zh?"漏洞更新":"Vulnerability"],
                 ["dev",zh?"开发索引":"Development"],
                 ["corpus",zh?"研究与规范":"Corpus"],
                 ["incident",zh?"安全事件":"Incident"]
-              ].map(([id,label])=>(
+              ].map(([id,label],i)=>(
                 <button
                   key={id}
                   type="button"
-                  role="tab"
                   aria-selected={routeId===id}
                   onClick={()=>setRouteId(id)}
-                  className={cn("px-3 py-2 text-[11px] font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-blue-300/40",routeId===id?"bg-slate-950 text-white":"text-slate-500 hover:bg-slate-100 hover:text-slate-900")}
+                  className={cn(
+                    "flex w-full items-center justify-between px-5 py-4 text-left text-[11px] font-semibold transition",
+                    i?"border-t border-slate-200":"",
+                    routeId===id?"bg-slate-950 text-white":"text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                  )}
                 >
-                  {label}
+                  <span>{label}</span><span className={cn("font-mono text-[9px]",routeId===id?"text-blue-300":"text-slate-300")}>0{i+1}</span>
                 </button>
               ))}
             </div>
-            {Object.entries(routes).map(([id,copy])=>{
-              if (id !== routeId) return null
-              const c=zh?copy.zh:copy.en
-              return (
-                <div key={id} role="tabpanel" className="mt-5">
-                  <div className="grid border border-slate-200 lg:grid-cols-[.72fr_1.28fr]">
-                    <div className="bg-[#0a0f18] p-6 text-white">
-                      <div className="font-mono text-[9px] tracking-[.13em] text-blue-400">{id.toUpperCase()} ROUTE</div>
-                      <h3 className="mt-3 text-xl font-semibold tracking-[-.03em]">{c[0]}</h3>
-                      <p className="mt-2 text-[10px] text-slate-400">{c[1]}</p>
-                      <div className="mt-8 flex items-center gap-2 text-[10px] text-blue-300"><span>{c[3]}</span><ArrowRight className="size-3.5"/></div>
+            <div className="grid lg:grid-cols-[minmax(0,.72fr)_minmax(0,1.28fr)]">
+              <div className="bg-[#0a0f18] p-6 text-white lg:p-8">
+                <div className="font-mono text-[9px] tracking-[.13em] text-blue-400">{routeId.toUpperCase()} ROUTE</div>
+                <h3 className="mt-4 text-2xl font-semibold tracking-[-.04em]">{current[0]}</h3>
+                <p className="mt-2 text-[10px] text-slate-400">{current[1]}</p>
+                <div className="mt-10 text-[10px] leading-5 text-blue-300">{current[3]}</div>
+              </div>
+              <div className="p-6 lg:p-8">
+                <p className="max-w-2xl text-[13px] leading-7 text-slate-600">{current[2]}</p>
+                <div className="mt-8 grid sm:grid-cols-2">
+                  {ownership.map(([Icon,title,desc],i)=>(
+                    <div key={title} className={"grid grid-cols-[24px_minmax(0,1fr)] gap-3 py-3 " + (i>1?"border-t border-slate-200":"") + (i%2?"sm:border-l sm:border-slate-200 sm:pl-4":"")}>
+                      <Icon className="mt-0.5 size-3.5 text-slate-300"/>
+                      <div><div className="text-[10px] font-semibold text-slate-800">{title}</div><div className="mt-1 text-[9px] leading-4 text-slate-500">{desc}</div></div>
                     </div>
-                    <div className="flex items-center border-t border-slate-200 bg-white p-6 lg:border-l lg:border-t-0">
-                      <p className="max-w-2xl text-sm leading-7 text-slate-600">{c[2]}</p>
-                    </div>
-                  </div>
+                  ))}
                 </div>
-              )
-            })}
+              </div>
+            </div>
           </div>
         </section>
       </main>

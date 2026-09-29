@@ -1,57 +1,77 @@
 import { CheckCircle2, Compass, ShieldCheck, Target } from "lucide-react"
 import { Shell } from "../components/Shell"
-import { DarkSurface, PageHeader } from "../components/ui"
+import { ChapterHeader, SectionHeading } from "../components/ui"
 
 export function Requirements({ lang }) {
   const zh = lang === "zh"
   const previewPrefix = window.location.pathname.includes("/next/") ? "../" : ""
-  const frame = previewPrefix + "diagrams/requirements." + (zh ? "zh" : "en") + ".html?v=20260928a"
+  const frame = previewPrefix + "diagrams/requirements." + (zh ? "zh" : "en") + ".html?v=20260929a"
   const items = zh ? [
-    ["01","角色与责任","谁使用系统，谁拥有事实与动作边界。",Compass],
-    ["02","能力与对象","每项需求落到可观察的数据对象与状态变化。",Target],
-    ["03","证据边界","来源权威、未确认关系和外部动作保持显式约束。",ShieldCheck],
-    ["04","验收语义","能力通过具体对象、证据和回归路径被验证。",CheckCircle2]
+    ["01","角色与责任","谁使用系统，谁拥有事实，谁能够触发外部动作。",Compass],
+    ["02","能力与对象","每项需求落到可观察对象、状态变化与系统输出。",Target],
+    ["03","证据边界","来源权威、未确认关系与冲突材料不能在汇总中消失。",ShieldCheck],
+    ["04","验收语义","能力通过对象、证据、失败模式与回归路径被验证。",CheckCircle2]
   ] : [
-    ["01","Roles & responsibility","Who uses the system and who owns facts and action boundaries.",Compass],
-    ["02","Capability & objects","Each requirement maps to observable objects and state changes.",Target],
-    ["03","Evidence boundary","Authority, unresolved relations and external actions stay explicit.",ShieldCheck],
-    ["04","Acceptance semantics","Capabilities are verified through concrete objects, evidence and regression.",CheckCircle2]
+    ["01","Roles & responsibility","Who uses the system, owns facts and may trigger external actions.",Compass],
+    ["02","Capability & objects","Each requirement maps to observable objects, state changes and outputs.",Target],
+    ["03","Evidence boundary","Authority, unresolved relations and conflicting material remain explicit.",ShieldCheck],
+    ["04","Acceptance semantics","Capabilities are verified through objects, evidence, failure modes and regression.",CheckCircle2]
   ]
-
-  const aside = (
-    <DarkSurface>
-      <div className="border-b border-white/10 px-4 py-3">
-        <div className="font-mono text-[9px] font-semibold tracking-[.12em] text-blue-400">REQUIREMENT INDEX</div>
-      </div>
-      {items.map(([no,title,desc,Icon],i)=>(
-        <div key={no} className={"grid grid-cols-[28px_minmax(0,1fr)_24px] gap-3 px-4 py-3.5 " + (i ? "border-t border-white/10" : "")}>
-          <span className="font-mono text-[9px] text-blue-400">{no}</span>
-          <div><div className="text-[11px] font-semibold text-slate-200">{title}</div><div className="mt-1 text-[10px] leading-4 text-slate-500">{desc}</div></div>
-          <Icon className="size-4 text-slate-600" />
-        </div>
-      ))}
-    </DarkSurface>
-  )
 
   return (
     <Shell lang={lang} page="requirements">
-      <main className="mx-auto max-w-[1400px] px-5 pt-14 lg:px-8 lg:pt-18">
-        <PageHeader
+      <main className="mx-auto max-w-[1400px] px-5 lg:px-8">
+        <ChapterHeader
+          index="01"
           eyebrow="REQUIREMENTS / SCOPE / ACCEPTANCE"
           title={zh ? "需求、约束与验收边界" : "Requirements, constraints & acceptance"}
-          description={zh ? "把赛题要求、用户目标、系统边界和验收条件放进同一套可追溯结构；实现只在这些约束内推进，不靠功能名自我扩张。" : "Keep the brief, user goals, system boundaries and acceptance conditions in one traceable structure so implementation advances within explicit constraints."}
-          aside={aside}
+          description={zh
+            ? "需求页只回答四件事：谁负责、系统改变什么对象、什么证据可以支撑结论、怎样验证能力真的成立。它约束后续技术设计与实现。"
+            : "The requirement view answers four things: who is responsible, what objects the system changes, what evidence can support conclusions and how capability is verified. It constrains the design that follows."}
+          meta={
+            <div>
+              <div className="font-mono text-[9px] font-semibold tracking-[.12em] text-slate-400">CONTRACT</div>
+              <div className="mt-3">
+                {items.map(([no,title,desc],i)=>(
+                  <div key={no} className={"py-2.5 " + (i?"border-t border-slate-200":"")}>
+                    <div className="flex items-center gap-3"><span className="font-mono text-[9px] text-blue-600">{no}</span><span className="text-[10px] font-semibold text-slate-800">{title}</span></div>
+                    <div className="mt-1 pl-7 text-[9px] leading-4 text-slate-500">{desc}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          }
         />
 
-        <section className="mt-10 border border-slate-300 bg-white">
-          <div className="flex flex-col gap-2 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="font-mono text-[9px] font-semibold tracking-[.12em] text-blue-600">AUTHORITATIVE VIEW</div>
-              <div className="mt-1 text-[13px] font-semibold text-slate-900">{zh ? "当前需求拓扑" : "Current requirement topology"}</div>
+        <section className="py-16 lg:py-20">
+          <SectionHeading
+            index="01.1"
+            eyebrow="AUTHORITATIVE REQUIREMENT MAP"
+            title={zh ? "从需求到验收，保持一条可追溯链" : "One traceable chain from requirement to acceptance"}
+            description={zh
+              ? "图中的角色、目标、边界与验收对象继续由 Requirements-SPEC / Wiki 维护；网站只负责把权威设计完整呈现出来。"
+              : "Roles, goals, boundaries and acceptance objects remain owned by Requirements-SPEC / Wiki; the site renders that authoritative design without duplicating its semantics."}
+          />
+
+          <div className="mt-10 border-y border-slate-300 bg-white">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+              <span className="font-mono text-[9px] tracking-[.1em] text-blue-600">LIVE SPEC VIEW</span>
+              <span className="text-[9px] text-slate-400">{zh ? "Requirements-SPEC / Wiki owned" : "Requirements-SPEC / Wiki owned"}</span>
             </div>
-            <div className="text-[10px] text-slate-500">{zh ? "语义 owner：Requirements-SPEC / Wiki" : "Semantic owner: Requirements-SPEC / Wiki"}</div>
+            <iframe title={zh ? "需求视图" : "Requirements view"} src={frame} className="block h-[900px] w-full border-0 bg-white" />
           </div>
-          <iframe title={zh ? "需求视图" : "Requirements view"} src={frame} className="block h-[900px] w-full border-0 bg-white" />
+        </section>
+
+        <section className="border-t border-slate-300 pb-6 pt-10">
+          <div className="grid gap-0 border-y border-slate-300 bg-white sm:grid-cols-2 lg:grid-cols-4">
+            {items.map(([no,title,desc,Icon],i)=>(
+              <div key={no} className={"min-h-[150px] p-5 " + (i?"sm:border-l sm:border-slate-200":"")}>
+                <div className="flex items-center justify-between"><span className="font-mono text-[9px] text-blue-600">{no}</span><Icon className="size-4 text-slate-300"/></div>
+                <div className="mt-6 text-[12px] font-semibold text-slate-900">{title}</div>
+                <p className="mt-2 text-[10px] leading-5 text-slate-500">{desc}</p>
+              </div>
+            ))}
+          </div>
         </section>
       </main>
     </Shell>
