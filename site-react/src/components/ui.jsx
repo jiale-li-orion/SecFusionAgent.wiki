@@ -1,52 +1,54 @@
-import * as React from "react"
-import * as TabsPrimitive from "@radix-ui/react-tabs"
-import * as TooltipPrimitive from "@radix-ui/react-tooltip"
-import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area"
-import { Card as HeroCard } from "@heroui/react"
 import { cva } from "class-variance-authority"
 import { cn } from "../lib"
 
 const buttonVariants = cva(
-  "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-[13px] font-semibold transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-sky-400/40 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap border px-4 text-[12px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-400/40 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        primary:
-          "border border-blue-500/70 bg-blue-600 text-white shadow-sm hover:bg-blue-500 active:bg-blue-700",
-        secondary:
-          "border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950",
-        dark:
-          "border border-white/10 bg-white/[.055] text-slate-200 hover:border-sky-300/25 hover:bg-sky-300/[.06] hover:text-white",
-        ghost:
-          "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+        primary: "border-blue-600 bg-blue-600 text-white hover:border-blue-500 hover:bg-blue-500 active:bg-blue-700",
+        secondary: "border-slate-300 bg-white text-slate-800 hover:border-slate-400 hover:bg-slate-50",
+        dark: "border-white/15 bg-white/[.04] text-slate-200 hover:border-white/30 hover:bg-white/[.08] hover:text-white",
+        ghost: "border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-950"
       },
       size: {
-        sm: "h-8 rounded-md px-3 text-xs",
+        sm: "h-8 px-3 text-[11px]",
         md: "h-9",
-        lg: "h-11 rounded-xl px-5 text-sm"
+        lg: "h-10 px-4 text-[12px]"
       }
     },
     defaultVariants: { variant: "primary", size: "md" }
   }
 )
 
-export function Button({ className, variant, size, ...props }) {
-  return <button className={cn(buttonVariants({ variant, size }), className)} {...props} />
+export function ButtonLink({ className, variant, size, ...props }) {
+  return <a className={cn(buttonVariants({ variant, size }), className)} {...props} />
 }
 
+export function PageHeader({ eyebrow, title, description, aside, className }) {
+  return (
+    <section className={cn("grid gap-8 border-b border-slate-300 pb-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(320px,.8fr)] lg:items-end", className)}>
+      <div className="min-w-0">
+        <div className="font-mono text-[10px] font-semibold tracking-[.13em] text-blue-600">{eyebrow}</div>
+        <h1 className="mt-4 max-w-[860px] text-[clamp(2.8rem,5.5vw,5.6rem)] font-semibold leading-[.9] tracking-[-.06em] text-slate-950">{title}</h1>
+        <p className="mt-5 max-w-[760px] text-sm leading-7 text-slate-600">{description}</p>
+      </div>
+      {aside ? <div className="min-w-0">{aside}</div> : null}
+    </section>
+  )
+}
 export function Surface({ className, children, interactive = false, ...props }) {
   return (
-    <HeroCard
-      variant="default"
+    <div
       className={cn(
-        "relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,.035)]",
-        interactive && "transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_10px_30px_rgba(15,23,42,.08)]",
+        "relative overflow-hidden border border-slate-200 bg-white",
+        interactive && "transition-colors duration-150 hover:border-slate-400",
         className
       )}
       {...props}
     >
       {children}
-    </HeroCard>
+    </div>
   )
 }
 
@@ -54,14 +56,12 @@ export function DarkSurface({ className, children, ...props }) {
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl border border-white/[.09] bg-[#0b1020] text-slate-100 shadow-[0_28px_80px_rgba(3,7,18,.22)]",
+        "relative overflow-hidden border border-slate-800 bg-[#0a0f18] text-slate-100",
         className
       )}
       {...props}
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(700px_380px_at_0%_0%,rgba(56,189,248,.12),transparent_62%),radial-gradient(580px_340px_at_100%_10%,rgba(99,102,241,.12),transparent_62%)]" />
-      <div className="pointer-events-none absolute inset-0 opacity-35 [background-image:linear-gradient(rgba(148,163,184,.055)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,.055)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:linear-gradient(115deg,#000,transparent_82%)]" />
-      <div className="relative">{children}</div>
+      {children}
     </div>
   )
 }
@@ -74,10 +74,10 @@ export function Badge({ children, tone = "blue", className }) {
     amber: "border-amber-200 bg-amber-50 text-amber-700",
     green: "border-emerald-200 bg-emerald-50 text-emerald-700",
     slate: "border-slate-200 bg-slate-50 text-slate-600",
-    dark: "border-white/10 bg-white/[.055] text-slate-300"
+    dark: "border-white/15 bg-white/[.04] text-slate-300"
   }
   return (
-    <span className={cn("inline-flex items-center rounded-md border px-2 py-1 text-[10px] font-semibold tracking-[.03em]", tones[tone], className)}>
+    <span className={cn("inline-flex items-center border px-2 py-1 text-[9px] font-semibold uppercase tracking-[.07em]", tones[tone], className)}>
       {children}
     </span>
   )
@@ -86,46 +86,8 @@ export function Badge({ children, tone = "blue", className }) {
 export function Metric({ value, label, dark = false, className }) {
   return (
     <div className={cn("min-w-0", className)}>
-      <div className={cn("text-2xl font-semibold tracking-[-.045em]", dark ? "text-white" : "text-slate-950")}>{value}</div>
-      <div className="mt-1 text-[11px] leading-4 text-slate-500">{label}</div>
+      <div className={cn("text-[26px] font-semibold leading-none tracking-[-.045em]", dark ? "text-white" : "text-slate-950")}>{value}</div>
+      <div className={cn("mt-2 text-[10px] leading-4", dark ? "text-slate-500" : "text-slate-500")}>{label}</div>
     </div>
-  )
-}
-
-export const Tabs = TabsPrimitive.Root
-
-export function TabsList({ className, ...props }) {
-  return <TabsPrimitive.List className={cn("inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1", className)} {...props} />
-}
-
-export function TabsTrigger({ className, ...props }) {
-  return <TabsPrimitive.Trigger className={cn("rounded-md px-3 py-2 text-xs font-semibold text-slate-500 outline-none transition data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-sm focus-visible:ring-2 focus-visible:ring-sky-300/40", className)} {...props} />
-}
-
-export const TabsContent = TabsPrimitive.Content
-
-export function Tooltip({ children, content }) {
-  return (
-    <TooltipPrimitive.Provider delayDuration={220}>
-      <TooltipPrimitive.Root>
-        <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
-        <TooltipPrimitive.Portal>
-          <TooltipPrimitive.Content sideOffset={8} className="z-50 rounded-md bg-slate-950 px-2.5 py-1.5 text-[11px] text-white shadow-xl">
-            {content}
-          </TooltipPrimitive.Content>
-        </TooltipPrimitive.Portal>
-      </TooltipPrimitive.Root>
-    </TooltipPrimitive.Provider>
-  )
-}
-
-export function ScrollArea({ className, children }) {
-  return (
-    <ScrollAreaPrimitive.Root className={cn("overflow-hidden", className)}>
-      <ScrollAreaPrimitive.Viewport className="h-full w-full">{children}</ScrollAreaPrimitive.Viewport>
-      <ScrollAreaPrimitive.Scrollbar orientation="vertical" className="flex w-2.5 touch-none select-none p-[3px]">
-        <ScrollAreaPrimitive.Thumb className="relative flex-1 rounded-full bg-slate-300" />
-      </ScrollAreaPrimitive.Scrollbar>
-    </ScrollAreaPrimitive.Root>
   )
 }
