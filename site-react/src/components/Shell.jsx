@@ -1,6 +1,7 @@
 import { useState } from "react"
-import { Github, Menu, ShieldCheck, X } from "lucide-react"
+import { Github, Menu, X } from "lucide-react"
 import { cn } from "../lib"
+import { FusionMark } from "./intelligence"
 
 const navZh = [
   ["index.html", "概览", "overview"],
@@ -35,8 +36,8 @@ export function Shell({ lang = "zh", page, children }) {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a0f18]/95 text-white backdrop-blur-xl">
         <div className="mx-auto flex h-[58px] max-w-[1400px] items-center px-5 lg:px-8">
           <a href={lang === "zh" ? "index.html" : "index.en.html"} className="flex shrink-0 items-center gap-2.5">
-            <span className="grid size-7 place-items-center border border-white/15 bg-white/[.05]">
-              <ShieldCheck className="size-4 text-blue-400" />
+            <span className="grid size-8 place-items-center text-sky-300">
+              <FusionMark className="size-7" />
             </span>
             <span className="text-[14px] font-semibold tracking-[-.025em]">SecFusionAgent</span>
           </a>

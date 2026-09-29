@@ -1,76 +1,57 @@
-import { CheckCircle2, Compass, ShieldCheck, Target } from "lucide-react"
 import { Shell } from "../components/Shell"
-import { ChapterHeader, SectionHeading } from "../components/ui"
+import { ContractMap, SignalLabel } from "../components/intelligence"
 
 export function Requirements({ lang }) {
   const zh = lang === "zh"
   const previewPrefix = window.location.pathname.includes("/next/") ? "../" : ""
-  const frame = previewPrefix + "diagrams/requirements." + (zh ? "zh" : "en") + ".html?v=20260929a"
-  const items = zh ? [
-    ["01","角色与责任","谁使用系统，谁拥有事实，谁能够触发外部动作。",Compass],
-    ["02","能力与对象","每项需求落到可观察对象、状态变化与系统输出。",Target],
-    ["03","证据边界","来源权威、未确认关系与冲突材料不能在汇总中消失。",ShieldCheck],
-    ["04","验收语义","能力通过对象、证据、失败模式与回归路径被验证。",CheckCircle2]
-  ] : [
-    ["01","Roles & responsibility","Who uses the system, owns facts and may trigger external actions.",Compass],
-    ["02","Capability & objects","Each requirement maps to observable objects, state changes and outputs.",Target],
-    ["03","Evidence boundary","Authority, unresolved relations and conflicting material remain explicit.",ShieldCheck],
-    ["04","Acceptance semantics","Capabilities are verified through objects, evidence, failure modes and regression.",CheckCircle2]
-  ]
+  const frame = previewPrefix + "diagrams/requirements." + (zh ? "zh" : "en") + ".html?v=20260929b"
 
   return (
     <Shell lang={lang} page="requirements">
-      <main className="mx-auto max-w-[1400px] px-5 lg:px-8">
-        <ChapterHeader
-          index="01"
-          eyebrow="REQUIREMENTS / SCOPE / ACCEPTANCE"
-          title={zh ? "需求、约束与验收边界" : "Requirements, constraints & acceptance"}
-          description={zh
-            ? "需求页只回答四件事：谁负责、系统改变什么对象、什么证据可以支撑结论、怎样验证能力真的成立。它约束后续技术设计与实现。"
-            : "The requirement view answers four things: who is responsible, what objects the system changes, what evidence can support conclusions and how capability is verified. It constrains the design that follows."}
-          meta={
-            <div>
-              <div className="font-mono text-[11px] font-semibold tracking-[.1em] text-slate-400">CONTRACT</div>
-              <div className="mt-3">
-                {items.map(([no,title,desc],i)=>(
-                  <div key={no} className={"py-2.5 " + (i?"border-t border-slate-200":"")}>
-                    <div className="flex items-center gap-3"><span className="font-mono text-[11px] text-blue-600">{no}</span><span className="text-[13px] font-semibold text-slate-800">{title}</span></div>
-                    <div className="mt-1.5 pl-7 text-[12px] leading-5 text-slate-500">{desc}</div>
-                  </div>
-                ))}
-              </div>
+      <main>
+        <section className="relative overflow-hidden">
+          <div className="pointer-events-none absolute right-0 top-0 h-[420px] w-[55%] bg-[radial-gradient(circle_at_70%_12%,rgba(37,99,235,.10),transparent_34%)]" />
+          <div className="relative mx-auto max-w-[1460px] px-5 pb-14 pt-16 lg:px-8 lg:pb-20 lg:pt-24">
+            <SignalLabel>REQUIREMENTS / SCOPE / ACCEPTANCE</SignalLabel>
+            <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,.95fr)_minmax(360px,.5fr)] lg:items-end">
+              <h1 className="max-w-[940px] text-balance text-[clamp(2.9rem,5vw,5rem)] font-semibold leading-[.92] tracking-[-.06em] text-[#07111f]">
+                {zh ? "需求是一份调查契约" : "Requirements define the investigation contract"}
+              </h1>
+              <p className="max-w-[540px] text-[16px] leading-8 text-slate-600 lg:justify-self-end">
+                {zh
+                  ? "谁负责事实、系统改变什么对象、什么证据能够支撑结论、能力如何被验收——四条约束同时成立，技术设计才有合法输入。"
+                  : "Who owns facts, what objects the system changes, what evidence supports conclusions and how capability is accepted: all four constraints must hold before technical design has valid input."}
+              </p>
             </div>
-          }
-        />
-
-        <section className="py-16 lg:py-20">
-          <SectionHeading
-            index="01.1"
-            eyebrow="AUTHORITATIVE REQUIREMENT MAP"
-            title={zh ? "从需求到验收，保持一条可追溯链" : "One traceable chain from requirement to acceptance"}
-            description={zh
-              ? "图中的角色、目标、边界与验收对象继续由 Requirements-SPEC / Wiki 维护；网站只负责把权威设计完整呈现出来。"
-              : "Roles, goals, boundaries and acceptance objects remain owned by Requirements-SPEC / Wiki; the site renders that authoritative design without duplicating its semantics."}
-          />
-
-          <div className="mt-10 border-y border-slate-300 bg-white">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-              <span className="font-mono text-[11px] tracking-[.08em] text-blue-600">LIVE SPEC VIEW</span>
-              <span className="text-[11px] text-slate-400">{zh ? "Requirements-SPEC / Wiki owned" : "Requirements-SPEC / Wiki owned"}</span>
-            </div>
-            <iframe title={zh ? "需求视图" : "Requirements view"} src={frame} className="block h-[900px] w-full border-0 bg-white" />
           </div>
         </section>
 
-        <section className="border-t border-slate-300 pb-6 pt-10">
-          <div className="grid gap-0 border-y border-slate-300 bg-white sm:grid-cols-2 lg:grid-cols-4">
-            {items.map(([no,title,desc,Icon],i)=>(
-              <div key={no} className={"min-h-[150px] p-5 " + (i?"sm:border-l sm:border-slate-200":"")}>
-                <div className="flex items-center justify-between"><span className="font-mono text-[11px] text-blue-600">{no}</span><Icon className="size-4 text-slate-300"/></div>
-                <div className="mt-6 text-[14px] font-semibold text-slate-900">{title}</div>
-                <p className="mt-2 text-[12px] leading-6 text-slate-500">{desc}</p>
+        <section className="mx-auto max-w-[1460px] px-5 pb-20 lg:px-8 lg:pb-28">
+          <ContractMap lang={lang} />
+        </section>
+
+        <section className="border-y border-slate-200 bg-white">
+          <div className="mx-auto max-w-[1460px] px-5 py-16 lg:px-8 lg:py-20">
+            <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-14">
+              <div>
+                <div className="font-mono text-[13px] font-semibold tracking-[.08em] text-blue-600">AUTHORITATIVE SPEC</div>
+                <h2 className="mt-4 text-[2.6rem] font-semibold leading-[.96] tracking-[-.05em] text-slate-950">
+                  {zh ? "完整需求拓扑" : "Full requirement topology"}
+                </h2>
+                <p className="mt-5 text-[15px] leading-7 text-slate-600">
+                  {zh
+                    ? "上面的 Contract Map 是产品化视图；角色、目标、边界与验收对象仍由 Requirements-SPEC / Wiki 维护。"
+                    : "The Contract Map is the product view; roles, goals, boundaries and acceptance objects remain owned by Requirements-SPEC / Wiki."}
+                </p>
               </div>
-            ))}
+              <div className="overflow-hidden rounded-[24px] border border-slate-200 bg-white">
+                <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                  <span className="text-[14px] font-semibold text-slate-800">{zh ? "规范视图" : "Specification view"}</span>
+                  <span className="font-mono text-[12px] text-slate-400">Requirements-SPEC / Wiki</span>
+                </div>
+                <iframe title={zh ? "需求视图" : "Requirements view"} src={frame} className="block h-[820px] w-full border-0 bg-white" />
+              </div>
+            </div>
           </div>
         </section>
       </main>
