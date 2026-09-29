@@ -6,11 +6,15 @@
 
 本设计不修改 M1–M8 ownership，不重做 Agent Runtime，也不把 HTTP / UI 语义下沉到 domain package。本文只冻结 Presentation → Application → Domain Runtime → Infrastructure 四层边界，并定义第一版 Product API、Use Case、Read Model、错误、幂等、SSE、健康检查与测试 contract。
 
-### 设计状态 — 2026-09-27
+### 设计状态 — 2026-09-29
 
 本文在 TD2 已进入实现后补充，优先解决已经出现的 integration friction，而不是提前设计未来产品。第一版以 FastAPI + REST + OpenAPI + SSE 为产品接口基线；WebSocket、GraphQL、BFF、多租户 IAM、复杂 API Gateway 不作为当前前置条件。内部 Task Event Plane 继续使用 PostgreSQL durable log + Redis Streams；前端产品接口不直接复用内部 TaskEvent schema。
 
-实现 checkpoint（2026-09-27）：**Slice A / Slice B 已进入 executable 状态**。`apps/api/dependencies.py` 已统一 request-scoped database session 与 `RequestContext`；HTTP edge 生成/回传 `X-Request-ID`，Product validation / Application failure 已映射为 RFC 9457 风格 `ProblemDetail`；`/health/live`、`/health/ready`、`/health` 已分离；Product OpenAPI 已出现稳定 `investigations` schema/tag。`apps/application` 已建立独立 owner，`StartInvestigationUseCase` 完成 target resolve → Case/EvidenceNeed → Task admission → Context/Budget/Execution/TaskRun → queue 的组合，`InvestigationQueries` 输出不泄漏 TaskContract/ContextManifest 的 `InvestigationView` 与 cursor page；`POST/GET /api/v1/investigations` 已可执行。Workbench 的 Investigation Task 启动也已改为复用同一个 `InvestigationTaskLauncher`，不再维护第二份 admission/budget/execution wiring。当前 Slice C–G 尚未宣称完成：Question routing、cancel/resume/idempotency、ProductEvent/SSE、完整 Product read surface 与 canonical Product E2E 继续按本文后续切片推进。
+实现 checkpoint（2026-09-29）：**Slice A / Slice B 已进入 executable 状态，Slice C 的第一版 Product QA routing 已闭环**。`apps/api/dependencies.py` 已统一 request-scoped database session 与 `RequestContext`；HTTP edge 生成/回传 `X-Request-ID`，Product validation / Application failure 已映射为 RFC 9457 风格 `ProblemDetail`；`/health/live`、`/health/ready`、`/health` 已分离。`StartInvestigationUseCase` 已完成 target resolve → Case/EvidenceNeed → Task admission → Context/Budget/Execution/TaskRun → queue 的组合，`InvestigationQueries` 输出不泄漏内部 runtime schema 的 `InvestigationView`。
+
+Slice C 当前实现为 `POST /api/v1/questions → AskQuestionUseCase → shared Task admission`。显式 `LOOKUP / RETRIEVE` 进入 read-only `DecisionRole`，创建真实 TaskRun / Budget / Execution coordinate，以 current Knowledge/Evidence 构造 lightweight state 后调用同一套 M6 `ModelDecisionPlanner → DecisionService`；confirmed claim/relation 继续携带稳定 `EvidenceRef`，bounded RETRIEVE 只把检索 passage 放入 tentative context，不提升为 confirmed fact。若 M6 返回 `ContinuationRequest`，先用 `DecisionService` 校验其不能逃逸当前 target/state，再复用 `StartInvestigationUseCase` 创建 durable Investigation；`VERIFY / INVESTIGATE / WATCH` 则直接走 durable async seam 并返回 `202 Accepted`。同步 Question 的 Recorded ModelRequest 绑定真实 `task_run_id / execution_id / budget_ref`，synthetic `question:*` lightweight state 不写入 Case FK，因此 TD3 可以直接量真实交互延迟而无需制造假 Case。
+
+M6 另新增 immutable `DecisionResultStore`：它只持久化已经通过 M6 invariant 的 typed result，为没有 durable Case 的 DIRECT/RETRIEVE 决策提供稳定 `decision_id` 读取；M4 仍独占 durable Case 上“哪个 decision 是 current”的 authority。`GET /api/v1/decisions/{decision_id}` 已可读取该 store，并兼容读取此前 M4 `DecisionCommit` event。数据库已增加 `20260929_0026_decision_results`，真实 PostgreSQL migration 与 core integration 已通过。当前仍未完成的是 generic RETRIEVE continuation 前的 target resolution、多轮 SessionCase、public idempotency、cancel/resume、ProductEvent/SSE 与更完整的 Product read surface。
 
 当前代码已经存在三类 surface，本文首先把它们分轨：
 
@@ -1262,10 +1266,13 @@ E2E 验证产品 contract，不重复 M7 的模型质量 benchmark。
 
 ### Slice C — QA Routing
 
-- AskQuestionUseCase；
-- DIRECT / RETRIEVE sync seam；
-- VERIFY / INVESTIGATE async seam；
-- QuestionResultView / DecisionView。
+- [x] AskQuestionUseCase；
+- [x] DIRECT / RETRIEVE sync seam；
+- [x] VERIFY / INVESTIGATE / WATCH async seam；
+- [x] QuestionResultView / DecisionView；
+- [x] immutable DecisionResult identity + `GET /api/v1/decisions/{decision_id}`；
+- [ ] generic RETRIEVE continuation 的 target resolution；
+- [ ] multi-turn SessionCase / follow-up binding。
 
 ### Slice D — Investigation Lifecycle
 
