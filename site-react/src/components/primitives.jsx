@@ -1,0 +1,192 @@
+import * as AccordionPrimitive from "@radix-ui/react-accordion"
+import * as DialogPrimitive from "@radix-ui/react-dialog"
+import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu"
+import * as PopoverPrimitive from "@radix-ui/react-popover"
+import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area"
+import * as TabsPrimitive from "@radix-ui/react-tabs"
+import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group"
+import * as TooltipPrimitive from "@radix-ui/react-tooltip"
+import { ChevronDown, Check } from "lucide-react"
+import { cn } from "../lib"
+
+export const TooltipProvider = TooltipPrimitive.Provider
+
+export function Tooltip({ children, content, side = "right", delayDuration = 250 }) {
+  return (
+    <TooltipPrimitive.Root delayDuration={delayDuration}>
+      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+      <TooltipPrimitive.Portal>
+        <TooltipPrimitive.Content
+          side={side}
+          sideOffset={8}
+          className="z-[100] rounded-md bg-[#172033] px-2.5 py-1.5 text-[14px] font-medium text-white shadow-xl"
+        >
+          {content}
+          <TooltipPrimitive.Arrow className="fill-[#172033]" />
+        </TooltipPrimitive.Content>
+      </TooltipPrimitive.Portal>
+    </TooltipPrimitive.Root>
+  )
+}
+
+export const Tabs = TabsPrimitive.Root
+export const TabsContent = TabsPrimitive.Content
+
+export function TabsList({ className, children }) {
+  return (
+    <TabsPrimitive.List className={cn("inline-flex items-center rounded-lg bg-black/[.045] p-1", className)}>
+      {children}
+    </TabsPrimitive.List>
+  )
+}
+
+export function TabsTrigger({ className, children, ...props }) {
+  return (
+    <TabsPrimitive.Trigger
+      className={cn(
+        "rounded-md px-3.5 py-2 text-[14px] font-medium text-slate-600 outline-none transition hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-[#1772B4]/30 data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-sm",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </TabsPrimitive.Trigger>
+  )
+}
+
+export function ScrollArea({ className, children }) {
+  return (
+    <ScrollAreaPrimitive.Root className={cn("overflow-hidden", className)}>
+      <ScrollAreaPrimitive.Viewport className="size-full">{children}</ScrollAreaPrimitive.Viewport>
+      <ScrollAreaPrimitive.Scrollbar orientation="vertical" className="flex w-2.5 touch-none select-none p-[2px]">
+        <ScrollAreaPrimitive.Thumb className="relative flex-1 rounded-full bg-slate-300" />
+      </ScrollAreaPrimitive.Scrollbar>
+      <ScrollAreaPrimitive.Corner />
+    </ScrollAreaPrimitive.Root>
+  )
+}
+
+export const Accordion = AccordionPrimitive.Root
+
+export function AccordionItem({ value, className, children }) {
+  return <AccordionPrimitive.Item value={value} className={cn("border-b border-slate-200", className)}>{children}</AccordionPrimitive.Item>
+}
+
+export function AccordionTrigger({ className, children }) {
+  return (
+    <AccordionPrimitive.Header>
+      <AccordionPrimitive.Trigger className={cn("group flex w-full items-center justify-between gap-4 py-4 text-left text-[15px] font-semibold text-slate-900", className)}>
+        {children}
+        <ChevronDown className="size-4 shrink-0 text-slate-400 transition group-data-[state=open]:rotate-180" />
+      </AccordionPrimitive.Trigger>
+    </AccordionPrimitive.Header>
+  )
+}
+
+export function AccordionContent({ className, children }) {
+  return (
+    <AccordionPrimitive.Content className="overflow-hidden text-[15px] data-[state=closed]:animate-[accordion-up_.18s_ease-out] data-[state=open]:animate-[accordion-down_.18s_ease-out]">
+      <div className={cn("pb-5 leading-7 text-slate-600", className)}>{children}</div>
+    </AccordionPrimitive.Content>
+  )
+}
+
+export const Popover = PopoverPrimitive.Root
+export const PopoverTrigger = PopoverPrimitive.Trigger
+
+export function PopoverContent({ className, children, align = "end", sideOffset = 8 }) {
+  return (
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Content
+        align={align}
+        sideOffset={sideOffset}
+        className={cn("z-50 w-[300px] rounded-xl border border-slate-200 bg-white p-4 shadow-[0_18px_60px_rgba(42,60,92,.16)] outline-none", className)}
+      >
+        {children}
+      </PopoverPrimitive.Content>
+    </PopoverPrimitive.Portal>
+  )
+}
+
+export const DropdownMenu = DropdownPrimitive.Root
+export const DropdownMenuTrigger = DropdownPrimitive.Trigger
+
+export function DropdownMenuContent({ className, children, align = "end" }) {
+  return (
+    <DropdownPrimitive.Portal>
+      <DropdownPrimitive.Content
+        align={align}
+        sideOffset={8}
+        className={cn("z-50 min-w-[180px] rounded-xl border border-slate-200 bg-white p-1.5 shadow-[0_18px_60px_rgba(42,60,92,.16)] outline-none", className)}
+      >
+        {children}
+      </DropdownPrimitive.Content>
+    </DropdownPrimitive.Portal>
+  )
+}
+
+export function DropdownMenuItem({ className, children, inset = false, ...props }) {
+  return (
+    <DropdownPrimitive.Item
+      className={cn(
+        "flex cursor-default select-none items-center gap-2 rounded-lg px-3 py-2 text-[14px] text-slate-700 outline-none data-[highlighted]:bg-slate-100 data-[highlighted]:text-slate-950",
+        inset && "pl-8",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </DropdownPrimitive.Item>
+  )
+}
+
+export const Dialog = DialogPrimitive.Root
+export const DialogTrigger = DialogPrimitive.Trigger
+export const DialogClose = DialogPrimitive.Close
+
+export function DialogContent({ className, children, title }) {
+  return (
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-[#172033]/35 backdrop-blur-[2px]" />
+      <DialogPrimitive.Content
+        className={cn(
+          "fixed left-1/2 top-1/2 z-[90] max-h-[86vh] w-[min(92vw,760px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_28px_100px_rgba(42,60,92,.28)] outline-none",
+          className
+        )}
+      >
+        {title ? <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title> : null}
+        {children}
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  )
+}
+
+export function ToggleGroup({ className, children, ...props }) {
+  return (
+    <ToggleGroupPrimitive.Root className={cn("inline-flex rounded-lg bg-black/[.045] p-1", className)} {...props}>
+      {children}
+    </ToggleGroupPrimitive.Root>
+  )
+}
+
+export function ToggleItem({ className, children, ...props }) {
+  return (
+    <ToggleGroupPrimitive.Item
+      className={cn("rounded-md px-3 py-1.5 text-[14px] font-medium text-slate-600 transition hover:text-slate-950 data-[state=on]:bg-white data-[state=on]:text-slate-950 data-[state=on]:shadow-sm", className)}
+      {...props}
+    >
+      {children}
+    </ToggleGroupPrimitive.Item>
+  )
+}
+
+export function CheckRow({ checked = true, children, className }) {
+  return (
+    <div className={cn("flex items-start gap-3 py-2.5 text-[15px] leading-6 text-slate-700", className)}>
+      <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border", checked ? "border-[#1772B4] bg-[#1772B4] text-white" : "border-slate-300 bg-white")}>
+        {checked ? <Check className="size-3.5" /> : null}
+      </span>
+      <span>{children}</span>
+    </div>
+  )
+}

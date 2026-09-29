@@ -1,89 +1,202 @@
+import { ExternalLink, FileCheck2, Layers3, ListChecks, Users } from "lucide-react"
 import { Shell } from "../components/Shell"
-import { PageHeader, SectionHeading } from "../components/ui"
-import { RequirementFlow } from "../components/visuals"
+import { RequirementMatrix } from "../components/visuals"
+import { Badge, ButtonLink, SectionHeading, WorkspaceHeader } from "../components/ui"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  CheckRow,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "../components/primitives"
 
 export function Requirements({ lang }) {
   const zh = lang === "zh"
   const prefix = window.location.pathname.includes("/next/") ? "../" : ""
   const frame = prefix + "diagrams/requirements." + (zh ? "zh" : "en") + ".html?v=20260930"
 
-  const rows = zh
+  const objectRows = zh
     ? [
-        ["角色", "用户负责调查目标与确认；数据源负责外部事实；Agent 负责补证动作；系统负责保存证据、状态与执行记录。"],
-        ["对象", "Document / Evidence / Knowledge / Relation / Case / EvidenceNeed / Revision。需求必须落到这些对象的可观察变化。"],
-        ["证据", "结论必须能回到具体来源与 revision。冲突、未知和关系强度单独保存，不由摘要覆盖。"],
-        ["验收", "通过真实 Case、回放、评测集和回归测试验证能力；无法证明的关系保持 unresolved。"],
+        ["Document", "外部原文或规范文档", "来源身份、发布时间、revision、原文"],
+        ["Evidence", "被固定、可引用的具体来源版本", "source role、provenance、content location"],
+        ["Knowledge", "规范化后的对象与关系", "identity、relation、conflict、history"],
+        ["Case", "当前调查状态", "known facts、unknown、EvidenceNeed、revision"],
+        ["EvidenceNeed", "显式缺证项", "target、reason、status、continuation"],
+        ["Revision", "历史状态或来源版本", "timestamp、parent、diff、replay"],
       ]
     : [
-        ["Roles", "Users own investigation goals and confirmation; sources own external facts; the Agent owns evidence-gathering actions; the system preserves evidence, state and execution records."],
-        ["Objects", "Document / Evidence / Knowledge / Relation / Case / EvidenceNeed / Revision. Requirements map to observable changes on these objects."],
-        ["Evidence", "Claims resolve to concrete sources and revisions. Conflicts, unknowns and relation strength are preserved separately."],
-        ["Acceptance", "Real cases, replay, benchmark suites and regression tests verify capability; unsupported relations remain unresolved."],
+        ["Document", "External source or normative document", "source identity, publication time, revision, source text"],
+        ["Evidence", "Fixed and citable source revision", "source role, provenance, content location"],
+        ["Knowledge", "Normalized objects and relations", "identity, relation, conflict, history"],
+        ["Case", "Current investigation state", "known facts, unknown, EvidenceNeed, revision"],
+        ["EvidenceNeed", "Explicit missing evidence", "target, reason, status, continuation"],
+        ["Revision", "Historical state or source version", "timestamp, parent, diff, replay"],
       ]
 
   const acceptance = zh
     ? [
-        ["可追溯", "页面上的关键事实可以定位到来源与 revision。"],
-        ["可回放", "给定历史 snapshot，可以恢复当时的调查状态。"],
-        ["可更新", "新增证据追加到同一 Case，不覆盖历史状态。"],
-        ["可评测", "监测、富化、调查和问答都有 case-level measurement。"],
+        "关键事实可以定位到来源与具体 revision。",
+        "历史 snapshot 可以恢复当时的 Case 状态。",
+        "新增证据追加到同一 Case，不覆盖历史状态。",
+        "冲突、unknown 和弱关系不会被摘要吞掉。",
+        "监测、富化、调查和问答都有 case-level measurement。",
+        "无法证明的关系保持 unresolved，并转成 EvidenceNeed。",
       ]
     : [
-        ["Traceable", "Important facts resolve to a source and concrete revision."],
-        ["Replayable", "Historical snapshots recover the investigation state at that time."],
-        ["Updatable", "New evidence appends to the same Case without overwriting historical state."],
-        ["Measurable", "Monitoring, enrichment, investigation and QA expose case-level measurements."],
+        "Important facts resolve to a source and concrete revision.",
+        "Historical snapshots recover the Case state at that time.",
+        "New evidence appends to the same Case without overwriting history.",
+        "Conflicts, unknowns and weak relations survive summarization.",
+        "Monitoring, enrichment, investigation and QA expose case-level measurements.",
+        "Unsupported relations remain unresolved and become EvidenceNeed.",
       ]
 
   return (
     <Shell lang={lang} page="requirements">
-      <PageHeader
-        title={zh ? "需求与验收" : "Requirements and acceptance"}
+      <WorkspaceHeader
+        eyebrow={zh ? "产品约束" : "Product contract"}
+        title={zh ? "需求与验收" : "Requirements & acceptance"}
         description={zh
-          ? "定义系统边界、角色责任、核心对象、证据约束和验收条件。这里的约束直接决定技术设计与评测。"
-          : "Define system boundaries, role responsibilities, core objects, evidence constraints and acceptance conditions. These constraints directly govern technical design and evaluation."}
+          ? "需求层只定义角色、对象、证据约束和验收条件；技术设计只能实现这些已确认的边界。"
+          : "The requirement layer defines roles, objects, evidence constraints and acceptance conditions. Technical design implements those confirmed boundaries."}
+        actions={
+          <ButtonLink href={prefix + (zh ? "Requirements-SPEC-v0.1.md" : "Requirements-SPEC-v0.1.md")} variant="secondary">
+            {zh ? "打开规范" : "Open spec"} <ExternalLink className="size-4" />
+          </ButtonLink>
+        }
       />
 
-      <section className="mx-auto max-w-[1280px] px-5 py-16 lg:px-8 lg:py-20">
-        <SectionHeading
-          title={zh ? "从责任到验收" : "From responsibility to acceptance"}
-          description={zh ? "四组约束连续成立，需求才进入实现。" : "All four constraint groups must hold before a requirement enters implementation."}
-        />
-        <div className="mt-8"><RequirementFlow lang={lang} /></div>
+      <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-5 lg:px-7 lg:py-8">
+        <Tabs defaultValue="scope">
+          <TabsList className="mb-5">
+            <TabsTrigger value="scope"><Users className="mr-2 inline size-4" />{zh ? "边界" : "Scope"}</TabsTrigger>
+            <TabsTrigger value="objects"><Layers3 className="mr-2 inline size-4" />{zh ? "对象" : "Objects"}</TabsTrigger>
+            <TabsTrigger value="acceptance"><ListChecks className="mr-2 inline size-4" />{zh ? "验收" : "Acceptance"}</TabsTrigger>
+            <TabsTrigger value="spec"><FileCheck2 className="mr-2 inline size-4" />Spec</TabsTrigger>
+          </TabsList>
 
-        <div className="mt-12 border-y border-slate-200">
-          {rows.map(([title, description], index) => (
-            <div key={title} className={index ? "grid gap-4 border-t border-slate-200 py-6 md:grid-cols-[180px_minmax(0,1fr)]" : "grid gap-4 py-6 md:grid-cols-[180px_minmax(0,1fr)]"}>
-              <h3 className="text-[18px] font-semibold text-slate-950">{title}</h3>
-              <p className="text-[16px] leading-8 text-slate-600">{description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-y border-slate-200 bg-slate-50">
-        <div className="mx-auto max-w-[1280px] px-5 py-16 lg:px-8 lg:py-20">
-          <SectionHeading title={zh ? "验收条件" : "Acceptance conditions"} />
-          <div className="mt-8 grid gap-x-10 md:grid-cols-2">
-            {acceptance.map(([title, description]) => (
-              <div key={title} className="border-t border-slate-200 py-6">
-                <div className="text-[17px] font-semibold text-slate-950">{title}</div>
-                <div className="mt-2 text-[16px] leading-7 text-slate-600">{description}</div>
+          <TabsContent value="scope" className="outline-none">
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(360px,.65fr)]">
+              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div className="border-b border-slate-200 px-5 py-4">
+                  <SectionHeading
+                    title={zh ? "责任 → 对象 → 证据 → 验收" : "Responsibility → objects → evidence → acceptance"}
+                    description={zh ? "四组约束连续成立，需求才能进入实现。" : "All four constraint groups must hold before implementation."}
+                  />
+                </div>
+                <RequirementMatrix lang={lang} />
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      <section className="mx-auto max-w-[1280px] px-5 py-16 lg:px-8 lg:py-20">
-        <SectionHeading
-          title={zh ? "完整需求视图" : "Full requirement view"}
-          description={zh ? "角色、目标、边界与验收对象仍由 Requirements-SPEC / Wiki 维护；这里直接展示同一份权威设计。" : "Roles, goals, boundaries and acceptance objects remain owned by Requirements-SPEC / Wiki. The same authoritative design is rendered here."}
-        />
-        <div className="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <iframe title={zh ? "需求视图" : "Requirements view"} src={frame} className="block h-[900px] w-full border-0 bg-white" />
-        </div>
-      </section>
+              <div className="rounded-xl border border-slate-200 bg-white px-5 shadow-sm">
+                <Accordion type="single" defaultValue="roles" collapsible>
+                  <AccordionItem value="roles">
+                    <AccordionTrigger>{zh ? "角色责任" : "Role ownership"}</AccordionTrigger>
+                    <AccordionContent>
+                      {zh
+                        ? "用户负责调查目标与确认；数据源负责外部事实；Agent 负责补证动作；系统负责保存证据、状态和执行记录。"
+                        : "Users own investigation goals and confirmation; sources own external facts; the Agent owns evidence-gathering actions; the system preserves evidence, state and execution records."}
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="objects">
+                    <AccordionTrigger>{zh ? "对象边界" : "Object boundary"}</AccordionTrigger>
+                    <AccordionContent>
+                      Document / Evidence / Knowledge / Relation / Case / EvidenceNeed / Revision.
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="evidence">
+                    <AccordionTrigger>{zh ? "证据约束" : "Evidence constraints"}</AccordionTrigger>
+                    <AccordionContent>
+                      {zh
+                        ? "结论必须能回到具体来源与 revision；冲突、unknown 和关系强度单独保存。"
+                        : "Claims resolve to concrete sources and revisions; conflicts, unknowns and relation strength are preserved separately."}
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="acceptance">
+                    <AccordionTrigger>{zh ? "验收语义" : "Acceptance semantics"}</AccordionTrigger>
+                    <AccordionContent>
+                      {zh
+                        ? "真实 Case、回放、Benchmark 与 Regression 共同验证能力；无法证明的关系保持 unresolved。"
+                        : "Real cases, replay, Benchmark and Regression jointly verify capability; unsupported relations remain unresolved."}
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="objects" className="outline-none">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-200 px-5 py-4">
+                <SectionHeading title={zh ? "核心对象" : "Core objects"} description={zh ? "每个需求必须落到这些对象的可观察变化。" : "Each requirement maps to observable changes on these objects."} />
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[880px] border-collapse text-left">
+                  <thead>
+                    <tr className="bg-slate-50">
+                      <th className="w-[180px] px-5 py-3 text-[14px] font-semibold text-slate-600">{zh ? "对象" : "Object"}</th>
+                      <th className="px-5 py-3 text-[14px] font-semibold text-slate-600">{zh ? "职责" : "Responsibility"}</th>
+                      <th className="px-5 py-3 text-[14px] font-semibold text-slate-600">{zh ? "必须保留" : "Must preserve"}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {objectRows.map(([name, role, fields]) => (
+                      <tr key={name} className="border-t border-slate-200">
+                        <td className="px-5 py-4"><Badge tone="blue">{name}</Badge></td>
+                        <td className="px-5 py-4 text-[14px] leading-6 text-slate-700">{role}</td>
+                        <td className="px-5 py-4 text-[14px] leading-6 text-slate-600">{fields}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="acceptance" className="outline-none">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <SectionHeading title={zh ? "验收清单" : "Acceptance checklist"} description={zh ? "这些条件直接进入测试和评测。" : "These conditions map directly to tests and evaluation."} />
+                <div className="mt-5 divide-y divide-slate-200">
+                  {acceptance.map((item) => <CheckRow key={item}>{item}</CheckRow>)}
+                </div>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-[#2A3C5C] p-5 text-white shadow-sm">
+                <div className="text-[16px] font-semibold">{zh ? "当前验收面" : "Current acceptance surface"}</div>
+                <div className="mt-5 space-y-4">
+                  {[
+                    [zh ? "真实 Case" : "Real cases", "8", "green"],
+                    ["Replay", "R0", "cyan"],
+                    ["Benchmark", "suite", "blue"],
+                    ["Regression", "active", "amber"],
+                  ].map(([label, value, tone]) => (
+                    <div key={label} className="flex items-center justify-between border-b border-white/10 pb-4">
+                      <span className="text-[14px] text-white/70">{label}</span>
+                      <Badge tone={tone}>{value}</Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="spec" className="outline-none">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                <div>
+                  <div className="text-[15px] font-semibold text-slate-900">{zh ? "完整需求视图" : "Full requirement view"}</div>
+                  <div className="mt-0.5 text-[14px] text-slate-500">Requirements-SPEC / Wiki</div>
+                </div>
+                <Badge tone="cyan">{zh ? "权威来源" : "authoritative"}</Badge>
+              </div>
+              <iframe title={zh ? "需求视图" : "Requirements view"} src={frame} className="block h-[900px] w-full border-0 bg-white" />
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
     </Shell>
   )
 }

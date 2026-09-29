@@ -1,3 +1,4 @@
+import { motion } from "motion/react"
 import {
   Activity,
   AlertTriangle,
@@ -9,117 +10,144 @@ import {
   FileText,
   GitBranch,
   Globe2,
-  HelpCircle,
+  PackageCheck,
+  Radio,
   Search,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react"
 import { cn } from "../lib"
+import { Badge } from "./ui"
+import { Popover, PopoverContent, PopoverTrigger, ScrollArea } from "./primitives"
 
-const tone = {
-  blue: "border-blue-200 bg-blue-50 text-blue-800",
-  green: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  amber: "border-amber-200 bg-amber-50 text-amber-800",
-  violet: "border-violet-200 bg-violet-50 text-violet-800",
-  slate: "border-slate-200 bg-slate-50 text-slate-700",
-  cyan: "border-cyan-200 bg-cyan-50 text-cyan-800",
+const palette = {
+  primary: "#1772B4",
+  ink: "#2A3C5C",
+  mint: "#BCE5D6",
+  warning: "#D9A40E",
+  danger: "#C73B44",
+  violet: "#7A67B8",
 }
 
-export function StatusChip({ children, color = "slate" }) {
-  return (
-    <span className={cn("inline-flex items-center rounded-full border px-3 py-1.5 text-[14px] font-medium", tone[color] || tone.slate)}>
-      {children}
-    </span>
-  )
+export function StatusChip({ children, color = "neutral", className }) {
+  return <Badge tone={color === "slate" ? "neutral" : color} className={className}>{children}</Badge>
 }
 
-export function SystemEvidenceMap({ lang = "zh" }) {
+export function RelationLegend({ lang = "zh" }) {
   const zh = lang === "zh"
-  const left = [
-    [FileText, zh ? "一手事件材料" : "Primary incident", "OpenAI / Hugging Face", "blue"],
-    [Code2, zh ? "代码与修复" : "Code & fixes", "GitHub PR / commit / release", "violet"],
-    [Database, zh ? "漏洞与版本" : "Vulnerability & versions", "CVE / NVD / GHSA", "amber"],
-    [BookOpen, zh ? "研究与调查" : "Research & investigation", "METR / Redwood / arXiv", "cyan"],
+  const items = zh
+    ? [["confirmed", "green"], ["related", "blue"], ["context-only", "neutral"], ["mechanism", "violet"], ["unresolved", "amber"]]
+    : [["confirmed", "green"], ["related", "blue"], ["context-only", "neutral"], ["mechanism", "violet"], ["unresolved", "amber"]]
+  return <div className="flex flex-wrap gap-2">{items.map(([label, tone]) => <Badge key={label} tone={tone}>{label}</Badge>)}</div>
+}
+
+export function IntelGraph({ lang = "zh" }) {
+  const zh = lang === "zh"
+  const nodes = [
+    { x: 10, y: 20, label: zh ? "一手事件" : "Primary incident", icon: FileText, tone: "blue" },
+    { x: 10, y: 50, label: zh ? "代码修复" : "Code fixes", icon: Code2, tone: "violet" },
+    { x: 10, y: 80, label: zh ? "漏洞公告" : "Vulnerability", icon: Database, tone: "amber" },
+    { x: 45, y: 50, label: "CASE", icon: ShieldCheck, tone: "case", center: true },
+    { x: 78, y: 22, label: "confirmed", icon: CheckCircle2, tone: "green" },
+    { x: 78, y: 50, label: "related", icon: GitBranch, tone: "blue" },
+    { x: 78, y: 78, label: "EvidenceNeed", icon: AlertTriangle, tone: "amber" },
   ]
-  const right = [
-    [CheckCircle2, zh ? "已确认" : "Confirmed", zh ? "一手来源直接支持" : "directly supported by primary sources", "green"],
-    [GitBranch, zh ? "相关" : "Related", zh ? "关系成立，强度单独保存" : "relation preserved with explicit strength", "blue"],
-    [Globe2, zh ? "上下文" : "Context", zh ? "资产与机制材料不升级为主链事实" : "asset and mechanism material stays contextual", "slate"],
-    [HelpCircle, "EvidenceNeed", zh ? "未确认项进入下一轮调查" : "unresolved items drive the next investigation", "amber"],
-  ]
+  const toneClass = {
+    blue: "border-[#1772B4]/25 bg-[#1772B4]/10 text-[#1661AB]",
+    green: "border-emerald-300 bg-emerald-50 text-emerald-800",
+    amber: "border-[#D9A40E]/30 bg-[#D9A40E]/10 text-[#806332]",
+    violet: "border-violet-200 bg-violet-50 text-violet-800",
+    case: "border-[#2A3C5C] bg-[#2A3C5C] text-white shadow-[0_10px_28px_rgba(42,60,92,.2)]",
+  }
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_240px_minmax(0,1fr)]">
-        <div className="divide-y divide-slate-200">
-          {left.map(([Icon, title, detail, color]) => (
-            <div key={title} className="flex min-h-[106px] items-center gap-4 px-5 py-4">
-              <div className={cn("grid size-11 shrink-0 place-items-center rounded-lg border", tone[color])}>
-                <Icon className="size-5" />
-              </div>
-              <div>
-                <div className="text-[16px] font-semibold text-slate-950">{title}</div>
-                <div className="mt-1 text-[14px] leading-6 text-slate-600">{detail}</div>
-              </div>
-            </div>
-          ))}
-        </div>
+    <div className="relative h-[390px] overflow-hidden bg-[linear-gradient(to_right,rgba(42,60,92,.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(42,60,92,.045)_1px,transparent_1px)] bg-[size:28px_28px]">
+      <svg className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M18 20 C30 20, 31 50, 45 50" stroke={palette.primary} strokeOpacity=".35" strokeWidth=".45" fill="none" />
+        <path d="M18 50 H45" stroke={palette.violet} strokeOpacity=".35" strokeWidth=".45" fill="none" />
+        <path d="M18 80 C30 80, 31 50, 45 50" stroke={palette.warning} strokeOpacity=".38" strokeWidth=".45" fill="none" />
+        <path d="M53 50 C64 50, 66 22, 78 22" stroke="#10b981" strokeOpacity=".42" strokeWidth=".45" fill="none" />
+        <path d="M53 50 H78" stroke={palette.primary} strokeOpacity=".42" strokeWidth=".45" fill="none" />
+        <path d="M53 50 C64 50, 66 78, 78 78" stroke={palette.warning} strokeOpacity=".48" strokeWidth=".45" fill="none" />
+      </svg>
 
-        <div className="relative grid min-h-[420px] place-items-center border-y border-slate-200 bg-slate-50 px-5 lg:border-x lg:border-y-0">
-          <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-slate-200" />
-          <div className="relative z-10 w-full rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className="grid size-10 place-items-center rounded-lg bg-blue-600 text-white">
-                <ShieldCheck className="size-5" />
-              </div>
-              <div>
-                <div className="text-[16px] font-semibold text-slate-950">Case</div>
-                <div className="mt-1 text-[14px] text-slate-600">{zh ? "统一调查状态" : "shared investigation state"}</div>
-              </div>
+      {nodes.map((node) => {
+        const Icon = node.icon
+        return (
+          <motion.div
+            key={node.label}
+            initial={{ opacity: 0, scale: .94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: .28 }}
+            className="absolute -translate-x-1/2 -translate-y-1/2"
+            style={{ left: node.x + "%", top: node.y + "%" }}
+          >
+            <div className={cn("flex items-center gap-2 rounded-full border px-3.5 py-2.5 text-[14px] font-semibold whitespace-nowrap", toneClass[node.tone])}>
+              <Icon className="size-4" />
+              {node.label}
             </div>
-            <div className="mt-5 border-t border-slate-200 pt-4 text-[14px] leading-6 text-slate-600">
-              {zh ? "来源、revision、关系强度、unknown 与 EvidenceNeed 在同一对象中更新。" : "Sources, revisions, relation strength, unknowns and EvidenceNeed update in one object."}
-            </div>
-          </div>
-        </div>
+          </motion.div>
+        )
+      })}
 
-        <div className="divide-y divide-slate-200">
-          {right.map(([Icon, title, detail, color]) => (
-            <div key={title} className="flex min-h-[106px] items-center gap-4 px-5 py-4">
-              <div className={cn("grid size-11 shrink-0 place-items-center rounded-lg border", tone[color])}>
-                <Icon className="size-5" />
-              </div>
-              <div>
-                <div className="text-[16px] font-semibold text-slate-950">{title}</div>
-                <div className="mt-1 text-[14px] leading-6 text-slate-600">{detail}</div>
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className="absolute bottom-4 left-4 flex items-center gap-2 text-[14px] text-slate-500">
+        <span className="size-2 rounded-full bg-[#1772B4]" />
+        {zh ? "关系强度随来源证据保留" : "Relation strength follows source evidence"}
       </div>
     </div>
   )
 }
 
-export function PipelineFlow({ items, lang = "zh" }) {
+export function ActivityFeed({ items, lang = "zh" }) {
   const zh = lang === "zh"
   return (
-    <div className="sf-scrollbar overflow-x-auto">
-      <div className="flex min-w-[1120px] items-stretch">
+    <ScrollArea className="h-[390px]">
+      <div className="divide-y divide-slate-200">
+        {items.map((item, index) => (
+          <motion.div
+            key={item.title + index}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * .035, duration: .2 }}
+            className="group px-4 py-4 hover:bg-black/[.025]"
+          >
+            <div className="flex items-start gap-3">
+              <span className={cn(
+                "mt-1.5 size-2.5 shrink-0 rounded-full",
+                item.tone === "green" ? "bg-emerald-500" : item.tone === "amber" ? "bg-[#D9A40E]" : item.tone === "violet" ? "bg-violet-500" : "bg-[#1772B4]"
+              )} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="truncate text-[15px] font-semibold text-slate-900">{item.title}</div>
+                  <div className="shrink-0 text-[14px] text-slate-400">{item.time || (zh ? "刚刚" : "now")}</div>
+                </div>
+                <div className="mt-1 text-[14px] leading-6 text-slate-600">{item.detail}</div>
+                {item.tag ? <div className="mt-2"><Badge tone={item.tone === "green" ? "green" : item.tone === "amber" ? "amber" : item.tone === "violet" ? "violet" : "blue"}>{item.tag}</Badge></div> : null}
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </ScrollArea>
+  )
+}
+
+export function PipelineRail({ items, lang = "zh" }) {
+  const zh = lang === "zh"
+  return (
+    <div className="overflow-x-auto pb-1">
+      <div className="flex min-w-[980px] items-start">
         {items.map(([module, zhTitle, enTitle, zhDesc, enDesc, state], index) => (
           <div key={module} className="contents">
-            <div className="w-[170px] shrink-0 rounded-lg border border-slate-200 bg-white p-4">
-              <div className="flex items-center justify-between">
-                <span className="text-[14px] font-semibold text-blue-700">{module}</span>
-                <span className={cn("size-2.5 rounded-full", state === "done" ? "bg-emerald-500" : "bg-amber-500")} />
+            <div className="w-[145px] shrink-0">
+              <div className="flex items-center gap-2">
+                <span className={cn("grid size-8 place-items-center rounded-full text-[14px] font-semibold", state === "done" ? "bg-[#2A3C5C] text-white" : "bg-[#BCE5D6] text-[#2A3C5C]")}>{index + 1}</span>
+                <span className="text-[14px] font-semibold text-[#1772B4]">{module}</span>
               </div>
               <div className="mt-4 text-[16px] font-semibold text-slate-950">{zh ? zhTitle : enTitle}</div>
-              <p className="mt-2 text-[14px] leading-6 text-slate-600">{zh ? zhDesc : enDesc}</p>
+              <div className="mt-2 text-[14px] leading-6 text-slate-600">{zh ? zhDesc : enDesc}</div>
             </div>
-            {index < items.length - 1 ? (
-              <div className="flex w-[28px] shrink-0 items-center justify-center text-slate-300">
-                <ArrowRight className="size-5" />
-              </div>
-            ) : null}
+            {index < items.length - 1 ? <div className="mt-3 flex w-[34px] shrink-0 items-center justify-center text-slate-300"><ArrowRight className="size-4" /></div> : null}
           </div>
         ))}
       </div>
@@ -127,43 +155,63 @@ export function PipelineFlow({ items, lang = "zh" }) {
   )
 }
 
-export function RequirementFlow({ lang = "zh" }) {
+export function SourceCoverage({ lang = "zh" }) {
   const zh = lang === "zh"
-  const columns = zh
+  const rows = [
+    [zh ? "漏洞数据库" : "Vulnerability DB", 96, "#1772B4"],
+    [zh ? "代码与开发" : "Development", 88, "#7A67B8"],
+    [zh ? "厂商公告" : "Vendor advisories", 82, "#1661AB"],
+    [zh ? "学术研究" : "Research", 72, "#12AA9C"],
+    [zh ? "规范知识" : "Standards", 68, "#8B5D33"],
+    [zh ? "资产观测" : "Asset observations", 61, "#D9A40E"],
+  ]
+  return (
+    <div className="space-y-4">
+      {rows.map(([label, value, color]) => (
+        <div key={label}>
+          <div className="flex items-center justify-between text-[14px]">
+            <span className="font-medium text-slate-700">{label}</span>
+            <span className="text-slate-500">{value}%</span>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200/80">
+            <motion.div initial={{ width: 0 }} animate={{ width: value + "%" }} transition={{ duration: .6 }} className="h-full rounded-full" style={{ background: color }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function RequirementMatrix({ lang = "zh" }) {
+  const zh = lang === "zh"
+  const rows = zh
     ? [
-        ["角色", ["用户：调查目标与确认", "来源：外部事实", "Agent：补证动作", "系统：状态与执行记录"], "blue"],
-        ["对象", ["Document / Evidence", "Knowledge / Relation", "Case / EvidenceNeed", "Revision"], "violet"],
-        ["证据规则", ["来源可回溯", "revision 可定位", "冲突独立保存", "关系强度显式"], "amber"],
-        ["验收", ["真实 Case", "历史回放", "Benchmark", "Regression"], "green"],
+        ["角色责任", ["用户确认", "来源事实", "Agent 补证", "系统留痕"]],
+        ["核心对象", ["Document", "Evidence", "Case", "Revision"]],
+        ["证据约束", ["来源可回溯", "冲突保留", "关系强度", "unknown"]],
+        ["验收方式", ["真实 Case", "Replay", "Benchmark", "Regression"]],
       ]
     : [
-        ["Roles", ["User: goal & confirmation", "Source: external facts", "Agent: evidence actions", "System: state & execution"], "blue"],
-        ["Objects", ["Document / Evidence", "Knowledge / Relation", "Case / EvidenceNeed", "Revision"], "violet"],
-        ["Evidence rules", ["traceable source", "locatable revision", "preserved conflict", "explicit relation strength"], "amber"],
-        ["Acceptance", ["real Case", "historical replay", "Benchmark", "Regression"], "green"],
+        ["Role ownership", ["User confirmation", "Source facts", "Agent evidence", "System trace"]],
+        ["Core objects", ["Document", "Evidence", "Case", "Revision"]],
+        ["Evidence rules", ["traceable source", "preserved conflict", "relation strength", "unknown"]],
+        ["Acceptance", ["real Case", "Replay", "Benchmark", "Regression"]],
       ]
 
   return (
-    <div className="sf-scrollbar overflow-x-auto">
-      <div className="flex min-w-[1020px] items-stretch">
-        {columns.map(([title, items, color], index) => (
-          <div key={title} className="contents">
-            <div className="w-[235px] shrink-0 rounded-xl border border-slate-200 bg-white p-5">
-              <div className={cn("inline-flex rounded-full border px-3 py-1.5 text-[14px] font-semibold", tone[color])}>{title}</div>
-              <ul className="mt-5 space-y-3">
-                {items.map((item) => (
-                  <li key={item} className="flex gap-3 text-[15px] leading-6 text-slate-700">
-                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-slate-400" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {index < columns.length - 1 ? (
-              <div className="flex w-[28px] shrink-0 items-center justify-center text-slate-300">
-                <ArrowRight className="size-5" />
+    <div className="overflow-x-auto">
+      <div className="min-w-[820px]">
+        {rows.map(([label, items], rowIndex) => (
+          <div key={label} className={cn("grid grid-cols-[170px_repeat(4,minmax(0,1fr))]", rowIndex ? "border-t border-slate-200" : "")}>
+            <div className="px-4 py-4 text-[15px] font-semibold text-slate-900">{label}</div>
+            {items.map((item, index) => (
+              <div key={item} className="border-l border-slate-200 px-4 py-4">
+                <div className="flex items-center gap-2 text-[14px] text-slate-700">
+                  <span className={cn("size-2 rounded-full", index === 0 ? "bg-[#1772B4]" : index === 1 ? "bg-[#7A67B8]" : index === 2 ? "bg-[#12AA9C]" : "bg-[#D9A40E]")} />
+                  {item}
+                </div>
               </div>
-            ) : null}
+            ))}
           </div>
         ))}
       </div>
@@ -171,7 +219,7 @@ export function RequirementFlow({ lang = "zh" }) {
   )
 }
 
-export function ArchitectureFlow({ lang = "zh", plane = "data" }) {
+export function ArchitectureCanvas({ lang = "zh", plane = "data" }) {
   const zh = lang === "zh"
   const data = zh
     ? [
@@ -179,49 +227,54 @@ export function ArchitectureFlow({ lang = "zh", plane = "data" }) {
         ["Evidence", "原文、revision、来源角色", FileText],
         ["Knowledge", "规范化对象、关系、冲突", Database],
         ["富化", "版本、修复、利用状态、开发关系", GitBranch],
-        ["查询接口", "structured / lexical / dense / graph", Search],
+        ["Query", "structured / lexical / dense / graph", Search],
       ]
     : [
         ["External sources", "vendor / CVE / GitHub / papers / standards / assets / incidents", Globe2],
         ["Evidence", "source text, revision, source role", FileText],
         ["Knowledge", "normalized objects, relations, conflicts", Database],
         ["Enrichment", "versions, fixes, exploitation and development relations", GitBranch],
-        ["Query interface", "structured / lexical / dense / graph", Search],
+        ["Query", "structured / lexical / dense / graph", Search],
       ]
   const agent = zh
     ? [
         ["Case", "问题、事实、unknown、history", FileText],
         ["EvidenceNeed", "显式缺证项", AlertTriangle],
-        ["Context / Perception", "按当前 Case 读取知识与历史", Search],
+        ["Context", "按 Case 读取知识与历史", Search],
         ["Agent Runtime", "task / tool / policy / attempt", Activity],
         ["Decision / Eval", "citation / continuation / replay / benchmark", CheckCircle2],
       ]
     : [
         ["Case", "question, facts, unknowns, history", FileText],
         ["EvidenceNeed", "explicit missing evidence", AlertTriangle],
-        ["Context / Perception", "read knowledge and history for the current Case", Search],
+        ["Context", "read knowledge and history for the Case", Search],
         ["Agent Runtime", "task / tool / policy / attempt", Activity],
         ["Decision / Eval", "citation / continuation / replay / benchmark", CheckCircle2],
       ]
 
   const items = plane === "data" ? data : agent
   return (
-    <div className="sf-scrollbar overflow-x-auto">
-      <div className="flex min-w-[1080px] items-center">
+    <div className="overflow-x-auto">
+      <div className="relative flex min-w-[1040px] items-stretch py-8">
+        <div className="absolute left-[90px] right-[90px] top-[72px] h-px bg-slate-300" />
         {items.map(([title, detail, Icon], index) => (
-          <div key={title} className="contents">
-            <div className="w-[190px] shrink-0 rounded-xl border border-slate-200 bg-white p-5">
-              <div className="grid size-10 place-items-center rounded-lg bg-slate-100 text-slate-700">
-                <Icon className="size-5" />
-              </div>
-              <div className="mt-4 text-[17px] font-semibold text-slate-950">{title}</div>
-              <div className="mt-2 text-[14px] leading-6 text-slate-600">{detail}</div>
-            </div>
-            {index < items.length - 1 ? (
-              <div className="flex w-[32px] shrink-0 items-center justify-center text-blue-400">
-                <ArrowRight className="size-5" />
-              </div>
-            ) : null}
+          <div key={title} className="relative z-10 flex w-1/5 flex-col items-center px-4 text-center">
+            <Popover>
+              <PopoverTrigger asChild>
+                <button className="grid size-16 place-items-center rounded-2xl border border-slate-200 bg-white text-[#2A3C5C] shadow-sm transition hover:-translate-y-0.5 hover:border-[#1772B4]/35 hover:shadow-md">
+                  <Icon className="size-6" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="center" className="w-[280px]">
+                <div className="text-[16px] font-semibold text-slate-950">{title}</div>
+                <div className="mt-2 text-[14px] leading-6 text-slate-600">{detail}</div>
+              </PopoverContent>
+            </Popover>
+            <div className="mt-4 text-[16px] font-semibold text-slate-950">{title}</div>
+            <div className="mt-2 max-w-[180px] text-[14px] leading-6 text-slate-600">{detail}</div>
+            <Badge tone={index < 2 ? "blue" : index === 2 ? "cyan" : index === 3 ? "violet" : "green"} className="mt-3">
+              {zh ? "查看接口" : "inspect"}
+            </Badge>
           </div>
         ))}
       </div>
@@ -229,32 +282,66 @@ export function ArchitectureFlow({ lang = "zh", plane = "data" }) {
   )
 }
 
-export function RelationLegend({ lang = "zh" }) {
+export function SourceMatrix({ sources, lang = "zh", onSelect }) {
   const zh = lang === "zh"
-  const rows = zh
-    ? [
-        ["confirmed", "一手来源直接支持", "green"],
-        ["related", "关系成立，但不等于攻击链事实", "blue"],
-        ["context-only", "只提供环境或资产上下文", "slate"],
-        ["mechanism", "用于解释机制，不证明本事件步骤", "violet"],
-        ["unresolved", "证据不足，保留待调查", "amber"],
-      ]
-    : [
-        ["confirmed", "directly supported by primary material", "green"],
-        ["related", "related without becoming attack-chain fact", "blue"],
-        ["context-only", "environment or asset context only", "slate"],
-        ["mechanism", "explains mechanism without proving incident step", "violet"],
-        ["unresolved", "insufficient evidence; remains under investigation", "amber"],
-      ]
+  const positions = {
+    vulnerability: [82, 22],
+    development: [72, 48],
+    academic: [28, 76],
+    vendor: [86, 63],
+    independent: [54, 35],
+    normative: [18, 82],
+    assets: [62, 14],
+    incidents: [91, 39],
+  }
 
   return (
-    <div className="flex flex-wrap gap-2">
-      {rows.map(([label, description, color]) => (
-        <div key={label} className={cn("flex items-center gap-2 rounded-full border px-3 py-2", tone[color])}>
-          <span className="text-[14px] font-semibold">{label}</span>
-          <span className="text-[14px] opacity-80">{description}</span>
-        </div>
-      ))}
+    <div className="relative h-[520px] overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="absolute bottom-12 left-14 right-5 h-px bg-slate-200" />
+      <div className="absolute bottom-12 left-14 top-5 w-px bg-slate-200" />
+      <div className="absolute bottom-3 left-14 right-5 flex justify-between text-[14px] text-slate-400">
+        <span>{zh ? "解释 / 规范" : "interpretive / normative"}</span>
+        <span>{zh ? "直接事实" : "direct facts"}</span>
+      </div>
+      <div className="absolute bottom-12 left-2 top-6 flex flex-col-reverse justify-between text-[14px] text-slate-400 [writing-mode:vertical-rl]">
+        <span>{zh ? "稳定" : "stable"}</span>
+        <span>{zh ? "高变化" : "volatile"}</span>
+      </div>
+
+      {sources.map((source) => {
+        const [x, y] = positions[source.id] || [50, 50]
+        const copy = zh ? source.zh : source.en
+        const Icon = source.icon
+        return (
+          <button
+            key={source.id}
+            type="button"
+            onClick={() => onSelect(source)}
+            className="group absolute -translate-x-1/2 -translate-y-1/2"
+            style={{ left: x + "%", top: y + "%" }}
+          >
+            <span className="grid size-11 place-items-center rounded-full border border-[#1772B4]/25 bg-[#1772B4]/10 text-[#1661AB] shadow-sm transition group-hover:scale-110 group-hover:bg-[#1772B4] group-hover:text-white">
+              <Icon className="size-4.5" />
+            </span>
+            <span className="absolute left-1/2 top-12 w-[160px] -translate-x-1/2 text-center text-[14px] font-semibold text-slate-700">{copy[0]}</span>
+          </button>
+        )
+      })}
     </div>
   )
+}
+
+export function SourceIcon({ id }) {
+  const map = {
+    vulnerability: Database,
+    development: Code2,
+    academic: BookOpen,
+    vendor: ShieldCheck,
+    independent: Sparkles,
+    normative: PackageCheck,
+    assets: Radio,
+    incidents: AlertTriangle,
+  }
+  const Icon = map[id] || Database
+  return <Icon className="size-4" />
 }
