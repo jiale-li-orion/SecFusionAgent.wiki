@@ -20,6 +20,8 @@ M3→M4 的 storage/read boundary 已经落地：knowledge read 返回 claim/rel
 
 这轮 compatibility closeout 进一步把配置声明变成 runtime invariant：`SourceModel.enabled` 表示 source capability，`schedule_policy.enabled` 只控制 scheduler；`time_bounded` source 必须有 downstream consumer，Hot Bug adapter 必须同时具备 hot / durable normalizer，Incident adapter 必须有 signal extractor。Shodan / Censys / FOFA / ZoomEye 在 provider 边界统一为 `AssetObservation`；CVE Program/cvelistV5 已闭合 Hot→durable canonical promotion；durable Incident 在首次 promotion 后继续吸收 material signal并追加 revision/timeline/evidence；Managed HTML content 使用 bounded revalidation；`EvidenceIngress` 对“同 provider revision / idempotency key、不同 content hash”保留 revision-collision Observation。以上变化不扩大 M3→M4 边界，只保证交给 M4 的世界状态具有可执行、可追溯的生命周期。
 
+2026-09-29 graph-completion follow-up：`EnrichmentRole` 的 deterministic fixed-point 不再把“某 dimension 已有一个 resolved fact”误当成“该 dimension 的所有辅助图关系都已闭合”。`graph.github_references` 与 `graph.osv_fix_boundary` 现在是显式 supplemental operator：当 `FIX_REMEDIATION` 已 resolved、但 exact development/fix prerequisite 已存在且对应 graph edge 尚未 materialize 时仍可继续执行一轮；这不会把 dimension 改回 missing，也不进入 formal M3 denominator。GitHub exact-reference path 同时改为 local-first：优先按 `github_pull_request / github_issue / git_commit_sha / github_release_tag` 强标识复用 canonical development object，只有 miss 才重新 acquisition。以 `CVE-2026-48746` 为 production probe，NVD 与 GitHub Advisory 中对 `vllm-project/vllm#43426` 的 exact reference 已在 **0 次新增 GitHub fetch** 下 materialize 为两条 evidence-backed `references-development-object`，并与既有 PR `merged-as/head-commit/belongs-to-repo` 形成真实二跳图。
+
 ## 架构
 
 SecFusionAgent 的 Data Plane 同时存在三个不同的分类轴，不能互相替代：
