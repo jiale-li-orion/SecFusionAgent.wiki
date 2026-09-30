@@ -1273,7 +1273,8 @@ E2E 验证产品 contract，不重复 M7 的模型质量 benchmark。
 - [x] immutable DecisionResult identity + `GET /api/v1/decisions/{decision_id}`；
 - [x] generic RETRIEVE continuation 的 bounded canonical target resolution；
 - [x] Product multi-turn session / follow-up target + context binding；
-- [ ] TD3 `QASessionCase` evaluation + cross-turn retrieval reuse policy。
+- [x] TD3 `QASessionCase` evaluation（per-turn QA + durable context/target trace）；
+- [ ] cross-turn retrieval reuse / duplicate-retrieval policy 与 metric。
 
 ### Slice D — Investigation Lifecycle
 
