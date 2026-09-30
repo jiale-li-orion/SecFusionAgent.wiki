@@ -1274,7 +1274,8 @@ E2E 验证产品 contract，不重复 M7 的模型质量 benchmark。
 - [x] generic RETRIEVE continuation 的 bounded canonical target resolution；
 - [x] Product multi-turn session / follow-up target + context binding；
 - [x] TD3 `QASessionCase` evaluation（per-turn QA + durable context/target trace）；
-- [ ] cross-turn retrieval reuse / duplicate-retrieval policy 与 metric。
+- [x] cross-turn retrieval chunk-overlap baseline metric；
+- [ ] retrieval invocation/cache reuse provenance 与 reuse policy。
 
 ### Slice D — Investigation Lifecycle
 
