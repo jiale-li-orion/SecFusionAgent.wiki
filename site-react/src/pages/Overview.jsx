@@ -29,11 +29,11 @@ export function Overview({ lang }) {
 
   return (
     <Shell lang={lang} page="overview">
-      <section className="overflow-hidden border-b border-slate-200 bg-white">
+      <section className="overflow-hidden border-b border-[#D1D9E6] bg-white">
         <div className="mx-auto grid max-w-[1500px] gap-10 px-4 py-10 sm:px-5 lg:px-7 lg:py-14 xl:grid-cols-[minmax(430px,.82fr)_minmax(620px,1.18fr)] xl:items-center">
           <div className="max-w-[610px]">
-            <div className="flex items-center gap-3 text-[14px] font-semibold text-[#2457D6]">
-              <span className="h-px w-8 bg-[#2457D6]" />
+            <div className="flex items-center gap-3 text-[14px] font-semibold text-[#2559D6]">
+              <span className="h-px w-8 bg-[#2559D6]" />
               AI SECURITY INTELLIGENCE
             </div>
 
@@ -41,7 +41,7 @@ export function Overview({ lang }) {
               SecFusionAgent
             </h1>
 
-            <p className="mt-6 max-w-[580px] text-[17px] leading-8 text-slate-600">
+            <p className="mt-6 max-w-[580px] text-[17px] leading-8 text-slate-700">
               {zh
                 ? "SecFusionAgent 持续采集漏洞、厂商公告、代码修复、研究材料、互联网资产和真实安全事件，并把这些来源整理成可追溯、可更新的调查状态。系统保留每条事实的来源角色、具体 revision 和关系强度，因此后续 Agent 可以沿着明确的 EvidenceNeed 继续补证，而不会把搜索结果直接当成结论。"
                 : "SecFusionAgent continuously ingests vulnerabilities, vendor advisories, code fixes, research, internet assets and real incidents and organizes them into traceable, continuously updated investigation state. The system preserves source role, concrete revision and relation strength for every fact, so later Agent actions can follow explicit EvidenceNeed items instead of turning search results directly into conclusions."}
@@ -63,7 +63,7 @@ export function Overview({ lang }) {
               ).map(([value, label], index) => (
                 <div key={label} className={"py-4 " + (index ? "border-l border-slate-300/80 pl-4" : "")}>
                   <div className="text-[26px] font-semibold tracking-[-.04em] text-slate-950">{value}</div>
-                  <div className="mt-1 text-[14px] text-slate-500">{label}</div>
+                  <div className="mt-1 text-[14px] text-slate-600">{label}</div>
                 </div>
               ))}
             </div>
@@ -73,12 +73,12 @@ export function Overview({ lang }) {
         </div>
       </section>
 
-      <section className="border-b border-slate-200 bg-white">
+      <section className="border-b border-[#D1D9E6] bg-white">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-5 sm:px-5 lg:px-7">
-          <span className="text-[14px] font-semibold text-slate-400">{zh ? "8 类来源" : "8 source classes"}</span>
+          <span className="text-[14px] font-semibold text-slate-600">{zh ? "8 类来源" : "8 source classes"}</span>
           {sources.map((item) => (
             <span key={item} className="flex items-center gap-2 text-[14px] font-medium text-slate-700">
-              <span className="size-1.5 rounded-full bg-[#2457D6]" />
+              <span className="size-1.5 rounded-full bg-[#2559D6]" />
               {item}
             </span>
           ))}
@@ -89,41 +89,41 @@ export function Overview({ lang }) {
         <div className="grid gap-12 xl:grid-cols-[minmax(0,1.18fr)_360px]">
           <div>
             <div className="max-w-[820px]">
-              <div className="text-[14px] font-semibold text-[#2457D6]">FLAGSHIP CASE / 2026</div>
+              <div className="text-[14px] font-semibold text-[#2559D6]">FLAGSHIP CASE / 2026</div>
               <h2 className="mt-3 text-[30px] font-semibold leading-tight tracking-[-.035em] text-slate-950 sm:text-[34px]">
                 {zh ? "同一个 Case 里，证据角色始终分开。" : "One Case, with evidence roles kept separate."}
               </h2>
-              <p className="mt-4 text-[16px] leading-8 text-slate-600">{zh ? hfCase.summaryZh : hfCase.summaryEn}</p>
+              <p className="mt-4 text-[16px] leading-8 text-slate-700">{zh ? hfCase.summaryZh : hfCase.summaryEn}</p>
             </div>
 
             <div className="mt-10 border-t border-slate-300">
               {relations.map(([state, detail, tone], index) => (
-                <div key={state} className="grid gap-4 border-b border-slate-200 py-5 sm:grid-cols-[58px_150px_minmax(0,1fr)] sm:items-start">
-                  <div className="text-[14px] font-semibold text-slate-300">0{index + 1}</div>
+                <div key={state} className="grid gap-4 border-b border-[#D1D9E6] py-5 sm:grid-cols-[58px_150px_minmax(0,1fr)] sm:items-start">
+                  <div className="text-[14px] font-semibold text-slate-500">0{index + 1}</div>
                   <div><Badge tone={tone}>{state}</Badge></div>
-                  <div className="text-[15px] leading-7 text-slate-600">{detail}</div>
+                  <div className="text-[15px] leading-7 text-slate-700">{detail}</div>
                 </div>
               ))}
             </div>
           </div>
 
           <aside className="border-l border-slate-300 pl-6 xl:pl-8">
-            <div className="text-[14px] font-semibold text-slate-400">{zh ? "事件指标" : "Incident metrics"}</div>
+            <div className="text-[14px] font-semibold text-slate-600">{zh ? "事件指标" : "Incident metrics"}</div>
             <div className="mt-6">
               {hfCase.metrics.map(([value, zhLabel, enLabel], index) => (
-                <div key={value} className={index ? "border-t border-slate-200 py-5" : "pb-5"}>
+                <div key={value} className={index ? "border-t border-[#D1D9E6] py-5" : "pb-5"}>
                   <div className="text-[34px] font-semibold tracking-[-.05em] text-slate-950">{value}</div>
-                  <div className="mt-1 text-[14px] leading-6 text-slate-500">{zh ? zhLabel : enLabel}</div>
+                  <div className="mt-1 text-[14px] leading-6 text-slate-600">{zh ? zhLabel : enLabel}</div>
                 </div>
               ))}
             </div>
-            <a href={zh ? "lifecycle.html" : "lifecycle.en.html"} className="mt-3 inline-flex items-center gap-2 text-[14px] font-semibold text-[#2457D6]">
+            <a href={zh ? "lifecycle.html" : "lifecycle.en.html"} className="mt-3 inline-flex items-center gap-2 text-[14px] font-semibold text-[#2559D6]">
               {zh ? "打开完整 Case × Stage" : "Open the full Case × Stage"} <ArrowRight className="size-4" />
             </a>
           </aside>
         </div>
 
-        <div className="mt-12 grid border-y border-slate-200 lg:grid-cols-3">
+        <div className="mt-12 grid border-y border-[#D1D9E6] lg:grid-cols-3">
           {(zh
             ? [
                 ["情报监测", "系统持续从厂商公告、受影响项目复盘、安全快讯、技术博客、GitHub、漏洞数据库和独立调查中发现与同一事件有关的新材料，并记录每条材料的发布时间、来源角色与上游引用关系。"],
@@ -136,26 +136,26 @@ export function Overview({ lang }) {
                 ["Investigation & QA", "The system organizes confirmed facts, source disagreement, unknowns and EvidenceNeed items inside the same Case. The Agent then gathers missing evidence and answers questions about attack chain, impact scope and remediation progress with traceable citations."],
               ]
           ).map(([title, detail], index) => (
-            <div key={title} className={"py-6 " + (index ? "border-t border-slate-200 lg:border-l lg:border-t-0 lg:px-7" : "lg:pr-7")}>
+            <div key={title} className={"py-6 " + (index ? "border-t border-[#D1D9E6] lg:border-l lg:border-t-0 lg:px-7" : "lg:pr-7")}>
               <div className="text-[16px] font-semibold text-slate-950">{title}</div>
-              <p className="mt-2 text-[15px] leading-7 text-slate-600">{detail}</p>
+              <p className="mt-2 text-[15px] leading-7 text-slate-700">{detail}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="border-t border-slate-200 bg-[#F6F8FB] text-slate-950">
+      <section className="border-t border-[#D1D9E6] bg-[#F7F9FC] text-slate-950">
         <div className="mx-auto max-w-[1500px] px-4 py-14 sm:px-5 lg:px-7 lg:py-16">
           <div className="grid gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
             <div>
-              <div className="text-[14px] font-semibold text-[#2457D6]">SYSTEM PIPELINE</div>
+              <div className="text-[14px] font-semibold text-[#2559D6]">SYSTEM PIPELINE</div>
               <h2 className="mt-3 text-[28px] font-semibold tracking-[-.035em]">{zh ? "M1–M6 共享同一套状态对象" : "M1–M6 share one state model"}</h2>
-              <p className="mt-3 text-[15px] leading-7 text-slate-600">
+              <p className="mt-3 text-[15px] leading-7 text-slate-700">
                 {zh ? "Evidence、Knowledge 与 Case 沿处理链持续演化，历史 revision 保留可回放。" : "Evidence, Knowledge and Case evolve across the pipeline while historical revisions remain replayable."}
               </p>
             </div>
 
-            <div className="min-w-0 max-w-full overflow-hidden rounded-[22px] border border-slate-200 bg-white px-5 py-6 text-slate-900 shadow-sm">
+            <div className="min-w-0 max-w-full overflow-hidden rounded-[22px] border border-[#D1D9E6] bg-white px-5 py-6 text-slate-900 shadow-sm">
               <PipelineRail items={pipeline} lang={lang} />
             </div>
           </div>
@@ -175,7 +175,7 @@ export function Overview({ lang }) {
             ).map(([title, detail], index) => (
               <div key={title} className={"py-5 " + (index ? "border-t border-slate-300 lg:border-l lg:border-t-0 lg:px-6" : "lg:pr-6")}>
                 <div className="text-[15px] font-semibold text-slate-950">{title}</div>
-                <div className="mt-2 text-[14px] leading-6 text-slate-600">{detail}</div>
+                <div className="mt-2 text-[14px] leading-6 text-slate-700">{detail}</div>
               </div>
             ))}
           </div>
@@ -185,18 +185,18 @@ export function Overview({ lang }) {
       <section className="bg-white">
         <div className="mx-auto max-w-[1500px] px-4 py-14 sm:px-5 lg:px-7 lg:py-16">
           <div className="max-w-[820px]">
-            <div className="text-[14px] font-semibold text-[#2457D6]">{zh ? "当前能力" : "CURRENT CAPABILITY"}</div>
+            <div className="text-[14px] font-semibold text-[#2559D6]">{zh ? "当前能力" : "CURRENT CAPABILITY"}</div>
             <h2 className="mt-3 text-[28px] font-semibold tracking-[-.035em] text-slate-950">
               {zh ? "已经覆盖的系统能力与当前建设面" : "Implemented capability and active build surface"}
             </h2>
-            <p className="mt-3 text-[15px] leading-7 text-slate-600">
+            <p className="mt-3 text-[15px] leading-7 text-slate-700">
               {zh
                 ? "多源采集、证据与版本管理、漏洞与事件关联已经进入稳定主链；自动调查和情报问答继续围绕真实 Case 完善。"
                 : "Multi-source ingestion, evidence and revision management, and vulnerability / incident linking are already in the stable path; automated investigation and intelligence QA continue to evolve around real cases."}
             </p>
           </div>
 
-          <div className="mt-7 border-y border-slate-200">
+          <div className="mt-7 border-y border-[#D1D9E6]">
             {(zh
               ? [
                   ["01", "已覆盖", "多源情报采集", "覆盖漏洞数据库、代码平台、研究材料、厂商与社区、法规标准、互联网资产和安全事件来源。"],
@@ -211,11 +211,11 @@ export function Overview({ lang }) {
                   ["04", "in progress", "Investigation & QA", "Continues evidence gathering around explicit gaps and organizes confirmed facts, conflicts and unknowns into citable answers."],
                 ]
             ).map(([no, state, title, detail], index) => (
-              <div key={no} className={"grid gap-3 py-5 md:grid-cols-[70px_120px_220px_minmax(0,1fr)] md:items-start " + (index ? "border-t border-slate-200" : "")}>
-                <div className="text-[14px] font-semibold text-slate-300">{no}</div>
+              <div key={no} className={"grid gap-3 py-5 md:grid-cols-[70px_120px_220px_minmax(0,1fr)] md:items-start " + (index ? "border-t border-[#D1D9E6]" : "")}>
+                <div className="text-[14px] font-semibold text-slate-500">{no}</div>
                 <div><Badge tone={state === "建设中" || state === "in progress" ? "amber" : "green"}>{state}</Badge></div>
                 <div className="text-[16px] font-semibold text-slate-950">{title}</div>
-                <div className="text-[15px] leading-7 text-slate-600">{detail}</div>
+                <div className="text-[15px] leading-7 text-slate-700">{detail}</div>
               </div>
             ))}
           </div>

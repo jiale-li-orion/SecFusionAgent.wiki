@@ -45,7 +45,7 @@ if (pageKey === "requirements") Page = lazyNamed(() => import("./pages/Requireme
 if (pageKey === "tech") Page = lazyNamed(() => import("./pages/TechDesign"), "TechDesign")
 
 function BootFallback() {
-  return <div className="grid min-h-screen place-items-center bg-white text-[15px] text-slate-500">Loading…</div>
+  return <div className="grid min-h-screen place-items-center bg-white text-[15px] text-slate-600">Loading…</div>
 }
 
 createRoot(document.getElementById("root")).render(
