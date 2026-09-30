@@ -43,8 +43,8 @@ export function Overview({ lang }) {
 
             <p className="mt-6 max-w-[580px] text-[17px] leading-8 text-slate-600">
               {zh
-                ? "把漏洞、厂商公告、代码修复、研究材料、互联网资产和真实安全事件持续整理成可追溯、可更新的调查状态。"
-                : "Turn vulnerabilities, vendor advisories, code fixes, research, internet assets and real incidents into traceable, continuously updated investigation state."}
+                ? "SecFusionAgent 持续采集漏洞、厂商公告、代码修复、研究材料、互联网资产和真实安全事件，并把这些来源整理成可追溯、可更新的调查状态。系统保留每条事实的来源角色、具体 revision 和关系强度，因此后续 Agent 可以沿着明确的 EvidenceNeed 继续补证，而不会把搜索结果直接当成结论。"
+                : "SecFusionAgent continuously ingests vulnerabilities, vendor advisories, code fixes, research, internet assets and real incidents and organizes them into traceable, continuously updated investigation state. The system preserves source role, concrete revision and relation strength for every fact, so later Agent actions can follow explicit EvidenceNeed items instead of turning search results directly into conclusions."}
             </p>
 
             <div className="mt-7 flex flex-wrap gap-2">
@@ -122,6 +122,26 @@ export function Overview({ lang }) {
             </a>
           </aside>
         </div>
+
+        <div className="mt-12 grid border-y border-slate-200 lg:grid-cols-3">
+          {(zh
+            ? [
+                ["情报监测", "系统持续从厂商公告、受影响项目复盘、安全快讯、技术博客、GitHub、漏洞数据库和独立调查中发现与同一事件有关的新材料，并记录每条材料的发布时间、来源角色与上游引用关系。"],
+                ["情报富化", "系统把事件与 CVE、CVSS、CWE、受影响版本、利用状态、PoC、修复对象、互联网资产观测和研究报告连接起来，同时为每条关系保留证据强度和来源依据。"],
+                ["调查与问答", "系统把已确认事实、来源差异、unknown 和 EvidenceNeed 组织进同一 Case，Agent 围绕缺失证据继续补证，最终回答攻击链、影响范围、修复进展等问题并给出可回溯引用。"],
+              ]
+            : [
+                ["Intelligence monitoring", "The system continuously discovers new material for the same incident across vendor advisories, affected-party retrospectives, security news, technical blogs, GitHub, vulnerability databases and independent investigations, while recording publication time, source role and upstream references."],
+                ["Intelligence enrichment", "The system links the incident to CVE, CVSS, CWE, affected versions, exploitation state, PoC material, remediation objects, internet asset observations and research reports while preserving relation strength and provenance for every link."],
+                ["Investigation & QA", "The system organizes confirmed facts, source disagreement, unknowns and EvidenceNeed items inside the same Case. The Agent then gathers missing evidence and answers questions about attack chain, impact scope and remediation progress with traceable citations."],
+              ]
+          ).map(([title, detail], index) => (
+            <div key={title} className={"py-6 " + (index ? "border-t border-slate-200 lg:border-l lg:border-t-0 lg:px-7" : "lg:pr-7")}>
+              <div className="text-[16px] font-semibold text-slate-950">{title}</div>
+              <p className="mt-2 text-[15px] leading-7 text-slate-600">{detail}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="border-t border-slate-200 bg-[#F6F8FB] text-slate-950">
@@ -143,14 +163,14 @@ export function Overview({ lang }) {
           <div className="mt-10 grid border-y border-slate-300 lg:grid-cols-3">
             {(zh
               ? [
-                  ["评测与回归", "来源、富化、事件处理和问答能力持续回归验证"],
-                  ["工程运行", "部署 · 可观测 · 告警 · 恢复 · 版本追踪"],
-                  ["安全约束", "证据可追溯 · 外部内容不可信 · 工具执行受控"],
+                  ["评测与回归", "系统持续回归来源接入、富化、事件处理和问答能力，确保新增数据源、模型或策略不会悄悄破坏既有行为。"],
+                  ["工程运行", "工程层记录部署版本、运行指标、告警与恢复过程，使线上异常能够定位到具体版本和执行环境。"],
+                  ["安全约束", "系统把外部内容视为不可信输入，要求关键结论能够回溯到证据，并把工具执行限制在明确授权的边界内。"],
                 ]
               : [
-                  ["Evaluation & regression", "Continuous regression across sources, enrichment, incident handling and QA"],
-                  ["Engineering operations", "deployment · observability · alerting · recovery · version tracking"],
-                  ["Safety constraints", "traceable evidence · untrusted external content · controlled tool execution"],
+                  ["Evaluation & regression", "The system continuously regresses source ingestion, enrichment, incident handling and QA so new sources, models or policies do not silently break established behavior."],
+                  ["Engineering operations", "The engineering layer records deployment revisions, runtime metrics, alerts and recovery actions so production failures can be tied to a concrete version and execution environment."],
+                  ["Safety constraints", "The system treats external content as untrusted input, requires important conclusions to resolve to evidence, and keeps tool execution within explicit authorization boundaries."],
                 ]
             ).map(([title, detail], index) => (
               <div key={title} className={"py-5 " + (index ? "border-t border-slate-300 lg:border-l lg:border-t-0 lg:px-6" : "lg:pr-6")}>

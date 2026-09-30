@@ -47,7 +47,7 @@ export function CaseConstellation({ lang = "zh" }) {
 
       <div className="absolute left-6 top-6 z-10">
         <div className="text-[14px] font-semibold tracking-[.12em] text-[#2457D6]">LIVE CASE / 2026</div>
-        <div className="mt-2 text-[15px] text-slate-500">{zh ? "证据关系持续进入同一调查状态" : "Evidence keeps entering one investigation state"}</div>
+        <div className="mt-2 text-[15px] text-slate-500">{zh ? "系统持续把新证据和关系写入同一个调查状态。" : "The system continuously writes new evidence and relations into the same investigation state."}</div>
       </div>
       <div className="absolute right-6 top-6 z-10 flex items-center gap-2 text-[14px] text-slate-500">
         <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_0_5px_rgba(52,211,153,.09)]" />
@@ -102,7 +102,7 @@ export function CaseConstellation({ lang = "zh" }) {
 
       <div className="absolute bottom-[72px] left-1/2 z-10 -translate-x-1/2 text-center">
         <div className="text-[14px] font-semibold text-[#9A6818]">EvidenceNeed</div>
-        <div className="mt-1 text-[14px] text-slate-500">{zh ? "修复版本部署范围仍待补证" : "production remediation still unresolved"}</div>
+        <div className="mt-1 text-[14px] text-slate-500">{zh ? "系统仍需确认修复版本实际部署到了哪些生产环境。" : "The system still needs evidence showing where the remediated versions were actually deployed."}</div>
       </div>
 
       <div className="absolute inset-x-6 bottom-5 z-10 flex items-end justify-between border-t border-slate-200 pt-4">
@@ -276,35 +276,36 @@ export function RequirementMatrix({ lang = "zh" }) {
   const zh = lang === "zh"
   const rows = zh
     ? [
-        ["角色责任", ["用户确认", "来源事实", "Agent 补证", "系统留痕"]],
-        ["核心对象", ["Document", "Evidence", "Case", "Revision"]],
-        ["证据约束", ["来源可回溯", "冲突保留", "关系强度", "unknown"]],
-        ["验收方式", ["真实 Case", "Replay", "Benchmark", "Regression"]],
+        ["角色责任", "用户确定调查目标并确认关键结论，外部来源提供可核验事实，Agent 围绕缺失证据继续补证，系统则保存证据、状态和执行记录。", ["用户确认", "来源事实", "Agent 补证", "系统留痕"]],
+        ["核心对象", "系统用 Document 保存外部材料，用 Evidence 固定可引用版本，用 Case 组织一次调查，并用 Revision 保留状态变化。", ["Document", "Evidence", "Case", "Revision"]],
+        ["证据约束", "任何进入结论的事实都必须能够回到来源与具体 revision；冲突、关系强度和 unknown 需要独立保留，不能被摘要覆盖。", ["来源可回溯", "冲突保留", "关系强度", "unknown"]],
+        ["验收方式", "系统使用真实 Case 验证产品行为，用 Replay 恢复历史状态，再通过 Benchmark 与 Regression 判断版本变化是否破坏既有能力。", ["真实 Case", "Replay", "Benchmark", "Regression"]],
       ]
     : [
-        ["Role ownership", ["User confirmation", "Source facts", "Agent evidence", "System trace"]],
-        ["Core objects", ["Document", "Evidence", "Case", "Revision"]],
-        ["Evidence rules", ["traceable source", "preserved conflict", "relation strength", "unknown"]],
-        ["Acceptance", ["real Case", "Replay", "Benchmark", "Regression"]],
+        ["Role ownership", "Users define investigation goals and confirm important conclusions, external sources provide verifiable facts, the Agent gathers missing evidence, and the system preserves evidence, state and execution records.", ["User confirmation", "Source facts", "Agent evidence", "System trace"]],
+        ["Core objects", "The system stores external material as Document, freezes citable revisions as Evidence, organizes an investigation as Case, and preserves state change through Revision.", ["Document", "Evidence", "Case", "Revision"]],
+        ["Evidence rules", "Every fact used in a conclusion must resolve to a concrete source revision, while conflicts, relation strength and unknowns remain explicit instead of disappearing into a summary.", ["traceable source", "preserved conflict", "relation strength", "unknown"]],
+        ["Acceptance", "Real Cases verify product behavior, Replay reconstructs historical state, and Benchmark plus Regression reveal whether a new version has broken an established capability.", ["real Case", "Replay", "Benchmark", "Regression"]],
       ]
 
   return (
-    <div className="overflow-x-auto">
-      <div className="min-w-[820px]">
-        {rows.map(([label, items], rowIndex) => (
-          <div key={label} className={cn("grid grid-cols-[170px_repeat(4,minmax(0,1fr))]", rowIndex ? "border-t border-slate-200" : "")}>
-            <div className="px-4 py-4 text-[15px] font-semibold text-slate-900">{label}</div>
-            {items.map((item, index) => (
-              <div key={item} className="border-l border-slate-200 px-4 py-4">
-                <div className="flex items-center gap-2 text-[14px] text-slate-700">
+    <div>
+      {rows.map(([label, statement, items], rowIndex) => (
+        <div key={label} className={cn("grid gap-3 px-4 py-5 md:grid-cols-[170px_minmax(0,1fr)]", rowIndex ? "border-t border-slate-200" : "")}>
+          <div className="text-[15px] font-semibold text-slate-900">{label}</div>
+          <div>
+            <p className="text-[15px] leading-7 text-slate-700">{statement}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {items.map((item, index) => (
+                <span key={item} className="inline-flex items-center gap-2 rounded-md bg-slate-50 px-2.5 py-1.5 text-[14px] text-slate-600">
                   <span className={cn("size-2 rounded-full", index === 0 ? "bg-[#2457D6]" : index === 1 ? "bg-[#7567C8]" : index === 2 ? "bg-[#0F9D8A]" : "bg-[#B7791F]")} />
                   {item}
-                </div>
-              </div>
-            ))}
+                </span>
+              ))}
+            </div>
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
   )
 }
@@ -313,33 +314,33 @@ export function ArchitectureCanvas({ lang = "zh", plane = "data" }) {
   const zh = lang === "zh"
   const data = zh
     ? [
-        ["外部来源", "厂商 / CVE / GitHub / 论文 / 规范 / 资产 / 事件", Globe2],
-        ["Evidence", "原文、revision、来源角色", FileText],
-        ["Knowledge", "规范化对象、关系、冲突", Database],
-        ["富化", "版本、修复、利用状态、开发关系", GitBranch],
-        ["Query", "structured / lexical / dense / graph", Search],
+        ["外部来源", "系统从厂商公告、漏洞库、GitHub、论文、规范、互联网资产和安全事件中获取外部事实，但不会把不同来源的权威边界合并掉。", Globe2],
+        ["Evidence", "Evidence 固定外部材料的原文、具体 revision 和 source role，使后续结论能够回到当时实际看到的证据。", FileText],
+        ["Knowledge", "Knowledge 把 Evidence 中的对象规范化为稳定身份和关系，同时继续保存冲突、来源差异与历史变化。", Database],
+        ["富化", "富化过程为已有对象补充受影响版本、修复、利用状态和开发关系，并把新增关系的来源依据一并写入系统。", GitBranch],
+        ["Query", "Query 层根据问题同时使用 structured、lexical、dense 和 graph 路径读取知识，而具体 Case 决定本次查询需要哪些证据。", Search],
       ]
     : [
-        ["External sources", "vendor / CVE / GitHub / papers / standards / assets / incidents", Globe2],
-        ["Evidence", "source text, revision, source role", FileText],
-        ["Knowledge", "normalized objects, relations, conflicts", Database],
-        ["Enrichment", "versions, fixes, exploitation and development relations", GitBranch],
-        ["Query", "structured / lexical / dense / graph", Search],
+        ["External sources", "The system acquires external facts from vendor advisories, vulnerability databases, GitHub, papers, standards, internet assets and security incidents while keeping each source's authority boundary distinct.", Globe2],
+        ["Evidence", "Evidence freezes source text, the concrete revision and its source role so later claims can resolve to what the system actually observed at that time.", FileText],
+        ["Knowledge", "Knowledge normalizes Evidence into stable identities and relations while preserving conflicts, source disagreement and historical change.", Database],
+        ["Enrichment", "Enrichment adds affected versions, fixes, exploitation state and development relations to existing objects and stores provenance for each new relation.", GitBranch],
+        ["Query", "The Query layer combines structured, lexical, dense and graph retrieval, while the current Case determines which evidence the investigation actually needs.", Search],
       ]
   const agent = zh
     ? [
-        ["Case", "问题、事实、unknown、history", FileText],
-        ["EvidenceNeed", "显式缺证项", AlertTriangle],
-        ["Context", "按 Case 读取知识与历史", Search],
-        ["Agent Runtime", "task / tool / policy / attempt", Activity],
-        ["Decision / Eval", "citation / continuation / replay / benchmark", CheckCircle2],
+        ["Case", "Case 保存当前问题、已确认事实、冲突、unknown 和历史 revision，因此同一调查可以在多轮执行之间继续演化。", FileText],
+        ["EvidenceNeed", "EvidenceNeed 把“还缺什么证据、为什么缺、下一步要确认什么”变成显式状态，Agent 的后续动作必须围绕这些缺口展开。", AlertTriangle],
+        ["Context", "Context 根据当前 Case 读取相关 Knowledge、历史 Evidence 和先前调查记录，并保留来源角色与时间边界。", Search],
+        ["Agent Runtime", "Agent Runtime 执行具体 task，调用受控 tool，记录 policy、attempt 和 usage，再把结果交回 Case 更新。", Activity],
+        ["Decision / Eval", "Decision 只依据当前证据形成带 citation 的回答；Evaluation 通过 continuation、replay 和 benchmark 检查这条调查链是否可靠。", CheckCircle2],
       ]
     : [
-        ["Case", "question, facts, unknowns, history", FileText],
-        ["EvidenceNeed", "explicit missing evidence", AlertTriangle],
-        ["Context", "read knowledge and history for the Case", Search],
-        ["Agent Runtime", "task / tool / policy / attempt", Activity],
-        ["Decision / Eval", "citation / continuation / replay / benchmark", CheckCircle2],
+        ["Case", "Case stores the current question, confirmed facts, conflicts, unknowns and historical revisions so one investigation can continue across multiple executions.", FileText],
+        ["EvidenceNeed", "EvidenceNeed makes missing evidence, its reason and the next verification target explicit, so later Agent actions stay tied to a concrete gap.", AlertTriangle],
+        ["Context", "Context reads relevant Knowledge, historical Evidence and prior investigation records for the current Case while preserving source role and time boundaries.", Search],
+        ["Agent Runtime", "Agent Runtime executes a concrete task, invokes controlled tools, records policy, attempts and usage, and returns the result to the Case state.", Activity],
+        ["Decision / Eval", "Decision produces cited answers only from current evidence, while Evaluation uses continuation, replay and benchmarks to test whether the investigation chain remains reliable.", CheckCircle2],
       ]
 
   const items = plane === "data" ? data : agent

@@ -15,12 +15,12 @@ export const sources = [
 ]
 
 export const pipeline = [
-  ["M1","情报监测","Monitor","发现新增或更新情报，记录来源、发布时间与来源健康。","Discover changed intelligence with source and timing context.","done"],
-  ["M2","证据与规范化","Evidence","保存原文和具体版本，完成身份归并、去重并保留冲突。","Persist source revisions, normalize identity, deduplicate and preserve conflicts.","done"],
-  ["M3","富化与关联","Enrich","补充版本、修复、利用状态、开发对象和事件关系。","Enrich versions, fixes, exploitation state, development objects and relations.","done"],
-  ["M4","调查状态","Context","Case、EvidenceNeed、冲突、未知项和历史状态持久化。","Persist Case, EvidenceNeed, conflicts, unknowns and revisioned state.","done"],
-  ["M5","自动调查","Investigate","围绕显式缺口补证，委派外部能力并更新调查状态。","Investigate explicit evidence gaps and update the same case state.","review"],
-  ["M6","研判与问答","Decide","形成带引用的判断、回答和后续调查 continuation。","Produce cited decisions, answers and follow-up continuations.","review"]
+  ["M1","情报监测","Monitor","M1 持续发现新增或发生变化的情报，并记录来源、发布时间、采集时间与来源健康状态。","M1 continuously discovers new or changed intelligence and records provenance, publication time, acquisition time and source health.","done"],
+  ["M2","证据与规范化","Evidence","M2 保存原文和具体来源版本，再完成身份归并、去重与冲突保留，使后续结论能够回到原始证据。","M2 preserves source text and concrete revisions, then normalizes identity, deduplicates records and retains conflicts so later claims remain traceable.","done"],
+  ["M3","富化与关联","Enrich","M3 为已规范化对象补充版本、修复、利用状态、开发对象和事件关系，并为每条关系保留来源依据。","M3 enriches normalized objects with versions, fixes, exploitation state, development objects and incident relations while retaining provenance for every relation.","done"],
+  ["M4","调查状态","Context","M4 把已确认事实、冲突、未知项、EvidenceNeed 和历史 revision 组织进同一个 Case，使后续调查始终基于可恢复的状态继续。","M4 organizes confirmed facts, conflicts, unknowns, EvidenceNeed items and historical revisions inside one Case so investigation continues from recoverable state.","done"],
+  ["M5","自动调查","Investigate","M5 围绕 Case 中显式存在的 EvidenceNeed 调用外部能力补证，并把新增材料按 source role 写回同一个调查状态。","M5 invokes external capabilities around explicit EvidenceNeed items and writes newly gathered material back to the same Case with its source role preserved.","review"],
+  ["M6","研判与问答","Decide","M6 只依据当前证据集合形成带引用的判断和回答；证据仍不足时，它会保留未确认项并生成下一轮 investigation continuation。","M6 produces cited judgments and answers only from the current evidence set; when evidence remains insufficient, it preserves unresolved items and emits the next investigation continuation.","review"]
 ]
 
 export const hfCase = {
@@ -29,10 +29,10 @@ export const hfCase = {
   summaryZh:"OpenAI / Hugging Face 一手材料固定事件主链；METR / Redwood、GitHub、漏洞公告、资产观测、研究论文与后续 OpenAI 安全报告持续扩展调查状态。",
   summaryEn:"Primary OpenAI and Hugging Face material anchors the incident chain; independent investigation, GitHub, vulnerability advisories, asset observations, research and later OpenAI security signals extend the same case.",
   metrics:[
-    ["≈17.6k","Hugging Face 重建的攻击动作","attack actions reconstructed by Hugging Face"],
-    ["41","生产数据集 Worker 出现代码执行","production dataset workers with code execution"],
-    ["≈4.5d","公开事件时间线跨度","public incident timeline"],
-    ["2","最初确认的入侵入口","initial confirmed entry paths"]
+    ["≈17.6k","Hugging Face 在公开材料中重建了约 17.6k 个攻击动作。","Hugging Face reconstructed about 17.6k attack actions in its public material."],
+    ["41","公开材料确认有 41 个生产数据集 Worker 出现代码执行。","Public material confirms code execution on 41 production dataset workers."],
+    ["≈4.5d","公开材料覆盖的事件时间线跨度约为 4.5 天。","The public incident timeline spans about 4.5 days."],
+    ["2","一手材料最初确认了两个入侵入口。","Primary material initially confirms two intrusion entry paths."]
   ]
 }
 

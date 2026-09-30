@@ -7,8 +7,17 @@ function load(file){
   require(abs)
   return global.window.SECFUSION_EXAMPLES
 }
+function loadReplay(file){
+  global.window={}
+  const abs=require.resolve(file)
+  delete require.cache[abs]
+  require(abs)
+  return global.window.SECFUSION_REPLAY
+}
 const zh=load(path.resolve(__dirname,"../../site/data/examples.zh.js"))
 const en=load(path.resolve(__dirname,"../../site/data/examples.en.js"))
+const replayZh=loadReplay(path.resolve(__dirname,"../../site/data/replay.zh.js"))
+const replayEn=loadReplay(path.resolve(__dirname,"../../site/data/replay.en.js"))
 const compact = (x) => ({
   id:x.id,
   path:x.path,
@@ -39,7 +48,8 @@ const compact = (x) => ({
 const data={
   zh:Object.fromEntries(zh.map(x=>[x.id,compact(x)])),
   en:Object.fromEntries(en.map(x=>[x.id,compact(x)])),
-  order:zh.map(x=>x.id)
+  order:zh.map(x=>x.id),
+  replay:{zh:replayZh,en:replayEn}
 }
 fs.writeFileSync(path.resolve(__dirname,"../src/cases.generated.json"),JSON.stringify(data,null,2)+"\n")
 console.log("synced",data.order.length,"cases")

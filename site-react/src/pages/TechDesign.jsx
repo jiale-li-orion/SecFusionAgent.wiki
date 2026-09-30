@@ -22,16 +22,16 @@ export function TechDesign({ lang }) {
 
   const ownerRows = zh
     ? [
-        ["Evidence / Knowledge", "来源、revision、规范化对象、关系、冲突", "data"],
-        ["Case", "问题、已知事实、unknown、EvidenceNeed、历史状态", "agent"],
-        ["Agent Runtime", "task、tool call、attempt、usage、state update", "agent"],
-        ["Evaluation", "benchmark、case run、measurement、regression、report", "eval"],
+        ["Evidence / Knowledge", "数据平面拥有来源、具体 revision、规范化对象、关系和冲突状态，因此其他模块只能通过显式读取接口使用这些事实，不能私自改写来源语义。", "data"],
+        ["Case", "Agent 平面通过 Case 保存当前问题、已确认事实、unknown、EvidenceNeed 和历史状态，使一次调查能够跨多轮执行连续推进。", "agent"],
+        ["Agent Runtime", "Agent Runtime 负责记录 task、tool call、attempt、usage 和 state update，使一次自动调查的执行过程能够被解释、复现和审计。", "agent"],
+        ["Evaluation", "评测层保存 benchmark、case run、measurement、regression 和 report，使方法变化与部署变化能够在固定输入下被比较。", "eval"],
       ]
     : [
-        ["Evidence / Knowledge", "source, revision, normalized objects, relations, conflicts", "data"],
-        ["Case", "question, known facts, unknowns, EvidenceNeed, state history", "agent"],
-        ["Agent Runtime", "task, tool call, attempt, usage, state update", "agent"],
-        ["Evaluation", "benchmark, case run, measurement, regression, report", "eval"],
+        ["Evidence / Knowledge", "The data plane owns source identity, concrete revisions, normalized objects, relations and conflicts, so other modules read those facts through explicit interfaces instead of rewriting source semantics.", "data"],
+        ["Case", "The Agent plane uses Case to preserve the current question, confirmed facts, unknowns, EvidenceNeed items and state history so one investigation can continue across multiple executions.", "agent"],
+        ["Agent Runtime", "Agent Runtime records task, tool calls, attempts, usage and state updates so an automated investigation can be explained, replayed and audited.", "agent"],
+        ["Evaluation", "The evaluation layer stores benchmarks, case runs, measurements, regressions and reports so method changes and deployment changes can be compared under fixed inputs.", "eval"],
       ]
 
   return (
@@ -40,8 +40,8 @@ export function TechDesign({ lang }) {
         eyebrow={zh ? "系统架构" : "System architecture"}
         title={zh ? "技术设计" : "Technical Design"}
         description={zh
-          ? "数据平面负责把外部世界转换为可追溯 Evidence / Knowledge；Agent 平面围绕 Case 与 EvidenceNeed 读取、补证、更新和评测。"
-          : "The data plane turns the external world into traceable Evidence / Knowledge; the Agent plane reads, gathers evidence, updates and evaluates around Case and EvidenceNeed."}
+          ? "数据平面把外部世界转换成可追溯的 Evidence 与 Knowledge，并为来源、revision、对象身份和关系保留明确 ownership。Agent 平面围绕 Case 与 EvidenceNeed 读取这些状态、调用工具补证、更新调查结果，再由评测层检查同一条执行链能否被回放和比较。"
+          : "The data plane turns the external world into traceable Evidence and Knowledge while keeping explicit ownership for sources, revisions, object identity and relations. The Agent plane reads that state around Case and EvidenceNeed, invokes tools to gather missing evidence, updates the investigation, and hands the execution chain to evaluation for replay and comparison."}
         actions={
           <ButtonLink href="https://github.com/jiale-li-orion/SecFusionAgent" variant="secondary">
             {zh ? "查看代码" : "View code"} <ExternalLink className="size-4" />
@@ -107,6 +107,11 @@ export function TechDesign({ lang }) {
 
               <div className="rounded-xl border border-[#C7D7FE] bg-[#EEF4FF] p-5 text-slate-900 shadow-sm">
                 <div className="text-[16px] font-semibold text-slate-950">{zh ? "TD3 owner" : "TD3 owners"}</div>
+                <p className="mt-2 text-[14px] leading-6 text-slate-600">
+                  {zh
+                    ? "TD3 把“冻结输入、记录执行、组织 Benchmark、保存 Measurement”拆成四个独立 owner。这样一次结果变化能够继续追问：变化来自外部世界、模型请求、评测样本，还是部署版本。"
+                    : "TD3 separates frozen input, execution recording, benchmark organization and measurement into four owners. A changed result can therefore be traced to the external world, the model request, the benchmark case or the deployment revision."}
+                </p>
                 <div className="mt-5 space-y-3">
                   {[
                     ["Snapshot", "frozen"],

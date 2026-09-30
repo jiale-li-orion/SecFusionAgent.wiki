@@ -21,20 +21,20 @@ export function Requirements({ lang }) {
 
   const objectRows = zh
     ? [
-        ["Document", "外部原文或规范文档", "来源身份、发布时间、revision、原文"],
-        ["Evidence", "被固定、可引用的具体来源版本", "source role、provenance、content location"],
-        ["Knowledge", "规范化后的对象与关系", "identity、relation、conflict、history"],
-        ["Case", "当前调查状态", "known facts、unknown、EvidenceNeed、revision"],
-        ["EvidenceNeed", "显式缺证项", "target、reason、status、continuation"],
-        ["Revision", "历史状态或来源版本", "timestamp、parent、diff、replay"],
+        ["Document", "Document 保存系统获取到的外部原文或规范文档，并把内容本身与后续结构化对象分开管理。", "系统需要保留来源身份、发布时间、具体 revision 和可恢复的原文内容。"],
+        ["Evidence", "Evidence 表示已经被固定、能够直接引用的具体来源版本，它是调查结论与外部事实之间的可追溯边界。", "系统需要保留 source role、provenance、content location，以及能够定位到原文的引用信息。"],
+        ["Knowledge", "Knowledge 把 Evidence 中的实体和关系规范化为可查询状态，同时允许多个来源对同一对象给出不同事实。", "系统需要保留 identity、relation、conflict 和 history，使归并后的知识不会丢失来源差异。"],
+        ["Case", "Case 保存一次调查当前已经知道什么、还不知道什么，以及哪些证据正在被继续追查。", "系统需要保留 known facts、unknown、EvidenceNeed 和 revision，使后续执行能够从同一调查状态继续。"],
+        ["EvidenceNeed", "EvidenceNeed 把调查中的缺证项显式化，并说明为什么需要这条证据以及下一步要验证什么。", "系统需要保留 target、reason、status 和 continuation，使 Agent 的动作能够对应一个明确缺口。"],
+        ["Revision", "Revision 记录来源内容或调查状态发生过的具体变化，使历史时刻能够被恢复和比较。", "系统需要保留 timestamp、parent、diff 和 replay 所需的信息，避免新状态覆盖旧状态。"],
       ]
     : [
-        ["Document", "External source or normative document", "source identity, publication time, revision, source text"],
-        ["Evidence", "Fixed and citable source revision", "source role, provenance, content location"],
-        ["Knowledge", "Normalized objects and relations", "identity, relation, conflict, history"],
-        ["Case", "Current investigation state", "known facts, unknown, EvidenceNeed, revision"],
-        ["EvidenceNeed", "Explicit missing evidence", "target, reason, status, continuation"],
-        ["Revision", "Historical state or source version", "timestamp, parent, diff, replay"],
+        ["Document", "Document stores external source text or normative material while keeping raw content separate from later structured objects.", "The system preserves source identity, publication time, the concrete revision and recoverable source text."],
+        ["Evidence", "Evidence represents a frozen, directly citable source revision and forms the traceable boundary between investigation claims and external facts.", "The system preserves source role, provenance, content location and references that resolve back to source text."],
+        ["Knowledge", "Knowledge normalizes entities and relations from Evidence into queryable state while allowing different sources to disagree about the same object.", "The system preserves identity, relation, conflict and history so normalization does not erase source differences."],
+        ["Case", "Case stores what an investigation currently knows, what remains unknown and which missing evidence is still being pursued.", "The system preserves known facts, unknowns, EvidenceNeed items and revisions so later execution continues from the same investigation state."],
+        ["EvidenceNeed", "EvidenceNeed makes a missing-evidence requirement explicit and records why it matters and what the investigation must verify next.", "The system preserves target, reason, status and continuation so an Agent action corresponds to a concrete evidence gap."],
+        ["Revision", "Revision records concrete changes to source content or investigation state so historical points can be reconstructed and compared.", "The system preserves timestamp, parent, diff and replay information so new state never overwrites old state."],
       ]
 
   const acceptance = zh
@@ -61,8 +61,8 @@ export function Requirements({ lang }) {
         eyebrow={zh ? "产品约束" : "Product contract"}
         title={zh ? "需求与验收" : "Requirements & acceptance"}
         description={zh
-          ? "需求层只定义角色、对象、证据约束和验收条件；技术设计只能实现这些已确认的边界。"
-          : "The requirement layer defines roles, objects, evidence constraints and acceptance conditions. Technical design implements those confirmed boundaries."}
+          ? "需求层定义谁对事实负责、系统必须保存哪些对象、什么证据能够支撑结论，以及产品最终如何被验收。技术设计只能实现这些已经确认的边界，不能用实现细节反过来改写需求语义。"
+          : "The requirement layer defines who owns facts, which objects the system must preserve, what evidence may support a conclusion, and how the product is accepted. Technical design may implement those confirmed boundaries, but implementation details do not get to rewrite requirement semantics."}
         actions={
           <ButtonLink href={prefix + (zh ? "Requirements-SPEC-v0.1.md" : "Requirements-SPEC-v0.1.md")} variant="secondary">
             {zh ? "打开规范" : "Open spec"} <ExternalLink className="size-4" />
@@ -104,7 +104,9 @@ export function Requirements({ lang }) {
                   <AccordionItem value="objects">
                     <AccordionTrigger>{zh ? "对象边界" : "Object boundary"}</AccordionTrigger>
                     <AccordionContent>
-                      Document / Evidence / Knowledge / Relation / Case / EvidenceNeed / Revision.
+                      {zh
+                        ? "系统把外部原文保存为 Document，把可引用版本固定为 Evidence，再把实体与关系组织进 Knowledge；一次调查由 Case 承载，缺失证据由 EvidenceNeed 显式记录，所有重要变化通过 Revision 保留历史。"
+                        : "The system stores external text as Document, freezes citable versions as Evidence, organizes entities and relations in Knowledge, carries each investigation in Case, represents missing evidence as EvidenceNeed, and preserves important changes through Revision."}
                     </AccordionContent>
                   </AccordionItem>
                   <AccordionItem value="evidence">
@@ -166,6 +168,11 @@ export function Requirements({ lang }) {
               </div>
               <div className="rounded-xl border border-[#C7D7FE] bg-[#EEF4FF] p-5 text-slate-900 shadow-sm">
                 <div className="text-[16px] font-semibold text-slate-950">{zh ? "当前验收面" : "Current acceptance surface"}</div>
+                <p className="mt-2 text-[14px] leading-6 text-slate-600">
+                  {zh
+                    ? "当前验收已经覆盖真实 Case、历史回放、Benchmark 和 Regression 四个层面；这些对象分别回答“功能是否成立、历史是否可恢复、不同方案是否可比较、版本升级是否破坏既有能力”。"
+                    : "Current acceptance covers real Cases, historical replay, Benchmark and Regression. Together they answer whether the behavior works, whether historical state is recoverable, whether alternatives are comparable and whether a new version breaks established capability."}
+                </p>
                 <div className="mt-5 space-y-4">
                   {[
                     [zh ? "真实 Case" : "Real cases", "8", "green"],

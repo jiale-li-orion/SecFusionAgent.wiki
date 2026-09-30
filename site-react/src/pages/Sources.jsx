@@ -183,8 +183,8 @@ export function Sources({ lang }) {
         eyebrow={zh ? "采集与证据" : "Ingestion & evidence"}
         title={zh ? "数据源" : "Sources"}
         description={zh
-          ? "8 类来源描述系统面对的外部信息空间。分类粒度保留到能够区分事实权威和更新行为，同一个 provider 可以产生多个来源流。"
-          : "Eight source classes describe the external information space. Classification stays fine-grained enough to distinguish authority and update behavior; one provider may produce multiple source flows."}
+          ? "8 类来源描述系统面对的外部信息空间，每一类都承担不同的事实责任、更新节奏和长期留存价值。分类粒度保留到能够区分事实权威和更新行为，因此同一个 provider 可以产生多个来源流，而不同来源也不会因为进入同一 Case 就失去自己的 authority。"
+          : "Eight source classes describe the external information space, and each class carries a different factual responsibility, update rhythm and long-term retention value. Classification stays fine-grained enough to distinguish authority and update behavior, so one provider may produce multiple source flows and sources do not lose their own authority merely because they enter the same Case."}
         actions={<ButtonLink href={catalogHref} variant="secondary">{zh ? "完整来源目录" : "Full catalog"}</ButtonLink>}
       />
 
@@ -280,7 +280,9 @@ export function Sources({ lang }) {
                               </div>
                             </td>
                             <td className="px-5 py-5">
-                              <div className="text-[15px] leading-7 text-slate-700">{authority}</div>
+                              <div className="text-[15px] leading-7 text-slate-700">
+                                {zh ? "这类来源直接负责记录：" + authority + "。" : "This source class directly owns the following facts: " + authority + "."}
+                              </div>
                               <div className="mt-1 line-clamp-2 text-[14px] leading-6 text-slate-500">{category.summary}</div>
                             </td>
                             <td className="px-5 py-5"><Badge tone={["高频", "高变化", "事件驱动", "high", "volatile", "event-driven"].includes(cadenceById[category.id]) ? "amber" : "cyan"}>{cadenceById[category.id]}</Badge></td>
