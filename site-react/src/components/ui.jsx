@@ -3,7 +3,7 @@ import { cn } from "../lib"
 
 export function ButtonLink({ children, href, variant = "primary", className, size = "md" }) {
   const styles = variant === "primary"
-    ? "bg-[#1772B4] text-white hover:bg-[#1661AB]"
+    ? "bg-[#2457D6] text-white hover:bg-[#1F4BC0]"
     : variant === "quiet"
       ? "bg-transparent text-slate-700 hover:bg-black/[.045]"
       : "border border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-white"
@@ -23,7 +23,7 @@ export function WorkspaceHeader({ title, description, eyebrow, actions, meta, as
       <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-5 lg:px-7">
         <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0">
-            {eyebrow ? <div className="mb-2 text-[14px] font-semibold text-[#1772B4]">{eyebrow}</div> : null}
+            {eyebrow ? <div className="mb-2 text-[14px] font-semibold text-[#2457D6]">{eyebrow}</div> : null}
             <h1 className="text-[30px] font-semibold leading-tight tracking-[-.035em] text-[#172033] sm:text-[34px]">{title}</h1>
             {description ? <p className="mt-2 max-w-[920px] text-[15px] leading-7 text-slate-600">{description}</p> : null}
           </div>
@@ -79,11 +79,11 @@ export function KeyValueList({ rows, className }) {
 export function Badge({ children, tone = "neutral", className }) {
   const tones = {
     neutral: "border-slate-200 bg-slate-100 text-slate-700",
-    blue: "border-[#1772B4]/20 bg-[#1772B4]/10 text-[#1661AB]",
+    blue: "border-[#2457D6]/20 bg-[#EEF4FF] text-[#2457D6]",
     green: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    amber: "border-[#D9A40E]/25 bg-[#D9A40E]/10 text-[#806332]",
+    amber: "border-[#B7791F]/25 bg-[#B7791F]/10 text-[#806332]",
     red: "border-[#C73B44]/25 bg-[#C73B44]/10 text-[#9f2f38]",
-    cyan: "border-[#BCE5D6] bg-[#BCE5D6]/45 text-[#2A3C5C]",
+    cyan: "border-[#C7D7FE] bg-[#EEF4FF] text-[#2457D6]",
     violet: "border-violet-200 bg-violet-50 text-violet-800",
   }
   return (
@@ -95,7 +95,7 @@ export function Badge({ children, tone = "neutral", className }) {
 
 export function TextLink({ href, children, className }) {
   return (
-    <a href={href} className={cn("inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#1661AB] hover:text-[#1772B4]", className)}>
+    <a href={href} className={cn("inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#2457D6] hover:text-[#1F4BC0]", className)}>
       {children} <ArrowRight className="size-4" />
     </a>
   )

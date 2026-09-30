@@ -105,8 +105,8 @@ export function TechDesign({ lang }) {
                 </Accordion>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-[#2A3C5C] p-5 text-white shadow-sm">
-                <div className="text-[16px] font-semibold">{zh ? "TD3 owner" : "TD3 owners"}</div>
+              <div className="rounded-xl border border-[#C7D7FE] bg-[#EEF4FF] p-5 text-slate-900 shadow-sm">
+                <div className="text-[16px] font-semibold text-slate-950">{zh ? "TD3 owner" : "TD3 owners"}</div>
                 <div className="mt-5 space-y-3">
                   {[
                     ["Snapshot", "frozen"],
@@ -114,8 +114,8 @@ export function TechDesign({ lang }) {
                     ["Benchmark", "replayable"],
                     ["Measurement", "comparable"],
                   ].map(([label, value]) => (
-                    <div key={label} className="flex items-center justify-between rounded-lg bg-white/6 px-3 py-3">
-                      <span className="text-[14px] text-white/75">{label}</span>
+                    <div key={label} className="flex items-center justify-between rounded-lg bg-white px-3 py-3">
+                      <span className="text-[14px] text-slate-600">{label}</span>
                       <Badge tone="cyan">{value}</Badge>
                     </div>
                   ))}

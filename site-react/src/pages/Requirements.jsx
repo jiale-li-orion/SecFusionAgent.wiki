@@ -164,8 +164,8 @@ export function Requirements({ lang }) {
                   {acceptance.map((item) => <CheckRow key={item}>{item}</CheckRow>)}
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-[#2A3C5C] p-5 text-white shadow-sm">
-                <div className="text-[16px] font-semibold">{zh ? "当前验收面" : "Current acceptance surface"}</div>
+              <div className="rounded-xl border border-[#C7D7FE] bg-[#EEF4FF] p-5 text-slate-900 shadow-sm">
+                <div className="text-[16px] font-semibold text-slate-950">{zh ? "当前验收面" : "Current acceptance surface"}</div>
                 <div className="mt-5 space-y-4">
                   {[
                     [zh ? "真实 Case" : "Real cases", "8", "green"],
@@ -173,8 +173,8 @@ export function Requirements({ lang }) {
                     ["Benchmark", "suite", "blue"],
                     ["Regression", "active", "amber"],
                   ].map(([label, value, tone]) => (
-                    <div key={label} className="flex items-center justify-between border-b border-white/10 pb-4">
-                      <span className="text-[14px] text-white/70">{label}</span>
+                    <div key={label} className="flex items-center justify-between border-b border-[#C7D7FE] pb-4">
+                      <span className="text-[14px] text-slate-600">{label}</span>
                       <Badge tone={tone}>{value}</Badge>
                     </div>
                   ))}

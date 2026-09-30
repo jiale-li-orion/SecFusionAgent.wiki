@@ -21,47 +21,47 @@ import { Badge } from "./ui"
 import { Popover, PopoverContent, PopoverTrigger, ScrollArea } from "./primitives"
 
 const palette = {
-  primary: "#1772B4",
-  ink: "#2A3C5C",
-  mint: "#BCE5D6",
-  warning: "#D9A40E",
-  danger: "#C73B44",
-  violet: "#7A67B8",
+  primary: "#2457D6",
+  ink: "#0F172A",
+  mint: "#DDE9FF",
+  warning: "#B7791F",
+  danger: "#C2414B",
+  violet: "#7567C8",
 }
 
 export function CaseConstellation({ lang = "zh" }) {
   const zh = lang === "zh"
   const nodes = [
-    { x: 15, y: 23, label: zh ? "OpenAI 一手报告" : "OpenAI report", tone: "#BCE5D6" },
-    { x: 13, y: 54, label: "Hugging Face", tone: "#1772B4" },
-    { x: 22, y: 79, label: "GitHub", tone: "#7A67B8" },
-    { x: 79, y: 20, label: "JFrog / CVE", tone: "#D9A40E" },
-    { x: 86, y: 49, label: "METR / Redwood", tone: "#BCE5D6" },
-    { x: 76, y: 78, label: "arXiv / Research", tone: "#7A67B8" },
+    { x: 15, y: 23, label: zh ? "OpenAI 一手报告" : "OpenAI report", tone: "#DDE9FF" },
+    { x: 13, y: 54, label: "Hugging Face", tone: "#2457D6" },
+    { x: 22, y: 79, label: "GitHub", tone: "#7567C8" },
+    { x: 79, y: 20, label: "JFrog / CVE", tone: "#B7791F" },
+    { x: 86, y: 49, label: "METR / Redwood", tone: "#DDE9FF" },
+    { x: 76, y: 78, label: "arXiv / Research", tone: "#7567C8" },
   ]
 
   return (
-    <div className="relative h-[520px] overflow-hidden rounded-[28px] bg-[#172033] text-white shadow-[0_34px_100px_rgba(42,60,92,.24)]">
-      <div className="absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_20%_20%,rgba(23,114,180,.24),transparent_32%),radial-gradient(circle_at_80%_80%,rgba(188,229,214,.14),transparent_28%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,.045)_1px,transparent_1px)] bg-[size:42px_42px]" />
+    <div className="relative h-[520px] overflow-hidden rounded-[28px] border border-[#D7E3FA] bg-[#F4F8FF] text-slate-900 shadow-[0_30px_90px_rgba(67,94,145,.16)]">
+      <div className="absolute inset-0 opacity-80 [background-image:radial-gradient(circle_at_20%_20%,rgba(36,87,214,.10),transparent_32%),radial-gradient(circle_at_80%_80%,rgba(125,170,255,.10),transparent_28%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(100,116,139,.075)_1px,transparent_1px),linear-gradient(to_bottom,rgba(100,116,139,.075)_1px,transparent_1px)] bg-[size:42px_42px]" />
 
       <div className="absolute left-6 top-6 z-10">
-        <div className="text-[14px] font-semibold tracking-[.12em] text-[#BCE5D6]">LIVE CASE / 2026</div>
-        <div className="mt-2 text-[15px] text-white/55">{zh ? "证据关系持续进入同一调查状态" : "Evidence keeps entering one investigation state"}</div>
+        <div className="text-[14px] font-semibold tracking-[.12em] text-[#2457D6]">LIVE CASE / 2026</div>
+        <div className="mt-2 text-[15px] text-slate-500">{zh ? "证据关系持续进入同一调查状态" : "Evidence keeps entering one investigation state"}</div>
       </div>
-      <div className="absolute right-6 top-6 z-10 flex items-center gap-2 text-[14px] text-white/60">
+      <div className="absolute right-6 top-6 z-10 flex items-center gap-2 text-[14px] text-slate-500">
         <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_0_5px_rgba(52,211,153,.09)]" />
         live
       </div>
 
       <svg className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M20 24 C34 24,38 45,48 50" stroke="#BCE5D6" strokeOpacity=".42" strokeWidth=".34" fill="none" />
-        <path d="M19 54 C31 54,37 51,48 50" stroke="#1772B4" strokeOpacity=".75" strokeWidth=".42" fill="none" />
-        <path d="M27 78 C38 72,41 59,48 50" stroke="#7A67B8" strokeOpacity=".5" strokeWidth=".34" fill="none" />
-        <path d="M56 50 C67 44,70 25,79 20" stroke="#D9A40E" strokeOpacity=".58" strokeWidth=".34" fill="none" />
-        <path d="M56 50 C70 50,75 49,84 49" stroke="#BCE5D6" strokeOpacity=".36" strokeWidth=".34" fill="none" />
-        <path d="M56 50 C67 58,70 73,76 78" stroke="#7A67B8" strokeOpacity=".5" strokeWidth=".34" fill="none" />
-        <path d="M49 54 C50 66,50 72,50 84" stroke="#D9A40E" strokeOpacity=".6" strokeDasharray="1.2 1.4" strokeWidth=".3" fill="none" />
+        <path d="M20 24 C34 24,38 45,48 50" stroke="#6B93F5" strokeOpacity=".58" strokeWidth=".34" fill="none" />
+        <path d="M19 54 C31 54,37 51,48 50" stroke="#2457D6" strokeOpacity=".72" strokeWidth=".42" fill="none" />
+        <path d="M27 78 C38 72,41 59,48 50" stroke="#7567C8" strokeOpacity=".5" strokeWidth=".34" fill="none" />
+        <path d="M56 50 C67 44,70 25,79 20" stroke="#B7791F" strokeOpacity=".58" strokeWidth=".34" fill="none" />
+        <path d="M56 50 C70 50,75 49,84 49" stroke="#6B93F5" strokeOpacity=".52" strokeWidth=".34" fill="none" />
+        <path d="M56 50 C67 58,70 73,76 78" stroke="#7567C8" strokeOpacity=".5" strokeWidth=".34" fill="none" />
+        <path d="M49 54 C50 66,50 72,50 84" stroke="#B7791F" strokeOpacity=".6" strokeDasharray="1.2 1.4" strokeWidth=".3" fill="none" />
       </svg>
 
       {nodes.map((node, index) => (
@@ -73,8 +73,8 @@ export function CaseConstellation({ lang = "zh" }) {
           className="absolute z-10 -translate-x-1/2 -translate-y-1/2"
           style={{ left: node.x + "%", top: node.y + "%" }}
         >
-          <div className="flex items-center gap-2 whitespace-nowrap text-[14px] font-medium text-white/78">
-            <span className="size-2.5 rounded-full shadow-[0_0_0_5px_rgba(255,255,255,.035)]" style={{ background: node.tone }} />
+          <div className="flex items-center gap-2 whitespace-nowrap text-[14px] font-medium text-slate-700">
+            <span className="size-2.5 rounded-full shadow-[0_0_0_5px_rgba(36,87,214,.05)]" style={{ background: node.tone }} />
             <span>{node.label}</span>
           </div>
         </motion.div>
@@ -86,32 +86,32 @@ export function CaseConstellation({ lang = "zh" }) {
         transition={{ duration: .42 }}
         className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"
       >
-        <div className="relative grid size-[126px] place-items-center rounded-full border border-white/18 bg-white/[.055] text-center backdrop-blur">
+        <div className="relative grid size-[126px] place-items-center rounded-full border border-[#BFD0F5] bg-white text-center shadow-[0_16px_45px_rgba(36,87,214,.14)]">
           <motion.span
             animate={{ scale: [1, 1.08, 1], opacity: [.45, .15, .45] }}
             transition={{ duration: 3.4, repeat: Infinity }}
-            className="absolute inset-[-14px] rounded-full border border-[#1772B4]/40"
+            className="absolute inset-[-14px] rounded-full border border-[#2457D6]/24"
           />
           <div>
-            <ShieldCheck className="mx-auto size-5 text-[#BCE5D6]" />
+            <ShieldCheck className="mx-auto size-5 text-[#2457D6]" />
             <div className="mt-2 text-[15px] font-semibold">CASE</div>
-            <div className="mt-1 text-[14px] text-white/45">HF intrusion</div>
+            <div className="mt-1 text-[14px] text-slate-400">HF intrusion</div>
           </div>
         </div>
       </motion.div>
 
       <div className="absolute bottom-[72px] left-1/2 z-10 -translate-x-1/2 text-center">
-        <div className="text-[14px] font-semibold text-[#D9A40E]">EvidenceNeed</div>
-        <div className="mt-1 text-[14px] text-white/45">{zh ? "修复版本部署范围仍待补证" : "production remediation still unresolved"}</div>
+        <div className="text-[14px] font-semibold text-[#9A6818]">EvidenceNeed</div>
+        <div className="mt-1 text-[14px] text-slate-500">{zh ? "修复版本部署范围仍待补证" : "production remediation still unresolved"}</div>
       </div>
 
-      <div className="absolute inset-x-6 bottom-5 z-10 flex items-end justify-between border-t border-white/10 pt-4">
+      <div className="absolute inset-x-6 bottom-5 z-10 flex items-end justify-between border-t border-slate-200 pt-4">
         <div>
-          <div className="text-[14px] text-white/40">{zh ? "事件跨度" : "timeline"}</div>
+          <div className="text-[14px] text-slate-400">{zh ? "事件跨度" : "timeline"}</div>
           <div className="mt-1 text-[20px] font-semibold">≈ 4.5d</div>
         </div>
         <div className="text-right">
-          <div className="text-[14px] text-white/40">{zh ? "已重建动作" : "reconstructed actions"}</div>
+          <div className="text-[14px] text-slate-400">{zh ? "已重建动作" : "reconstructed actions"}</div>
           <div className="mt-1 text-[20px] font-semibold">≈ 17.6k</div>
         </div>
       </div>
@@ -143,11 +143,11 @@ export function IntelGraph({ lang = "zh" }) {
     { x: 78, y: 78, label: "EvidenceNeed", icon: AlertTriangle, tone: "amber" },
   ]
   const toneClass = {
-    blue: "border-[#1772B4]/25 bg-[#1772B4]/10 text-[#1661AB]",
+    blue: "border-[#2457D6]/25 bg-[#2457D6]/10 text-[#1F4BC0]",
     green: "border-emerald-300 bg-emerald-50 text-emerald-800",
-    amber: "border-[#D9A40E]/30 bg-[#D9A40E]/10 text-[#806332]",
+    amber: "border-[#B7791F]/30 bg-[#B7791F]/10 text-[#806332]",
     violet: "border-violet-200 bg-violet-50 text-violet-800",
-    case: "border-[#2A3C5C] bg-[#2A3C5C] text-white shadow-[0_10px_28px_rgba(42,60,92,.2)]",
+    case: "border-[#334155] bg-[#334155] text-white shadow-[0_10px_28px_rgba(42,60,92,.2)]",
   }
 
   return (
@@ -181,7 +181,7 @@ export function IntelGraph({ lang = "zh" }) {
       })}
 
       <div className="absolute bottom-4 left-4 flex items-center gap-2 text-[14px] text-slate-500">
-        <span className="size-2 rounded-full bg-[#1772B4]" />
+        <span className="size-2 rounded-full bg-[#2457D6]" />
         {zh ? "关系强度随来源证据保留" : "Relation strength follows source evidence"}
       </div>
     </div>
@@ -204,7 +204,7 @@ export function ActivityFeed({ items, lang = "zh" }) {
             <div className="flex items-start gap-3">
               <span className={cn(
                 "mt-1.5 size-2.5 shrink-0 rounded-full",
-                item.tone === "green" ? "bg-emerald-500" : item.tone === "amber" ? "bg-[#D9A40E]" : item.tone === "violet" ? "bg-violet-500" : "bg-[#1772B4]"
+                item.tone === "green" ? "bg-emerald-500" : item.tone === "amber" ? "bg-[#B7791F]" : item.tone === "violet" ? "bg-violet-500" : "bg-[#2457D6]"
               )} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-3">
@@ -231,8 +231,8 @@ export function PipelineRail({ items, lang = "zh" }) {
           <div key={module} className="contents">
             <div className="w-[145px] shrink-0">
               <div className="flex items-center gap-2">
-                <span className={cn("grid size-8 place-items-center rounded-full text-[14px] font-semibold", state === "done" ? "bg-[#2A3C5C] text-white" : "bg-[#BCE5D6] text-[#2A3C5C]")}>{index + 1}</span>
-                <span className="text-[14px] font-semibold text-[#1772B4]">{module}</span>
+                <span className={cn("grid size-8 place-items-center rounded-full text-[14px] font-semibold", state === "done" ? "bg-[#2457D6] text-white" : "bg-[#E8EEFB] text-[#2457D6]")}>{index + 1}</span>
+                <span className="text-[14px] font-semibold text-[#2457D6]">{module}</span>
               </div>
               <div className="mt-4 text-[16px] font-semibold text-slate-950">{zh ? zhTitle : enTitle}</div>
               <div className="mt-2 text-[14px] leading-6 text-slate-600">{zh ? zhDesc : enDesc}</div>
@@ -248,12 +248,12 @@ export function PipelineRail({ items, lang = "zh" }) {
 export function SourceCoverage({ lang = "zh" }) {
   const zh = lang === "zh"
   const rows = [
-    [zh ? "漏洞数据库" : "Vulnerability DB", 96, "#1772B4"],
-    [zh ? "代码与开发" : "Development", 88, "#7A67B8"],
-    [zh ? "厂商公告" : "Vendor advisories", 82, "#1661AB"],
-    [zh ? "学术研究" : "Research", 72, "#12AA9C"],
+    [zh ? "漏洞数据库" : "Vulnerability DB", 96, "#2457D6"],
+    [zh ? "代码与开发" : "Development", 88, "#7567C8"],
+    [zh ? "厂商公告" : "Vendor advisories", 82, "#1F4BC0"],
+    [zh ? "学术研究" : "Research", 72, "#0F9D8A"],
     [zh ? "规范知识" : "Standards", 68, "#8B5D33"],
-    [zh ? "资产观测" : "Asset observations", 61, "#D9A40E"],
+    [zh ? "资产观测" : "Asset observations", 61, "#B7791F"],
   ]
   return (
     <div className="space-y-4">
@@ -297,7 +297,7 @@ export function RequirementMatrix({ lang = "zh" }) {
             {items.map((item, index) => (
               <div key={item} className="border-l border-slate-200 px-4 py-4">
                 <div className="flex items-center gap-2 text-[14px] text-slate-700">
-                  <span className={cn("size-2 rounded-full", index === 0 ? "bg-[#1772B4]" : index === 1 ? "bg-[#7A67B8]" : index === 2 ? "bg-[#12AA9C]" : "bg-[#D9A40E]")} />
+                  <span className={cn("size-2 rounded-full", index === 0 ? "bg-[#2457D6]" : index === 1 ? "bg-[#7567C8]" : index === 2 ? "bg-[#0F9D8A]" : "bg-[#B7791F]")} />
                   {item}
                 </div>
               </div>
@@ -351,7 +351,7 @@ export function ArchitectureCanvas({ lang = "zh", plane = "data" }) {
           <div key={title} className="relative z-10 flex w-1/5 flex-col items-center px-4 text-center">
             <Popover>
               <PopoverTrigger asChild>
-                <button className="grid size-16 place-items-center rounded-2xl border border-slate-200 bg-white text-[#2A3C5C] shadow-sm transition hover:-translate-y-0.5 hover:border-[#1772B4]/35 hover:shadow-md">
+                <button className="grid size-16 place-items-center rounded-2xl border border-slate-200 bg-white text-[#334155] shadow-sm transition hover:-translate-y-0.5 hover:border-[#2457D6]/35 hover:shadow-md">
                   <Icon className="size-6" />
                 </button>
               </PopoverTrigger>
@@ -410,7 +410,7 @@ export function SourceMatrix({ sources, lang = "zh", onSelect }) {
             className="group absolute -translate-x-1/2 -translate-y-1/2"
             style={{ left: x + "%", top: y + "%" }}
           >
-            <span className="grid size-11 place-items-center rounded-full border border-[#1772B4]/25 bg-[#1772B4]/10 text-[#1661AB] shadow-sm transition group-hover:scale-110 group-hover:bg-[#1772B4] group-hover:text-white">
+            <span className="grid size-11 place-items-center rounded-full border border-[#2457D6]/25 bg-[#2457D6]/10 text-[#1F4BC0] shadow-sm transition group-hover:scale-110 group-hover:bg-[#2457D6] group-hover:text-white">
               <Icon className="size-4.5" />
             </span>
             <span className="absolute left-1/2 top-12 w-[160px] -translate-x-1/2 text-center text-[14px] font-semibold text-slate-700">{copy[0]}</span>

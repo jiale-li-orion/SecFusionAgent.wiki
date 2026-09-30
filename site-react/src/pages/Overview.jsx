@@ -29,15 +29,15 @@ export function Overview({ lang }) {
 
   return (
     <Shell lang={lang} page="overview">
-      <section className="overflow-hidden border-b border-slate-200 bg-[#F7F7F4]">
+      <section className="overflow-hidden border-b border-slate-200 bg-white">
         <div className="mx-auto grid max-w-[1500px] gap-10 px-4 py-10 sm:px-5 lg:px-7 lg:py-14 xl:grid-cols-[minmax(430px,.82fr)_minmax(620px,1.18fr)] xl:items-center">
           <div className="max-w-[610px]">
-            <div className="flex items-center gap-3 text-[14px] font-semibold text-[#1772B4]">
-              <span className="h-px w-8 bg-[#1772B4]" />
+            <div className="flex items-center gap-3 text-[14px] font-semibold text-[#2457D6]">
+              <span className="h-px w-8 bg-[#2457D6]" />
               AI SECURITY INTELLIGENCE
             </div>
 
-            <h1 className="mt-6 text-[44px] font-semibold leading-[1.03] tracking-[-.055em] text-[#172033] sm:text-[52px]">
+            <h1 className="mt-6 text-[44px] font-semibold leading-[1.03] tracking-[-.055em] text-slate-950 sm:text-[52px]">
               SecFusionAgent
             </h1>
 
@@ -62,7 +62,7 @@ export function Overview({ lang }) {
                 : [["8", "source classes"], ["99", "source entries"], ["63", "fixed sources"], ["8", "real cases"]]
               ).map(([value, label], index) => (
                 <div key={label} className={"py-4 " + (index ? "border-l border-slate-300/80 pl-4" : "")}>
-                  <div className="text-[26px] font-semibold tracking-[-.04em] text-[#2A3C5C]">{value}</div>
+                  <div className="text-[26px] font-semibold tracking-[-.04em] text-slate-950">{value}</div>
                   <div className="mt-1 text-[14px] text-slate-500">{label}</div>
                 </div>
               ))}
@@ -78,7 +78,7 @@ export function Overview({ lang }) {
           <span className="text-[14px] font-semibold text-slate-400">{zh ? "8 类来源" : "8 source classes"}</span>
           {sources.map((item) => (
             <span key={item} className="flex items-center gap-2 text-[14px] font-medium text-slate-700">
-              <span className="size-1.5 rounded-full bg-[#1772B4]" />
+              <span className="size-1.5 rounded-full bg-[#2457D6]" />
               {item}
             </span>
           ))}
@@ -89,8 +89,8 @@ export function Overview({ lang }) {
         <div className="grid gap-12 xl:grid-cols-[minmax(0,1.18fr)_360px]">
           <div>
             <div className="max-w-[820px]">
-              <div className="text-[14px] font-semibold text-[#1772B4]">FLAGSHIP CASE / 2026</div>
-              <h2 className="mt-3 text-[30px] font-semibold leading-tight tracking-[-.035em] text-[#172033] sm:text-[34px]">
+              <div className="text-[14px] font-semibold text-[#2457D6]">FLAGSHIP CASE / 2026</div>
+              <h2 className="mt-3 text-[30px] font-semibold leading-tight tracking-[-.035em] text-slate-950 sm:text-[34px]">
                 {zh ? "同一个 Case 里，证据角色始终分开。" : "One Case, with evidence roles kept separate."}
               </h2>
               <p className="mt-4 text-[16px] leading-8 text-slate-600">{zh ? hfCase.summaryZh : hfCase.summaryEn}</p>
@@ -112,30 +112,30 @@ export function Overview({ lang }) {
             <div className="mt-6">
               {hfCase.metrics.map(([value, zhLabel, enLabel], index) => (
                 <div key={value} className={index ? "border-t border-slate-200 py-5" : "pb-5"}>
-                  <div className="text-[34px] font-semibold tracking-[-.05em] text-[#2A3C5C]">{value}</div>
+                  <div className="text-[34px] font-semibold tracking-[-.05em] text-slate-950">{value}</div>
                   <div className="mt-1 text-[14px] leading-6 text-slate-500">{zh ? zhLabel : enLabel}</div>
                 </div>
               ))}
             </div>
-            <a href={zh ? "lifecycle.html" : "lifecycle.en.html"} className="mt-3 inline-flex items-center gap-2 text-[14px] font-semibold text-[#1661AB]">
+            <a href={zh ? "lifecycle.html" : "lifecycle.en.html"} className="mt-3 inline-flex items-center gap-2 text-[14px] font-semibold text-[#2457D6]">
               {zh ? "打开完整 Case × Stage" : "Open the full Case × Stage"} <ArrowRight className="size-4" />
             </a>
           </aside>
         </div>
       </section>
 
-      <section className="bg-[#2A3C5C] text-white">
+      <section className="border-t border-slate-200 bg-[#F6F8FB] text-slate-950">
         <div className="mx-auto max-w-[1500px] px-4 py-14 sm:px-5 lg:px-7 lg:py-16">
           <div className="grid gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
             <div>
-              <div className="text-[14px] font-semibold text-[#BCE5D6]">SYSTEM PIPELINE</div>
+              <div className="text-[14px] font-semibold text-[#2457D6]">SYSTEM PIPELINE</div>
               <h2 className="mt-3 text-[28px] font-semibold tracking-[-.035em]">{zh ? "M1–M6 共享同一套状态对象" : "M1–M6 share one state model"}</h2>
-              <p className="mt-3 text-[15px] leading-7 text-white/58">
+              <p className="mt-3 text-[15px] leading-7 text-slate-600">
                 {zh ? "Evidence、Knowledge 与 Case 沿处理链持续演化，历史 revision 保留可回放。" : "Evidence, Knowledge and Case evolve across the pipeline while historical revisions remain replayable."}
               </p>
             </div>
 
-            <div className="min-w-0 max-w-full overflow-hidden rounded-[22px] bg-white px-5 py-6 text-[#172033]">
+            <div className="min-w-0 max-w-full overflow-hidden rounded-[22px] border border-slate-200 bg-white px-5 py-6 text-slate-900 shadow-sm">
               <PipelineRail items={pipeline} lang={lang} />
             </div>
           </div>

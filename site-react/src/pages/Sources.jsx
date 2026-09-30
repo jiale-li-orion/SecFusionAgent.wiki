@@ -120,7 +120,7 @@ export function Sources({ lang }) {
                         <tr key={source.id} className="group border-t border-slate-200 align-top hover:bg-[#F7F7F4]">
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-3">
-                              <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#2A3C5C]/8 text-[#2A3C5C]"><Icon className="size-4" /></div>
+                              <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#334155]/8 text-[#334155]"><Icon className="size-4" /></div>
                               <div>
                                 <div className="text-[15px] font-semibold text-slate-950">{copy[0]}</div>
                                 <div className="mt-1 text-[14px] text-slate-400">{source.id}</div>
@@ -152,10 +152,10 @@ export function Sources({ lang }) {
           <SectionHeading title={zh ? "处理路径" : "Processing routes"} description={zh ? "底层采集与留存基础设施共享，路径语义按来源生命周期区分。" : "Acquisition and retention infrastructure is shared while route semantics follow source lifecycle."} />
           <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {routes.map(([title, detail], index) => (
-              <button key={title} className="group min-h-[170px] rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-[#1772B4]/30 hover:shadow-md">
+              <button key={title} className="group min-h-[170px] rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-[#2457D6]/30 hover:shadow-md">
                 <div className="flex items-center justify-between">
-                  <span className="text-[14px] font-semibold text-[#1772B4]">0{index + 1}</span>
-                  <span className="size-2 rounded-full bg-[#BCE5D6] group-hover:bg-[#1772B4]" />
+                  <span className="text-[14px] font-semibold text-[#2457D6]">0{index + 1}</span>
+                  <span className="size-2 rounded-full bg-[#DDE9FF] group-hover:bg-[#2457D6]" />
                 </div>
                 <div className="mt-5 text-[16px] font-semibold text-slate-950">{title}</div>
                 <div className="mt-2 text-[14px] leading-6 text-slate-600">{detail}</div>
@@ -171,7 +171,7 @@ export function Sources({ lang }) {
             <div className="border-b border-slate-200 px-5 py-4">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="text-[14px] font-semibold text-[#1772B4]">{selected.id}</div>
+                  <div className="text-[14px] font-semibold text-[#2457D6]">{selected.id}</div>
                   <h2 className="mt-1 text-[24px] font-semibold tracking-[-.03em] text-slate-950">{(zh ? selected.zh : selected.en)[0]}</h2>
                 </div>
                 <Badge tone="cyan">{metadata[selected.id].authority}</Badge>

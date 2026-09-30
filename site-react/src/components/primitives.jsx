@@ -44,7 +44,7 @@ export function TabsTrigger({ className, children, ...props }) {
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "rounded-md px-3.5 py-2 text-[14px] font-medium text-slate-600 outline-none transition hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-[#1772B4]/30 data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-sm",
+        "rounded-md px-3.5 py-2 text-[14px] font-medium text-slate-600 outline-none transition hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-[#2457D6]/30 data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-sm",
         className
       )}
       {...props}
@@ -183,7 +183,7 @@ export function ToggleItem({ className, children, ...props }) {
 export function CheckRow({ checked = true, children, className }) {
   return (
     <div className={cn("flex items-start gap-3 py-2.5 text-[15px] leading-6 text-slate-700", className)}>
-      <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border", checked ? "border-[#1772B4] bg-[#1772B4] text-white" : "border-slate-300 bg-white")}>
+      <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border", checked ? "border-[#2457D6] bg-[#2457D6] text-white" : "border-slate-300 bg-white")}>
         {checked ? <Check className="size-3.5" /> : null}
       </span>
       <span>{children}</span>

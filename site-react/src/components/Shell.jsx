@@ -40,13 +40,13 @@ function RailButton({ active, href, label, Icon }) {
         className={cn(
           "relative grid size-11 place-items-center rounded-xl transition",
           active
-            ? "bg-[#1772B4] text-white shadow-[0_8px_24px_rgba(23,114,180,.28)]"
-            : "text-[#C8D4E8] hover:bg-white/8 hover:text-white"
+            ? "bg-[#2457D6] text-white shadow-[0_8px_24px_rgba(37,87,214,.18)]"
+            : "text-slate-400 hover:bg-slate-100 hover:text-slate-900"
         )}
         aria-current={active ? "page" : undefined}
       >
         <Icon className="size-[19px]" />
-        {active ? <span className="absolute -left-[15px] h-6 w-[3px] rounded-r-full bg-[#BCE5D6]" /> : null}
+        {active ? <span className="absolute -left-[15px] h-6 w-[3px] rounded-r-full bg-[#2457D6]" /> : null}
       </motion.a>
     </Tooltip>
   )
@@ -57,9 +57,9 @@ export function Shell({ lang = "zh", page, children }) {
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-[#F7F7F4] text-[#172033]">
-        <aside className="fixed inset-y-0 left-0 z-50 hidden w-[74px] flex-col items-center border-r border-white/10 bg-[#2A3C5C] py-3 md:flex">
-          <a href={lang === "zh" ? "index.html" : "index.en.html"} className="mb-5 grid size-11 place-items-center rounded-xl bg-white text-[#2A3C5C] shadow-sm">
+      <div className="min-h-screen bg-[#F6F8FB] text-[#0F172A]">
+        <aside className="fixed inset-y-0 left-0 z-50 hidden w-[74px] flex-col items-center border-r border-slate-200 bg-white py-3 md:flex">
+          <a href={lang === "zh" ? "index.html" : "index.en.html"} className="mb-5 grid size-11 place-items-center rounded-xl bg-[#EEF4FF] text-[#2457D6]">
             <ShieldCheck className="size-5" />
           </a>
 
@@ -83,7 +83,7 @@ export function Shell({ lang = "zh", page, children }) {
               <motion.a
                 href="https://github.com/jiale-li-orion/SecFusionAgent"
                 whileHover={{ scale: 1.07 }}
-                className="grid size-11 place-items-center rounded-xl text-[#C8D4E8] hover:bg-white/8 hover:text-white"
+                className="grid size-11 place-items-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-900"
               >
                 <Github className="size-[19px]" />
               </motion.a>
@@ -91,7 +91,7 @@ export function Shell({ lang = "zh", page, children }) {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="grid size-11 place-items-center rounded-xl text-[#C8D4E8] outline-none hover:bg-white/8 hover:text-white">
+                <button className="grid size-11 place-items-center rounded-xl text-slate-400 outline-none hover:bg-slate-100 hover:text-slate-900">
                   <Languages className="size-[19px]" />
                 </button>
               </DropdownMenuTrigger>
@@ -103,10 +103,10 @@ export function Shell({ lang = "zh", page, children }) {
           </div>
         </aside>
 
-        <header className="fixed inset-x-0 top-0 z-40 h-[58px] border-b border-slate-200/90 bg-[#F7F7F4]/95 backdrop-blur md:left-[74px]">
+        <header className="fixed inset-x-0 top-0 z-40 h-[58px] border-b border-slate-200 bg-white/95 backdrop-blur md:left-[74px]">
           <div className="flex h-full items-center gap-3 px-4 md:px-5 lg:px-7">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="hidden text-[14px] font-semibold text-[#2A3C5C] sm:inline">SecFusionAgent</span>
+              <span className="hidden text-[14px] font-semibold text-slate-900 sm:inline">SecFusionAgent</span>
               <span className="hidden text-slate-300 sm:inline">/</span>
               <span className="truncate text-[14px] font-medium text-slate-700">{lang === "zh" ? current.zh : current.en}</span>
             </div>
@@ -114,7 +114,7 @@ export function Shell({ lang = "zh", page, children }) {
             <div className="ml-auto hidden items-center gap-5 text-[14px] text-slate-500 lg:flex">
               <span><b className="font-semibold text-slate-800">99</b> sources</span>
               <span><b className="font-semibold text-slate-800">8</b> cases</span>
-              <span className="flex items-center gap-2 text-[#2A3C5C]">
+              <span className="flex items-center gap-2 text-slate-600">
                 <span className="size-2 rounded-full bg-emerald-500" />
                 {lang === "zh" ? "同步正常" : "healthy"}
               </span>
@@ -156,7 +156,7 @@ export function Shell({ lang = "zh", page, children }) {
                 key={id}
                 href={lang === "zh" ? meta.hrefZh : meta.hrefEn}
                 aria-current={active ? "page" : undefined}
-                className={cn("grid size-11 place-items-center rounded-xl transition", active ? "bg-[#1772B4] text-white" : "text-slate-500 hover:bg-slate-100")}
+                className={cn("grid size-11 place-items-center rounded-xl transition", active ? "bg-[#2457D6] text-white" : "text-slate-500 hover:bg-slate-100")}
               >
                 <Icon className="size-[18px]" />
               </a>

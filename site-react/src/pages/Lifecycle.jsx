@@ -78,16 +78,16 @@ export function Lifecycle({ lang }) {
                       }}
                       className={cn(
                         "mb-1 w-full rounded-xl px-3 py-3 text-left transition",
-                        active ? "bg-[#2A3C5C] text-white shadow-sm" : "text-slate-700 hover:bg-white"
+                        active ? "bg-[#EAF0FF] text-[#1F4BC0] shadow-sm" : "text-slate-700 hover:bg-white"
                       )}
                     >
                       <div className="flex items-start gap-3">
-                        <span className={cn("mt-1 grid size-8 shrink-0 place-items-center rounded-lg", active ? "bg-white/10 text-[#BCE5D6]" : "bg-[#2A3C5C]/7 text-[#2A3C5C]")}>
+                        <span className={cn("mt-1 grid size-8 shrink-0 place-items-center rounded-lg", active ? "bg-white text-[#2457D6]" : "bg-slate-100 text-slate-600")}>
                           <ShieldCheck className="size-4" />
                         </span>
                         <div className="min-w-0">
-                          <div className={cn("line-clamp-2 text-[14px] font-semibold leading-5", active ? "text-white" : "text-slate-900")}>{item.title}</div>
-                          <div className={cn("mt-1 line-clamp-1 text-[14px]", active ? "text-white/55" : "text-slate-400")}>{item.sampleKind}</div>
+                          <div className={cn("line-clamp-2 text-[14px] font-semibold leading-5", active ? "text-[#1F4BC0]" : "text-slate-900")}>{item.title}</div>
+                          <div className={cn("mt-1 line-clamp-1 text-[14px]", active ? "text-[#5070B8]" : "text-slate-400")}>{item.sampleKind}</div>
                         </div>
                       </div>
                     </button>
@@ -135,7 +135,7 @@ export function Lifecycle({ lang }) {
                     <TabsTrigger
                       key={item.id}
                       value={item.id}
-                      className="rounded-none border-b-2 border-transparent bg-transparent px-3 py-3 shadow-none data-[state=active]:border-[#1772B4] data-[state=active]:bg-transparent data-[state=active]:text-[#1661AB] data-[state=active]:shadow-none"
+                      className="rounded-none border-b-2 border-transparent bg-transparent px-3 py-3 shadow-none data-[state=active]:border-[#2457D6] data-[state=active]:bg-transparent data-[state=active]:text-[#1F4BC0] data-[state=active]:shadow-none"
                     >
                       <span className="mr-2 text-[14px] text-slate-400">{item.no}</span>
                       {zh ? item.zh[0] : item.en[0]}
@@ -174,7 +174,7 @@ export function Lifecycle({ lang }) {
                             </Accordion>
                           </div>
 
-                          <div className="rounded-xl border border-[#D9A40E]/25 bg-[#D9A40E]/8 p-4">
+                          <div className="rounded-xl border border-[#B7791F]/25 bg-[#B7791F]/8 p-4">
                             <div className="flex items-center gap-2 text-[15px] font-semibold text-[#806332]">
                               <GitBranch className="size-4" /> EvidenceNeed
                             </div>
@@ -229,7 +229,7 @@ export function Lifecycle({ lang }) {
                         {(selectedCase.sourceFacts || []).map(([name, detail], index) => (
                           <div key={name}>
                             <div className="flex items-center gap-2">
-                              <span className={cn("size-2 rounded-full", index < 2 ? "bg-emerald-500" : index < 5 ? "bg-[#1772B4]" : "bg-slate-400")} />
+                              <span className={cn("size-2 rounded-full", index < 2 ? "bg-emerald-500" : index < 5 ? "bg-[#2457D6]" : "bg-slate-400")} />
                               <div className="text-[14px] font-semibold text-slate-900">{name}</div>
                             </div>
                             <div className="mt-1 pl-4 text-[14px] leading-6 text-slate-600">{detail}</div>
@@ -244,7 +244,7 @@ export function Lifecycle({ lang }) {
                     <AccordionContent>
                       <div className="space-y-1">
                         {(selectedStage.sources || []).map(([name, href]) => (
-                          <a key={href} href={href} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-[14px] font-medium text-[#1661AB] hover:bg-slate-50">
+                          <a key={href} href={href} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-[14px] font-medium text-[#1F4BC0] hover:bg-slate-50">
                             <span className="line-clamp-2">{name}</span><ExternalLink className="size-3.5 shrink-0" />
                           </a>
                         ))}
@@ -256,7 +256,7 @@ export function Lifecycle({ lang }) {
                     <AccordionTrigger>{zh ? "调查约束" : "Investigation checks"}</AccordionTrigger>
                     <AccordionContent>
                       <ul className="space-y-3">
-                        {(selectedCase.checks || []).map((item) => <li key={item} className="border-l-2 border-[#BCE5D6] pl-3 text-[14px] leading-6 text-slate-600">{item}</li>)}
+                        {(selectedCase.checks || []).map((item) => <li key={item} className="border-l-2 border-[#DDE9FF] pl-3 text-[14px] leading-6 text-slate-600">{item}</li>)}
                       </ul>
                     </AccordionContent>
                   </AccordionItem>
