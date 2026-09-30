@@ -29,6 +29,27 @@ export function Tooltip({ children, content, side = "right", delayDuration = 250
   )
 }
 
+export const Sheet = DialogPrimitive.Root
+export const SheetTrigger = DialogPrimitive.Trigger
+export const SheetClose = DialogPrimitive.Close
+
+export function SheetContent({ className, children, title }) {
+  return (
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-slate-950/24 backdrop-blur-[1px]" />
+      <DialogPrimitive.Content
+        className={cn(
+          "fixed inset-y-0 right-0 z-[90] flex w-[min(94vw,760px)] flex-col border-l border-slate-200 bg-white shadow-[-24px_0_80px_rgba(15,23,42,.18)] outline-none",
+          className
+        )}
+      >
+        {title ? <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title> : null}
+        {children}
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  )
+}
+
 export const Tabs = TabsPrimitive.Root
 export const TabsContent = TabsPrimitive.Content
 

@@ -139,6 +139,66 @@ export function Overview({ lang }) {
               <PipelineRail items={pipeline} lang={lang} />
             </div>
           </div>
+
+          <div className="mt-10 grid border-y border-slate-300 lg:grid-cols-3">
+            {(zh
+              ? [
+                  ["评测与回归", "来源、富化、事件处理和问答能力持续回归验证"],
+                  ["工程运行", "部署 · 可观测 · 告警 · 恢复 · 版本追踪"],
+                  ["安全约束", "证据可追溯 · 外部内容不可信 · 工具执行受控"],
+                ]
+              : [
+                  ["Evaluation & regression", "Continuous regression across sources, enrichment, incident handling and QA"],
+                  ["Engineering operations", "deployment · observability · alerting · recovery · version tracking"],
+                  ["Safety constraints", "traceable evidence · untrusted external content · controlled tool execution"],
+                ]
+            ).map(([title, detail], index) => (
+              <div key={title} className={"py-5 " + (index ? "border-t border-slate-300 lg:border-l lg:border-t-0 lg:px-6" : "lg:pr-6")}>
+                <div className="text-[15px] font-semibold text-slate-950">{title}</div>
+                <div className="mt-2 text-[14px] leading-6 text-slate-600">{detail}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white">
+        <div className="mx-auto max-w-[1500px] px-4 py-14 sm:px-5 lg:px-7 lg:py-16">
+          <div className="max-w-[820px]">
+            <div className="text-[14px] font-semibold text-[#2457D6]">{zh ? "当前能力" : "CURRENT CAPABILITY"}</div>
+            <h2 className="mt-3 text-[28px] font-semibold tracking-[-.035em] text-slate-950">
+              {zh ? "已经覆盖的系统能力与当前建设面" : "Implemented capability and active build surface"}
+            </h2>
+            <p className="mt-3 text-[15px] leading-7 text-slate-600">
+              {zh
+                ? "多源采集、证据与版本管理、漏洞与事件关联已经进入稳定主链；自动调查和情报问答继续围绕真实 Case 完善。"
+                : "Multi-source ingestion, evidence and revision management, and vulnerability / incident linking are already in the stable path; automated investigation and intelligence QA continue to evolve around real cases."}
+            </p>
+          </div>
+
+          <div className="mt-7 border-y border-slate-200">
+            {(zh
+              ? [
+                  ["01", "已覆盖", "多源情报采集", "覆盖漏洞数据库、代码平台、研究材料、厂商与社区、法规标准、互联网资产和安全事件来源。"],
+                  ["02", "已实现", "证据与版本管理", "保存来源版本、原文与观测时间，区分转载与独立来源，并保留冲突材料和历史变化。"],
+                  ["03", "已实现", "漏洞与事件关联", "关联 CVE / GHSA、软件包、仓库、PR、提交、发布、研究材料和安全事件，形成可追溯关系。"],
+                  ["04", "建设中", "调查与问答", "围绕缺失证据继续查询和取证，并把已确认事实、冲突和未知项组织成可引用的回答。"],
+                ]
+              : [
+                  ["01", "covered", "Multi-source intelligence", "Covers vulnerability databases, code platforms, research, vendor/community material, standards, internet assets and security incidents."],
+                  ["02", "implemented", "Evidence & revision management", "Preserves source revisions, raw text and observation time, distinguishes reposts from independent sources, and keeps conflicts and historical changes."],
+                  ["03", "implemented", "Vulnerability & incident linking", "Links CVE / GHSA, packages, repositories, PRs, commits, releases, research material and incidents into traceable relations."],
+                  ["04", "in progress", "Investigation & QA", "Continues evidence gathering around explicit gaps and organizes confirmed facts, conflicts and unknowns into citable answers."],
+                ]
+            ).map(([no, state, title, detail], index) => (
+              <div key={no} className={"grid gap-3 py-5 md:grid-cols-[70px_120px_220px_minmax(0,1fr)] md:items-start " + (index ? "border-t border-slate-200" : "")}>
+                <div className="text-[14px] font-semibold text-slate-300">{no}</div>
+                <div><Badge tone={state === "建设中" || state === "in progress" ? "amber" : "green"}>{state}</Badge></div>
+                <div className="text-[16px] font-semibold text-slate-950">{title}</div>
+                <div className="text-[15px] leading-7 text-slate-600">{detail}</div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </Shell>
