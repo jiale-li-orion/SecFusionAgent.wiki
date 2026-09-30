@@ -1,5 +1,6 @@
 const fs = require("node:fs")
 const path = require("node:path")
+const { rewriteZh } = require("./judge-copy.cjs")
 
 function load(file) {
   global.window = {}
@@ -42,6 +43,6 @@ function compact(catalog) {
   }
 }
 
-const data = { zh: compact(zh), en: compact(en) }
+const data = { zh: rewriteZh(compact(zh)), en: compact(en) }
 fs.writeFileSync(path.resolve(__dirname, "../src/sourceCatalog.generated.json"), JSON.stringify(data, null, 2) + "\n")
 console.log("synced source catalog", data.zh.categories.length, "categories")

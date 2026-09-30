@@ -35,9 +35,9 @@ export function CaseConstellation({ lang = "zh" }) {
     { x: 15, y: 23, label: zh ? "OpenAI 一手报告" : "OpenAI report", tone: "#2559D6" },
     { x: 13, y: 54, label: "Hugging Face", tone: "#2559D6" },
     { x: 22, y: 79, label: "GitHub", tone: "#7567C8" },
-    { x: 79, y: 20, label: "JFrog / CVE", tone: "#B7791F" },
+    { x: 79, y: 20, label: zh ? "JFrog 漏洞公告" : "JFrog / CVE", tone: "#B7791F" },
     { x: 86, y: 49, label: "METR / Redwood", tone: "#0F766E" },
-    { x: 76, y: 78, label: "arXiv / Research", tone: "#7567C8" },
+    { x: 76, y: 78, label: zh ? "学术研究" : "arXiv / Research", tone: "#7567C8" },
   ]
 
   return (
@@ -46,7 +46,7 @@ export function CaseConstellation({ lang = "zh" }) {
       <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(71,85,105,.10)_1px,transparent_1px),linear-gradient(to_bottom,rgba(71,85,105,.10)_1px,transparent_1px)] bg-[size:42px_42px]" />
 
       <div className="absolute left-6 top-6 z-10">
-        <div className="text-[14px] font-semibold tracking-[.12em] text-[#2559D6]">LIVE CASE / 2026</div>
+        <div className="text-[14px] font-semibold tracking-[.12em] text-[#2559D6]">{zh ? "实时调查案例 · 2026" : "LIVE CASE / 2026"}</div>
         <div className="mt-2 text-[15px] text-slate-600">{zh ? "系统持续把新证据和关系写入同一个调查状态。" : "The system continuously writes new evidence and relations into the same investigation state."}</div>
       </div>
       <div className="absolute right-6 top-6 z-10 flex items-center gap-2 text-[14px] text-slate-600">
@@ -94,14 +94,14 @@ export function CaseConstellation({ lang = "zh" }) {
           />
           <div>
             <ShieldCheck className="mx-auto size-5 text-[#2559D6]" />
-            <div className="mt-2 text-[15px] font-semibold">CASE</div>
-            <div className="mt-1 text-[14px] text-slate-600">HF intrusion</div>
+            <div className="mt-2 text-[15px] font-semibold">{zh ? "调查案例" : "CASE"}</div>
+            <div className="mt-1 text-[14px] text-slate-600">{zh ? "Hugging Face 入侵事件" : "HF intrusion"}</div>
           </div>
         </div>
       </motion.div>
 
       <div className="absolute bottom-[72px] left-1/2 z-10 -translate-x-1/2 text-center">
-        <div className="text-[14px] font-semibold text-[#9A6818]">EvidenceNeed</div>
+        <div className="text-[14px] font-semibold text-[#9A6818]">{zh ? "待补证据" : "EvidenceNeed"}</div>
         <div className="mt-1 text-[14px] text-slate-600">{zh ? "系统仍需确认修复版本实际部署到了哪些生产环境。" : "The system still needs evidence showing where the remediated versions were actually deployed."}</div>
       </div>
 
@@ -126,7 +126,7 @@ export function StatusChip({ children, color = "neutral", className }) {
 export function RelationLegend({ lang = "zh" }) {
   const zh = lang === "zh"
   const items = zh
-    ? [["confirmed", "green"], ["related", "blue"], ["context-only", "neutral"], ["mechanism", "violet"], ["unresolved", "amber"]]
+    ? [["已确认", "green"], ["相关材料", "blue"], ["上下文参考", "neutral"], ["机制解释", "violet"], ["待确认", "amber"]]
     : [["confirmed", "green"], ["related", "blue"], ["context-only", "neutral"], ["mechanism", "violet"], ["unresolved", "amber"]]
   return <div className="flex flex-wrap gap-2">{items.map(([label, tone]) => <Badge key={label} tone={tone}>{label}</Badge>)}</div>
 }
@@ -134,13 +134,13 @@ export function RelationLegend({ lang = "zh" }) {
 export function IntelGraph({ lang = "zh" }) {
   const zh = lang === "zh"
   const nodes = [
-    { x: 10, y: 20, label: zh ? "一手事件" : "Primary incident", icon: FileText, tone: "blue" },
-    { x: 10, y: 50, label: zh ? "代码修复" : "Code fixes", icon: Code2, tone: "violet" },
+    { x: 10, y: 20, label: zh ? "一手事件材料" : "Primary incident", icon: FileText, tone: "blue" },
+    { x: 10, y: 50, label: zh ? "代码修复记录" : "Code fixes", icon: Code2, tone: "violet" },
     { x: 10, y: 80, label: zh ? "漏洞公告" : "Vulnerability", icon: Database, tone: "amber" },
-    { x: 45, y: 50, label: "CASE", icon: ShieldCheck, tone: "case", center: true },
+    { x: 45, y: 50, label: zh ? "调查案例" : "CASE", icon: ShieldCheck, tone: "case", center: true },
     { x: 78, y: 22, label: "confirmed", icon: CheckCircle2, tone: "green" },
     { x: 78, y: 50, label: "related", icon: GitBranch, tone: "blue" },
-    { x: 78, y: 78, label: "EvidenceNeed", icon: AlertTriangle, tone: "amber" },
+    { x: 78, y: 78, label: zh ? "待补证据" : "EvidenceNeed", icon: AlertTriangle, tone: "amber" },
   ]
   const toneClass = {
     blue: "border-[#2559D6]/25 bg-[#2559D6]/10 text-[#1E47B8]",
@@ -276,10 +276,10 @@ export function RequirementMatrix({ lang = "zh" }) {
   const zh = lang === "zh"
   const rows = zh
     ? [
-        ["角色责任", "用户确定调查目标并确认关键结论，外部来源提供可核验事实，Agent 围绕缺失证据继续补证，系统则保存证据、状态和执行记录。", ["用户确认", "来源事实", "Agent 补证", "系统留痕"]],
-        ["核心对象", "系统用 Document 保存外部材料，用 Evidence 固定可引用版本，用 Case 组织一次调查，并用 Revision 保留状态变化。", ["Document", "Evidence", "Case", "Revision"]],
-        ["证据约束", "任何进入结论的事实都必须能够回到来源与具体 revision；冲突、关系强度和 unknown 需要独立保留，不能被摘要覆盖。", ["来源可回溯", "冲突保留", "关系强度", "unknown"]],
-        ["验收方式", "系统使用真实 Case 验证产品行为，用 Replay 恢复历史状态，再通过 Benchmark 与 Regression 判断版本变化是否破坏既有能力。", ["真实 Case", "Replay", "Benchmark", "Regression"]],
+        ["角色责任", "用户确定调查目标并确认关键结论，外部来源提供可核验事实，Agent 围绕待补证据继续补证，系统则保存证据、状态和执行记录。", ["用户确认", "来源事实", "Agent 补证", "系统留痕"]],
+        ["核心对象", "系统用原始文档保存外部材料，用证据版本固定可引用内容，用调查案例组织一次调查，并用历史版本保留状态变化。", ["原始文档", "证据版本", "调查案例", "历史版本"]],
+        ["证据约束", "任何进入结论的事实都必须能够回到来源与具体版本；冲突、关系强度和待确认项会作为独立状态持续保留。", ["来源可回溯", "冲突保留", "关系强度", "待确认项"]],
+        ["验收方式", "系统使用真实调查案例验证产品行为，用历史回放恢复过去状态，再通过标准评测集与回归验证判断版本变化对既有能力的影响。", ["真实调查案例", "历史回放", "标准评测集", "回归验证"]],
       ]
     : [
         ["Role ownership", "Users define investigation goals and confirm important conclusions, external sources provide verifiable facts, the Agent gathers missing evidence, and the system preserves evidence, state and execution records.", ["User confirmation", "Source facts", "Agent evidence", "System trace"]],
@@ -314,11 +314,11 @@ export function ArchitectureCanvas({ lang = "zh", plane = "data" }) {
   const zh = lang === "zh"
   const data = zh
     ? [
-        ["外部来源", "系统从厂商公告、漏洞库、GitHub、论文、规范、互联网资产和安全事件中获取外部事实，但不会把不同来源的权威边界合并掉。", Globe2],
-        ["Evidence", "Evidence 固定外部材料的原文、具体 revision 和 source role，使后续结论能够回到当时实际看到的证据。", FileText],
-        ["Knowledge", "Knowledge 把 Evidence 中的对象规范化为稳定身份和关系，同时继续保存冲突、来源差异与历史变化。", Database],
+        ["外部来源", "系统从厂商公告、漏洞库、GitHub、论文、规范、互联网资产和安全事件中获取外部事实，并分别保留每类来源的事实权威边界。", Globe2],
+        ["证据版本", "证据版本固定外部材料的原文、具体版本和来源角色，使后续结论能够回到当时实际看到的证据。", FileText],
+        ["结构化知识", "结构化知识把证据中的对象规范化为稳定身份和关系，同时继续保存冲突、来源差异与历史变化。", Database],
         ["富化", "富化过程为已有对象补充受影响版本、修复、利用状态和开发关系，并把新增关系的来源依据一并写入系统。", GitBranch],
-        ["Query", "Query 层根据问题同时使用 structured、lexical、dense 和 graph 路径读取知识，而具体 Case 决定本次查询需要哪些证据。", Search],
+        ["多路检索", "检索层根据问题同时使用结构化检索、关键词检索、向量检索和图关系检索，具体调查案例决定本次查询需要哪些证据。", Search],
       ]
     : [
         ["External sources", "The system acquires external facts from vendor advisories, vulnerability databases, GitHub, papers, standards, internet assets and security incidents while keeping each source's authority boundary distinct.", Globe2],
@@ -329,11 +329,11 @@ export function ArchitectureCanvas({ lang = "zh", plane = "data" }) {
       ]
   const agent = zh
     ? [
-        ["Case", "Case 保存当前问题、已确认事实、冲突、unknown 和历史 revision，因此同一调查可以在多轮执行之间继续演化。", FileText],
-        ["EvidenceNeed", "EvidenceNeed 把“还缺什么证据、为什么缺、下一步要确认什么”变成显式状态，Agent 的后续动作必须围绕这些缺口展开。", AlertTriangle],
-        ["Context", "Context 根据当前 Case 读取相关 Knowledge、历史 Evidence 和先前调查记录，并保留来源角色与时间边界。", Search],
-        ["Agent Runtime", "Agent Runtime 执行具体 task，调用受控 tool，记录 policy、attempt 和 usage，再把结果交回 Case 更新。", Activity],
-        ["Decision / Eval", "Decision 只依据当前证据形成带 citation 的回答；Evaluation 通过 continuation、replay 和 benchmark 检查这条调查链是否可靠。", CheckCircle2],
+        ["调查案例", "调查案例保存当前问题、已确认事实、冲突、待确认项和历史版本，因此同一调查可以在多轮执行之间继续演化。", FileText],
+        ["待补证据", "待补证据把“还需要什么证据、为什么需要、下一步要确认什么”变成显式状态，Agent 的后续动作围绕这些证据缺口展开。", AlertTriangle],
+        ["调查上下文", "调查上下文根据当前案例读取相关结构化知识、历史证据和先前调查记录，并保留来源角色与时间边界。", Search],
+        ["Agent 执行器", "Agent 执行器运行具体任务，调用受控工具，记录策略、尝试次数和资源使用，再把结果交回调查案例更新。", Activity],
+        ["研判与评测", "研判层依据当前证据形成带引用的回答；评测层通过后续调查任务、历史回放和标准评测集检查整条调查链的可靠性。", CheckCircle2],
       ]
     : [
         ["Case", "Case stores the current question, confirmed facts, conflicts, unknowns and historical revisions so one investigation can continue across multiple executions.", FileText],

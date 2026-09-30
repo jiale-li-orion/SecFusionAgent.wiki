@@ -68,9 +68,9 @@ export function Sources({ lang }) {
   const revisionById = {
     vulnerability: zh ? "可修改记录" : "mutable records",
     development: zh ? "稳定对象关系" : "stable object graph",
-    academic: zh ? "文档 revision" : "document revision",
-    vendor: zh ? "文档 revision" : "document revision",
-    independent: zh ? "文档 revision" : "document revision",
+    academic: zh ? "文档版本" : "document revision",
+    vendor: zh ? "文档版本" : "document revision",
+    independent: zh ? "文档版本" : "document revision",
     normative: zh ? "规范版本" : "standard version",
     assets: zh ? "观测快照" : "observation snapshot",
     incidents: zh ? "持续追加" : "append-only",
@@ -105,8 +105,8 @@ export function Sources({ lang }) {
     ? [
         {
           no: "01", title: "漏洞更新流", state: "高写入 · 高变化 · 短生命周期",
-          sources: ["漏洞数据库", "GitHub Global Advisories"],
-          reason: "NVD、OSV、KEV、GHSA 围绕同一漏洞身份补充不同事实，共同维护当前漏洞状态并服务 M3 富化。各来源值保留自己的来源链。",
+          sources: ["漏洞数据库", "GitHub 安全公告"],
+          reason: "NVD（漏洞数据库）、OSV（开源漏洞库）、CISA KEV（已知被利用漏洞目录）和 GitHub Security Advisory（GitHub 安全公告）围绕同一漏洞身份补充不同事实，共同维护当前漏洞状态并服务 M3 富化。各来源值保留自己的来源链。",
           path: "高频更新 → 多源补充 → 形成当前漏洞状态",
           detail: "外部数据提供方持有长期权威记录。本地热度由最近发布、最近变化、访问频率和活动任务共同决定；进入调查、回答、评测、长期关系或来源冲突后晋升为长期证据。",
         },
@@ -135,7 +135,7 @@ export function Sources({ lang }) {
     : [
         {
           no: "01", title: "Vulnerability update flow", state: "high write · high change · short lifecycle",
-          sources: ["Vulnerability databases", "GitHub Global Advisories"],
+          sources: ["Vulnerability databases", "GitHub 安全公告"],
           reason: "NVD, OSV, KEV and GHSA contribute different facts around one vulnerability identity while each value preserves its own provenance chain.",
           path: "frequent updates → multi-source enrichment → current vulnerability state",
           detail: "External providers keep long-term authoritative records. Local heat follows recency, changes, access and active tasks; used or conflicting records are promoted to durable evidence.",
@@ -183,7 +183,7 @@ export function Sources({ lang }) {
         eyebrow={zh ? "采集与证据" : "Ingestion & evidence"}
         title={zh ? "数据源" : "Sources"}
         description={zh
-          ? "8 类来源描述系统面对的外部信息空间，每一类都承担不同的事实责任、更新节奏和长期留存价值。分类粒度保留到能够区分事实权威和更新行为，因此同一个 provider 可以产生多个来源流，而不同来源也不会因为进入同一 Case 就失去自己的 authority。"
+          ? "8 类来源描述系统面对的外部信息空间，每一类都承担不同的事实责任、更新节奏和长期留存价值。分类粒度会一直保留到能够区分事实权威和更新行为，因此同一个数据提供方可以产生多个来源流，每个来源进入同一调查案例后仍继续保留自己的事实权威范围。"
           : "Eight source classes describe the external information space, and each class carries a different factual responsibility, update rhythm and long-term retention value. Classification stays fine-grained enough to distinguish authority and update behavior, so one provider may produce multiple source flows and sources do not lose their own authority merely because they enter the same Case."}
         actions={<ButtonLink href={catalogHref} variant="secondary">{zh ? "完整来源目录" : "Full catalog"}</ButtonLink>}
       />
@@ -210,7 +210,7 @@ export function Sources({ lang }) {
             <SectionHeading
               title={zh ? "外部来源目录" : "External source catalog"}
               description={zh
-                ? "当前目录包含 " + categories.length + " 类来源、" + totalItems + " 个具体来源条目。点击任意类别打开完整明细，而不是重复摘要。"
+                ? "当前目录包含 " + categories.length + " 类来源、" + totalItems + " 个具体来源条目。点击任意类别后，页面会打开该类别的来源组、具体来源、处理路径、状态和处理决定。"
                 : "The current catalog contains " + categories.length + " source classes and " + totalItems + " concrete source entries. Open any class for the full detail rather than a repeated summary."}
             />
             <div className="flex items-center gap-2">
@@ -349,7 +349,7 @@ export function Sources({ lang }) {
             <div>
               <p className="text-[15px] leading-7 text-slate-700">
                 {zh
-                  ? "资产观测绑定查询时间，重新获取成本高且结果衰减快。M3 围绕具体漏洞、产品与版本触发查询，保存数据提供方、过滤条件、观测时间和返回对象，再进入 M2 证据与规范化。"
+                  ? "资产观测绑定查询时间，重新获取成本高且结果衰减快。富化模块围绕具体漏洞、产品与版本触发查询，保存数据提供方、过滤条件、观测时间和返回对象，再进入证据保存与规范化流程。"
                   : "Asset observations are tied to query time, expensive to reacquire and decay quickly. M3 triggers them for concrete vulnerabilities, products and versions, preserving provider, filter, observation time and returned objects before M2 evidence normalization."}
               </p>
               <div className="mt-3 text-[14px] font-medium text-[#1E47B8]">{zh ? "按需查询 → 保存观测时间 → 证据归档 → 关联漏洞 / 产品" : "query on demand → preserve observation time → archive evidence → link vulnerability / product"}</div>
@@ -360,7 +360,7 @@ export function Sources({ lang }) {
         <section className="mt-12 pb-6">
           <SectionHeading
             title={zh ? "从来源到可用情报" : "From source to usable intelligence"}
-            description={zh ? "所有来源进入同一基础处理链，差异保留在 source role、revision 与观测上下文里。" : "All source classes enter one base processing chain while source role, revision and observation context remain distinct."}
+            description={zh ? "所有来源进入同一基础处理链，差异保留在来源角色、来源版本与观测上下文里。" : "All source classes enter one base processing chain while source role, revision and observation context remain distinct."}
           />
           <div className="mt-6 overflow-x-auto">
             <div className="flex min-w-[900px] items-start">

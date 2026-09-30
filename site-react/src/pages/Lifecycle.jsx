@@ -41,10 +41,10 @@ export function Lifecycle({ lang }) {
   return (
     <Shell lang={lang} page="lifecycle">
       <WorkspaceHeader
-        eyebrow={zh ? "Case × Stage" : "Case × Stage"}
+        eyebrow={zh ? "调查案例 × 阶段" : "Case × Stage"}
         title={zh ? "调查工作台" : "Investigation workbench"}
         description={zh
-          ? "工作台把一次调查拆成 Case、处理阶段和证据检查器三个同时可见的层次。左侧选择真实 Case，中间展示当前阶段如何消费输入、产生状态和暴露失败边界，右侧持续保留 EvidenceNeed、来源事实、调查约束和原始来源链接。"
+          ? "工作台把一次调查拆成调查案例、处理阶段和证据检查器三个同时可见的层次。左侧选择真实调查案例，中间展示当前阶段如何消费输入、产生状态和暴露证据边界，右侧持续保留待补证据、来源事实、调查约束和原始来源链接。"
           : "The workbench keeps three layers of an investigation visible at the same time: the Case, its processing stage and the evidence inspector. The left side selects a real Case, the center explains how the active stage consumes input, produces state and exposes failure boundaries, and the right side keeps EvidenceNeed, source facts, investigation checks and original source links in view."}
       />
 
@@ -53,10 +53,10 @@ export function Lifecycle({ lang }) {
           <aside className="border-b border-[#D1D9E6] bg-[#F7F7F4] lg:border-b-0 lg:border-r">
             <div className="flex items-center justify-between border-b border-[#D1D9E6] px-4 py-3">
               <div>
-                <div className="text-[14px] font-semibold text-slate-900">{zh ? "真实 Case" : "Real cases"}</div>
+                <div className="text-[14px] font-semibold text-slate-900">{zh ? "真实调查案例" : "Real cases"}</div>
                 <div className="mt-1 text-[14px] leading-6 text-slate-600">
                   {zh
-                    ? "这里列出 " + caseList.length + " 个使用真实公开材料构建的调查对象。选择任意 Case 后，中间区域会恢复该 Case 的完整调查状态。"
+                    ? "这里列出 " + caseList.length + " 个使用真实公开材料构建的调查对象。选择任意调查案例后，中间区域会恢复该案例的完整调查状态。"
                     : "This list contains " + caseList.length + " investigations built from real public material. Selecting a Case restores its complete investigation state in the center workspace."}
                 </div>
               </div>
@@ -113,7 +113,7 @@ export function Lifecycle({ lang }) {
 
               <div className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-[14px] leading-5 text-slate-700">
                 {zh
-                  ? <>这个 Case 当前沿 <span className="font-semibold text-slate-800">“{selectedCase.flowSummary}”</span> 这条路径推进；每个阶段得到的新证据都会回写同一 Case，并保留此前 revision。</>
+                  ? <>这个调查案例当前沿 <span className="font-semibold text-slate-800">“{selectedCase.flowSummary}”</span> 这条路径推进；每个阶段得到的新证据都会回写同一案例，并保留此前历史版本。</>
                   : <>This Case currently progresses through <span className="font-semibold text-slate-800">“{selectedCase.flowSummary}”</span>. Evidence produced at every stage returns to the same Case while previous revisions remain preserved.</>}
               </div>
             </div>
@@ -169,9 +169,9 @@ export function Lifecycle({ lang }) {
                                 </AccordionContent>
                               </AccordionItem>
                               <AccordionItem value="failure">
-                                <AccordionTrigger>{zh ? "失败边界" : "Failure boundary"}</AccordionTrigger>
+                                <AccordionTrigger>{zh ? "边界条件" : "Failure boundary"}</AccordionTrigger>
                                 <AccordionContent>
-                                  {zh ? <>这个阶段明确保留以下失败边界：{stageData.failure}</> : <>This stage explicitly preserves the following failure boundary: {stageData.failure}</>}
+                                  {zh ? <>这个阶段明确记录以下边界条件：{stageData.failure}</> : <>This stage explicitly preserves the following failure boundary: {stageData.failure}</>}
                                 </AccordionContent>
                               </AccordionItem>
                             </Accordion>
@@ -179,7 +179,7 @@ export function Lifecycle({ lang }) {
 
                           <div className="rounded-xl border border-[#B7791F]/25 bg-[#B7791F]/8 p-4">
                             <div className="flex items-center gap-2 text-[15px] font-semibold text-[#806332]">
-                              <GitBranch className="size-4" /> EvidenceNeed
+                              <GitBranch className="size-4" /> {zh ? "待补证据" : "EvidenceNeed"}
                             </div>
                             <div className="mt-3 space-y-3">
                               {(stageData.questions || []).map((question, index) => (
@@ -218,7 +218,7 @@ export function Lifecycle({ lang }) {
               <div>
                 <div className="text-[15px] font-semibold text-slate-900">{zh ? "调查检查器" : "Inspector"}</div>
                 <div className="mt-1 text-[14px] leading-6 text-slate-600">
-                  {zh ? "当前 Case 处于“" + selectedCase.status + "”状态。" : "The current Case is in the following state: “" + selectedCase.status + ".”"}
+                  {zh ? "当前调查案例处于“" + selectedCase.status + "”状态。" : "The current Case is in the following state: “" + selectedCase.status + ".”"}
                 </div>
               </div>
               <Badge tone="green">live</Badge>
@@ -228,7 +228,7 @@ export function Lifecycle({ lang }) {
               <div className="p-4">
                 <Accordion type="multiple" defaultValue={["facts", "sources"]}>
                   <AccordionItem value="facts">
-                    <AccordionTrigger>{zh ? "Case 来源事实" : "Case source facts"}</AccordionTrigger>
+                    <AccordionTrigger>{zh ? "调查案例来源事实" : "Case source facts"}</AccordionTrigger>
                     <AccordionContent>
                       <div className="space-y-4">
                         {(selectedCase.sourceFacts || []).map(([name, detail], index) => (

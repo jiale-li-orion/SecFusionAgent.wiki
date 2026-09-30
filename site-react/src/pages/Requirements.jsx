@@ -21,12 +21,12 @@ export function Requirements({ lang }) {
 
   const objectRows = zh
     ? [
-        ["Document", "Document 保存系统获取到的外部原文或规范文档，并把内容本身与后续结构化对象分开管理。", "系统需要保留来源身份、发布时间、具体 revision 和可恢复的原文内容。"],
-        ["Evidence", "Evidence 表示已经被固定、能够直接引用的具体来源版本，它是调查结论与外部事实之间的可追溯边界。", "系统需要保留 source role、provenance、content location，以及能够定位到原文的引用信息。"],
-        ["Knowledge", "Knowledge 把 Evidence 中的实体和关系规范化为可查询状态，同时允许多个来源对同一对象给出不同事实。", "系统需要保留 identity、relation、conflict 和 history，使归并后的知识不会丢失来源差异。"],
-        ["Case", "Case 保存一次调查当前已经知道什么、还不知道什么，以及哪些证据正在被继续追查。", "系统需要保留 known facts、unknown、EvidenceNeed 和 revision，使后续执行能够从同一调查状态继续。"],
-        ["EvidenceNeed", "EvidenceNeed 把调查中的缺证项显式化，并说明为什么需要这条证据以及下一步要验证什么。", "系统需要保留 target、reason、status 和 continuation，使 Agent 的动作能够对应一个明确缺口。"],
-        ["Revision", "Revision 记录来源内容或调查状态发生过的具体变化，使历史时刻能够被恢复和比较。", "系统需要保留 timestamp、parent、diff 和 replay 所需的信息，避免新状态覆盖旧状态。"],
+        ["原始文档（Document）", "原始文档保存系统获取到的外部原文或规范文档，并把内容本身与后续结构化对象分开管理。", "系统需要保留来源身份、发布时间、具体来源版本和可恢复的原文内容。"],
+        ["证据版本（Evidence）", "证据版本表示已经被固定、能够直接引用的具体来源版本，它是调查结论与外部事实之间的可追溯边界。", "系统需要保留 source role、provenance、content location，以及能够定位到原文的引用信息。"],
+        ["结构化知识（Knowledge）", "结构化知识把证据版本中的实体和关系规范化为可查询状态，同时允许多个来源对同一对象给出不同事实。", "系统需要保留 identity、relation、conflict 和 history，使归并后的知识持续携带来源差异。"],
+        ["调查案例（Case）", "调查案例保存一次调查当前已经确认的事实、待确认项和正在继续追查的证据。", "系统需要保留已知事实、待确认项、待补证据和历史版本，使后续执行能够从同一调查状态继续。"],
+        ["待补证据（EvidenceNeed）", "待补证据把调查中的证据缺口显式化，并说明这条证据的目标、原因和下一步验证动作。", "系统需要保留目标、原因、状态和后续调查任务，使 Agent 的动作能够对应一个明确缺口。"],
+        ["历史版本（Revision）", "历史版本记录来源内容或调查状态发生过的具体变化，使历史时刻能够被恢复和比较。", "系统需要保留 timestamp、parent、diff 和 replay 所需的信息，并通过追加版本持续保存旧状态。"],
       ]
     : [
         ["Document", "Document stores external source text or normative material while keeping raw content separate from later structured objects.", "The system preserves source identity, publication time, the concrete revision and recoverable source text."],
@@ -39,12 +39,12 @@ export function Requirements({ lang }) {
 
   const acceptance = zh
     ? [
-        "关键事实可以定位到来源与具体 revision。",
-        "历史 snapshot 可以恢复当时的 Case 状态。",
-        "新增证据追加到同一 Case，不覆盖历史状态。",
-        "冲突、unknown 和弱关系不会被摘要吞掉。",
-        "监测、富化、调查和问答都有 case-level measurement。",
-        "无法证明的关系保持 unresolved，并转成 EvidenceNeed。",
+        "关键事实可以定位到来源与具体版本。",
+        "历史快照可以恢复当时的调查案例状态。",
+        "新增证据会追加到同一调查案例，历史状态通过版本链持续保留。",
+        "冲突、待确认项和弱关系都会作为独立状态保留下来。",
+        "监测、富化、调查和问答都会记录每个调查案例的可比较评测指标。",
+        "直接证据仍待补充的关系会保持待确认状态，并转成待补证据继续追踪。",
       ]
     : [
         "Important facts resolve to a source and concrete revision.",
@@ -61,7 +61,7 @@ export function Requirements({ lang }) {
         eyebrow={zh ? "产品约束" : "Product contract"}
         title={zh ? "需求与验收" : "Requirements & acceptance"}
         description={zh
-          ? "需求层定义谁对事实负责、系统必须保存哪些对象、什么证据能够支撑结论，以及产品最终如何被验收。技术设计只能实现这些已经确认的边界，不能用实现细节反过来改写需求语义。"
+          ? "需求层定义谁对事实负责、系统必须保存哪些对象、什么证据能够支撑结论，以及产品最终如何被验收。技术设计围绕这些已经确认的边界展开，需求语义由产品责任与证据规则统一约束。"
           : "The requirement layer defines who owns facts, which objects the system must preserve, what evidence may support a conclusion, and how the product is accepted. Technical design may implement those confirmed boundaries, but implementation details do not get to rewrite requirement semantics."}
         actions={
           <ButtonLink href={prefix + (zh ? "Requirements-SPEC-v0.1.md" : "Requirements-SPEC-v0.1.md")} variant="secondary">
@@ -76,7 +76,7 @@ export function Requirements({ lang }) {
             <TabsTrigger value="scope"><Users className="mr-2 inline size-4" />{zh ? "边界" : "Scope"}</TabsTrigger>
             <TabsTrigger value="objects"><Layers3 className="mr-2 inline size-4" />{zh ? "对象" : "Objects"}</TabsTrigger>
             <TabsTrigger value="acceptance"><ListChecks className="mr-2 inline size-4" />{zh ? "验收" : "Acceptance"}</TabsTrigger>
-            <TabsTrigger value="spec"><FileCheck2 className="mr-2 inline size-4" />Spec</TabsTrigger>
+            <TabsTrigger value="spec"><FileCheck2 className="mr-2 inline size-4" />{zh ? "完整规范" : "Spec"}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="scope" className="outline-none">
@@ -105,7 +105,7 @@ export function Requirements({ lang }) {
                     <AccordionTrigger>{zh ? "对象边界" : "Object boundary"}</AccordionTrigger>
                     <AccordionContent>
                       {zh
-                        ? "系统把外部原文保存为 Document，把可引用版本固定为 Evidence，再把实体与关系组织进 Knowledge；一次调查由 Case 承载，缺失证据由 EvidenceNeed 显式记录，所有重要变化通过 Revision 保留历史。"
+                        ? "系统把外部原文保存为原始文档，把可引用版本固定为证据版本，再把实体与关系组织进结构化知识；一次调查由调查案例承载，待补证据显式记录下一步取证目标，所有重要变化通过历史版本保留。"
                         : "The system stores external text as Document, freezes citable versions as Evidence, organizes entities and relations in Knowledge, carries each investigation in Case, represents missing evidence as EvidenceNeed, and preserves important changes through Revision."}
                     </AccordionContent>
                   </AccordionItem>
@@ -113,7 +113,7 @@ export function Requirements({ lang }) {
                     <AccordionTrigger>{zh ? "证据约束" : "Evidence constraints"}</AccordionTrigger>
                     <AccordionContent>
                       {zh
-                        ? "结论必须能回到具体来源与 revision；冲突、unknown 和关系强度单独保存。"
+                        ? "结论必须能够回到具体来源与来源版本；冲突、待确认项和关系强度都会单独保存。"
                         : "Claims resolve to concrete sources and revisions; conflicts, unknowns and relation strength are preserved separately."}
                     </AccordionContent>
                   </AccordionItem>
@@ -121,7 +121,7 @@ export function Requirements({ lang }) {
                     <AccordionTrigger>{zh ? "验收语义" : "Acceptance semantics"}</AccordionTrigger>
                     <AccordionContent>
                       {zh
-                        ? "真实 Case、回放、Benchmark 与 Regression 共同验证能力；无法证明的关系保持 unresolved。"
+                        ? "真实调查案例、历史回放、标准评测集与回归验证共同验证能力；直接证据仍待补充的关系会进入待确认状态。"
                         : "Real cases, replay, Benchmark and Regression jointly verify capability; unsupported relations remain unresolved."}
                     </AccordionContent>
                   </AccordionItem>
@@ -170,15 +170,15 @@ export function Requirements({ lang }) {
                 <div className="text-[16px] font-semibold text-slate-950">{zh ? "当前验收面" : "Current acceptance surface"}</div>
                 <p className="mt-2 text-[14px] leading-6 text-slate-700">
                   {zh
-                    ? "当前验收已经覆盖真实 Case、历史回放、Benchmark 和 Regression 四个层面；这些对象分别回答“功能是否成立、历史是否可恢复、不同方案是否可比较、版本升级是否破坏既有能力”。"
+                    ? "当前验收已经覆盖真实调查案例、历史回放、标准评测集和回归验证四个层面；这些对象分别回答“功能是否成立、历史是否可恢复、不同方案是否可比较、版本升级是否破坏既有能力”。"
                     : "Current acceptance covers real Cases, historical replay, Benchmark and Regression. Together they answer whether the behavior works, whether historical state is recoverable, whether alternatives are comparable and whether a new version breaks established capability."}
                 </p>
                 <div className="mt-5 space-y-4">
                   {[
-                    [zh ? "真实 Case" : "Real cases", "8", "green"],
-                    ["Replay", "R0", "cyan"],
-                    ["Benchmark", "suite", "blue"],
-                    ["Regression", "active", "amber"],
+                    [zh ? "真实调查案例" : "Real cases", "8", "green"],
+                    [zh ? "历史回放" : "Replay", "R0", "cyan"],
+                    [zh ? "标准评测集" : "Benchmark", "suite", "blue"],
+                    [zh ? "回归验证" : "Regression", "active", "amber"],
                   ].map(([label, value, tone]) => (
                     <div key={label} className="flex items-center justify-between border-b border-[#C7D7FE] pb-4">
                       <span className="text-[14px] text-slate-700">{label}</span>

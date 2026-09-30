@@ -112,8 +112,8 @@ export function Shell({ lang = "zh", page, children }) {
             </div>
 
             <div className="ml-auto hidden items-center gap-5 text-[14px] text-slate-600 lg:flex">
-              <span><b className="font-semibold text-slate-800">99</b> sources</span>
-              <span><b className="font-semibold text-slate-800">8</b> cases</span>
+              <span><b className="font-semibold text-slate-800">99</b> {lang === "zh" ? "来源" : "sources"}</span>
+              <span><b className="font-semibold text-slate-800">8</b> {lang === "zh" ? "案例" : "cases"}</span>
               <span className="flex items-center gap-2 text-slate-700">
                 <span className="size-2 rounded-full bg-emerald-500" />
                 {lang === "zh" ? "同步正常" : "healthy"}

@@ -1,5 +1,6 @@
 const fs = require("node:fs")
 const path = require("node:path")
+const { rewriteZh } = require("./judge-copy.cjs")
 function load(file){
   global.window={}
   const abs=require.resolve(file)
@@ -46,10 +47,10 @@ const compact = (x) => ({
   }))
 })
 const data={
-  zh:Object.fromEntries(zh.map(x=>[x.id,compact(x)])),
+  zh:rewriteZh(Object.fromEntries(zh.map(x=>[x.id,compact(x)]))),
   en:Object.fromEntries(en.map(x=>[x.id,compact(x)])),
   order:zh.map(x=>x.id),
-  replay:{zh:replayZh,en:replayEn}
+  replay:{zh:rewriteZh(replayZh),en:replayEn}
 }
 fs.writeFileSync(path.resolve(__dirname,"../src/cases.generated.json"),JSON.stringify(data,null,2)+"\n")
 console.log("synced",data.order.length,"cases")
