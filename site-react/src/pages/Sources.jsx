@@ -1,11 +1,10 @@
 import { useMemo, useState } from "react"
+import { motion } from "motion/react"
 import {
   Archive,
   ArrowRight,
   ExternalLink,
   Filter,
-  List,
-  Map,
   RadioTower,
   RefreshCw,
   ShieldCheck,
@@ -13,7 +12,6 @@ import {
   X,
 } from "lucide-react"
 import { Shell } from "../components/Shell"
-import { SourceMatrix } from "../components/visuals"
 import { Badge, ButtonLink, SectionHeading, WorkspaceHeader } from "../components/ui"
 import {
   Accordion,
@@ -28,8 +26,6 @@ import {
   Sheet,
   SheetClose,
   SheetContent,
-  ToggleGroup,
-  ToggleItem,
 } from "../components/primitives"
 import { sources } from "../data"
 import sourceCatalog from "../sourceCatalog.generated.json"
@@ -43,9 +39,46 @@ function statusTone(status) {
   return "neutral"
 }
 
+function SourceVisual({ index, Icon }) {
+  const shifts = [8, 18, 28, 12, 24, 34, 16, 30]
+  return (
+    <motion.div
+      initial={{ opacity: .78, y: 6 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      whileHover="hover"
+      viewport={{ once: true, amount: .55 }}
+      transition={{ duration: .32, ease: [.22, 1, .36, 1] }}
+      className="group relative h-[190px] overflow-hidden rounded-[30px] border border-[#D6DDD8] bg-[#EFF2EA]"
+    >
+      <div className="absolute inset-0 [background-image:radial-gradient(circle_at_center,rgba(33,53,61,.08)_1px,transparent_1px)] [background-size:18px_18px]" />
+      <motion.div
+        className="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#B9C7C2] bg-[#F7F7ED] text-[#195A69]"
+        variants={{ hover: { scale: 1.12, rotate: 4 } }}
+        transition={{ duration: .26, ease: [.22, 1, .36, 1] }}
+      >
+        {Icon ? <Icon className="size-5" /> : null}
+      </motion.div>
+      <motion.div
+        className="absolute left-[14%] top-[24%] h-px w-[72%] origin-left bg-[#195A69]/40"
+        initial={{ scaleX: .45 }}
+        variants={{ hover: { scaleX: 1 } }}
+        transition={{ duration: .45, ease: [.22, 1, .36, 1] }}
+        style={{ rotate: shifts[index % shifts.length] + "deg" }}
+      />
+      <motion.div
+        className="absolute bottom-[24%] left-[18%] h-px w-[64%] origin-right bg-[#C48662]/45"
+        initial={{ scaleX: .55 }}
+        variants={{ hover: { scaleX: 1 } }}
+        transition={{ duration: .5, ease: [.22, 1, .36, 1] }}
+        style={{ rotate: -shifts[(index + 2) % shifts.length] + "deg" }}
+      />
+      <div className="absolute bottom-4 left-4 text-[12px] font-medium tracking-[.12em] text-[#7A878A]">0{index + 1}</div>
+    </motion.div>
+  )
+}
+
 export function Sources({ lang }) {
   const zh = lang === "zh"
-  const [view, setView] = useState("table")
   const [selectedId, setSelectedId] = useState(null)
   const [filter, setFilter] = useState("all")
   const catalogHref = (window.location.pathname.includes("/next/") ? "../" : "") + (zh ? "source-catalog.html" : "source-catalog.en.html")
@@ -188,25 +221,30 @@ export function Sources({ lang }) {
         actions={<ButtonLink href={catalogHref} variant="secondary">{zh ? "完整来源目录" : "Full catalog"}</ButtonLink>}
       />
 
-      <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-5 lg:px-7 lg:py-8">
+      <div className="mx-auto max-w-[1180px] px-5 py-16 lg:py-20">
         <section>
           <SectionHeading
             title={zh ? "来源分类条件" : "Classification criteria"}
             description={zh ? "这四个变量共同决定采集频率、版本策略、留存方式和失效行为。" : "These four variables jointly determine acquisition frequency, revision policy, retention and expiry behavior."}
           />
-          <div className="mt-5 border-y border-[#D6DDD8] bg-white">
+          <div className="mt-6 border-y border-[#C9D2CD]">
             {basis.map(([no, title, detail], index) => (
-              <div key={no} className={index ? "grid gap-4 border-t border-[#D6DDD8] px-4 py-5 md:grid-cols-[64px_180px_minmax(0,1fr)] md:items-start" : "grid gap-4 px-4 py-5 md:grid-cols-[64px_180px_minmax(0,1fr)] md:items-start"}>
-                <div className="text-[14px] font-semibold text-[#195A69]">{no}</div>
-                <div className="text-[16px] font-semibold text-slate-950">{title}</div>
-                <div className="text-[15px] leading-7 text-slate-700">{detail}</div>
-              </div>
+              <motion.div
+                key={no}
+                data-reveal
+                whileHover={{ x: 6 }}
+                className={index ? "grid gap-4 border-t border-[#D6DDD8] py-6 md:grid-cols-[64px_180px_minmax(0,1fr)] md:items-start" : "grid gap-4 py-6 md:grid-cols-[64px_180px_minmax(0,1fr)] md:items-start"}
+              >
+                <div className="text-[13px] font-medium text-[#899598]">{no}</div>
+                <div className="text-[16px] font-medium text-[#21353D]">{title}</div>
+                <div className="text-[15px] leading-7 text-[#5C6D72]">{detail}</div>
+              </motion.div>
             ))}
           </div>
         </section>
 
-        <section className="mt-10">
-          <div className="flex flex-col gap-3 border-b border-[#D6DDD8] pb-4 md:flex-row md:items-end md:justify-between">
+        <section className="mt-20 lg:mt-24">
+          <div className="flex flex-col gap-5 border-b border-[#C9D2CD] pb-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
               title={zh ? "外部来源目录" : "External source catalog"}
               description={zh
@@ -216,7 +254,7 @@ export function Sources({ lang }) {
             <div className="flex items-center gap-2">
               <Popover>
                 <PopoverTrigger asChild>
-                  <button className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#D6DDD8] bg-white px-3.5 text-[14px] font-medium text-slate-700 shadow-sm hover:border-slate-300">
+                  <button className="inline-flex h-10 items-center gap-2 rounded-full border border-[#C9D2CD] bg-[#FBFBF5] px-4 text-[14px] font-medium text-[#41565D] hover:border-[#AEBDB8]">
                     <Filter className="size-4" /> {zh ? "筛选" : "Filter"}
                     {filter !== "all" ? <Badge tone="blue">{filter}</Badge> : null}
                   </button>
@@ -230,148 +268,110 @@ export function Sources({ lang }) {
                   </div>
                 </PopoverContent>
               </Popover>
-
-              <ToggleGroup type="single" value={view} onValueChange={(value) => value && setView(value)} aria-label={zh ? "视图" : "View"}>
-                <ToggleItem value="table" aria-label={zh ? "表格" : "Table"}><List className="size-4" /></ToggleItem>
-                <ToggleItem value="matrix" aria-label={zh ? "矩阵" : "Matrix"}><Map className="size-4" /></ToggleItem>
-              </ToggleGroup>
             </div>
           </div>
 
-          <div className="mt-5">
-            {view === "table" ? (
-              <div className="overflow-hidden rounded-xl border border-[#D6DDD8] bg-white shadow-sm">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[1120px] border-collapse text-left">
-                    <thead>
-                      <tr className="bg-slate-50/90">
-                        <th className="w-[230px] px-5 py-3 text-[14px] font-semibold text-slate-700">{zh ? "来源类别" : "Source class"}</th>
-                        <th className="px-5 py-3 text-[14px] font-semibold text-slate-700">{zh ? "事实责任" : "Factual role"}</th>
-                        <th className="w-[150px] px-5 py-3 text-[14px] font-semibold text-slate-700">{zh ? "刷新" : "Cadence"}</th>
-                        <th className="w-[170px] px-5 py-3 text-[14px] font-semibold text-slate-700">Revision</th>
-                        <th className="w-[130px] px-5 py-3 text-[14px] font-semibold text-slate-700">{zh ? "具体来源" : "Entries"}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filtered.map((category) => {
-                        const Icon = iconById[category.id]
-                        const itemCount = category.groups.reduce((sum, group) => sum + group.items.length, 0)
-                        const authority = category.meta[0]?.value || ""
-                        return (
-                          <tr
-                            key={category.id}
-                            tabIndex={0}
-                            onClick={() => setSelectedId(category.id)}
-                            onKeyDown={(event) => {
-                              if (event.key === "Enter" || event.key === " ") {
-                                event.preventDefault()
-                                setSelectedId(category.id)
-                              }
-                            }}
-                            className="group cursor-pointer border-t border-[#D6DDD8] align-top transition hover:bg-[#F3F4EC] focus:bg-[#E9F0ED] focus:outline-none"
-                          >
-                            <td className="px-5 py-5">
-                              <div className="flex items-start gap-3">
-                                <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#E9F0ED] text-[#195A69]">{Icon ? <Icon className="size-4.5" /> : null}</div>
-                                <div>
-                                  <div className="text-[16px] font-semibold text-slate-950">{category.title}</div>
-                                  <div className="mt-1 text-[14px] text-slate-600">{category.no} · {category.id}</div>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="px-5 py-5">
-                              <div className="text-[15px] leading-7 text-slate-700">
-                                {zh ? "这类来源直接负责记录：" + authority + "。" : "This source class directly owns the following facts: " + authority + "."}
-                              </div>
-                              <div className="mt-1 line-clamp-2 text-[14px] leading-6 text-slate-600">{category.summary}</div>
-                            </td>
-                            <td className="px-5 py-5"><Badge tone={["高频", "高变化", "事件驱动", "high", "volatile", "event-driven"].includes(cadenceById[category.id]) ? "amber" : "cyan"}>{cadenceById[category.id]}</Badge></td>
-                            <td className="px-5 py-5"><Badge tone="neutral">{revisionById[category.id]}</Badge></td>
-                            <td className="px-5 py-5">
-                              <div className="flex items-center gap-2 text-[15px] font-semibold text-[#195A69]">
-                                {itemCount} {catalog.countLabel}
-                                <ArrowRight className="size-4 transition group-hover:translate-x-1" />
-                              </div>
-                              <div className="mt-1 text-[14px] text-slate-600">{category.groups.length} {zh ? "组" : "groups"}</div>
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ) : (
-              <SourceMatrix sources={filtered.map((category) => ({ ...category, icon: iconById[category.id], zh: [category.title, category.summary, category.meta[0]?.value || ""], en: [category.title, category.summary, category.meta[0]?.value || ""] }))} lang={lang} onSelect={(category) => setSelectedId(category.id)} />
-            )}
+          <div className="border-b border-[#C9D2CD]">
+            {filtered.map((category, index) => {
+              const Icon = iconById[category.id]
+              const itemCount = category.groups.reduce((sum, group) => sum + group.items.length, 0)
+              const authority = category.meta[0]?.value || ""
+              return (
+                <motion.button
+                  key={category.id}
+                  type="button"
+                  onClick={() => setSelectedId(category.id)}
+                  whileHover="hover"
+                  className="group grid w-full gap-7 border-t border-[#D6DDD8] py-8 text-left md:grid-cols-[220px_minmax(0,1fr)] md:items-center"
+                >
+                  <SourceVisual index={index} Icon={Icon} />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-3 text-[12px] font-medium uppercase tracking-[.08em] text-[#7B898C]">
+                      <span>{category.no}</span>
+                      <span>·</span>
+                      <span>{cadenceById[category.id]}</span>
+                      <span>·</span>
+                      <span>{revisionById[category.id]}</span>
+                      <span>·</span>
+                      <span>{itemCount} {catalog.countLabel}</span>
+                    </div>
+                    <h3 className="mt-3 text-[27px] font-medium tracking-[-.03em] text-[#21353D] transition-colors duration-200 group-hover:text-[#195A69]">{category.title}</h3>
+                    <p className="mt-3 max-w-[760px] text-[15px] leading-7 text-[#5C6D72]">{category.summary}</p>
+                    <p className="mt-3 max-w-[760px] text-[14px] leading-6 text-[#718084]">
+                      {zh ? "这类来源直接负责记录：" + authority + "。" : "This source class directly owns the following facts: " + authority + "."}
+                    </p>
+                    <div className="mt-5 inline-flex items-center gap-2 text-[14px] font-medium text-[#195A69]">
+                      {zh ? "查看来源组、处理路径与状态" : "Inspect source groups, path and state"}
+                      <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+                    </div>
+                  </div>
+                </motion.button>
+              )
+            })}
           </div>
         </section>
 
-        <section className="mt-12">
+        <section className="mt-24">
           <SectionHeading
             title={zh ? "处理路径与留存策略" : "Processing and retention"}
             description={zh ? "不同来源共享采集和留存机制，但每条事实仍保留来源、版本和观测时间。" : "Sources share acquisition and retention infrastructure while every fact keeps provenance, revision and observation time."}
           />
-          <div className="mt-5 overflow-hidden rounded-xl border border-[#D6DDD8] bg-white shadow-sm">
-            <Accordion type="multiple" defaultValue={["01", "02"]}>
-              {routes.map((route) => (
-                <AccordionItem key={route.no} value={route.no} className="px-5">
-                  <AccordionTrigger>
-                    <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-                      <span className="text-[14px] font-semibold text-[#195A69]">{route.no}</span>
-                      <span>{route.title}</span>
-                      <span className="text-[14px] font-normal text-slate-600">{route.state}</span>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <div className="grid gap-5 pb-1 lg:grid-cols-[220px_minmax(0,1fr)]">
-                      <div>
-                        <div className="text-[14px] font-semibold text-slate-900">{zh ? "进入该路径" : "Source classes"}</div>
-                        <div className="mt-2 flex flex-wrap gap-2">{route.sources.map((item) => <Badge key={item} tone="blue">{item}</Badge>)}</div>
-                      </div>
-                      <div>
-                        <div className="text-[15px] leading-7 text-slate-700">{route.reason}</div>
-                        <div className="mt-3 rounded-lg bg-[#E9F0ED] px-3 py-2.5 text-[14px] font-medium text-[#164E5B]">{route.path}</div>
-                        <div className="mt-3 text-[14px] leading-7 text-slate-600">{route.detail}</div>
-                      </div>
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+          <div className="mt-6 border-t border-[#C9D2CD]">
+            {routes.map((route) => (
+              <motion.article
+                key={route.no}
+                data-reveal
+                whileHover={{ x: 6 }}
+                className="grid gap-5 border-b border-[#D6DDD8] py-8 lg:grid-cols-[54px_230px_minmax(0,1fr)]"
+              >
+                <div className="text-[13px] font-medium text-[#899598]">{route.no}</div>
+                <div>
+                  <h3 className="text-[18px] font-medium text-[#21353D]">{route.title}</h3>
+                  <div className="mt-2 text-[13px] leading-6 text-[#718084]">{route.state}</div>
+                  <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2 text-[13px] text-[#195A69]">
+                    {route.sources.map((item) => <span key={item}>{item}</span>)}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-[15px] leading-7 text-[#4F6268]">{route.reason}</p>
+                  <div className="mt-4 border-l border-[#B8C8C3] pl-4 text-[14px] font-medium leading-6 text-[#195A69]">{route.path}</div>
+                  <p className="mt-4 text-[14px] leading-7 text-[#6B7B80]">{route.detail}</p>
+                </div>
+              </motion.article>
+            ))}
           </div>
 
-          <div className="mt-5 grid gap-5 rounded-xl border border-[#C5D4CF] bg-[#E9F0ED] p-5 md:grid-cols-[240px_minmax(0,1fr)]">
+          <div data-reveal className="mt-10 grid gap-7 border-y border-[#C9D2CD] bg-[#EDF2EE] px-5 py-8 md:grid-cols-[260px_minmax(0,1fr)]">
             <div>
-              <div className="flex items-center gap-2 text-[14px] font-semibold text-[#195A69]"><RadioTower className="size-4" />{zh ? "按需观测侧路" : "On-demand observation lane"}</div>
-              <div className="mt-2 text-[18px] font-semibold text-slate-950">{zh ? "互联网资产情报" : "Internet asset intelligence"}</div>
+              <div className="flex items-center gap-2 text-[13px] font-medium uppercase tracking-[.08em] text-[#195A69]"><RadioTower className="size-4" />{zh ? "按需观测侧路" : "On-demand observation lane"}</div>
+              <div className="mt-3 text-[24px] font-medium tracking-[-.025em] text-[#21353D]">{zh ? "互联网资产情报" : "Internet asset intelligence"}</div>
             </div>
             <div>
-              <p className="text-[15px] leading-7 text-slate-700">
+              <p className="text-[15px] leading-7 text-[#4F6268]">
                 {zh
                   ? "资产观测绑定查询时间，重新获取成本高且结果衰减快。富化模块围绕具体漏洞、产品与版本触发查询，保存数据提供方、过滤条件、观测时间和返回对象，再进入证据保存与规范化流程。"
                   : "Asset observations are tied to query time, expensive to reacquire and decay quickly. M3 triggers them for concrete vulnerabilities, products and versions, preserving provider, filter, observation time and returned objects before M2 evidence normalization."}
               </p>
-              <div className="mt-3 text-[14px] font-medium text-[#164E5B]">{zh ? "按需查询 → 保存观测时间 → 证据归档 → 关联漏洞 / 产品" : "query on demand → preserve observation time → archive evidence → link vulnerability / product"}</div>
+              <div className="mt-4 text-[14px] font-medium text-[#195A69]">{zh ? "按需查询 → 保存观测时间 → 证据归档 → 关联漏洞 / 产品" : "query on demand → preserve observation time → archive evidence → link vulnerability / product"}</div>
             </div>
           </div>
         </section>
 
-        <section className="mt-12 pb-6">
+        <section className="mt-24 pb-10">
           <SectionHeading
             title={zh ? "从来源到可用情报" : "From source to usable intelligence"}
             description={zh ? "所有来源进入同一基础处理链，差异保留在来源角色、来源版本与观测上下文里。" : "All source classes enter one base processing chain while source role, revision and observation context remain distinct."}
           />
-          <div className="mt-6 overflow-x-auto">
-            <div className="flex min-w-[900px] items-start">
+          <div className="mt-7 overflow-x-auto border-y border-[#C9D2CD]">
+            <div className="flex min-w-[900px] items-stretch">
               {handoff.map(([no, title, detail], index) => (
                 <div key={no} className="contents">
-                  <div className="w-[190px] shrink-0">
-                    <div className="grid size-9 place-items-center rounded-full bg-[#195A69] text-[14px] font-semibold text-white">{no}</div>
-                    <div className="mt-4 text-[16px] font-semibold text-slate-950">{title}</div>
-                    <div className="mt-2 text-[14px] leading-6 text-slate-700">{detail}</div>
+                  <div className="w-[210px] shrink-0 px-2 py-7">
+                    <div className="text-[13px] font-medium text-[#899598]">{no}</div>
+                    <div className="mt-4 text-[17px] font-medium text-[#21353D]">{title}</div>
+                    <div className="mt-2 text-[14px] leading-6 text-[#5C6D72]">{detail}</div>
                   </div>
-                  {index < handoff.length - 1 ? <div className="mt-3 flex w-[45px] shrink-0 items-center justify-center text-slate-500"><ArrowRight className="size-5" /></div> : null}
+                  {index < handoff.length - 1 ? <div className="flex w-[48px] shrink-0 items-center justify-center text-[#9AA6A8]"><ArrowRight className="size-5" /></div> : null}
                 </div>
               ))}
             </div>

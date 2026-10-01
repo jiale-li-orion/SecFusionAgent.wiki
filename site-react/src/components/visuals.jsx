@@ -371,27 +371,32 @@ export function ArchitectureCanvas({ lang = "zh", plane = "data" }) {
   const items = plane === "data" ? data : agent
   return (
     <div className="overflow-x-auto">
-      <div className="relative flex min-w-[1040px] items-stretch py-8">
-        <div className="absolute left-[90px] right-[90px] top-[72px] h-px bg-slate-300" />
+      <div className="relative flex min-w-[1040px] items-stretch py-10">
+        <div className="absolute left-[96px] right-[96px] top-[67px] h-px bg-[#BAC6C2]" />
         {items.map(([title, detail, Icon], index) => (
-          <div key={title} className="relative z-10 flex w-1/5 flex-col items-center px-4 text-center">
+          <motion.div
+            key={title}
+            initial={{ opacity: 0, y: 8 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: .45 }}
+            transition={{ delay: index * .055, duration: .32, ease: [.22, 1, .36, 1] }}
+            className="group relative z-10 flex w-1/5 flex-col items-center px-5 text-center"
+          >
             <Popover>
               <PopoverTrigger asChild>
-                <button className="grid size-16 place-items-center rounded-2xl border border-[#D1D9E6] bg-white text-[#334155] shadow-sm transition hover:-translate-y-0.5 hover:border-[#2559D6]/35 hover:shadow-md">
-                  <Icon className="size-6" />
+                <button className="grid size-12 place-items-center rounded-full border border-[#B9C7C2] bg-[#F7F7ED] text-[#41565D] transition duration-200 ease-[var(--sf-ease-out)] group-hover:-translate-y-1 group-hover:border-[#195A69] group-hover:text-[#195A69]">
+                  <Icon className="size-5" />
                 </button>
               </PopoverTrigger>
               <PopoverContent align="center" className="w-[280px]">
-                <div className="text-[16px] font-semibold text-slate-950">{title}</div>
-                <div className="mt-2 text-[14px] leading-6 text-slate-700">{detail}</div>
+                <div className="text-[16px] font-medium text-[#21353D]">{title}</div>
+                <div className="mt-2 text-[14px] leading-6 text-[#5C6D72]">{detail}</div>
               </PopoverContent>
             </Popover>
-            <div className="mt-4 text-[16px] font-semibold text-slate-950">{title}</div>
-            <div className="mt-2 max-w-[180px] text-[14px] leading-6 text-slate-700">{detail}</div>
-            <Badge tone={index < 2 ? "blue" : index === 2 ? "cyan" : index === 3 ? "violet" : "green"} className="mt-3">
-              {zh ? "查看接口" : "inspect"}
-            </Badge>
-          </div>
+            <div className="mt-5 text-[17px] font-medium text-[#21353D] transition-colors duration-200 group-hover:text-[#195A69]">{title}</div>
+            <div className="mt-2 max-w-[185px] text-[14px] leading-6 text-[#66767B]">{detail}</div>
+            <div className="mt-3 text-[12px] font-medium uppercase tracking-[.08em] text-[#899598]">{String(index + 1).padStart(2, "0")}</div>
+          </motion.div>
         ))}
       </div>
     </div>

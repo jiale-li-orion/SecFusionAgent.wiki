@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react"
 import { Shell } from "../components/Shell"
 import { ButtonLink } from "../components/ui"
-import { pipeline } from "../data"
+import { hfCase, pipeline } from "../data"
 
 function InvestigationDemo({ lang }) {
   const zh = lang === "zh"
@@ -70,13 +70,6 @@ function InvestigationDemo({ lang }) {
         },
       ]
 
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (reduced) return undefined
-    const id = window.setInterval(() => setStep((value) => (value + 1) % stages.length), 3200)
-    return () => window.clearInterval(id)
-  }, [stages.length])
-
   const current = stages[step]
 
   return (
@@ -105,6 +98,8 @@ function InvestigationDemo({ lang }) {
                   key={item.time}
                   type="button"
                   onClick={() => setStep(index)}
+                  onMouseEnter={() => setStep(index)}
+                  onFocus={() => setStep(index)}
                   className="relative grid w-full grid-cols-[44px_minmax(0,1fr)] gap-3 border-b border-[#DCE2DE] px-5 py-5 text-left last:border-b-0"
                 >
                   {active ? (
@@ -124,7 +119,7 @@ function InvestigationDemo({ lang }) {
                           className="block h-full bg-[#195A69]"
                           initial={{ width: "0%" }}
                           animate={{ width: "100%" }}
-                          transition={{ duration: 3.05, ease: "linear" }}
+                          transition={{ duration: .48, ease: [.22, 1, .36, 1] }}
                         />
                       ) : null}
                     </span>
@@ -198,6 +193,22 @@ export function Overview({ lang }) {
         ["Continuous investigation", "The Agent follows explicit evidence needs, gathers additional material and updates the same investigation into a citable conclusion."],
       ]
 
+  const relations = zh
+    ? [
+        ["已确认", "OpenAI / Hugging Face 一手材料固定事件发生、技术入口和响应。"],
+        ["相关材料", "后续 JFrog 漏洞公告与同一技术生态相关，系统保留关联，历史攻击链继续由直接事件证据维护。"],
+        ["上下文参考", "公开资产观测用于描述服务面，受害主机事实继续由一手事件材料确认。"],
+        ["机制解释", "METR / Redwood 与学术论文解释攻击机制和 AI Agent（智能体）的行为边界。"],
+        ["待确认", "具体利用步骤与修复版本部署范围继续作为待补证据追踪。"],
+      ]
+    : [
+        ["confirmed", "OpenAI / Hugging Face primary material anchors the incident, entry paths and response."],
+        ["related", "Later JFrog CVEs stay related to the ecosystem while the historical attack chain remains anchored by direct incident evidence."],
+        ["context", "Public asset observations describe the service surface while victim-host facts remain anchored by primary incident material."],
+        ["mechanism", "METR / Redwood and research papers explain attack mechanisms and Agent behavior boundaries."],
+        ["unresolved", "Specific exploit-step bindings and production remediation remain explicit evidence needs."],
+      ]
+
   return (
     <Shell lang={lang} page="overview">
       <section className="bg-[#F7F7ED]">
@@ -249,6 +260,44 @@ export function Overview({ lang }) {
       <InvestigationDemo lang={lang} />
 
       <section className="bg-[#F7F7ED]">
+        <div className="mx-auto max-w-[1180px] px-5 py-20 lg:py-24">
+          <div data-reveal className="max-w-[780px]">
+            <div className="text-[12px] font-medium uppercase tracking-[.12em] text-[#718084]">{zh ? "调查背后的数据" : "THE DATA BEHIND THE INVESTIGATION"}</div>
+            <h2 className="mt-3 text-[40px] font-medium leading-[1.1] tracking-[-.04em] text-[#21353D]">
+              {zh ? "同一份调查里，事件规模和证据角色被分别保留。" : "Incident scale and evidence roles stay distinct inside the same investigation."}
+            </h2>
+            <p className="mt-4 text-[16px] leading-7 text-[#5C6D72]">{zh ? hfCase.summaryZh : hfCase.summaryEn}</p>
+          </div>
+
+          <div className="mt-10 grid gap-12 lg:grid-cols-[300px_minmax(0,1fr)]">
+            <div className="border-t border-[#C9D2CD]">
+              {hfCase.metrics.map(([value, zhLabel, enLabel], index) => (
+                <div key={value + index} className="border-b border-[#D6DDD8] py-6">
+                  <div className="text-[38px] font-medium tracking-[-.045em] text-[#21353D]">{value}</div>
+                  <div className="mt-1 text-[14px] leading-6 text-[#718084]">{zh ? zhLabel : enLabel}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t border-[#C9D2CD]">
+              {relations.map(([state, detail], index) => (
+                <motion.div
+                  key={state}
+                  data-reveal
+                  whileHover={{ x: 6 }}
+                  className="grid gap-4 border-b border-[#D6DDD8] py-6 sm:grid-cols-[48px_140px_minmax(0,1fr)]"
+                >
+                  <div className="text-[13px] font-medium text-[#899598]">0{index + 1}</div>
+                  <div className="text-[15px] font-medium text-[#21353D]">{state}</div>
+                  <div className="text-[15px] leading-7 text-[#5C6D72]">{detail}</div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-[#D6DDD8] bg-[#F7F7ED]">
         <div className="mx-auto max-w-[1180px] px-5 py-20 lg:py-28">
           <div data-reveal className="grid gap-12 lg:grid-cols-[360px_minmax(0,1fr)]">
             <div>
@@ -318,8 +367,8 @@ export function Overview({ lang }) {
             {[
               ["99", zh ? "具体来源条目" : "source entries"],
               ["8", zh ? "来源类别" : "source classes"],
+              ["63", zh ? "固定来源" : "fixed sources"],
               ["8", zh ? "真实调查案例" : "real investigations"],
-              ["M1–M6", zh ? "完整处理主链" : "end-to-end pipeline"],
             ].map(([value, label], index) => (
               <div key={label} className={"py-7 " + (index ? "border-t border-[#D8DEDA] sm:border-l sm:border-t-0" : "") + (index === 2 ? " sm:border-t lg:border-t-0" : "")}>
                 <div className="px-5 text-[34px] font-medium tracking-[-.04em] text-[#21353D]">{value}</div>
