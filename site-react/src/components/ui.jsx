@@ -24,8 +24,8 @@ export function WorkspaceHeader({ title, description, eyebrow, actions, meta, as
         <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0 max-w-[880px]">
             {eyebrow ? <div className="mb-4 text-[12px] font-medium uppercase tracking-[.12em] text-[#6B7B80]">{eyebrow}</div> : null}
-            <h1 className="text-[42px] font-medium leading-[1.06] tracking-[-.045em] text-[#21353D] sm:text-[54px]">{title}</h1>
-            {description ? <p className="mt-5 max-w-[820px] text-[17px] leading-8 text-[#5C6D72]">{description}</p> : null}
+            <h1 className="sf-display text-[38px] leading-[1.12] text-[#21353D] sm:text-[46px]">{title}</h1>
+            {description ? <p className="mt-5 max-w-[820px] text-[16px] leading-8 text-[#52666C]">{description}</p> : null}
           </div>
           {aside ? <div className="w-full max-w-[380px] shrink-0">{aside}</div> : actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
         </div>
@@ -39,8 +39,8 @@ export function SectionHeading({ title, description, action, className }) {
   return (
     <div data-reveal className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="max-w-[850px]">
-        <h2 className="text-[28px] font-medium leading-tight tracking-[-.035em] text-[#21353D]">{title}</h2>
-        {description ? <p className="mt-3 text-[15px] leading-7 text-[#5C6D72]">{description}</p> : null}
+        <h2 className="sf-display text-[28px] leading-tight text-[#21353D] sm:text-[31px]">{title}</h2>
+        {description ? <p className="mt-3 text-[16px] leading-7 text-[#5C6D72]">{description}</p> : null}
       </div>
       {action}
     </div>

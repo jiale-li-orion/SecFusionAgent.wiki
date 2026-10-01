@@ -57,6 +57,9 @@ export function Requirements({ lang }) {
   const zh = lang === "zh"
   const prefix = window.location.pathname.includes("/next/") ? "../" : ""
   const frame = prefix + "diagrams/requirements." + (zh ? "zh" : "en") + ".html?v=20260930"
+  const specUrl = zh
+    ? "https://github.com/jiale-li-orion/SecFusionAgent/wiki/Requirements-SPEC"
+    : "https://github.com/jiale-li-orion/SecFusionAgent/wiki/Requirements-SPEC.en"
 
   const scope = zh
     ? [
@@ -70,6 +73,28 @@ export function Requirements({ lang }) {
         ["Object boundary", "The system stores external text as Document, freezes citable versions as Evidence, organizes entities and relations in Knowledge, carries each investigation in Case, represents missing evidence as EvidenceNeed, and preserves important changes through Revision."],
         ["Evidence constraints", "Claims resolve to concrete sources and revisions; conflicts, unknowns and relation strength are preserved separately."],
         ["Acceptance semantics", "Real cases, replay, Benchmark and Regression jointly verify capability; unsupported relations remain unresolved."],
+      ]
+
+  const modules = zh
+    ? [
+        ["M1", "情报监测", "发现新发布或更新的情报，记录来源、发布时间、采集时间与 source health；Fresh、Backfill、按需读取分别计量。"],
+        ["M2", "证据留存与规范化", "固定外部原文、Observation / EvidenceArtifact / EvidenceLink 与 locator，再把对象身份、claim、relation 和冲突状态写入可追溯知识。"],
+        ["M3", "情报富化与关联", "围绕漏洞、版本、修复、利用状态、开发对象和跨来源关系补齐事实；富化字段继续携带来源证据。"],
+        ["M4", "调查上下文", "Case / InvestigationState 持有已确认事实、冲突、开放问题、EvidenceNeed 与历史 revision，是 M5 与 M6 共用的 durable state。"],
+        ["M5", "Agent 调查", "Task / Context / Capability / Policy / Budget / Execution 约束调查动作；外部结果先经过证据入口，再由 StatePatch Gate 更新调查状态。"],
+        ["M6", "研判与问答", "Decision Runtime 只消费当前调查状态与受控 retrieval context，形成带引用的 typed result；证据不足时产生 continuation request。"],
+        ["M7", "评测", "冻结 world、deployment、benchmark case 与 model execution coordinate，记录可重放的 CaseRun、指标、回归与比赛报告。"],
+        ["M8", "工程与运行", "承载部署、健康检查、TaskEvent、WATCH wake/resume、日志、trace、恢复与长期运行；运行失败与 provider failure 分开归因。"],
+      ]
+    : [
+        ["M1", "Monitoring", "Discover new or changed intelligence while recording source, publication time, acquisition time and source health; Fresh, Backfill and query-time reads keep separate denominators."],
+        ["M2", "Evidence & normalization", "Freeze external content, Observation / EvidenceArtifact / EvidenceLink and locator, then write traceable identities, claims, relations and conflicts into knowledge."],
+        ["M3", "Enrichment & linking", "Complete vulnerability, version, fix, exploitation, development-object and cross-source relations while retaining provenance for every enriched fact."],
+        ["M4", "Investigation context", "Case / InvestigationState owns confirmed facts, conflicts, unknowns, EvidenceNeed and revision history as the durable state shared by M5 and M6."],
+        ["M5", "Agent investigation", "Task / Context / Capability / Policy / Budget / Execution constrain investigation actions; external results return through evidence ingress before StatePatch updates the case."],
+        ["M6", "Decision & QA", "Decision Runtime consumes current investigation state and bounded retrieval context, producing cited typed results or explicit continuation requests."],
+        ["M7", "Evaluation", "Freeze world, deployment, benchmark case and model-execution coordinates, then record replayable CaseRun, metrics, regressions and competition reports."],
+        ["M8", "Engineering & operations", "Own deployment, health checks, TaskEvent, WATCH wake/resume, logs, traces, recovery and long-running operation while separating provider failure from runtime failure."],
       ]
 
   const objectRows = zh
@@ -117,7 +142,7 @@ export function Requirements({ lang }) {
           ? "需求层定义谁对事实负责、系统必须保存哪些对象、什么证据能够支撑结论，以及产品最终如何被验收。技术设计围绕这些已经确认的边界展开，需求语义由产品责任与证据规则统一约束。"
           : "The requirement layer defines who owns facts, which objects the system must preserve, what evidence may support a conclusion, and how the product is accepted."}
         actions={
-          <ButtonLink href={prefix + "Requirements-SPEC-v0.1.md"} variant="secondary">
+          <ButtonLink href={specUrl} variant="secondary">
             {zh ? "打开规范" : "Open spec"} <ExternalLink className="size-4" />
           </ButtonLink>
         }
@@ -127,7 +152,7 @@ export function Requirements({ lang }) {
         <section data-reveal className="grid gap-10 lg:grid-cols-[300px_minmax(0,1fr)]">
           <div>
             <div className="text-[12px] font-medium uppercase tracking-[.12em] text-[#718084]">{zh ? "需求骨架" : "CONTRACT SHAPE"}</div>
-            <h2 className="mt-3 text-[34px] font-medium leading-[1.12] tracking-[-.035em] text-[#21353D]">
+            <h2 className="sf-display mt-3 text-[31px] leading-[1.16] text-[#21353D] sm:text-[34px]">
               {zh ? "责任、对象、证据和验收连续约束同一条产品链。" : "Responsibility, objects, evidence and acceptance constrain one product chain."}
             </h2>
           </div>
@@ -142,8 +167,26 @@ export function Requirements({ lang }) {
               >
                 <div className="text-[13px] font-medium text-[#899598]">0{index + 1}</div>
                 <div className="text-[16px] font-medium text-[#21353D]">{title}</div>
-                <div className="text-[15px] leading-7 text-[#5C6D72]">{detail}</div>
+                <div className="text-[16px] leading-7 text-[#5C6D72]">{detail}</div>
               </motion.div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-24">
+          <div data-reveal className="max-w-[820px]">
+            <div className="sf-rule-label">{zh ? "M1–M8 产品合同" : "M1–M8 PRODUCT CONTRACT"}</div>
+            <h2 className="sf-display mt-3 text-[34px] leading-[1.14] text-[#21353D] sm:text-[38px]">
+              {zh ? "网站按当前八个产品模块展开职责，并把对象语义放回完整产品链。" : "The site keeps the current eight product modules visible instead of collapsing them into abstract objects."}
+            </h2>
+          </div>
+          <div className="mt-8 border-t border-[#C9D2CD]">
+            {modules.map(([id, title, detail]) => (
+              <motion.article key={id} data-reveal whileHover={{ x: 5 }} className="grid gap-4 border-b border-[#D6DDD8] py-6 sm:grid-cols-[54px_190px_minmax(0,1fr)]">
+                <div className="sf-mono text-[13px] font-medium text-[#195A69]">{id}</div>
+                <h3 className="text-[17px] font-medium text-[#21353D]">{title}</h3>
+                <p className="text-[16px] leading-7 text-[#5C6D72]">{detail}</p>
+              </motion.article>
             ))}
           </div>
         </section>
@@ -151,7 +194,7 @@ export function Requirements({ lang }) {
         <section className="mt-24 lg:mt-28">
           <div data-reveal className="max-w-[760px]">
             <div className="text-[12px] font-medium uppercase tracking-[.12em] text-[#718084]">{zh ? "核心对象" : "CORE OBJECTS"}</div>
-            <h2 className="mt-3 text-[40px] font-medium leading-[1.1] tracking-[-.04em] text-[#21353D]">
+            <h2 className="sf-display mt-3 text-[34px] leading-[1.14] text-[#21353D] sm:text-[38px]">
               {zh ? "六个对象共同承担可追溯、可恢复和可继续调查。" : "Six objects carry traceability, recovery and investigation continuity."}
             </h2>
             <p className="mt-4 text-[16px] leading-7 text-[#5C6D72]">
@@ -172,9 +215,9 @@ export function Requirements({ lang }) {
                   <div className="text-[12px] font-medium uppercase tracking-[.1em] text-[#7B898C]">
                     {zh ? "系统对象" : "SYSTEM OBJECT"} · 0{index + 1}
                   </div>
-                  <h3 className="mt-2 text-[26px] font-medium tracking-[-.03em] text-[#21353D] transition-colors duration-200 group-hover:text-[#195A69]">{name}</h3>
+                  <h3 className="sf-display mt-2 text-[26px] text-[#21353D] transition-colors duration-200 group-hover:text-[#195A69]">{name}</h3>
                   <p className="mt-3 text-[16px] leading-7 text-[#4F6268]">{role}</p>
-                  <div className="mt-4 grid gap-2 border-l border-[#BFC9C4] pl-4 text-[14px] leading-6 text-[#6A797D]">
+                  <div className="mt-4 grid gap-2 border-l border-[#BFC9C4] pl-4 text-[15px] leading-7 text-[#6A797D]">
                     <span className="text-[12px] font-medium uppercase tracking-[.09em] text-[#879396]">{zh ? "系统保存" : "MUST PRESERVE"}</span>
                     <span>{fields}</span>
                   </div>
@@ -187,7 +230,7 @@ export function Requirements({ lang }) {
         <section className="mt-24 grid gap-12 lg:grid-cols-[330px_minmax(0,1fr)] lg:items-start">
           <div data-reveal className="lg:sticky lg:top-[110px]">
             <div className="text-[12px] font-medium uppercase tracking-[.12em] text-[#718084]">{zh ? "验收" : "ACCEPTANCE"}</div>
-            <h2 className="mt-3 text-[38px] font-medium leading-[1.1] tracking-[-.04em] text-[#21353D]">
+            <h2 className="sf-display mt-3 text-[32px] leading-[1.15] text-[#21353D] sm:text-[36px]">
               {zh ? "能力通过真实调查、历史回放、评测和回归被检查。" : "Capability is checked through real investigations, replay, evaluation and regression."}
             </h2>
             <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-6 border-t border-[#C9D2CD] pt-5">
@@ -224,9 +267,9 @@ export function Requirements({ lang }) {
           <div data-reveal className="flex flex-col gap-4 border-b border-[#C9D2CD] pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="text-[12px] font-medium uppercase tracking-[.12em] text-[#718084]">{zh ? "权威需求视图" : "AUTHORITATIVE SPEC"}</div>
-              <h2 className="mt-2 text-[34px] font-medium tracking-[-.035em] text-[#21353D]">{zh ? "完整需求规范" : "Full requirement specification"}</h2>
+              <h2 className="sf-display mt-2 text-[30px] leading-[1.16] text-[#21353D]">{zh ? "完整需求规范" : "Full requirement specification"}</h2>
             </div>
-            <a href={prefix + "Requirements-SPEC-v0.1.md"} className="inline-flex items-center gap-2 text-[14px] font-medium text-[#195A69]">
+            <a href={specUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-[14px] font-medium text-[#195A69]">
               Requirements-SPEC <ArrowUpRight className="size-4" />
             </a>
           </div>

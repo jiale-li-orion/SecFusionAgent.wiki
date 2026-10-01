@@ -73,7 +73,7 @@ export function Lifecycle({ lang }) {
         <section>
           <div data-reveal className="max-w-[760px]">
             <div className="text-[12px] font-medium uppercase tracking-[.12em] text-[#718084]">{zh ? "案例索引" : "CASE INDEX"}</div>
-            <h2 className="mt-3 text-[38px] font-medium leading-[1.1] tracking-[-.04em] text-[#21353D]">
+            <h2 className="sf-display mt-3 text-[32px] leading-[1.15] text-[#21353D] sm:text-[36px]">
               {zh ? "每个案例都来自真实公开材料。" : "Every case is built from real public material."}
             </h2>
             <p className="mt-4 text-[16px] leading-7 text-[#5C6D72]">
@@ -105,7 +105,7 @@ export function Lifecycle({ lang }) {
                       <span>{item.sampleKind}</span><span>·</span><span>{item.pathLabel}</span>
                     </div>
                     <h3 className={cn("mt-2 text-[22px] font-medium tracking-[-.025em] transition-colors duration-200", active ? "text-[#195A69]" : "text-[#21353D] group-hover:text-[#195A69]")}>{item.title}</h3>
-                    <p className="mt-2 line-clamp-2 max-w-[760px] text-[14px] leading-6 text-[#657579]">{item.summary}</p>
+                    <p className="mt-2 line-clamp-2 max-w-[760px] text-[15px] leading-7 text-[#657579]">{item.summary}</p>
                   </div>
                   <div className="flex items-center justify-end gap-2 text-[13px] font-medium text-[#195A69]">
                     {active ? (zh ? "当前案例" : "selected") : (zh ? "打开" : "open")}
@@ -130,7 +130,7 @@ export function Lifecycle({ lang }) {
                 <div className="flex flex-wrap items-center gap-3 text-[12px] font-medium uppercase tracking-[.08em] text-[#718084]">
                   <span>{selectedCase.sampleKind}</span><span>·</span><span>{selectedCase.pathLabel}</span><span>·</span><span>{selectedCase.status}</span>
                 </div>
-                <h2 className="mt-4 text-[42px] font-medium leading-[1.08] tracking-[-.045em] text-[#21353D] sm:text-[52px]">{selectedCase.title}</h2>
+                <h2 className="sf-display mt-4 text-[34px] leading-[1.12] text-[#21353D] sm:text-[42px]">{selectedCase.title}</h2>
                 <p className="mt-5 max-w-[920px] text-[17px] leading-8 text-[#5C6D72]">{selectedCase.summary}</p>
                 <p className="mt-5 border-l border-[#B8C7C2] pl-5 text-[15px] leading-7 text-[#657579]">
                   {zh
@@ -171,8 +171,8 @@ export function Lifecycle({ lang }) {
                   <div className="grid gap-12 lg:grid-cols-[300px_minmax(0,1fr)]">
                     <div>
                       <div className="text-[12px] font-medium uppercase tracking-[.1em] text-[#718084]">{zh ? "当前阶段" : "CURRENT STAGE"}</div>
-                      <h3 className="mt-3 text-[34px] font-medium leading-[1.12] tracking-[-.035em] text-[#21353D]">{selectedStage.title}</h3>
-                      <p className="mt-4 text-[15px] leading-7 text-[#5C6D72]">
+                      <h3 className="sf-display mt-3 text-[29px] leading-[1.15] text-[#21353D] sm:text-[32px]">{selectedStage.title}</h3>
+                      <p className="mt-4 text-[16px] leading-8 text-[#5C6D72]">
                         {zh ? "这个阶段负责完成以下任务：" + selectedStage.description : "This stage is responsible for the following task: " + selectedStage.description}
                       </p>
                     </div>
@@ -192,7 +192,7 @@ export function Lifecycle({ lang }) {
                         >
                           <div className="text-[13px] font-medium text-[#899598]">0{index + 1}</div>
                           <div className="text-[15px] font-medium text-[#21353D]">{label}</div>
-                          <div className="text-[15px] leading-7 text-[#5C6D72]">{value}</div>
+                          <div className="text-[16px] leading-7 text-[#5C6D72]">{value}</div>
                         </motion.div>
                       ))}
                     </div>
@@ -203,7 +203,7 @@ export function Lifecycle({ lang }) {
                       <div className="flex items-center gap-2 text-[13px] font-medium uppercase tracking-[.08em] text-[#A06D24]">
                         <GitBranch className="size-4" /> {zh ? "待补证据" : "EvidenceNeed"}
                       </div>
-                      <p className="mt-3 text-[14px] leading-6 text-[#718084]">
+                      <p className="mt-3 text-[15px] leading-7 text-[#718084]">
                         {zh ? "这些问题直接驱动下一轮调查动作。" : "These questions directly drive the next investigation actions."}
                       </p>
                     </div>
@@ -225,8 +225,8 @@ export function Lifecycle({ lang }) {
                       <div className="border-t border-[#C9D2CD]">
                         {selectedStage.details.map(([label, value]) => (
                           <div key={label} className="grid gap-3 border-b border-[#D6DDD8] py-5 sm:grid-cols-[180px_minmax(0,1fr)]">
-                            <div className="text-[14px] font-medium text-[#21353D]">{label}</div>
-                            <div className="text-[14px] leading-7 text-[#5C6D72]">{value}</div>
+                            <div className="text-[15px] font-medium text-[#21353D]">{label}</div>
+                            <div className="text-[15px] leading-7 text-[#5C6D72]">{value}</div>
                           </div>
                         ))}
                       </div>
@@ -244,8 +244,8 @@ export function Lifecycle({ lang }) {
               <div className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-[.1em] text-[#718084]">
                 {zh ? "调查检查器" : "INVESTIGATION INSPECTOR"} <span className="size-2 rounded-full bg-emerald-500" />
               </div>
-              <h2 className="mt-3 text-[32px] font-medium leading-[1.12] tracking-[-.035em] text-[#21353D]">{selectedCase.status}</h2>
-              <p className="mt-4 text-[14px] leading-7 text-[#5C6D72]">
+              <h2 className="sf-display mt-3 text-[28px] leading-[1.16] text-[#21353D]">{selectedCase.status}</h2>
+              <p className="mt-4 text-[15px] leading-7 text-[#5C6D72]">
                 {zh ? "来源事实、阶段来源、调查约束和对象身份都保持在当前案例旁边，便于检查结论依据。" : "Source facts, stage sources, investigation checks and identity remain attached to the current case."}
               </p>
             </div>
@@ -256,11 +256,11 @@ export function Lifecycle({ lang }) {
                 <div className="mt-4 border-t border-[#D6DDD8]">
                   {(selectedCase.sourceFacts || []).map(([name, detail], index) => (
                     <div key={name} className="grid gap-3 border-b border-[#D6DDD8] py-5 sm:grid-cols-[200px_minmax(0,1fr)]">
-                      <div className="flex items-center gap-2 text-[14px] font-medium text-[#21353D]">
+                      <div className="flex items-center gap-2 text-[15px] font-medium text-[#21353D]">
                         <span className={cn("size-2 rounded-full", index < 2 ? "bg-emerald-500" : index < 5 ? "bg-[#195A69]" : "bg-[#899598]")} />
                         {name}
                       </div>
-                      <div className="text-[14px] leading-7 text-[#5C6D72]">{detail}</div>
+                      <div className="text-[15px] leading-7 text-[#5C6D72]">{detail}</div>
                     </div>
                   ))}
                 </div>
@@ -283,7 +283,7 @@ export function Lifecycle({ lang }) {
                     {(selectedCase.checks || []).map((item, index) => (
                       <div key={item} className="grid grid-cols-[36px_minmax(0,1fr)] gap-3 border-b border-[#D6DDD8] py-4">
                         <span className="text-[12px] text-[#899598]">{String(index + 1).padStart(2, "0")}</span>
-                        <span className="text-[14px] leading-6 text-[#5C6D72]">{item}</span>
+                        <span className="text-[15px] leading-7 text-[#5C6D72]">{item}</span>
                       </div>
                     ))}
                   </div>
@@ -292,7 +292,7 @@ export function Lifecycle({ lang }) {
 
               <div>
                 <h3 className="text-[18px] font-medium text-[#21353D]">{zh ? "对象身份" : "Identity set"}</h3>
-                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-y border-[#D6DDD8] py-5 text-[14px] text-[#5C6D72]">
+                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-y border-[#D6DDD8] py-5 text-[15px] text-[#5C6D72]">
                   {(selectedCase.identity || []).map((item) => <span key={item}>{item}</span>)}
                 </div>
               </div>
@@ -306,7 +306,7 @@ export function Lifecycle({ lang }) {
           <div className="mx-auto max-w-[1180px] px-5 py-16 lg:py-20">
             <div data-reveal className="max-w-[760px]">
               <div className="text-[12px] font-medium uppercase tracking-[.1em] text-[#195A69]">{replay.kicker}</div>
-              <h2 className="mt-3 text-[40px] font-medium leading-[1.1] tracking-[-.04em] text-[#21353D]">{replay.title}</h2>
+              <h2 className="sf-display mt-3 text-[34px] leading-[1.14] text-[#21353D] sm:text-[38px]">{replay.title}</h2>
               <p className="mt-4 text-[16px] leading-7 text-[#5C6D72]">{replay.intro}</p>
             </div>
 
@@ -344,17 +344,17 @@ export function Lifecycle({ lang }) {
                     <span>{replayEvent.stageLabel}</span><span>·</span><span>{replayEvent.typeLabel}</span><span>·</span>
                     <span className="inline-flex items-center gap-1.5"><Clock3 className="size-3.5" />{replayEvent.at}</span>
                   </div>
-                  <h3 className="mt-4 text-[32px] font-medium leading-[1.12] tracking-[-.035em] text-[#21353D]">{replayEvent.title}</h3>
+                  <h3 className="sf-display mt-4 text-[28px] leading-[1.16] text-[#21353D] sm:text-[30px]">{replayEvent.title}</h3>
                   <p className="mt-4 text-[16px] leading-8 text-[#5C6D72]">{replayEvent.summary}</p>
 
                   <div className="mt-9 grid gap-8 border-y border-[#C9D2CD] py-7 md:grid-cols-2">
                     <div>
                       <div className="text-[12px] font-medium uppercase tracking-[.08em] text-[#718084]">{replay.changeLabel}</div>
-                      <p className="mt-3 text-[15px] leading-7 text-[#4F6268]">{replayEvent.change}</p>
+                      <p className="mt-3 text-[16px] leading-7 text-[#4F6268]">{replayEvent.change}</p>
                     </div>
                     <div>
                       <div className="text-[12px] font-medium uppercase tracking-[.08em] text-[#718084]">{replay.questionLabel}</div>
-                      <p className="mt-3 text-[15px] leading-7 text-[#4F6268]">{replayEvent.open}</p>
+                      <p className="mt-3 text-[16px] leading-7 text-[#4F6268]">{replayEvent.open}</p>
                     </div>
                   </div>
 
@@ -374,7 +374,7 @@ export function Lifecycle({ lang }) {
 
                   <div className="mt-7 border-l border-[#B8C7C2] pl-5">
                     <div className="text-[12px] font-medium uppercase tracking-[.08em] text-[#718084]">{replay.streamTitle}</div>
-                    <p className="mt-2 text-[15px] leading-7 text-[#5C6D72]">{replayEvent.streamText}</p>
+                    <p className="mt-2 text-[16px] leading-7 text-[#5C6D72]">{replayEvent.streamText}</p>
                   </div>
                 </motion.article>
               </AnimatePresence>

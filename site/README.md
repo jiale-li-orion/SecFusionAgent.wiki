@@ -33,89 +33,21 @@
 
 ## 2. 当前技术结构
 
-目前没有引入 React / Vue / Next.js，也没有必要为了“现代前端”强行迁移。
+公开站现在以 site-react/ 为唯一交互页面源。React + Vite 构建结果直接发布到 site/ 根路径；site/next/ 只保留同一份构建产物作为历史 URL 兼容镜像。根路径与 /next/ 共享代码、视觉和运行数据，页面不再维护两套实现。
 
-当前页面结构：
+页面源按职责拆成 pages、components、runtime 与 styles。Overview、Requirements、TechDesign、Sources、Lifecycle 负责内容结构；Shell 和 UI primitives 负责站级导航与交互；runtime.js 动态读取运行投影；styles.css 维护 typography、motion 和统一视觉语法。Radix 只承担 Popover / Sheet 等明确交互边界，主体信息继续采用连续 editorial section、细分隔线和正文关系。
 
-```text
-site/
-├── index.html / index.en.html
-├── lifecycle.html / lifecycle.en.html
-├── sources.html / sources.en.html
-├── requirements.html / requirements.en.html
-├── tech-design.html / tech-design.en.html
-├── assets/
-│   ├── site.css          # 结构、布局、基础排版
-│   ├── ui.css            # 通用 UI primitive
-│   ├── experience.css    # 最终视觉层 / art direction
-│   ├── site.js
-│   ├── ui.js
-│   ├── examples.js
-│   └── lifecycle.js
-├── data/
-│   ├── examples.zh.js
-│   └── examples.en.js
-├── specs/                # Archify 图的源 spec
-└── diagrams/             # Archify 生成结果
-```
+数据面运行状态遵循单一投影链：
 
-三个 CSS 层的职责必须保持明确：
+main repo benchmarks/data-plane/current.json
+→ scripts/render_data_plane_site.py
+→ wiki/site/data/data-plane-runtime.js
+→ React useDataPlaneRuntime()
+→ Sources / Overview
 
-### `site.css`
+持续监测曲线、Source Health、failure attribution、latency、八类来源运行画像和 source-level drill-down 都直接消费这一运行快照。前端展示随主仓 runtime snapshot 更新，统计口径由主仓 measurement contract 持有。
 
-负责页面结构，不负责“做漂亮”。
-
-包括：
-
-- 页面宽度；
-- grid / flex；
-- desktop / tablet / mobile 重排；
-- section 基础布局；
-- pipeline / rail / table 等结构骨架；
-- 基础 typography；
-- HTML 结构兼容。
-
-### `ui.css`
-
-负责可复用 UI primitive。
-
-当前包括：
-
-- Button
-- Badge
-- Surface
-- Tabs
-- Data Row
-- Table
-- Code Block
-- Callout
-- Link Chip
-
-它回答的是：**同一种交互或信息单元应该长得一致。**
-
-### `experience.css`
-
-负责最终视觉方向和质感。
-
-包括：
-
-- 页面视觉身份；
-- 色彩语义；
-- 光影；
-- blur；
-- 背景纹理；
-- hover / active / motion；
-- hero 视觉；
-- section rhythm；
-- 不同数据类型的弱色彩编码；
-- 架构图 iframe 外壳；
-- dark mode 的最终表现。
-
-这一层是最重要的“审美层”。
-
-前几轮 UI 不好看的一个重要原因，就是只在 `site.css` 里修 spacing、font-size、border，没有真正建立独立的 presentation layer。
-
----
+GitHub Pages 发布时还会生成 site/project-status.json，把 main SHA、source definition 数量、test file 数量、当前工程阶段与下一份证据目标投影到首页。这样 Website 同时跟随 Wiki 设计状态与主仓工程状态。
 
 ## 3. 当前 Visual Direction
 
@@ -126,6 +58,7 @@ site/
 参考来源不是照抄某一家，而是组合成熟产品的不同优点：
 
 - **Claude / Anthropic**：大段技术文字的 typography、留白和 editorial 感；
+- **Oruk Research**：research feed、内容专属视觉、细分隔线、轻 hover feedback 与文章式信息节奏；
 - **Linear**：边界、hover、active state、层级和细节完成度；
 - **shadcn/ui**：轻 surface、克制 active state、open-code 组件思想；
 - **MUI Timeline**：点 + 线 + 内容的流程表达；

@@ -12,12 +12,8 @@ import {
   X,
 } from "lucide-react"
 import { Shell } from "../components/Shell"
-import { Badge, ButtonLink, SectionHeading, WorkspaceHeader } from "../components/ui"
+import { Badge, SectionHeading, WorkspaceHeader } from "../components/ui"
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
   CheckRow,
   Popover,
   PopoverContent,
@@ -29,6 +25,7 @@ import {
 } from "../components/primitives"
 import { sources } from "../data"
 import sourceCatalog from "../sourceCatalog.generated.json"
+import { formatBytes, formatDuration, formatPercent, useDataPlaneRuntime } from "../runtime"
 
 const iconById = Object.fromEntries(sources.map((source) => [source.id, source.icon]))
 
@@ -37,6 +34,269 @@ function statusTone(status) {
   if (status === "partial") return "amber"
   if (status === "dynamic") return "blue"
   return "neutral"
+}
+
+const windowOptions = ["1h", "6h", "24h", "168h"]
+
+function polylinePoints(values, width = 640, height = 150, maxValue = 1) {
+  if (!values.length) return ""
+  if (values.length === 1) return `${width / 2},${height - values[0] / maxValue * height}`
+  return values.map((value, index) => {
+    const x = index / (values.length - 1) * width
+    const y = height - value / maxValue * height
+    return `${x.toFixed(2)},${y.toFixed(2)}`
+  }).join(" ")
+}
+
+function RuntimePanel({ lang, runtime }) {
+  const zh = lang === "zh"
+  const [windowKey, setWindowKey] = useState("1h")
+  if (!runtime) {
+    return (
+      <section id="live-monitoring" className="border-y border-[#C9D2CD] py-12">
+        <div className="sf-rule-label">LIVE DATA PLANE</div>
+        <div className="mt-3 text-[16px] text-[#5C6D72]">{zh ? "持续监测运行数据正在载入。" : "Loading continuous monitoring runtime."}</div>
+      </section>
+    )
+  }
+
+  const currentWindow = runtime.rolling_windows?.[windowKey] || runtime.rolling_windows?.["1h"]
+  const current = currentWindow?.scheduled_monitoring || {}
+  const categories = currentWindow?.categories || {}
+  const sourcesById = currentWindow?.sources || {}
+  const health = runtime.source_health?.counts || {}
+  const scheduled = runtime.taxonomy?.scheduled_monitors || 0
+  const warming = Math.max(0, scheduled - (health.healthy || 0) - (health.degraded || 0) - (health.blocked || 0))
+  const hours = Number(windowKey.replace("h", ""))
+  const end = new Date(runtime.generated_at).getTime()
+  const cutoff = end - hours * 3600000
+  const series = (runtime.hourly_series || []).filter((item) => new Date(item.hour_start).getTime() >= cutoff)
+  const fresh = series.map((item) => item.fresh_external_changes || 0)
+  const backfill = series.map((item) => item.backfill_observations || 0)
+  const maxValue = Math.max(1, ...fresh, ...backfill)
+  const categoryNames = zh
+    ? { vulnerability: "漏洞", development: "开发", academic: "学术", vendor: "厂商", independent: "独立研究", normative: "规范", assets: "资产", incidents: "事件" }
+    : { vulnerability: "Vulnerability", development: "Development", academic: "Academic", vendor: "Vendor", independent: "Independent", normative: "Normative", assets: "Assets", incidents: "Incidents" }
+  const sourceRows = Object.entries(sourcesById)
+    .filter(([, flow]) => (flow.scheduled_runs || 0) > 0 || (flow.observations || 0) > 0 || (flow.canonical_writes || 0) > 0)
+    .sort(([, a], [, b]) =>
+      (b.fresh_external_changes || 0) - (a.fresh_external_changes || 0) ||
+      (b.observations || 0) - (a.observations || 0) ||
+      (b.canonical_writes || 0) - (a.canonical_writes || 0) ||
+      (b.scheduled_runs || 0) - (a.scheduled_runs || 0)
+    )
+    .slice(0, 12)
+  const epochIntegrity = runtime.storage?.artifact_store?.public_epoch?.integrity_rate
+  const generated = new Date(runtime.generated_at).toLocaleString(zh ? "zh-CN" : "en-US")
+
+  return (
+    <section id="live-monitoring" className="scroll-mt-28">
+      <div data-reveal className="flex flex-col gap-6 border-b border-[#C9D2CD] pb-7 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-[800px]">
+          <div className="sf-rule-label">LIVE DATA PLANE · SCHEDULED MONITORING</div>
+          <h2 className="sf-display mt-3 text-[34px] leading-[1.12] text-[#21353D] sm:text-[38px]">{zh ? "持续监测运行面板" : "Continuous monitoring runtime"}</h2>
+          <p className="mt-4 text-[16px] leading-7 text-[#52666C]">
+            {zh
+              ? "只统计正式 monitoring epoch 之后的 scheduled acquisition。Fresh、Backfill、按需查询和历史预埋分开记账；下面的曲线、健康状态与来源下钻直接读取运行快照。"
+              : "Only scheduled acquisition after the public monitoring epoch enters this view. Fresh, backfill, query-time reads and bootstrap ingestion remain separate denominators."}
+          </p>
+        </div>
+        <div className="inline-flex w-fit rounded-full border border-[#C9D2CD] bg-[#F1F3EC] p-1">
+          {windowOptions.map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setWindowKey(key)}
+              aria-pressed={windowKey === key}
+              className={`rounded-full px-3 py-1.5 text-[13px] font-medium transition ${windowKey === key ? "bg-white text-[#21353D] shadow-sm" : "text-[#6B7B80] hover:text-[#21353D]"}`}
+            >
+              {key === "168h" ? "7d" : key}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div data-reveal className="mt-7 grid border-y border-[#CBD4CF] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        {[
+          [`${runtime.taxonomy.catalog_entries} → ${runtime.taxonomy.executable_sources} → ${runtime.taxonomy.scheduled_monitors}`, "Catalog → Exec → Scheduled", zh ? "产品来源 → 可执行 owner → 主动监测" : "catalog → executable owners → scheduled monitors"],
+          [String(current.fresh_external_changes ?? 0), zh ? "Fresh changes" : "Fresh changes", zh ? `${windowKey === "168h" ? "7d" : windowKey} 内新增/更新外部事件` : `new/updated external events in ${windowKey === "168h" ? "7d" : windowKey}`],
+          [`${current.fresh_contributing_sources ?? 0}/${current.fresh_contributing_categories ?? 0}`, "Fresh breadth", zh ? "贡献 source / category" : "contributing sources / categories"],
+          [formatPercent(current.scheduled_run_success_rate), "Scheduled run OK", "success + no_change / terminal runs"],
+          [formatDuration(current.fresh_knowledge_latency_p95_seconds), "Event → Knowledge p95", zh ? "只计算 fresh event" : "fresh events only"],
+          [formatPercent(epochIntegrity), "Evidence integrity", zh ? "正式 epoch 内物理证据闭环" : "physical evidence since public epoch"],
+        ].map(([value, label, detail], index) => (
+          <div key={label} className={`min-w-0 px-4 py-5 ${index ? "border-t border-[#D6DDD8] sm:border-l sm:border-t-0" : ""} ${index >= 2 ? "sm:border-t lg:border-t-0" : ""}`}>
+            <div className="text-[12px] font-medium tracking-[.04em] text-[#718084]">{label}</div>
+            <div className="mt-2 text-[22px] font-medium tracking-[-.025em] text-[#21353D]">{value}</div>
+            <div className="mt-2 text-[12px] leading-5 text-[#7B898C]">{detail}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(320px,.7fr)]">
+        <article data-reveal>
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <div className="sf-rule-label">{zh ? "小时流量" : "HOURLY FLOW"}</div>
+              <h3 className="sf-display mt-2 text-[26px] text-[#21353D]">{zh ? "Fresh / Backfill" : "Fresh / Backfill"}</h3>
+            </div>
+            <span className="text-[13px] text-[#718084]">max {maxValue}/h</span>
+          </div>
+          <div className="mt-5 border-y border-[#D6DDD8] py-5">
+            <svg className="h-[210px] w-full overflow-visible" viewBox="0 0 640 150" preserveAspectRatio="none" aria-label={zh ? "Fresh 与 Backfill 小时流量曲线" : "Fresh and backfill hourly traffic"}>
+              <line x1="0" y1="150" x2="640" y2="150" stroke="#D6DDD8" strokeWidth="1" />
+              <line x1="0" y1="75" x2="640" y2="75" stroke="#E2E6E1" strokeWidth="1" />
+              <motion.polyline
+                key={"backfill-" + windowKey}
+                points={polylinePoints(backfill, 640, 150, maxValue)}
+                fill="none"
+                stroke="#B7791F"
+                strokeWidth="1.8"
+                strokeDasharray="5 4"
+                vectorEffect="non-scaling-stroke"
+                initial={{ pathLength: 0, opacity: .2 }}
+                animate={{ pathLength: 1, opacity: .75 }}
+                transition={{ duration: .45 }}
+              />
+              <motion.polyline
+                key={"fresh-" + windowKey}
+                points={polylinePoints(fresh, 640, 150, maxValue)}
+                fill="none"
+                stroke="#195A69"
+                strokeWidth="2.2"
+                vectorEffect="non-scaling-stroke"
+                initial={{ pathLength: 0, opacity: .2 }}
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={{ duration: .45 }}
+              />
+            </svg>
+            <div className="mt-3 flex gap-6 text-[13px] text-[#657579]">
+              <span className="inline-flex items-center gap-2"><i className="h-[2px] w-4 bg-[#195A69]" />Fresh external change</span>
+              <span className="inline-flex items-center gap-2"><i className="h-[2px] w-4 bg-[#B7791F]" />Backfill</span>
+            </div>
+          </div>
+        </article>
+
+        <article data-reveal>
+          <div className="sf-rule-label">SOURCE HEALTH</div>
+          <h3 className="sf-display mt-2 text-[26px] text-[#21353D]">{zh ? "当前来源健康状态" : "Current source health"}</h3>
+          <div className="mt-5 space-y-4 border-y border-[#D6DDD8] py-5">
+            {[
+              ["healthy", health.healthy || 0, "#1E7A63"],
+              ["degraded", health.degraded || 0, "#B7791F"],
+              ["blocked", health.blocked || 0, "#B54A55"],
+              ["warming", warming, "#93A0A2"],
+            ].map(([state, count, color]) => (
+              <div key={state} className="grid grid-cols-[78px_minmax(0,1fr)_28px] items-center gap-3 text-[14px]">
+                <span className="capitalize text-[#52666C]">{state}</span>
+                <div className="h-2 overflow-hidden rounded-full bg-[#E2E6E1]">
+                  <motion.i
+                    key={state + count}
+                    className="block h-full rounded-full"
+                    style={{ background: color }}
+                    initial={{ width: 0 }}
+                    animate={{ width: scheduled ? Math.max(0, Math.min(100, Number(count) / scheduled * 100)) + "%" : "0%" }}
+                    transition={{ duration: .45, ease: [.22, 1, .36, 1] }}
+                  />
+                </div>
+                <strong className="text-right font-medium text-[#21353D]">{count}</strong>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-4 text-[13px]">
+            {[
+              ["Healthy rate", formatPercent(scheduled ? (health.healthy || 0) / scheduled : null)],
+              ["Provider fail", formatPercent(current.provider_boundary_failure_rate)],
+              ["Runtime fail", formatPercent(current.runtime_owned_failure_rate)],
+              ["Queue p95", formatDuration(current.queue_delay_p95_seconds)],
+              ["Execution p95", formatDuration(current.execution_p95_seconds)],
+            ].map(([label, value]) => (
+              <div key={label} className="border-t border-[#D6DDD8] pt-3">
+                <div className="text-[#718084]">{label}</div>
+                <div className="mt-1 text-[16px] font-medium text-[#21353D]">{value}</div>
+              </div>
+            ))}
+          </div>
+        </article>
+      </div>
+
+      <div className="mt-12">
+        <div className="flex items-end justify-between gap-4 border-b border-[#C9D2CD] pb-4">
+          <div>
+            <div className="sf-rule-label">{zh ? "八类来源" : "EIGHT SOURCE CLASSES"}</div>
+            <h3 className="sf-display mt-2 text-[27px] text-[#21353D]">{zh ? "运行画像" : "Runtime profile"}</h3>
+          </div>
+          <span className="text-[13px] text-[#718084]">{zh ? "物理 source 唯一归类，可直接相加" : "one measurement class per physical source"}</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[920px] border-collapse text-[13px]">
+            <thead className="text-left text-[#718084]">
+              <tr>{(zh ? ["类别","Scheduled","Fresh","Backfill","Knowledge writes","Text growth","Run OK","Provider fail","Runtime fail"] : ["Class","Scheduled","Fresh","Backfill","Knowledge writes","Text growth","Run OK","Provider fail","Runtime fail"]).map((label) => <th key={label} className="border-b border-[#D6DDD8] px-3 py-3 font-medium first:pl-0">{label}</th>)}</tr>
+            </thead>
+            <tbody>
+              {Object.keys(runtime.taxonomy.categories).map((category) => {
+                const cfg = runtime.taxonomy.categories[category]
+                const flow = categories[category] || {}
+                return (
+                  <tr key={category} className="border-b border-[#E0E5E1] text-[#4F6268]">
+                    <td className="px-3 py-3.5 pl-0 font-medium text-[#21353D]">{categoryNames[category]}</td>
+                    <td className="px-3 py-3.5">{cfg.scheduled_monitors}</td>
+                    <td className="px-3 py-3.5">{flow.fresh_external_changes || 0}</td>
+                    <td className="px-3 py-3.5">{flow.backfill_observations || 0}</td>
+                    <td className="px-3 py-3.5">{flow.canonical_writes || 0}</td>
+                    <td className="px-3 py-3.5">{formatBytes(flow.document_text_bytes)}</td>
+                    <td className="px-3 py-3.5">{formatPercent(flow.scheduled_run_success_rate)}</td>
+                    <td className="px-3 py-3.5">{formatPercent(flow.provider_boundary_failure_rate)}</td>
+                    <td className="px-3 py-3.5">{formatPercent(flow.runtime_owned_failure_rate)}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="mt-12">
+        <div className="flex items-end justify-between gap-4 border-b border-[#C9D2CD] pb-4">
+          <div>
+            <div className="sf-rule-label">SOURCE FLOW</div>
+            <h3 className="sf-display mt-2 text-[27px] text-[#21353D]">{zh ? "来源级下钻" : "Source-level drill-down"}</h3>
+          </div>
+          <span className="text-[13px] text-[#718084]">Fresh → Observation → Knowledge writes</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[900px] border-collapse text-[13px]">
+            <thead className="text-left text-[#718084]">
+              <tr>{(zh ? ["Source","类别","Fresh","Obs","Writes","Evidence","Run OK","Provider fail","Runtime fail"] : ["Source","Class","Fresh","Obs","Writes","Evidence","Run OK","Provider fail","Runtime fail"]).map((label) => <th key={label} className="border-b border-[#D6DDD8] px-3 py-3 font-medium first:pl-0">{label}</th>)}</tr>
+            </thead>
+            <tbody>
+              {sourceRows.length ? sourceRows.map(([sourceId, flow]) => (
+                <tr key={sourceId} className="border-b border-[#E0E5E1] text-[#4F6268]">
+                  <td className="sf-mono px-3 py-3.5 pl-0 text-[12px] text-[#21353D]">{sourceId}</td>
+                  <td className="px-3 py-3.5">{categoryNames[flow.measurement_category] || flow.measurement_category || "—"}</td>
+                  <td className="px-3 py-3.5">{flow.fresh_external_changes || 0}</td>
+                  <td className="px-3 py-3.5">{flow.observations || 0}</td>
+                  <td className="px-3 py-3.5">{flow.canonical_writes || 0}</td>
+                  <td className="px-3 py-3.5">{formatBytes(flow.evidence_physical_bytes)}</td>
+                  <td className="px-3 py-3.5">{formatPercent(flow.scheduled_run_success_rate)}</td>
+                  <td className="px-3 py-3.5">{formatPercent(flow.provider_boundary_failure_rate)}</td>
+                  <td className="px-3 py-3.5">{formatPercent(flow.runtime_owned_failure_rate)}</td>
+                </tr>
+              )) : (
+                <tr><td colSpan="9" className="py-6 text-center text-[#718084]">{zh ? "当前窗口尚无 scheduled run" : "No scheduled runs in this window"}</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="mt-7 grid gap-2 border-t border-[#C9D2CD] pt-5 text-[12px] leading-5 text-[#718084] md:grid-cols-[1.3fr_1fr_auto]">
+        <span>{zh ? "正式持续监测起点：" : "Public monitoring epoch: "}<strong className="font-medium text-[#41565D]">{runtime.public_monitoring_epoch_local?.replace("T", " ").replace("+08:00", " UTC+8")}</strong></span>
+        <span>Backfill <strong className="font-medium text-[#41565D]">{current.backfill_observations ?? 0}</strong> · DB <strong className="font-medium text-[#41565D]">{formatBytes(runtime.storage?.postgres_database_bytes)}</strong></span>
+        <span>snapshot <strong className="font-medium text-[#41565D]">{generated}</strong></span>
+      </div>
+    </section>
+  )
 }
 
 function SourceVisual({ index, Icon }) {
@@ -79,9 +339,9 @@ function SourceVisual({ index, Icon }) {
 
 export function Sources({ lang }) {
   const zh = lang === "zh"
+  const runtime = useDataPlaneRuntime()
   const [selectedId, setSelectedId] = useState(null)
   const [filter, setFilter] = useState("all")
-  const catalogHref = (window.location.pathname.includes("/next/") ? "../" : "") + (zh ? "source-catalog.html" : "source-catalog.en.html")
 
   const catalog = zh ? sourceCatalog.zh : sourceCatalog.en
   const categories = catalog.categories
@@ -218,11 +478,17 @@ export function Sources({ lang }) {
         description={zh
           ? "8 类来源描述系统面对的外部信息空间，每一类都承担不同的事实责任、更新节奏和长期留存价值。分类粒度会一直保留到能够区分事实权威和更新行为，因此同一个数据提供方可以产生多个来源流，每个来源进入同一调查案例后仍继续保留自己的事实权威范围。"
           : "Eight source classes describe the external information space, and each class carries a different factual responsibility, update rhythm and long-term retention value. Classification stays fine-grained enough to distinguish authority and update behavior, so one provider may produce multiple source flows and sources do not lose their own authority merely because they enter the same Case."}
-        actions={<ButtonLink href={catalogHref} variant="secondary">{zh ? "完整来源目录" : "Full catalog"}</ButtonLink>}
+        actions={
+          <a href="#live-monitoring" className="inline-flex h-10 items-center gap-2 rounded-full border border-[#C9D1CC] bg-[#FBFBF5] px-4 text-[14px] font-medium text-[#21353D] transition hover:bg-white">
+            {zh ? "持续监测运行面板" : "Live monitoring runtime"} <ArrowRight className="size-4" />
+          </a>
+        }
       />
 
       <div className="mx-auto max-w-[1180px] px-5 py-16 lg:py-20">
-        <section>
+        <RuntimePanel lang={lang} runtime={runtime} />
+
+        <section className="mt-24">
           <SectionHeading
             title={zh ? "来源分类条件" : "Classification criteria"}
             description={zh ? "这四个变量共同决定采集频率、版本策略、留存方式和失效行为。" : "These four variables jointly determine acquisition frequency, revision policy, retention and expiry behavior."}
@@ -237,7 +503,7 @@ export function Sources({ lang }) {
               >
                 <div className="text-[13px] font-medium text-[#899598]">{no}</div>
                 <div className="text-[16px] font-medium text-[#21353D]">{title}</div>
-                <div className="text-[15px] leading-7 text-[#5C6D72]">{detail}</div>
+                <div className="text-[16px] leading-7 text-[#5C6D72]">{detail}</div>
               </motion.div>
             ))}
           </div>
@@ -295,9 +561,9 @@ export function Sources({ lang }) {
                       <span>·</span>
                       <span>{itemCount} {catalog.countLabel}</span>
                     </div>
-                    <h3 className="mt-3 text-[27px] font-medium tracking-[-.03em] text-[#21353D] transition-colors duration-200 group-hover:text-[#195A69]">{category.title}</h3>
-                    <p className="mt-3 max-w-[760px] text-[15px] leading-7 text-[#5C6D72]">{category.summary}</p>
-                    <p className="mt-3 max-w-[760px] text-[14px] leading-6 text-[#718084]">
+                    <h3 className="sf-display mt-3 text-[27px] text-[#21353D] transition-colors duration-200 group-hover:text-[#195A69]">{category.title}</h3>
+                    <p className="mt-3 max-w-[760px] text-[16px] leading-7 text-[#5C6D72]">{category.summary}</p>
+                    <p className="mt-3 max-w-[760px] text-[15px] leading-6 text-[#718084]">
                       {zh ? "这类来源直接负责记录：" + authority + "。" : "This source class directly owns the following facts: " + authority + "."}
                     </p>
                     <div className="mt-5 inline-flex items-center gap-2 text-[14px] font-medium text-[#195A69]">
@@ -333,9 +599,9 @@ export function Sources({ lang }) {
                   </div>
                 </div>
                 <div>
-                  <p className="text-[15px] leading-7 text-[#4F6268]">{route.reason}</p>
+                  <p className="text-[16px] leading-7 text-[#4F6268]">{route.reason}</p>
                   <div className="mt-4 border-l border-[#B8C8C3] pl-4 text-[14px] font-medium leading-6 text-[#195A69]">{route.path}</div>
-                  <p className="mt-4 text-[14px] leading-7 text-[#6B7B80]">{route.detail}</p>
+                  <p className="mt-4 text-[15px] leading-7 text-[#6B7B80]">{route.detail}</p>
                 </div>
               </motion.article>
             ))}
@@ -391,8 +657,8 @@ export function Sources({ lang }) {
                   <span className="text-[14px] font-semibold text-[#195A69]">{selected.no} · {selected.id}</span>
                   <Badge tone="blue">{selected.groups.reduce((sum, group) => sum + group.items.length, 0)} {catalog.countLabel}</Badge>
                 </div>
-                <h2 className="mt-2 text-[26px] font-semibold tracking-[-.035em] text-slate-950">{selected.title}</h2>
-                <p className="mt-2 text-[15px] leading-7 text-slate-700">{selected.summary}</p>
+                <h2 className="sf-display mt-2 text-[27px] text-slate-950">{selected.title}</h2>
+                <p className="mt-2 text-[16px] leading-7 text-slate-700">{selected.summary}</p>
               </div>
               <SheetClose asChild>
                 <button className="grid size-9 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900" aria-label={zh ? "关闭" : "Close"}>
@@ -437,7 +703,7 @@ export function Sources({ lang }) {
                                 )}
                                 {item.kind ? <Badge tone="neutral">{item.kind}</Badge> : null}
                               </div>
-                              <p className="mt-2 text-[14px] leading-6 text-slate-700">{item.role}</p>
+                              <p className="mt-2 text-[15px] leading-6 text-slate-700">{item.role}</p>
                             </div>
                             <Badge tone={statusTone(item.status)} className="shrink-0">{catalog.statusLabels[item.status] || item.status}</Badge>
                           </div>
@@ -460,10 +726,10 @@ export function Sources({ lang }) {
                   </section>
                 ) : null}
 
-                <div className="mt-8 pb-4">
-                  <a href={catalogHref + "#" + selected.id} className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#195A69]">
-                    {zh ? "在完整来源目录中打开" : "Open in full source catalog"} <ExternalLink className="size-4" />
-                  </a>
+                <div className="mt-8 border-t border-[#D6DDD8] pt-5 pb-4 text-[13px] leading-6 text-[#718084]">
+                  {zh
+                    ? "这个抽屉直接承载该类别的完整来源组、来源角色、处理路径、实现状态与外部链接，所有来源信息留在当前界面。"
+                    : "This drawer already contains the complete source groups, roles, processing paths, implementation status and external links for this class."}
                 </div>
               </div>
             </ScrollArea>

@@ -1,115 +1,15 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="SecFusionAgent processing cases for vulnerabilities, development objects, research, policy, assets and security incidents.">
-<title>Data Flow Samples · SecFusionAgent</title>
-<link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css?v=20260927f">
-<link rel="stylesheet" href="assets/palette.css?v=20260927a">
-<link rel="stylesheet" href="assets/art-direction.css?v=20260927a">
-<link rel="stylesheet" href="assets/visual-polish.css?v=20260927a">
-<link rel="stylesheet" href="assets/visual-system-v2.css?v=20260927a">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f7ed" />
+  <title>SecFusionAgent</title>
+  <!-- language-pair: lifecycle.html -->
+  <script type="module" crossorigin src="./assets/main-D7w_foPL.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-C2vk8MtR.css">
 </head>
-<body class="page-dense page-lifecycle">
-<header class="topbar">
-  <a class="name" href="index.en.html">SecFusionAgent</a>
-  <nav aria-label="Primary navigation">
-    <a href="requirements.en.html">Requirements</a>
-    <a href="tech-design.en.html">Technical Design</a>
-    <a href="sources.en.html">Sources & Processing</a>
-    <a href="lifecycle.en.html" aria-current="page">Data Samples</a>
-    <a href="console.en.html">Runtime Workbench</a>
-  </nav>
-  <span class="spacer"></span>
-  <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="lifecycle.html">中文</a>
-</header>
-
-<main class="page">
-  <section class="intro">
-    <div>
-      <div class="hero-status">8 real cases · vulnerabilities, code, research, policy, security advisories and incidents</div>
-      <h1>Data Flow Samples</h1>
-      <p class="lead">Eight real cases follow one investigation chain: monitoring, evidence preservation, enrichment, investigation context, Agent verification, assessment, and continuous updates. Each stage carries concrete results, open questions, and evidence sources.</p>
-    </div>
-    <aside class="summary ui-surface ui-surface--raised ui-panel-pad" aria-label="Example scope">
-      <div class="summary-title">Scope</div>
-      <div class="summary-row"><span>Cases</span><strong>8</strong></div>
-      <div class="summary-row"><span>Coverage</span><strong>7 types</strong></div>
-      <div class="summary-row"><span>Data</span><strong>All real public sources</strong></div>
-    </aside>
-  </section>
-
-  <section class="featured-case" aria-labelledby="featured-case-title">
-    <div class="featured-case-copy">
-      <div class="featured-case-kicker">Featured case · 2026-07</div>
-      <h2 id="featured-case-title">OpenAI × Hugging Face incident</h2>
-      <p>OpenAI and Hugging Face first-party material form the incident spine; vulnerability disclosures, GitHub remediation, independent investigation, asset observations, research, and later safety signals extend the same investigation state.</p>
-      <div class="featured-case-actions">
-        <a class="ui-button ui-button--primary ui-button--sm" href="#example=huggingface-agent-intrusion">Open case flow</a>
-        <a class="ui-button ui-button--outline ui-button--sm" href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noreferrer">OpenAI postmortem</a>
-        <a class="ui-button ui-button--ghost ui-button--sm" href="https://huggingface.co/blog/agent-intrusion-technical-timeline" target="_blank" rel="noreferrer">Hugging Face timeline</a>
-      </div>
-    </div>
-    <div class="featured-case-metrics" aria-label="Confirmed case facts">
-      <div><strong>≈17.6k</strong><span>attacker actions reconstructed by Hugging Face</span></div>
-      <div><strong>41</strong><span>production dataset workers with code execution</span></div>
-      <div><strong>≈4.5 days</strong><span>public incident timeline</span></div>
-      <div><strong>2</strong><span>initial confirmed entry points</span></div>
-    </div>
-    <div class="featured-case-coverage" aria-label="Featured case capability coverage">
-      <div><strong>Monitoring</strong><div class="featured-case-tags"><span>vendor disclosure</span><span>project report</span><span>security news</span><span>technical blogs</span><span>GitHub</span><span>vulnerability databases</span><span>independent investigation</span></div></div>
-      <div><strong>Enrichment</strong><div class="featured-case-tags"><span>CVE</span><span>CVSS</span><span>CWE</span><span>versions</span><span>exploitation state</span><span>PoC / technical reproduction</span><span>remediation objects</span><span>internet assets &amp; infrastructure</span><span>research reports</span></div></div>
-      <div><strong>Investigation &amp; QA</strong><div class="featured-case-tags"><span>confirmed facts</span><span>source differences</span><span>unknowns</span><span>Agent evidence gathering</span><span>assessment</span><span>attack chain</span><span>impact scope</span><span>remediation progress</span><span>citations</span><span>complex security QA</span></div></div>
-    </div>
-    <div class="featured-case-chain" aria-label="End-to-end intelligence flow">
-      <span>Monitoring</span><i>→</i><span>Evidence &amp; normalization</span><i>→</i><span>Enrichment &amp; correlation</span><i>→</i><span>Investigation context</span><i>→</i><span>Agent investigation</span><i>→</i><span>Analysis</span><i>→</i><span>Continuous updates</span>
-    </div>
-  </section>
-
-  <section class="section investigation-replay-section" aria-labelledby="investigation-replay-title">
-    <div class="section-head">
-      <div>
-        <span class="section-kicker">Flagship Case · interactive investigation replay</span>
-        <h2 id="investigation-replay-title">Investigation state evolves with evidence</h2>
-      </div>
-      <p class="section-intro">Replay evidence arrival, relation-strength changes, EvidenceNeed creation, and later state updates.</p>
-    </div>
-    <div id="investigation-replay" aria-live="polite"></div>
-  </section>
-
-  <section class="section">
-    <div class="section-head">
-      <h2>Processing cases</h2>
-      <p class="section-intro">All eight cases use the same seven-stage chain; each stage exposes results, open questions, and evidence sources.</p>
-    </div>
-    <div class="examples-layout">
-      <div class="example-list rail-list" id="example-list" aria-label="Data flow samples"></div>
-      <article class="example-panel ui-surface ui-panel-pad-lg" id="example-panel" aria-live="polite"></article>
-    </div>
-  </section>
-
-  <section class="section" id="sample-flow-section">
-    <div class="section-head">
-      <h2 id="sample-flow-title">Processing stages</h2>
-      <p class="section-intro" id="sample-flow-intro"></p>
-    </div>
-    <div class="explorer-layout">
-      <div class="step-list rail-list" id="sample-stage-list" role="tablist" aria-label="Selected sample processing stages"></div>
-      <article class="step-panel ui-surface ui-panel-pad-lg" id="sample-stage-panel" aria-live="polite"></article>
-    </div>
-  </section>
-</main>
-
-<footer><div class="footer-row"><span>SecFusionAgent · from real sources to continuously updated security intelligence</span></div></footer>
-<script src="data/examples.en.js?v=20260927d"></script>
-<script src="data/replay.en.js?v=20260927d"></script>
-<script src="assets/ui.js"></script>
-<script src="assets/lifecycle.js?v=20260927d"></script>
-<script src="assets/examples.js?v=20260927d"></script>
-<script src="assets/investigation-replay.js?v=20260927d"></script>
-<script src="assets/visual-polish.js?v=20260927a"></script>
+<body>
+  <div id="root"></div>
 </body>
 </html>

@@ -1,127 +1,15 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="SecFusionAgent 项目概览、系统处理路径与当前工程状态。">
-<title>SecFusionAgent</title>
-<link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/experience.css?v=20260927f">
-<link rel="stylesheet" href="assets/palette.css?v=20260927a">
-<link rel="stylesheet" href="assets/art-direction.css?v=20260927a">
-<link rel="stylesheet" href="assets/visual-polish.css?v=20260927a">
-<link rel="stylesheet" href="assets/visual-system-v2.css?v=20260927a">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f7ed" />
+  <title>SecFusionAgent</title>
+  <!-- language-pair: index.en.html -->
+  <script type="module" crossorigin src="./assets/main-D7w_foPL.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-C2vk8MtR.css">
 </head>
-<body class="page-editorial page-home">
-<header class="topbar">
-  <a class="name" href="index.html">SecFusionAgent</a>
-  <nav aria-label="主导航">
-    <a href="requirements.html">需求视图</a>
-    <a href="tech-design.html">技术设计</a>
-    <a href="sources.html">数据源与处理</a>
-    <a href="lifecycle.html">数据流样例</a>
-    <a href="console.html">系统验证台</a>
-  </nav>
-  <span class="spacer"></span>
-  <a class="lang-link ui-button ui-button--ghost ui-button--sm" href="index.en.html">English</a>
-</header>
-
-<main class="page">
-  <section class="intro">
-    <div>
-      <div class="hero-status">AI 安全情报监测 · 多源证据 · 事件关联</div>
-      <h1><span class="hero-brand">SecFusionAgent</span></h1>
-      <p class="lead">SecFusionAgent 持续采集 AI 安全漏洞、厂商公告、代码修复、研究材料、规范知识、互联网资产与现实安全事件，并把分散信息整理成可追溯的漏洞记录、开发关系和事件时间线。</p>
-      <div class="actions external-actions" aria-label="项目外部入口">
-        <a class="action ui-button ui-button--primary" href="https://github.com/jiale-li-orion/SecFusionAgent">代码仓库</a>
-        <a class="action ui-button ui-button--outline" href="https://github.com/jiale-li-orion/SecFusionAgent/wiki">项目 Wiki</a>
-      </div>
-    </div>
-    <aside class="project-pulse" aria-label="覆盖情况">
-      <div class="project-pulse-head"><span class="project-pulse-dot"></span><strong>覆盖情况</strong></div>
-      <div class="project-pulse-phase">
-        <strong>8 类来源</strong>
-        <span>漏洞 · 代码 · 研究 · 厂商 · 社区 · 规范 · 资产 · 事件</span>
-      </div>
-      <div class="project-pulse-metrics" aria-label="当前覆盖范围">
-        <div><strong>99</strong><span>来源条目</span></div>
-        <div><strong>63</strong><span>固定来源</span></div>
-        <div><strong>8</strong><span>真实案例</span></div>
-      </div>
-      <div class="project-pulse-next">
-        <span>当前重点</span>
-        <strong>调查状态 · 自动取证 · 情报问答</strong>
-      </div>
-    </aside>
-  </section>
-
-  <section class="home-core-case" aria-labelledby="home-core-case-title">
-    <div class="home-core-case-copy">
-      <span class="home-core-case-label">重点案例 · 2026-07</span>
-      <h2 id="home-core-case-title">OpenAI × Hugging Face 安全事件</h2>
-      <p>OpenAI / Hugging Face 一手材料固定事件主链，独立调查、漏洞公告、GitHub 修复、研究与后续安全信号持续补充影响范围、机制和修复状态。</p>
-    </div>
-    <div class="home-core-case-facts">
-      <span><strong>≈17.6k</strong><small>Hugging Face 重建攻击动作</small></span>
-      <span><strong>41</strong><small>生产 worker 发生代码执行</small></span>
-      <span><strong>全链路</strong><small>监测 · 富化 · 调查 · 研判问答</small></span>
-    </div>
-    <div class="home-core-case-open"><span>OpenAI Security · Hugging Face Incident Report · GitHub · Security News</span><a class="ui-button ui-button--primary ui-button--sm" href="lifecycle.html#example=huggingface-agent-intrusion">查看处理流程 →</a></div>
-  </section>
-
-  <section class="section product-flow-section">
-    <div class="section-head">
-      <h2>系统处理主链</h2>
-      <p class="section-intro">M1–M3 固定证据、对象和关系；M4–M6 维护调查状态、补齐缺失证据并生成带引用的研判结果。</p>
-    </div>
-    <div class="pipeline product-pipeline" role="list" aria-label="M1 至 M6 系统处理主链">
-      <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M1</span><span class="pipeline-state">已实现</span><h3>情报监测</h3><p>发现新增或更新情报，记录来源、发布时间、采集时间与来源健康。</p></div>
-      <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M2</span><span class="pipeline-state">已实现</span><h3>证据与规范化</h3><p>保存原文与来源版本，完成身份归并、去重，并保留冲突材料。</p></div>
-      <div class="pipeline-step pipeline-step--implemented" role="listitem"><span class="pipeline-index">M3</span><span class="pipeline-state">已实现</span><h3>富化与关联</h3><p>补充版本、修复、利用状态、开发对象和事件关系，并保留每条结论的来源。</p></div>
-      <div class="pipeline-step pipeline-step--review" role="listitem"><span class="pipeline-index">M4</span><span class="pipeline-state">建设中</span><h3>调查状态</h3><p>整理已确认事实、冲突和未知项，让后续调查始终围绕缺失证据推进。</p></div>
-      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M5</span><span class="pipeline-state">建设中</span><h3>自动调查</h3><p>按调查需要调用搜索、文档、代码与外部工具，新增证据继续回到同一事件或漏洞记录。</p></div>
-      <div class="pipeline-step pipeline-step--planned" role="listitem"><span class="pipeline-index">M6</span><span class="pipeline-state">建设中</span><h3>研判与问答</h3><p>基于已有证据给出结论和引用；证据不足时保留未知项，并继续补充调查。</p></div>
-    </div>
-    <div class="support-band" aria-label="横切支撑模块与约束">
-      <div class="support-item"><strong>评测与回归</strong><span>来源、富化、事件处理和问答能力持续回归验证</span></div>
-      <div class="support-item"><strong>工程运行</strong><span>部署 · 可观测 · 告警 · 恢复 · 版本追踪</span></div>
-      <div class="support-item"><strong>安全约束</strong><span>证据可追溯 · 外部内容不可信 · 工具执行受控</span></div>
-    </div>
-  </section>
-  <section class="section engineering-status-section">
-    <div class="section-head">
-      <h2>当前能力</h2>
-      <p class="section-intro">系统已经覆盖多源采集、证据与版本管理、漏洞与事件关联，并继续完善自动调查和情报问答。</p>
-    </div>
-    <div class="engineering-status-rail engineering-status-rail--four" role="list" aria-label="当前能力">
-      <article class="engineering-status-item engineering-status-item--done" role="listitem">
-        <div class="engineering-status-marker"><span>01</span><strong>已覆盖</strong></div>
-        <h3>多源情报采集</h3>
-        <p>覆盖漏洞数据库、代码平台、研究材料、厂商与社区、法规标准、互联网资产和安全事件来源。</p>
-      </article>
-      <article class="engineering-status-item engineering-status-item--active" role="listitem">
-        <div class="engineering-status-marker"><span>02</span><strong>已实现</strong></div>
-        <h3>证据与版本管理</h3>
-        <p>保存来源版本、原文与观测时间，区分转载与独立来源，并保留冲突材料和历史变化。</p>
-      </article>
-      <article class="engineering-status-item engineering-status-item--frozen" role="listitem">
-        <div class="engineering-status-marker"><span>03</span><strong>已实现</strong></div>
-        <h3>漏洞与事件关联</h3>
-        <p>关联 CVE / GHSA、软件包、仓库、PR、提交、发布、研究材料和安全事件，形成可追溯关系。</p>
-      </article>
-      <article class="engineering-status-item engineering-status-item--review" role="listitem">
-        <div class="engineering-status-marker"><span>04</span><strong>建设中</strong></div>
-        <h3>调查与问答</h3>
-        <p>围绕缺失证据继续查询和取证，并把已确认事实、冲突和未知项组织成可引用的回答。</p>
-      </article>
-    </div>
-  </section>
-</main>
-
-<footer><div class="footer-row"><span>SecFusionAgent · <span id="build-meta">GitHub Pages</span></span></div></footer>
-<script src="assets/site.js"></script>
-<script src="assets/ui.js"></script>
-<script src="assets/visual-polish.js?v=20260927a"></script>
+<body>
+  <div id="root"></div>
 </body>
 </html>

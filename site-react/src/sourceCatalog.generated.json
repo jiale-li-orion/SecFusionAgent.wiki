@@ -8,7 +8,7 @@
     ],
     "countLabel": "项",
     "statusLabels": {
-      "owned": "固定来源",
+      "owned": "固定接入",
       "partial": "部分覆盖",
       "dynamic": "按事件解析"
     },
@@ -76,6 +76,26 @@
                 "note": "",
                 "status": "owned",
                 "impl": "归属：cisa-kev"
+              },
+              {
+                "name": "FIRST EPSS",
+                "url": "",
+                "kind": "利用概率",
+                "role": "每日 EPSS probability、percentile 与 score date，用于漏洞利用风险排序。",
+                "path": "按需查询 / 日级快照",
+                "note": "",
+                "status": "owned",
+                "impl": "归属：first-epss"
+              },
+              {
+                "name": "Red Hat CSAF/VEX",
+                "url": "",
+                "kind": "厂商受影响状态",
+                "role": "CSAF/VEX 产品状态、not affected 理由与厂商修复判断。",
+                "path": "按需查询 / 证据冻结",
+                "note": "",
+                "status": "owned",
+                "impl": "归属：redhat-csaf-vex"
               },
               {
                 "name": "CNNVD",
@@ -1354,7 +1374,7 @@
     ],
     "countLabel": "items",
     "statusLabels": {
-      "owned": "Fixed source",
+      "owned": "Fixed integration",
       "partial": "Partial coverage",
       "dynamic": "Resolved per case"
     },
@@ -1422,6 +1442,26 @@
                 "note": "",
                 "status": "owned",
                 "impl": "owner: cisa-kev"
+              },
+              {
+                "name": "FIRST EPSS",
+                "url": "",
+                "kind": "exploitation probability",
+                "role": "Daily EPSS probability, percentile and score date for exploit-risk prioritization.",
+                "path": "on-demand query / daily snapshot",
+                "note": "",
+                "status": "owned",
+                "impl": "owner: first-epss"
+              },
+              {
+                "name": "Red Hat CSAF/VEX",
+                "url": "",
+                "kind": "vendor applicability",
+                "role": "CSAF/VEX product status, not-affected justification and vendor remediation judgment.",
+                "path": "on-demand query / frozen evidence",
+                "note": "",
+                "status": "owned",
+                "impl": "owner: redhat-csaf-vex"
               },
               {
                 "name": "CNNVD",
