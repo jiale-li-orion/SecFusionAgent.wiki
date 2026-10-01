@@ -70,7 +70,7 @@ export function Requirements({ lang }) {
         }
       />
 
-      <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-5 lg:px-7 lg:py-8">
+      <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-5 lg:px-7 lg:py-8">
         <Tabs defaultValue="scope">
           <TabsList className="mb-5">
             <TabsTrigger value="scope"><Users className="mr-2 inline size-4" />{zh ? "边界" : "Scope"}</TabsTrigger>
@@ -81,8 +81,8 @@ export function Requirements({ lang }) {
 
           <TabsContent value="scope" className="outline-none">
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(360px,.65fr)]">
-              <div className="overflow-hidden rounded-xl border border-[#D1D9E6] bg-white shadow-sm">
-                <div className="border-b border-[#D1D9E6] px-5 py-4">
+              <div className="overflow-hidden rounded-xl border border-[#D6DDD8] bg-white shadow-sm">
+                <div className="border-b border-[#D6DDD8] px-5 py-4">
                   <SectionHeading
                     title={zh ? "责任 → 对象 → 证据 → 验收" : "Responsibility → objects → evidence → acceptance"}
                     description={zh ? "四组约束连续成立，需求才能进入实现。" : "All four constraint groups must hold before implementation."}
@@ -91,7 +91,7 @@ export function Requirements({ lang }) {
                 <RequirementMatrix lang={lang} />
               </div>
 
-              <div className="rounded-xl border border-[#D1D9E6] bg-white px-5 shadow-sm">
+              <div className="rounded-xl border border-[#D6DDD8] bg-white px-5 shadow-sm">
                 <Accordion type="single" defaultValue="roles" collapsible>
                   <AccordionItem value="roles">
                     <AccordionTrigger>{zh ? "角色责任" : "Role ownership"}</AccordionTrigger>
@@ -131,8 +131,8 @@ export function Requirements({ lang }) {
           </TabsContent>
 
           <TabsContent value="objects" className="outline-none">
-            <div className="overflow-hidden rounded-xl border border-[#D1D9E6] bg-white shadow-sm">
-              <div className="border-b border-[#D1D9E6] px-5 py-4">
+            <div className="overflow-hidden rounded-xl border border-[#D6DDD8] bg-white shadow-sm">
+              <div className="border-b border-[#D6DDD8] px-5 py-4">
                 <SectionHeading title={zh ? "核心对象" : "Core objects"} description={zh ? "每个需求必须落到这些对象的可观察变化。" : "Each requirement maps to observable changes on these objects."} />
               </div>
               <div className="overflow-x-auto">
@@ -146,7 +146,7 @@ export function Requirements({ lang }) {
                   </thead>
                   <tbody>
                     {objectRows.map(([name, role, fields]) => (
-                      <tr key={name} className="border-t border-[#D1D9E6]">
+                      <tr key={name} className="border-t border-[#D6DDD8]">
                         <td className="px-5 py-4"><Badge tone="blue">{name}</Badge></td>
                         <td className="px-5 py-4 text-[14px] leading-6 text-slate-700">{role}</td>
                         <td className="px-5 py-4 text-[14px] leading-6 text-slate-700">{fields}</td>
@@ -160,13 +160,13 @@ export function Requirements({ lang }) {
 
           <TabsContent value="acceptance" className="outline-none">
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-              <div className="rounded-xl border border-[#D1D9E6] bg-white p-5 shadow-sm">
+              <div className="rounded-xl border border-[#D6DDD8] bg-white p-5 shadow-sm">
                 <SectionHeading title={zh ? "验收清单" : "Acceptance checklist"} description={zh ? "这些条件直接进入测试和评测。" : "These conditions map directly to tests and evaluation."} />
-                <div className="mt-5 divide-y divide-[#D1D9E6]">
+                <div className="mt-5 divide-y divide-[#D6DDD8]">
                   {acceptance.map((item) => <CheckRow key={item}>{item}</CheckRow>)}
                 </div>
               </div>
-              <div className="rounded-xl border border-[#C7D7FE] bg-[#EAF0FF] p-5 text-slate-900 shadow-sm">
+              <div className="rounded-xl border border-[#C5D4CF] bg-[#E9F0ED] p-5 text-slate-900 shadow-sm">
                 <div className="text-[16px] font-semibold text-slate-950">{zh ? "当前验收面" : "Current acceptance surface"}</div>
                 <p className="mt-2 text-[14px] leading-6 text-slate-700">
                   {zh
@@ -180,7 +180,7 @@ export function Requirements({ lang }) {
                     [zh ? "标准评测集" : "Benchmark", "suite", "blue"],
                     [zh ? "回归验证" : "Regression", "active", "amber"],
                   ].map(([label, value, tone]) => (
-                    <div key={label} className="flex items-center justify-between border-b border-[#C7D7FE] pb-4">
+                    <div key={label} className="flex items-center justify-between border-b border-[#C5D4CF] pb-4">
                       <span className="text-[14px] text-slate-700">{label}</span>
                       <Badge tone={tone}>{value}</Badge>
                     </div>
@@ -191,8 +191,8 @@ export function Requirements({ lang }) {
           </TabsContent>
 
           <TabsContent value="spec" className="outline-none">
-            <div className="overflow-hidden rounded-xl border border-[#D1D9E6] bg-white shadow-sm">
-              <div className="flex items-center justify-between border-b border-[#D1D9E6] px-5 py-4">
+            <div className="overflow-hidden rounded-xl border border-[#D6DDD8] bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-[#D6DDD8] px-5 py-4">
                 <div>
                   <div className="text-[15px] font-semibold text-slate-900">{zh ? "完整需求视图" : "Full requirement view"}</div>
                   <div className="mt-0.5 text-[14px] text-slate-600">Requirements-SPEC / Wiki</div>

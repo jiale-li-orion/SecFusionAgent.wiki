@@ -49,10 +49,10 @@ export function Lifecycle({ lang }) {
           : "The workbench keeps three layers of an investigation visible at the same time: the Case, its processing stage and the evidence inspector. The left side selects a real Case, the center explains how the active stage consumes input, produces state and exposes failure boundaries, and the right side keeps EvidenceNeed, source facts, investigation checks and original source links in view."}
       />
 
-      <div className="mx-auto max-w-[1700px] px-3 py-4 sm:px-4 lg:px-5">
-        <div data-reveal className="grid min-h-[760px] overflow-hidden rounded-2xl border border-[#D1D9E6] bg-white shadow-[0_18px_60px_rgba(42,60,92,.08)] lg:grid-cols-[270px_minmax(0,1fr)_340px]">
-          <aside className="border-b border-[#D1D9E6] bg-[#F7F7F4] lg:border-b-0 lg:border-r">
-            <div className="flex items-center justify-between border-b border-[#D1D9E6] px-4 py-3">
+      <div className="mx-auto max-w-[1320px] px-3 py-4 sm:px-4 lg:px-5">
+        <div data-reveal className="grid min-h-[760px] overflow-hidden rounded-2xl border border-[#D6DDD8] bg-white shadow-[0_18px_60px_rgba(42,60,92,.08)] lg:grid-cols-[270px_minmax(0,1fr)_340px]">
+          <aside className="border-b border-[#D6DDD8] bg-[#F7F7F4] lg:border-b-0 lg:border-r">
+            <div className="flex items-center justify-between border-b border-[#D6DDD8] px-4 py-3">
               <div data-reveal>
                 <div className="text-[14px] font-semibold text-slate-900">{zh ? "真实调查案例" : "Real cases"}</div>
                 <div className="mt-1 text-[14px] leading-6 text-slate-600">
@@ -80,15 +80,15 @@ export function Lifecycle({ lang }) {
                       }}
                       className={cn(
                         "mb-1 w-full rounded-xl px-3 py-3 text-left transition-[background-color,color,box-shadow,transform] duration-200 ease-[var(--sf-ease-out)] active:scale-[.99]",
-                        active ? "bg-[#EAF0FF] text-[#1E47B8] shadow-sm" : "text-slate-700 hover:bg-white"
+                        active ? "bg-[#E9F0ED] text-[#164E5B] shadow-sm" : "text-slate-700 hover:bg-white"
                       )}
                     >
                       <div className="flex items-start gap-3">
-                        <span className={cn("mt-1 grid size-8 shrink-0 place-items-center rounded-lg", active ? "bg-white text-[#2559D6]" : "bg-slate-100 text-slate-700")}>
+                        <span className={cn("mt-1 grid size-8 shrink-0 place-items-center rounded-lg", active ? "bg-white text-[#195A69]" : "bg-slate-100 text-slate-700")}>
                           <ShieldCheck className="size-4" />
                         </span>
                         <div className="min-w-0">
-                          <div className={cn("line-clamp-2 text-[14px] font-semibold leading-5", active ? "text-[#1E47B8]" : "text-slate-900")}>{item.title}</div>
+                          <div className={cn("line-clamp-2 text-[14px] font-semibold leading-5", active ? "text-[#164E5B]" : "text-slate-900")}>{item.title}</div>
                           <div className={cn("mt-1 line-clamp-1 text-[14px]", active ? "text-[#5070B8]" : "text-slate-600")}>{item.sampleKind}</div>
                         </div>
                       </div>
@@ -100,7 +100,7 @@ export function Lifecycle({ lang }) {
           </aside>
 
           <main className="min-w-0">
-            <div className="border-b border-[#D1D9E6] px-4 py-4 sm:px-5">
+            <div className="border-b border-[#D6DDD8] px-4 py-4 sm:px-5">
               <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -120,13 +120,13 @@ export function Lifecycle({ lang }) {
             </div>
 
             <Tabs value={stage} onValueChange={setStage} className="min-w-0">
-              <div className="overflow-x-auto border-b border-[#D1D9E6] px-4 sm:px-5">
+              <div className="overflow-x-auto border-b border-[#D6DDD8] px-4 sm:px-5">
                 <TabsList className="my-2 min-w-max bg-transparent p-0">
                   {stages.map((item) => (
                     <TabsTrigger
                       key={item.id}
                       value={item.id}
-                      className="rounded-none border-b-2 border-transparent bg-transparent px-3 py-3 shadow-none data-[state=active]:border-[#2559D6] data-[state=active]:bg-transparent data-[state=active]:text-[#1E47B8] data-[state=active]:shadow-none"
+                      className="rounded-none border-b-2 border-transparent bg-transparent px-3 py-3 shadow-none data-[state=active]:border-[#195A69] data-[state=active]:bg-transparent data-[state=active]:text-[#164E5B] data-[state=active]:shadow-none"
                     >
                       <span className="mr-2 text-[14px] text-slate-600">{item.no}</span>
                       {zh ? item.zh[0] : item.en[0]}
@@ -149,7 +149,7 @@ export function Lifecycle({ lang }) {
                         />
 
                         <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
-                          <div className="rounded-xl border border-[#D1D9E6] bg-white px-4 shadow-sm">
+                          <div className="rounded-xl border border-[#D6DDD8] bg-white px-4 shadow-sm">
                             <Accordion type="multiple" defaultValue={["input", "process", "output"]}>
                               <AccordionItem value="input">
                                 <AccordionTrigger>{zh ? "输入" : "Input"}</AccordionTrigger>
@@ -196,7 +196,7 @@ export function Lifecycle({ lang }) {
                         {stageData.details?.length ? (
                           <div className="mt-6">
                             <SectionHeading title={zh ? "当前状态细节" : "Current state details"} />
-                            <div className="mt-4 divide-y divide-[#D1D9E6] rounded-xl border border-[#D1D9E6] bg-white">
+                            <div className="mt-4 divide-y divide-[#D6DDD8] rounded-xl border border-[#D6DDD8] bg-white">
                               {stageData.details.map(([label, value]) => (
                                 <div key={label} className="grid gap-2 px-4 py-4 sm:grid-cols-[180px_minmax(0,1fr)]">
                                   <div className="text-[14px] font-semibold text-slate-900">{label}</div>
@@ -214,8 +214,8 @@ export function Lifecycle({ lang }) {
             </Tabs>
           </main>
 
-          <aside className="border-t border-[#D1D9E6] bg-white lg:border-l lg:border-t-0">
-            <div className="flex items-center justify-between border-b border-[#D1D9E6] px-4 py-3">
+          <aside className="border-t border-[#D6DDD8] bg-white lg:border-l lg:border-t-0">
+            <div className="flex items-center justify-between border-b border-[#D6DDD8] px-4 py-3">
               <div>
                 <div className="text-[15px] font-semibold text-slate-900">{zh ? "调查检查器" : "Inspector"}</div>
                 <div className="mt-1 text-[14px] leading-6 text-slate-600">
@@ -235,7 +235,7 @@ export function Lifecycle({ lang }) {
                         {(selectedCase.sourceFacts || []).map(([name, detail], index) => (
                           <div key={name}>
                             <div className="flex items-center gap-2">
-                              <span className={cn("size-2 rounded-full", index < 2 ? "bg-emerald-500" : index < 5 ? "bg-[#2559D6]" : "bg-slate-400")} />
+                              <span className={cn("size-2 rounded-full", index < 2 ? "bg-emerald-500" : index < 5 ? "bg-[#195A69]" : "bg-slate-400")} />
                               <div className="text-[14px] font-semibold text-slate-900">{name}</div>
                             </div>
                             <div className="mt-1 pl-4 text-[14px] leading-6 text-slate-700">{detail}</div>
@@ -250,7 +250,7 @@ export function Lifecycle({ lang }) {
                     <AccordionContent>
                       <div className="space-y-1">
                         {(selectedStage.sources || []).map(([name, href]) => (
-                          <a key={href} href={href} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-[14px] font-medium text-[#1E47B8] hover:bg-slate-50">
+                          <a key={href} href={href} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-[14px] font-medium text-[#164E5B] hover:bg-slate-50">
                             <span className="line-clamp-2">{name}</span><ExternalLink className="size-3.5 shrink-0" />
                           </a>
                         ))}
@@ -283,15 +283,15 @@ export function Lifecycle({ lang }) {
       </div>
 
       {caseId === "huggingface-agent-intrusion" ? (
-        <section className="border-t border-[#D1D9E6] bg-[#F7F9FC]">
-          <div className="mx-auto max-w-[1500px] px-4 py-14 sm:px-5 lg:px-7 lg:py-16">
+        <section className="border-t border-[#D6DDD8] bg-[#F3F4EC]">
+          <div className="mx-auto max-w-[1180px] px-4 py-14 sm:px-5 lg:px-7 lg:py-16">
             <div className="grid gap-8 xl:grid-cols-[340px_minmax(0,1fr)]">
               <div>
-                <div className="text-[14px] font-semibold text-[#2559D6]">{replay.kicker}</div>
+                <div className="text-[14px] font-semibold text-[#195A69]">{replay.kicker}</div>
                 <h2 className="mt-3 text-[28px] font-semibold tracking-[-.035em] text-slate-950">{replay.title}</h2>
                 <p className="mt-3 text-[15px] leading-7 text-slate-700">{replay.intro}</p>
 
-                <div className="mt-6 border-y border-[#D1D9E6] bg-white">
+                <div className="mt-6 border-y border-[#D6DDD8] bg-white">
                   {replay.events.map((event, index) => {
                     const active = replayStep === index
                     return (
@@ -300,13 +300,13 @@ export function Lifecycle({ lang }) {
                         type="button"
                         onClick={() => setReplayStep(index)}
                         className={cn(
-                          "grid w-full grid-cols-[56px_minmax(0,1fr)] gap-3 border-t border-[#D1D9E6] px-4 py-4 text-left first:border-t-0 transition",
-                          active ? "bg-[#EAF0FF]" : "hover:bg-slate-50"
+                          "grid w-full grid-cols-[56px_minmax(0,1fr)] gap-3 border-t border-[#D6DDD8] px-4 py-4 text-left first:border-t-0 transition",
+                          active ? "bg-[#E9F0ED]" : "hover:bg-slate-50"
                         )}
                       >
-                        <div className={cn("text-[14px] font-semibold", active ? "text-[#2559D6]" : "text-slate-600")}>{String(index + 1).padStart(2, "0")}</div>
+                        <div className={cn("text-[14px] font-semibold", active ? "text-[#195A69]" : "text-slate-600")}>{String(index + 1).padStart(2, "0")}</div>
                         <div>
-                          <div className={cn("text-[14px] font-semibold", active ? "text-[#1E47B8]" : "text-slate-900")}>{event.shortAt}</div>
+                          <div className={cn("text-[14px] font-semibold", active ? "text-[#164E5B]" : "text-slate-900")}>{event.shortAt}</div>
                           <div className="mt-1 text-[14px] leading-6 text-slate-700">{event.title}</div>
                         </div>
                       </button>
@@ -315,14 +315,14 @@ export function Lifecycle({ lang }) {
                 </div>
               </div>
 
-              <div data-reveal style={{ "--sf-reveal-delay": "60ms" }} className="overflow-hidden rounded-2xl border border-[#D1D9E6] bg-white shadow-sm">
+              <div data-reveal style={{ "--sf-reveal-delay": "60ms" }} className="overflow-hidden rounded-2xl border border-[#D6DDD8] bg-white shadow-sm">
                 <motion.div
                   key={replayEvent.title}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: .22, ease: [.22, 1, .36, 1] }}
                 >
-                <div className="flex flex-col gap-5 border-b border-[#D1D9E6] px-5 py-5 lg:flex-row lg:items-start lg:justify-between">
+                <div className="flex flex-col gap-5 border-b border-[#D6DDD8] px-5 py-5 lg:flex-row lg:items-start lg:justify-between">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge tone="blue">{replayEvent.stageLabel}</Badge>
@@ -337,7 +337,7 @@ export function Lifecycle({ lang }) {
                 </div>
 
                 <div className="grid md:grid-cols-2">
-                  <div className="border-b border-[#D1D9E6] px-5 py-5 md:border-b-0 md:border-r">
+                  <div className="border-b border-[#D6DDD8] px-5 py-5 md:border-b-0 md:border-r">
                     <div className="text-[14px] font-semibold text-slate-900">{replay.changeLabel}</div>
                     <p className="mt-2 text-[15px] leading-7 text-slate-700">{replayEvent.change}</p>
                   </div>
@@ -347,21 +347,21 @@ export function Lifecycle({ lang }) {
                   </div>
                 </div>
 
-                <div className="grid border-t border-[#D1D9E6] bg-slate-50 sm:grid-cols-4">
+                <div className="grid border-t border-[#D6DDD8] bg-slate-50 sm:grid-cols-4">
                   {[
                     [replay.metricLabels.step, String(replayStep + 1).padStart(2, "0") + " / " + String(replay.events.length).padStart(2, "0")],
                     [replay.metricLabels.lanes, replayEvent.lanes],
                     [replay.metricLabels.relations, replayEvent.relations],
                     [replay.metricLabels.questions, replayEvent.questions],
                   ].map(([label, value], index) => (
-                    <div key={label} className={cn("px-4 py-4", index ? "border-t border-[#D1D9E6] sm:border-l sm:border-t-0" : "")}>
+                    <div key={label} className={cn("px-4 py-4", index ? "border-t border-[#D6DDD8] sm:border-l sm:border-t-0" : "")}>
                       <div className="text-[14px] text-slate-600">{label}</div>
                       <div className="mt-1 text-[20px] font-semibold text-slate-950">{value}</div>
                     </div>
                   ))}
                 </div>
 
-                <div className="border-t border-[#D1D9E6] px-5 py-5">
+                <div className="border-t border-[#D6DDD8] px-5 py-5">
                   <div className="text-[14px] font-semibold text-slate-900">{replay.streamTitle}</div>
                   <p className="mt-2 text-[15px] leading-7 text-slate-700">{replayEvent.streamText}</p>
                 </div>

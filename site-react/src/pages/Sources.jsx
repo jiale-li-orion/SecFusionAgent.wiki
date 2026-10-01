@@ -188,16 +188,16 @@ export function Sources({ lang }) {
         actions={<ButtonLink href={catalogHref} variant="secondary">{zh ? "完整来源目录" : "Full catalog"}</ButtonLink>}
       />
 
-      <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-5 lg:px-7 lg:py-8">
+      <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-5 lg:px-7 lg:py-8">
         <section>
           <SectionHeading
             title={zh ? "来源分类条件" : "Classification criteria"}
             description={zh ? "这四个变量共同决定采集频率、版本策略、留存方式和失效行为。" : "These four variables jointly determine acquisition frequency, revision policy, retention and expiry behavior."}
           />
-          <div className="mt-5 border-y border-[#D1D9E6] bg-white">
+          <div className="mt-5 border-y border-[#D6DDD8] bg-white">
             {basis.map(([no, title, detail], index) => (
-              <div key={no} className={index ? "grid gap-4 border-t border-[#D1D9E6] px-4 py-5 md:grid-cols-[64px_180px_minmax(0,1fr)] md:items-start" : "grid gap-4 px-4 py-5 md:grid-cols-[64px_180px_minmax(0,1fr)] md:items-start"}>
-                <div className="text-[14px] font-semibold text-[#2559D6]">{no}</div>
+              <div key={no} className={index ? "grid gap-4 border-t border-[#D6DDD8] px-4 py-5 md:grid-cols-[64px_180px_minmax(0,1fr)] md:items-start" : "grid gap-4 px-4 py-5 md:grid-cols-[64px_180px_minmax(0,1fr)] md:items-start"}>
+                <div className="text-[14px] font-semibold text-[#195A69]">{no}</div>
                 <div className="text-[16px] font-semibold text-slate-950">{title}</div>
                 <div className="text-[15px] leading-7 text-slate-700">{detail}</div>
               </div>
@@ -206,7 +206,7 @@ export function Sources({ lang }) {
         </section>
 
         <section className="mt-10">
-          <div className="flex flex-col gap-3 border-b border-[#D1D9E6] pb-4 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-3 border-b border-[#D6DDD8] pb-4 md:flex-row md:items-end md:justify-between">
             <SectionHeading
               title={zh ? "外部来源目录" : "External source catalog"}
               description={zh
@@ -216,7 +216,7 @@ export function Sources({ lang }) {
             <div className="flex items-center gap-2">
               <Popover>
                 <PopoverTrigger asChild>
-                  <button className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#D1D9E6] bg-white px-3.5 text-[14px] font-medium text-slate-700 shadow-sm hover:border-slate-300">
+                  <button className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#D6DDD8] bg-white px-3.5 text-[14px] font-medium text-slate-700 shadow-sm hover:border-slate-300">
                     <Filter className="size-4" /> {zh ? "筛选" : "Filter"}
                     {filter !== "all" ? <Badge tone="blue">{filter}</Badge> : null}
                   </button>
@@ -240,7 +240,7 @@ export function Sources({ lang }) {
 
           <div className="mt-5">
             {view === "table" ? (
-              <div className="overflow-hidden rounded-xl border border-[#D1D9E6] bg-white shadow-sm">
+              <div className="overflow-hidden rounded-xl border border-[#D6DDD8] bg-white shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[1120px] border-collapse text-left">
                     <thead>
@@ -268,11 +268,11 @@ export function Sources({ lang }) {
                                 setSelectedId(category.id)
                               }
                             }}
-                            className="group cursor-pointer border-t border-[#D1D9E6] align-top transition hover:bg-[#F7F9FC] focus:bg-[#EAF0FF] focus:outline-none"
+                            className="group cursor-pointer border-t border-[#D6DDD8] align-top transition hover:bg-[#F3F4EC] focus:bg-[#E9F0ED] focus:outline-none"
                           >
                             <td className="px-5 py-5">
                               <div className="flex items-start gap-3">
-                                <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#EAF0FF] text-[#2559D6]">{Icon ? <Icon className="size-4.5" /> : null}</div>
+                                <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#E9F0ED] text-[#195A69]">{Icon ? <Icon className="size-4.5" /> : null}</div>
                                 <div>
                                   <div className="text-[16px] font-semibold text-slate-950">{category.title}</div>
                                   <div className="mt-1 text-[14px] text-slate-600">{category.no} · {category.id}</div>
@@ -288,7 +288,7 @@ export function Sources({ lang }) {
                             <td className="px-5 py-5"><Badge tone={["高频", "高变化", "事件驱动", "high", "volatile", "event-driven"].includes(cadenceById[category.id]) ? "amber" : "cyan"}>{cadenceById[category.id]}</Badge></td>
                             <td className="px-5 py-5"><Badge tone="neutral">{revisionById[category.id]}</Badge></td>
                             <td className="px-5 py-5">
-                              <div className="flex items-center gap-2 text-[15px] font-semibold text-[#2559D6]">
+                              <div className="flex items-center gap-2 text-[15px] font-semibold text-[#195A69]">
                                 {itemCount} {catalog.countLabel}
                                 <ArrowRight className="size-4 transition group-hover:translate-x-1" />
                               </div>
@@ -312,13 +312,13 @@ export function Sources({ lang }) {
             title={zh ? "处理路径与留存策略" : "Processing and retention"}
             description={zh ? "不同来源共享采集和留存机制，但每条事实仍保留来源、版本和观测时间。" : "Sources share acquisition and retention infrastructure while every fact keeps provenance, revision and observation time."}
           />
-          <div className="mt-5 overflow-hidden rounded-xl border border-[#D1D9E6] bg-white shadow-sm">
+          <div className="mt-5 overflow-hidden rounded-xl border border-[#D6DDD8] bg-white shadow-sm">
             <Accordion type="multiple" defaultValue={["01", "02"]}>
               {routes.map((route) => (
                 <AccordionItem key={route.no} value={route.no} className="px-5">
                   <AccordionTrigger>
                     <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-                      <span className="text-[14px] font-semibold text-[#2559D6]">{route.no}</span>
+                      <span className="text-[14px] font-semibold text-[#195A69]">{route.no}</span>
                       <span>{route.title}</span>
                       <span className="text-[14px] font-normal text-slate-600">{route.state}</span>
                     </div>
@@ -331,7 +331,7 @@ export function Sources({ lang }) {
                       </div>
                       <div>
                         <div className="text-[15px] leading-7 text-slate-700">{route.reason}</div>
-                        <div className="mt-3 rounded-lg bg-[#EAF0FF] px-3 py-2.5 text-[14px] font-medium text-[#1E47B8]">{route.path}</div>
+                        <div className="mt-3 rounded-lg bg-[#E9F0ED] px-3 py-2.5 text-[14px] font-medium text-[#164E5B]">{route.path}</div>
                         <div className="mt-3 text-[14px] leading-7 text-slate-600">{route.detail}</div>
                       </div>
                     </div>
@@ -341,9 +341,9 @@ export function Sources({ lang }) {
             </Accordion>
           </div>
 
-          <div className="mt-5 grid gap-5 rounded-xl border border-[#C7D7FE] bg-[#EAF0FF] p-5 md:grid-cols-[240px_minmax(0,1fr)]">
+          <div className="mt-5 grid gap-5 rounded-xl border border-[#C5D4CF] bg-[#E9F0ED] p-5 md:grid-cols-[240px_minmax(0,1fr)]">
             <div>
-              <div className="flex items-center gap-2 text-[14px] font-semibold text-[#2559D6]"><RadioTower className="size-4" />{zh ? "按需观测侧路" : "On-demand observation lane"}</div>
+              <div className="flex items-center gap-2 text-[14px] font-semibold text-[#195A69]"><RadioTower className="size-4" />{zh ? "按需观测侧路" : "On-demand observation lane"}</div>
               <div className="mt-2 text-[18px] font-semibold text-slate-950">{zh ? "互联网资产情报" : "Internet asset intelligence"}</div>
             </div>
             <div>
@@ -352,7 +352,7 @@ export function Sources({ lang }) {
                   ? "资产观测绑定查询时间，重新获取成本高且结果衰减快。富化模块围绕具体漏洞、产品与版本触发查询，保存数据提供方、过滤条件、观测时间和返回对象，再进入证据保存与规范化流程。"
                   : "Asset observations are tied to query time, expensive to reacquire and decay quickly. M3 triggers them for concrete vulnerabilities, products and versions, preserving provider, filter, observation time and returned objects before M2 evidence normalization."}
               </p>
-              <div className="mt-3 text-[14px] font-medium text-[#1E47B8]">{zh ? "按需查询 → 保存观测时间 → 证据归档 → 关联漏洞 / 产品" : "query on demand → preserve observation time → archive evidence → link vulnerability / product"}</div>
+              <div className="mt-3 text-[14px] font-medium text-[#164E5B]">{zh ? "按需查询 → 保存观测时间 → 证据归档 → 关联漏洞 / 产品" : "query on demand → preserve observation time → archive evidence → link vulnerability / product"}</div>
             </div>
           </div>
         </section>
@@ -367,7 +367,7 @@ export function Sources({ lang }) {
               {handoff.map(([no, title, detail], index) => (
                 <div key={no} className="contents">
                   <div className="w-[190px] shrink-0">
-                    <div className="grid size-9 place-items-center rounded-full bg-[#2559D6] text-[14px] font-semibold text-white">{no}</div>
+                    <div className="grid size-9 place-items-center rounded-full bg-[#195A69] text-[14px] font-semibold text-white">{no}</div>
                     <div className="mt-4 text-[16px] font-semibold text-slate-950">{title}</div>
                     <div className="mt-2 text-[14px] leading-6 text-slate-700">{detail}</div>
                   </div>
@@ -382,13 +382,13 @@ export function Sources({ lang }) {
       <Sheet open={Boolean(selected)} onOpenChange={(open) => !open && setSelectedId(null)}>
         {selected ? (
           <SheetContent title={selected.title}>
-            <div className="flex shrink-0 items-start gap-4 border-b border-[#D1D9E6] px-5 py-5 sm:px-6">
-              <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#EAF0FF] text-[#2559D6]">
+            <div className="flex shrink-0 items-start gap-4 border-b border-[#D6DDD8] px-5 py-5 sm:px-6">
+              <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#E9F0ED] text-[#195A69]">
                 {iconById[selected.id] ? (() => { const Icon = iconById[selected.id]; return <Icon className="size-5" /> })() : null}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[14px] font-semibold text-[#2559D6]">{selected.no} · {selected.id}</span>
+                  <span className="text-[14px] font-semibold text-[#195A69]">{selected.no} · {selected.id}</span>
                   <Badge tone="blue">{selected.groups.reduce((sum, group) => sum + group.items.length, 0)} {catalog.countLabel}</Badge>
                 </div>
                 <h2 className="mt-2 text-[26px] font-semibold tracking-[-.035em] text-slate-950">{selected.title}</h2>
@@ -401,9 +401,9 @@ export function Sources({ lang }) {
               </SheetClose>
             </div>
 
-            <div className="shrink-0 grid border-b border-[#D1D9E6] bg-[#F7F9FC] sm:grid-cols-3">
+            <div className="shrink-0 grid border-b border-[#D6DDD8] bg-[#F3F4EC] sm:grid-cols-3">
               {selected.meta.map((item, index) => (
-                <div key={item.label} className={index ? "border-t border-[#D1D9E6] px-5 py-4 sm:border-l sm:border-t-0" : "px-5 py-4"}>
+                <div key={item.label} className={index ? "border-t border-[#D6DDD8] px-5 py-4 sm:border-l sm:border-t-0" : "px-5 py-4"}>
                   <div className="text-[14px] font-medium text-slate-600">{item.label}</div>
                   <div className="mt-1 text-[15px] font-semibold leading-6 text-slate-900">{item.value}</div>
                 </div>
@@ -413,7 +413,7 @@ export function Sources({ lang }) {
             <ScrollArea className="min-h-0 flex-1">
               <div className="px-5 py-5 sm:px-6">
                 {selected.groups.map((group, groupIndex) => (
-                  <section key={group.title} className={groupIndex ? "mt-8 border-t border-[#D1D9E6] pt-7" : ""}>
+                  <section key={group.title} className={groupIndex ? "mt-8 border-t border-[#D6DDD8] pt-7" : ""}>
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <h3 className="text-[18px] font-semibold text-slate-950">{group.title}</h3>
@@ -422,14 +422,14 @@ export function Sources({ lang }) {
                       <Badge tone="neutral">{group.items.length} {catalog.countLabel}</Badge>
                     </div>
 
-                    <div className="mt-4 divide-y divide-[#D1D9E6] border-y border-[#D1D9E6]">
+                    <div className="mt-4 divide-y divide-[#D6DDD8] border-y border-[#D6DDD8]">
                       {group.items.map((item) => (
                         <article key={item.name} className="py-4">
                           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
                                 {item.url ? (
-                                  <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#2559D6] hover:underline">
+                                  <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#195A69] hover:underline">
                                     {item.name}<ExternalLink className="size-3.5" />
                                   </a>
                                 ) : (
@@ -454,14 +454,14 @@ export function Sources({ lang }) {
                 ))}
 
                 {selected.decision ? (
-                  <section className="mt-8 rounded-xl border border-[#C7D7FE] bg-[#EAF0FF] p-5">
-                    <div className="flex items-center gap-2 text-[15px] font-semibold text-[#1E47B8]"><ShieldCheck className="size-4" />{selected.decision.title}</div>
+                  <section className="mt-8 rounded-xl border border-[#C5D4CF] bg-[#E9F0ED] p-5">
+                    <div className="flex items-center gap-2 text-[15px] font-semibold text-[#164E5B]"><ShieldCheck className="size-4" />{selected.decision.title}</div>
                     <p className="mt-2 text-[15px] leading-7 text-slate-700">{selected.decision.text}</p>
                   </section>
                 ) : null}
 
                 <div className="mt-8 pb-4">
-                  <a href={catalogHref + "#" + selected.id} className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#2559D6]">
+                  <a href={catalogHref + "#" + selected.id} className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#195A69]">
                     {zh ? "在完整来源目录中打开" : "Open in full source catalog"} <ExternalLink className="size-4" />
                   </a>
                 </div>

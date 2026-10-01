@@ -1,225 +1,337 @@
-import { ArrowRight, ExternalLink } from "lucide-react"
+import { useEffect, useState } from "react"
+import { AnimatePresence, motion } from "motion/react"
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react"
 import { Shell } from "../components/Shell"
-import { CaseConstellation, PipelineRail } from "../components/visuals"
-import { Badge, ButtonLink } from "../components/ui"
-import { hfCase, pipeline } from "../data"
+import { ButtonLink } from "../components/ui"
+import { pipeline } from "../data"
+
+function InvestigationDemo({ lang }) {
+  const zh = lang === "zh"
+  const [step, setStep] = useState(0)
+  const stages = zh
+    ? [
+        {
+          time: "01",
+          label: "一手事件材料进入",
+          title: "系统先确认事件本身。",
+          body: "OpenAI 与 Hugging Face 的一手材料进入调查后，系统固定原文版本、发布时间和来源角色，并建立同一事件身份。",
+          state: "已确认事件",
+          tone: "#195A69",
+          facts: ["OpenAI 一手报告", "Hugging Face 技术时间线", "事件身份与时间线"],
+        },
+        {
+          time: "02",
+          label: "代码与漏洞材料进入",
+          title: "系统把修复和漏洞关系接到同一调查里。",
+          body: "GitHub 修复对象、JFrog 漏洞公告与漏洞数据库补充版本、弱点类型和修复关系，每条关系继续保留自己的来源依据。",
+          state: "关系已富化",
+          tone: "#6B2E74",
+          facts: ["GitHub 修复对象", "JFrog 漏洞公告", "版本与弱点关系"],
+        },
+        {
+          time: "03",
+          label: "研究与资产证据进入",
+          title: "系统开始区分事实、机制和上下文。",
+          body: "独立研究用于解释攻击机制，互联网资产观测用于描述公开服务面，历史攻击链继续由同期直接事件证据维护。",
+          state: "证据已分层",
+          tone: "#A16B18",
+          facts: ["机制解释", "公开服务面", "历史攻击链"],
+        },
+        {
+          time: "04",
+          label: "调查状态形成",
+          title: "系统形成一份可以继续追查的结论。",
+          body: "已确认事实、相关材料、待确认项和待补证据进入同一调查状态；AI Agent（智能体）随后围绕证据缺口继续调查。",
+          state: "调查持续更新",
+          tone: "#1E7A63",
+          facts: ["41 个生产工作节点", "两类已确认入口", "修复部署范围继续追踪"],
+        },
+      ]
+    : [
+        {
+          time: "01", label: "Primary material arrives", title: "The system first anchors the incident.",
+          body: "Primary material from OpenAI and Hugging Face is frozen with revision, publication time and source role, then linked to one incident identity.",
+          state: "incident confirmed", tone: "#195A69", facts: ["OpenAI primary report", "Hugging Face timeline", "incident identity"],
+        },
+        {
+          time: "02", label: "Code and vulnerability material arrives", title: "Fixes and vulnerability relations join the same investigation.",
+          body: "GitHub development objects, JFrog advisories and vulnerability databases add versions, weakness classes and remediation relations with provenance intact.",
+          state: "relations enriched", tone: "#6B2E74", facts: ["GitHub fixes", "JFrog advisories", "version relations"],
+        },
+        {
+          time: "03", label: "Research and asset evidence arrives", title: "Facts, mechanisms and context become distinct.",
+          body: "Independent research explains mechanisms while internet observations describe the public service surface and direct incident evidence preserves the historical chain.",
+          state: "evidence separated", tone: "#A16B18", facts: ["mechanism", "public surface", "historical chain"],
+        },
+        {
+          time: "04", label: "Investigation state emerges", title: "The system produces a conclusion that can keep evolving.",
+          body: "Confirmed facts, related material, unresolved items and evidence needs enter one state, and the Agent continues from explicit evidence gaps.",
+          state: "investigation updating", tone: "#1E7A63", facts: ["41 production workers", "two confirmed entry paths", "remediation scope tracked"],
+        },
+      ]
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (reduced) return undefined
+    const id = window.setInterval(() => setStep((value) => (value + 1) % stages.length), 3200)
+    return () => window.clearInterval(id)
+  }, [stages.length])
+
+  const current = stages[step]
+
+  return (
+    <div className="overflow-hidden border-y border-[#D6DDD8] bg-[#EDF2EE]">
+      <div className="mx-auto max-w-[1180px] px-5 py-16 lg:py-20">
+        <div data-reveal className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-[720px]">
+            <div className="text-[13px] font-medium uppercase tracking-[.12em] text-[#5C6D72]">
+              {zh ? "真实调查演示" : "REAL INVESTIGATION DEMO"}
+            </div>
+            <h2 className="mt-3 text-[36px] font-medium leading-[1.13] tracking-[-.035em] text-[#21353D] sm:text-[44px]">
+              {zh ? "同一个事件，随着证据进入，调查状态会持续变化。" : "The same incident changes as evidence arrives."}
+            </h2>
+          </div>
+          <a href={zh ? "lifecycle.html" : "lifecycle.en.html"} className="inline-flex items-center gap-2 text-[14px] font-medium text-[#21353D]">
+            {zh ? "打开完整调查" : "Open full investigation"} <ArrowUpRight className="size-4" />
+          </a>
+        </div>
+
+        <div data-reveal className="mt-10 grid overflow-hidden border border-[#C9D2CD] bg-[#F8F9F3] lg:grid-cols-[330px_minmax(0,1fr)]">
+          <div className="border-b border-[#D5DDD8] lg:border-b-0 lg:border-r">
+            {stages.map((item, index) => {
+              const active = index === step
+              return (
+                <button
+                  key={item.time}
+                  type="button"
+                  onClick={() => setStep(index)}
+                  className="relative grid w-full grid-cols-[44px_minmax(0,1fr)] gap-3 border-b border-[#DCE2DE] px-5 py-5 text-left last:border-b-0"
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId="demo-active"
+                      className="absolute inset-0 bg-white"
+                      transition={{ duration: .28, ease: [.22, 1, .36, 1] }}
+                    />
+                  ) : null}
+                  <span className="relative z-10 text-[13px] font-medium text-[#8A979A]">{item.time}</span>
+                  <span className="relative z-10">
+                    <span className={"block text-[15px] font-medium " + (active ? "text-[#21353D]" : "text-[#67777B]")}>{item.label}</span>
+                    <span className="mt-2 block h-[2px] overflow-hidden bg-[#DCE2DE]">
+                      {active ? (
+                        <motion.span
+                          key={step}
+                          className="block h-full bg-[#195A69]"
+                          initial={{ width: "0%" }}
+                          animate={{ width: "100%" }}
+                          transition={{ duration: 3.05, ease: "linear" }}
+                        />
+                      ) : null}
+                    </span>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="relative min-h-[430px] overflow-hidden px-6 py-7 sm:px-9 sm:py-9 lg:min-h-[500px] lg:px-12 lg:py-11">
+            <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(to_right,rgba(33,53,61,.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(33,53,61,.055)_1px,transparent_1px)] [background-size:56px_56px]" />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={step}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: .34, ease: [.22, 1, .36, 1] }}
+                className="relative z-10 flex min-h-[350px] flex-col"
+              >
+                <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#CCD5D0] bg-[#F8F9F3]/90 px-3 py-1.5 text-[13px] font-medium text-[#41565D]">
+                  <span className="size-2 rounded-full" style={{ background: current.tone }} />
+                  {current.state}
+                </div>
+
+                <h3 className="mt-8 max-w-[720px] text-[32px] font-medium leading-[1.14] tracking-[-.035em] text-[#21353D] sm:text-[42px]">
+                  {current.title}
+                </h3>
+                <p className="mt-5 max-w-[760px] text-[17px] leading-8 text-[#5C6D72]">{current.body}</p>
+
+                <div className="mt-auto grid gap-3 pt-10 sm:grid-cols-3">
+                  {current.facts.map((fact, index) => (
+                    <motion.div
+                      key={fact}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: .12 + index * .08, duration: .3, ease: [.22, 1, .36, 1] }}
+                      className="border-t border-[#C9D2CD] pt-3"
+                    >
+                      <div className="flex items-center gap-2 text-[13px] text-[#69797D]">
+                        <Check className="size-3.5" /> {fact}
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export function Overview({ lang }) {
   const zh = lang === "zh"
 
-  const sources = zh
-    ? ["漏洞数据库", "代码与开发平台", "学术研究", "厂商技术材料", "独立安全研究", "法规与规范", "互联网资产", "真实安全事件"]
-    : ["Vulnerability DB", "Development", "Research", "Vendor advisories", "Independent security", "Standards", "Internet assets", "Real incidents"]
+  const sourceNames = zh
+    ? ["漏洞数据库", "代码平台", "厂商公告", "独立研究", "学术论文", "法规规范", "互联网资产", "安全事件"]
+    : ["Vulnerability DB", "Code platforms", "Vendor advisories", "Independent research", "Academic papers", "Standards", "Internet assets", "Security incidents"]
 
-  const relations = zh
+  const capability = zh
     ? [
-        ["已确认", "OpenAI / Hugging Face 一手材料固定事件发生、技术入口和响应。", "green"],
-        ["相关材料", "后续 JFrog 漏洞公告与同一技术生态相关，系统保留关联，并让历史攻击链继续由直接事件证据维护。", "blue"],
-        ["上下文参考", "公开资产观测用于描述服务面，受害主机事实继续由一手事件材料确认。", "neutral"],
-        ["机制解释", "独立安全调查机构 METR / Redwood 与学术论文解释攻击机制和 AI Agent（智能体）的行为边界。", "violet"],
-        ["待确认", "具体利用步骤与修复版本部署范围继续作为待补证据追踪。", "amber"],
+        ["多源采集", "系统从 8 类、99 个来源持续获得安全事实，并记录来源、发布时间、采集时间与具体版本。"],
+        ["证据关联", "系统把漏洞、软件包、仓库、修复、研究材料与安全事件连接到统一对象，同时保留每条关系的来源依据。"],
+        ["持续调查", "AI Agent（智能体）围绕待补证据继续查询、取证和更新调查状态，最终形成可以回溯原文的研判结果。"],
       ]
     : [
-        ["confirmed", "OpenAI / Hugging Face primary material anchors the incident, entry paths and response.", "green"],
-        ["related", "Later JFrog CVEs stay related to the ecosystem without being written into the historical attack chain.", "blue"],
-        ["context-only", "Public asset observations describe the service surface without becoming victim-host evidence.", "neutral"],
-        ["mechanism", "METR / Redwood / arXiv explain attack mechanisms and Agent behavior boundaries.", "violet"],
-        ["unresolved", "Specific exploit-step bindings and production remediation remain explicit EvidenceNeed.", "amber"],
+        ["Multi-source ingestion", "The system continuously acquires security facts from 8 classes and 99 sources while preserving provenance, publication time, acquisition time and revision."],
+        ["Evidence linking", "Vulnerabilities, packages, repositories, fixes, research and incidents are connected to stable objects with provenance for every relation."],
+        ["Continuous investigation", "The Agent follows explicit evidence needs, gathers additional material and updates the same investigation into a citable conclusion."],
       ]
 
   return (
     <Shell lang={lang} page="overview">
-      <section className="overflow-hidden border-b border-[#D1D9E6] bg-white">
-        <div className="mx-auto grid max-w-[1500px] gap-10 px-4 py-10 sm:px-5 lg:px-7 lg:py-14 xl:grid-cols-[minmax(430px,.82fr)_minmax(620px,1.18fr)] xl:items-center">
-          <div data-reveal className="max-w-[610px]">
-            <div className="flex items-center gap-3 text-[14px] font-semibold text-[#2559D6]">
-              <span className="h-px w-8 bg-[#2559D6]" />
-              {zh ? "AI 安全情报系统" : "AI SECURITY INTELLIGENCE"}
+      <section className="bg-[#F7F7ED]">
+        <div className="mx-auto max-w-[1180px] px-5 pb-20 pt-16 sm:pt-20 lg:pb-24 lg:pt-24">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: .45, ease: [.22, 1, .36, 1] }}
+          >
+            <div className="text-[13px] font-medium uppercase tracking-[.14em] text-[#66787D]">
+              {zh ? "AI 安全情报与调查系统" : "AI SECURITY INTELLIGENCE & INVESTIGATION"}
             </div>
 
-            <h1 className="mt-6 text-[44px] font-semibold leading-[1.03] tracking-[-.055em] text-slate-950 sm:text-[52px]">
-              SecFusionAgent
+            <h1 className="mt-6 max-w-[1120px] text-[52px] font-medium leading-[.98] tracking-[-.055em] text-black sm:text-[68px] lg:text-[88px] xl:text-[96px]">
+              {zh
+                ? "SecFusionAgent 把分散的安全情报，持续整理成一份有证据的调查。"
+                : "SecFusionAgent turns scattered security intelligence into an evidence-backed investigation."}
             </h1>
 
-            <p className="mt-6 max-w-[580px] text-[17px] leading-8 text-slate-700">
+            <p className="mt-10 max-w-[1030px] text-[18px] leading-8 text-[#5C6D72] sm:text-[20px] sm:leading-[1.58]">
               {zh
-                ? "SecFusionAgent 持续采集漏洞、厂商公告、代码修复、研究材料、互联网资产和真实安全事件，并把这些来源整理成可追溯、可更新的调查状态。系统保留每条事实的来源角色、具体版本和关系强度；搜索结果会先进入待核验证据，再经过来源校验后进入结论，AI Agent（智能体）也会沿着明确的待补证据继续调查。"
-                : "SecFusionAgent continuously ingests vulnerabilities, vendor advisories, code fixes, research, internet assets and real incidents and organizes them into traceable, continuously updated investigation state. The system preserves source role, concrete revision and relation strength for every fact, so later Agent actions can follow explicit EvidenceNeed items instead of turning search results directly into conclusions."}
+                ? "系统持续采集漏洞、代码修复、厂商公告、研究材料、互联网资产和真实安全事件，并把每条事实固定到来源与版本。评委可以从一份调查里直接看到事实怎样进入、关系怎样形成、证据怎样补齐，以及结论怎样随着新材料持续更新。"
+                : "The system continuously ingests vulnerabilities, code fixes, vendor advisories, research, internet assets and real incidents, anchoring every fact to source and revision. One investigation shows how facts arrive, relations form, evidence gaps close and conclusions evolve."}
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-2">
-              <ButtonLink href={zh ? "lifecycle.html" : "lifecycle.en.html"}>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <ButtonLink href={zh ? "lifecycle.html" : "lifecycle.en.html"} size="lg">
                 {zh ? "进入真实调查" : "Open real investigation"} <ArrowRight className="size-4" />
               </ButtonLink>
-              <ButtonLink href="https://github.com/jiale-li-orion/SecFusionAgent" variant="secondary">
-                GitHub <ExternalLink className="size-4" />
+              <ButtonLink href={zh ? "sources.html" : "sources.en.html"} variant="secondary" size="lg">
+                {zh ? "查看 99 个来源" : "Explore 99 sources"}
               </ButtonLink>
             </div>
+          </motion.div>
 
-            <div className="mt-10 grid max-w-[560px] grid-cols-2 border-y border-slate-300/80 sm:grid-cols-4">
-              {(zh
-                ? [["8", "来源类别"], ["99", "来源条目"], ["63", "固定来源"], ["8", "真实调查案例"]]
-                : [["8", "source classes"], ["99", "source entries"], ["63", "fixed sources"], ["8", "real cases"]]
-              ).map(([value, label], index) => (
-                <div key={label} className={"py-4 " + (index ? "border-l border-slate-300/80 pl-4" : "")}>
-                  <div className="text-[26px] font-semibold tracking-[-.04em] text-slate-950">{value}</div>
-                  <div className="mt-1 text-[14px] text-slate-600">{label}</div>
-                </div>
+          <div data-reveal className="mt-24 grid gap-8 border-t border-[#D6DDD8] pt-7 md:grid-cols-[220px_minmax(0,1fr)]">
+            <div className="text-[12px] font-medium uppercase tracking-[.12em] text-[#7C898C]">
+              {zh ? "系统正在连接" : "CONNECTED INTELLIGENCE"}
+            </div>
+            <div className="flex flex-wrap gap-x-7 gap-y-3">
+              {sourceNames.map((name) => (
+                <span key={name} className="text-[15px] text-[#41565D]">{name}</span>
               ))}
             </div>
           </div>
-
-          <div data-reveal style={{ "--sf-reveal-delay": "70ms" }}>
-            <CaseConstellation lang={lang} />
-          </div>
         </div>
       </section>
 
-      <section className="border-b border-[#D1D9E6] bg-white">
-        <div data-reveal className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-5 sm:px-5 lg:px-7">
-          <span className="text-[14px] font-semibold text-slate-600">{zh ? "8 类来源" : "8 source classes"}</span>
-          {sources.map((item) => (
-            <span key={item} className="flex items-center gap-2 text-[14px] font-medium text-slate-700">
-              <span className="size-1.5 rounded-full bg-[#2559D6]" />
-              {item}
-            </span>
-          ))}
-        </div>
-      </section>
+      <InvestigationDemo lang={lang} />
 
-      <section className="mx-auto max-w-[1500px] px-4 py-16 sm:px-5 lg:px-7 lg:py-20">
-        <div className="grid gap-12 xl:grid-cols-[minmax(0,1.18fr)_360px]">
-          <div>
-            <div data-reveal className="max-w-[820px]">
-              <div className="text-[14px] font-semibold text-[#2559D6]">{zh ? "代表性真实事件 · 2026" : "FLAGSHIP CASE / 2026"}</div>
-              <h2 className="mt-3 text-[30px] font-semibold leading-tight tracking-[-.035em] text-slate-950 sm:text-[34px]">
-                {zh ? "同一个调查案例里，证据角色始终分开。" : "One Case, with evidence roles kept separate."}
+      <section className="bg-[#F7F7ED]">
+        <div className="mx-auto max-w-[1180px] px-5 py-20 lg:py-28">
+          <div data-reveal className="grid gap-12 lg:grid-cols-[360px_minmax(0,1fr)]">
+            <div>
+              <div className="text-[13px] font-medium uppercase tracking-[.12em] text-[#6B7B80]">
+                {zh ? "系统能力" : "WHAT THE SYSTEM DOES"}
+              </div>
+              <h2 className="mt-4 text-[36px] font-medium leading-[1.12] tracking-[-.035em] text-[#21353D] sm:text-[44px]">
+                {zh ? "99 个来源最终汇入同一份调查状态。" : "Ninety-nine sources converge into one investigation state."}
               </h2>
-              <p className="mt-4 text-[16px] leading-8 text-slate-700">{zh ? hfCase.summaryZh : hfCase.summaryEn}</p>
             </div>
 
-            <div data-reveal className="mt-10 border-t border-slate-300">
-              {relations.map(([state, detail, tone], index) => (
-                <div key={state} className="grid gap-4 border-b border-[#D1D9E6] py-5 sm:grid-cols-[58px_150px_minmax(0,1fr)] sm:items-start">
-                  <div className="text-[14px] font-semibold text-slate-500">0{index + 1}</div>
-                  <div><Badge tone={tone}>{state}</Badge></div>
-                  <div className="text-[15px] leading-7 text-slate-700">{detail}</div>
+            <div className="border-t border-[#CDD5D1]">
+              {capability.map(([title, body], index) => (
+                <div key={title} data-reveal style={{ "--sf-reveal-delay": (index * 45) + "ms" }} className="grid gap-4 border-b border-[#D8DEDA] py-7 sm:grid-cols-[54px_180px_minmax(0,1fr)]">
+                  <div className="text-[13px] font-medium text-[#8A979A]">0{index + 1}</div>
+                  <div className="text-[17px] font-medium text-[#21353D]">{title}</div>
+                  <p className="text-[15px] leading-7 text-[#5C6D72]">{body}</p>
                 </div>
               ))}
             </div>
           </div>
-
-          <aside data-reveal style={{ "--sf-reveal-delay": "60ms" }} className="border-l border-slate-300 pl-6 xl:pl-8">
-            <div className="text-[14px] font-semibold text-slate-600">{zh ? "事件指标" : "Incident metrics"}</div>
-            <div className="mt-6">
-              {hfCase.metrics.map(([value, zhLabel, enLabel], index) => (
-                <div key={value} className={index ? "border-t border-[#D1D9E6] py-5" : "pb-5"}>
-                  <div className="text-[34px] font-semibold tracking-[-.05em] text-slate-950">{value}</div>
-                  <div className="mt-1 text-[14px] leading-6 text-slate-600">{zh ? zhLabel : enLabel}</div>
-                </div>
-              ))}
-            </div>
-            <a href={zh ? "lifecycle.html" : "lifecycle.en.html"} className="mt-3 inline-flex items-center gap-2 text-[14px] font-semibold text-[#2559D6]">
-              {zh ? "打开完整调查案例" : "Open the full Case × Stage"} <ArrowRight className="size-4" />
-            </a>
-          </aside>
-        </div>
-
-        <div data-reveal className="mt-12 grid border-y border-[#D1D9E6] lg:grid-cols-3">
-          {(zh
-            ? [
-                ["情报监测", "系统持续从厂商公告、受影响项目复盘、安全快讯、技术博客、GitHub、漏洞数据库和独立调查中发现与同一事件有关的新材料，并记录每条材料的发布时间、来源角色与上游引用关系。"],
-                ["情报富化", "系统把事件与 CVE 漏洞编号、CVSS 风险评分、CWE 弱点类型、受影响版本、利用状态、概念验证代码（PoC）、修复对象、互联网资产观测和研究报告连接起来，同时为每条关系保留证据强度和来源依据。"],
-                ["调查与问答", "系统把已确认事实、来源差异、待确认项和待补证据组织进同一调查案例，Agent 围绕待补证据继续补证，最终回答攻击链、影响范围、修复进展等问题并给出可回溯引用。"],
-              ]
-            : [
-                ["Intelligence monitoring", "The system continuously discovers new material for the same incident across vendor advisories, affected-party retrospectives, security news, technical blogs, GitHub, vulnerability databases and independent investigations, while recording publication time, source role and upstream references."],
-                ["Intelligence enrichment", "The system links the incident to CVE, CVSS, CWE, affected versions, exploitation state, PoC material, remediation objects, internet asset observations and research reports while preserving relation strength and provenance for every link."],
-                ["Investigation & QA", "The system organizes confirmed facts, source disagreement, unknowns and EvidenceNeed items inside the same Case. The Agent then gathers missing evidence and answers questions about attack chain, impact scope and remediation progress with traceable citations."],
-              ]
-          ).map(([title, detail], index) => (
-            <div key={title} className={"py-6 " + (index ? "border-t border-[#D1D9E6] lg:border-l lg:border-t-0 lg:px-7" : "lg:pr-7")}>
-              <div className="text-[16px] font-semibold text-slate-950">{title}</div>
-              <p className="mt-2 text-[15px] leading-7 text-slate-700">{detail}</p>
-            </div>
-          ))}
         </div>
       </section>
 
-      <section className="border-t border-[#D1D9E6] bg-[#F7F9FC] text-slate-950">
-        <div className="mx-auto max-w-[1500px] px-4 py-14 sm:px-5 lg:px-7 lg:py-16">
-          <div className="grid gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
-            <div data-reveal>
-              <div className="text-[14px] font-semibold text-[#2559D6]">{zh ? "系统处理主链" : "SYSTEM PIPELINE"}</div>
-              <h2 className="mt-3 text-[28px] font-semibold tracking-[-.035em]">{zh ? "M1–M6 共享同一套状态对象" : "M1–M6 share one state model"}</h2>
-              <p className="mt-3 text-[15px] leading-7 text-slate-700">
-                {zh ? "证据、结构化知识和调查案例沿处理链持续演化，历史版本持续保留并支持回放。" : "Evidence, Knowledge and Case evolve across the pipeline while historical revisions remain replayable."}
+      <section className="bg-[#21353D] text-[#F7F7ED]">
+        <div className="mx-auto max-w-[1180px] px-5 py-20 lg:py-24">
+          <div data-reveal className="grid gap-10 lg:grid-cols-[330px_minmax(0,1fr)]">
+            <div>
+              <div className="text-[13px] font-medium uppercase tracking-[.12em] text-[#B7C5C6]">
+                {zh ? "调查主链" : "INVESTIGATION PIPELINE"}
+              </div>
+              <h2 className="mt-4 text-[36px] font-medium leading-[1.12] tracking-[-.035em] sm:text-[44px]">
+                {zh ? "每一步都在更新同一个调查状态。" : "Every stage updates the same investigation."}
+              </h2>
+              <p className="mt-5 text-[15px] leading-7 text-[#C2CDCE]">
+                {zh
+                  ? "从监测、证据保存、富化关联，到自动调查和研判，历史版本始终保留，任何结论都能够回到原始材料。"
+                  : "From monitoring and evidence preservation to enrichment, investigation and decision, historical revisions remain preserved and every conclusion resolves to source material."}
               </p>
             </div>
 
-            <div data-reveal style={{ "--sf-reveal-delay": "60ms" }} className="min-w-0 max-w-full overflow-hidden rounded-[22px] border border-[#D1D9E6] bg-white px-5 py-6 text-slate-900 shadow-sm">
-              <PipelineRail items={pipeline} lang={lang} />
+            <div className="border-t border-[#52656B]">
+              {pipeline.map(([module, zhTitle, enTitle, zhDesc, enDesc], index) => (
+                <div key={module} data-reveal style={{ "--sf-reveal-delay": (index * 35) + "ms" }} className="grid gap-3 border-b border-[#43575D] py-5 sm:grid-cols-[60px_170px_minmax(0,1fr)]">
+                  <div className="text-[13px] font-medium text-[#91A2A6]">{module}</div>
+                  <div className="text-[16px] font-medium">{zh ? zhTitle : enTitle}</div>
+                  <div className="text-[14px] leading-6 text-[#B8C5C7]">{zh ? zhDesc : enDesc}</div>
+                </div>
+              ))}
             </div>
-          </div>
-
-          <div data-reveal className="mt-10 grid border-y border-slate-300 lg:grid-cols-3">
-            {(zh
-              ? [
-                  ["评测与回归", "系统持续回归来源接入、富化、事件处理和问答能力，每次新增数据源、模型或策略后都会重新验证既有行为保持稳定。"],
-                  ["工程运行", "工程层记录部署版本、运行指标、告警与恢复过程，使线上异常能够定位到具体版本和执行环境。"],
-                  ["安全约束", "系统把外部内容按低信任级别输入处理，关键结论需要回溯到证据，工具执行也只发生在明确授权的边界内。"],
-                ]
-              : [
-                  ["Evaluation & regression", "The system continuously regresses source ingestion, enrichment, incident handling and QA so new sources, models or policies do not silently break established behavior."],
-                  ["Engineering operations", "The engineering layer records deployment revisions, runtime metrics, alerts and recovery actions so production failures can be tied to a concrete version and execution environment."],
-                  ["Safety constraints", "The system treats external content as untrusted input, requires important conclusions to resolve to evidence, and keeps tool execution within explicit authorization boundaries."],
-                ]
-            ).map(([title, detail], index) => (
-              <div key={title} className={"py-5 " + (index ? "border-t border-slate-300 lg:border-l lg:border-t-0 lg:px-6" : "lg:pr-6")}>
-                <div className="text-[15px] font-semibold text-slate-950">{title}</div>
-                <div className="mt-2 text-[14px] leading-6 text-slate-700">{detail}</div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-[1500px] px-4 py-14 sm:px-5 lg:px-7 lg:py-16">
-          <div data-reveal className="max-w-[820px]">
-            <div className="text-[14px] font-semibold text-[#2559D6]">{zh ? "当前能力" : "CURRENT CAPABILITY"}</div>
-            <h2 className="mt-3 text-[28px] font-semibold tracking-[-.035em] text-slate-950">
-              {zh ? "已经覆盖的系统能力与当前建设面" : "Implemented capability and active build surface"}
+      <section className="bg-[#F7F7ED]">
+        <div className="mx-auto max-w-[1180px] px-5 py-20 lg:py-28">
+          <div data-reveal className="max-w-[900px]">
+            <div className="text-[13px] font-medium uppercase tracking-[.12em] text-[#6B7B80]">
+              {zh ? "当前系统" : "CURRENT SYSTEM"}
+            </div>
+            <h2 className="mt-4 text-[36px] font-medium leading-[1.12] tracking-[-.035em] text-[#21353D] sm:text-[44px]">
+              {zh ? "真实来源、真实案例和可回放记录共同构成当前展示。" : "Real sources, real cases and replayable records make up the current showcase."}
             </h2>
-            <p className="mt-3 text-[15px] leading-7 text-slate-700">
-              {zh
-                ? "多源采集、证据与版本管理、漏洞与事件关联已经进入稳定主链；自动调查和情报问答继续围绕真实调查案例完善。"
-                : "Multi-source ingestion, evidence and revision management, and vulnerability / incident linking are already in the stable path; automated investigation and intelligence QA continue to evolve around real cases."}
-            </p>
           </div>
 
-          <div data-reveal className="mt-7 border-y border-[#D1D9E6]">
-            {(zh
-              ? [
-                  ["01", "已覆盖", "多源情报采集", "覆盖漏洞数据库、代码平台、研究材料、厂商与社区、法规标准、互联网资产和安全事件来源。"],
-                  ["02", "已实现", "证据与版本管理", "保存来源版本、原文与观测时间，区分转载与独立来源，并保留冲突材料和历史变化。"],
-                  ["03", "已实现", "漏洞与事件关联", "关联 CVE / GHSA、软件包、仓库、PR、提交、发布、研究材料和安全事件，形成可追溯关系。"],
-                  ["04", "建设中", "调查与问答", "系统围绕待补证据继续查询和取证，并把已确认事实、冲突和待确认项组织成可引用的回答。"],
-                ]
-              : [
-                  ["01", "covered", "Multi-source intelligence", "Covers vulnerability databases, code platforms, research, vendor/community material, standards, internet assets and security incidents."],
-                  ["02", "implemented", "Evidence & revision management", "Preserves source revisions, raw text and observation time, distinguishes reposts from independent sources, and keeps conflicts and historical changes."],
-                  ["03", "implemented", "Vulnerability & incident linking", "Links CVE / GHSA, packages, repositories, PRs, commits, releases, research material and incidents into traceable relations."],
-                  ["04", "in progress", "Investigation & QA", "Continues evidence gathering around explicit gaps and organizes confirmed facts, conflicts and unknowns into citable answers."],
-                ]
-            ).map(([no, state, title, detail], index) => (
-              <div key={no} className={"grid gap-3 py-5 md:grid-cols-[70px_120px_220px_minmax(0,1fr)] md:items-start " + (index ? "border-t border-[#D1D9E6]" : "")}>
-                <div className="text-[14px] font-semibold text-slate-500">{no}</div>
-                <div><Badge tone={state === "建设中" || state === "in progress" ? "amber" : "green"}>{state}</Badge></div>
-                <div className="text-[16px] font-semibold text-slate-950">{title}</div>
-                <div className="text-[15px] leading-7 text-slate-700">{detail}</div>
+          <div data-reveal className="mt-12 grid border-y border-[#CDD5D1] sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["99", zh ? "具体来源条目" : "source entries"],
+              ["8", zh ? "来源类别" : "source classes"],
+              ["8", zh ? "真实调查案例" : "real investigations"],
+              ["M1–M6", zh ? "完整处理主链" : "end-to-end pipeline"],
+            ].map(([value, label], index) => (
+              <div key={label} className={"py-7 " + (index ? "border-t border-[#D8DEDA] sm:border-l sm:border-t-0" : "") + (index === 2 ? " sm:border-t lg:border-t-0" : "")}>
+                <div className="px-5 text-[34px] font-medium tracking-[-.04em] text-[#21353D]">{value}</div>
+                <div className="mt-2 px-5 text-[14px] text-[#657579]">{label}</div>
               </div>
             ))}
+          </div>
+
+          <div className="mt-10">
+            <ButtonLink href={zh ? "requirements.html" : "requirements.en.html"} variant="secondary">
+              {zh ? "继续查看系统需求与设计" : "Continue to requirements and design"} <ArrowRight className="size-4" />
+            </ButtonLink>
           </div>
         </div>
       </section>

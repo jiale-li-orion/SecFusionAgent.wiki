@@ -49,7 +49,7 @@ export function TechDesign({ lang }) {
         }
       />
 
-      <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-5 lg:px-7 lg:py-8">
+      <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-5 lg:px-7 lg:py-8">
         <Tabs defaultValue="data">
           <TabsList className="mb-5">
             <TabsTrigger value="data"><DatabaseZap className="mr-2 inline size-4" />{zh ? "数据平面" : "Data plane"}</TabsTrigger>
@@ -59,8 +59,8 @@ export function TechDesign({ lang }) {
           </TabsList>
 
           <TabsContent value="data" className="outline-none">
-            <div className="rounded-xl border border-[#D1D9E6] bg-white shadow-sm">
-              <div className="border-b border-[#D1D9E6] px-5 py-4">
+            <div className="rounded-xl border border-[#D6DDD8] bg-white shadow-sm">
+              <div className="border-b border-[#D6DDD8] px-5 py-4">
                 <SectionHeading
                   title={zh ? "外部来源 → 证据版本 → 结构化知识 → 多路检索" : "External world → Evidence → Knowledge → Query"}
                   description={zh ? "点击节点可以查看接口语义。节点顺序描述状态归属与依赖关系，同步调用时序由运行记录单独展示。" : "Click nodes for interface semantics. Order represents state ownership and dependency, not a synchronous call stack."}
@@ -71,8 +71,8 @@ export function TechDesign({ lang }) {
           </TabsContent>
 
           <TabsContent value="agent" className="outline-none">
-            <div className="rounded-xl border border-[#D1D9E6] bg-white shadow-sm">
-              <div className="border-b border-[#D1D9E6] px-5 py-4">
+            <div className="rounded-xl border border-[#D6DDD8] bg-white shadow-sm">
+              <div className="border-b border-[#D6DDD8] px-5 py-4">
                 <SectionHeading
                   title={zh ? "调查案例 → 待补证据 → 调查上下文 → Agent 执行器 → 研判" : "Case → EvidenceNeed → Context → Agent Runtime → Decision"}
                   description={zh ? "Agent 围绕显式待补证据采取动作；状态更新回到同一调查案例，历史版本持续保留。" : "The Agent acts only around explicit evidence gaps; state updates return to Case while historical revisions remain preserved."}
@@ -84,7 +84,7 @@ export function TechDesign({ lang }) {
 
           <TabsContent value="eval" className="outline-none">
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-              <div className="rounded-xl border border-[#D1D9E6] bg-white px-5 shadow-sm">
+              <div className="rounded-xl border border-[#D6DDD8] bg-white px-5 shadow-sm">
                 <Accordion type="multiple" defaultValue={["freeze", "measure"]}>
                   <AccordionItem value="freeze">
                     <AccordionTrigger>{zh ? "冻结外部世界与历史知识快照" : "WorldSnapshot / Historical Knowledge Read"}</AccordionTrigger>
@@ -105,7 +105,7 @@ export function TechDesign({ lang }) {
                 </Accordion>
               </div>
 
-              <div className="rounded-xl border border-[#C7D7FE] bg-[#EAF0FF] p-5 text-slate-900 shadow-sm">
+              <div className="rounded-xl border border-[#C5D4CF] bg-[#E9F0ED] p-5 text-slate-900 shadow-sm">
                 <div className="text-[16px] font-semibold text-slate-950">{zh ? "TD3 owner" : "TD3 owners"}</div>
                 <p className="mt-2 text-[14px] leading-6 text-slate-700">
                   {zh
@@ -131,8 +131,8 @@ export function TechDesign({ lang }) {
 
           <TabsContent value="diagrams" className="outline-none">
             <div className="grid gap-6 xl:grid-cols-2">
-              <div className="overflow-hidden rounded-xl border border-[#D1D9E6] bg-white shadow-sm">
-                <div className="flex items-center justify-between border-b border-[#D1D9E6] px-5 py-4">
+              <div className="overflow-hidden rounded-xl border border-[#D6DDD8] bg-white shadow-sm">
+                <div className="flex items-center justify-between border-b border-[#D6DDD8] px-5 py-4">
                   <div>
                     <div className="text-[15px] font-semibold text-slate-900">{zh ? "数据平面权威图" : "Authoritative data plane"}</div>
                     <div className="mt-0.5 text-[14px] text-slate-600">Wiki diagram</div>
@@ -141,8 +141,8 @@ export function TechDesign({ lang }) {
                 </div>
                 <iframe title={zh ? "数据平面技术图" : "Data plane diagram"} src={dataFrame} className="block h-[760px] w-full border-0 bg-white" />
               </div>
-              <div className="overflow-hidden rounded-xl border border-[#D1D9E6] bg-white shadow-sm">
-                <div className="flex items-center justify-between border-b border-[#D1D9E6] px-5 py-4">
+              <div className="overflow-hidden rounded-xl border border-[#D6DDD8] bg-white shadow-sm">
+                <div className="flex items-center justify-between border-b border-[#D6DDD8] px-5 py-4">
                   <div>
                     <div className="text-[15px] font-semibold text-slate-900">{zh ? "Agent 平面权威图" : "Authoritative Agent plane"}</div>
                     <div className="mt-0.5 text-[14px] text-slate-600">Wiki diagram</div>
@@ -155,11 +155,11 @@ export function TechDesign({ lang }) {
           </TabsContent>
         </Tabs>
 
-        <section className="mt-8 overflow-hidden rounded-xl border border-[#D1D9E6] bg-white shadow-sm">
-          <div className="border-b border-[#D1D9E6] px-5 py-4">
+        <section className="mt-8 overflow-hidden rounded-xl border border-[#D6DDD8] bg-white shadow-sm">
+          <div className="border-b border-[#D6DDD8] px-5 py-4">
             <SectionHeading title={zh ? "状态归属" : "State ownership"} description={zh ? "每层只写自己拥有的状态，跨层通过显式接口读取。" : "Each layer writes only the state it owns and reads across layers through explicit interfaces."} />
           </div>
-          <div className="divide-y divide-[#D1D9E6]">
+          <div className="divide-y divide-[#D6DDD8]">
             {ownerRows.map(([owner, state, scope]) => (
               <div key={owner} className="grid gap-3 px-5 py-4 md:grid-cols-[220px_minmax(0,1fr)_120px] md:items-center">
                 <div className="text-[15px] font-semibold text-slate-950">{owner}</div>

@@ -3,10 +3,10 @@ import { cn } from "../lib"
 
 export function ButtonLink({ children, href, variant = "primary", className, size = "md" }) {
   const styles = variant === "primary"
-    ? "bg-[#2559D6] !text-white hover:bg-[#1E47B8]"
+    ? "bg-[#195A69] !text-[#F7F7ED] hover:bg-[#164E5B]"
     : variant === "quiet"
       ? "bg-transparent text-slate-700 hover:bg-black/[.045]"
-      : "border border-[#D1D9E6] bg-white text-slate-900 hover:border-slate-400 hover:bg-slate-50"
+      : "border border-[#C9D1CC] bg-[#FBFBF5] text-[#21353D] hover:border-[#9EAEAA] hover:bg-white"
   const sizes = size === "sm" ? "h-9 px-3.5 text-[14px]" : "h-10 px-4 text-[14px]"
   return (
     <a href={href} className={cn("sf-pressable inline-flex items-center justify-center gap-2 rounded-lg font-semibold shadow-sm", styles, sizes, className)}>
@@ -19,13 +19,13 @@ export const PageHeader = WorkspaceHeader
 
 export function WorkspaceHeader({ title, description, eyebrow, actions, meta, aside, className }) {
   return (
-    <header data-reveal className={cn("border-b border-[#D1D9E6] bg-white/70", className)}>
-      <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-5 lg:px-7">
-        <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-          <div className="min-w-0">
-            {eyebrow ? <div className="mb-2 text-[14px] font-semibold text-[#2559D6]">{eyebrow}</div> : null}
-            <h1 className="text-[30px] font-semibold leading-tight tracking-[-.035em] text-[#172033] sm:text-[34px]">{title}</h1>
-            {description ? <p className="mt-2 max-w-[920px] text-[15px] leading-7 text-slate-700">{description}</p> : null}
+    <header data-reveal className={cn("border-b border-[#D6DDD8] bg-[#F7F7ED]", className)}>
+      <div className="mx-auto max-w-[1180px] px-5 py-14 sm:py-16">
+        <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
+          <div className="min-w-0 max-w-[880px]">
+            {eyebrow ? <div className="mb-4 text-[12px] font-medium uppercase tracking-[.12em] text-[#6B7B80]">{eyebrow}</div> : null}
+            <h1 className="text-[42px] font-medium leading-[1.06] tracking-[-.045em] text-[#21353D] sm:text-[54px]">{title}</h1>
+            {description ? <p className="mt-5 max-w-[820px] text-[17px] leading-8 text-[#5C6D72]">{description}</p> : null}
           </div>
           {aside ? <div className="w-full max-w-[380px] shrink-0">{aside}</div> : actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
         </div>
@@ -39,8 +39,8 @@ export function SectionHeading({ title, description, action, className }) {
   return (
     <div data-reveal className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="max-w-[850px]">
-        <h2 className="text-[22px] font-semibold leading-tight tracking-[-.025em] text-[#172033]">{title}</h2>
-        {description ? <p className="mt-2 text-[15px] leading-7 text-slate-700">{description}</p> : null}
+        <h2 className="text-[28px] font-medium leading-tight tracking-[-.035em] text-[#21353D]">{title}</h2>
+        {description ? <p className="mt-3 text-[15px] leading-7 text-[#5C6D72]">{description}</p> : null}
       </div>
       {action}
     </div>
@@ -79,11 +79,11 @@ export function KeyValueList({ rows, className }) {
 export function Badge({ children, tone = "neutral", className }) {
   const tones = {
     neutral: "border-[#D1D9E6] bg-slate-100 text-slate-700",
-    blue: "border-[#2559D6]/25 bg-[#EAF0FF] text-[#214DB8]",
+    blue: "border-[#195A69]/25 bg-[#E9F0ED] text-[#195A69]",
     green: "border-emerald-200 bg-emerald-50 text-emerald-800",
     amber: "border-[#B7791F]/25 bg-[#B7791F]/10 text-[#806332]",
     red: "border-[#C73B44]/25 bg-[#C73B44]/10 text-[#9f2f38]",
-    cyan: "border-[#BFCDF0] bg-[#EAF0FF] text-[#214DB8]",
+    cyan: "border-[#BFD1CC] bg-[#E9F0ED] text-[#195A69]",
     violet: "border-violet-200 bg-violet-50 text-violet-800",
   }
   return (
@@ -95,7 +95,7 @@ export function Badge({ children, tone = "neutral", className }) {
 
 export function TextLink({ href, children, className }) {
   return (
-    <a href={href} className={cn("inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#2559D6] hover:text-[#1E47B8]", className)}>
+    <a href={href} className={cn("inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#195A69] hover:text-[#164E5B]", className)}>
       {children} <ArrowRight className="size-4" />
     </a>
   )
