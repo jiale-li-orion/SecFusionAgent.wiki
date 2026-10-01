@@ -1295,7 +1295,7 @@ Breaking signal 先在 M1–M3 形成 IncidentCandidate。达到用户查询、p
 | `skill_versions` | PostgreSQL | applicability、procedure、失败 / 回退、validation 状态 |
 | `trajectories` | PostgreSQL + ArtifactStore 引用 | 状态 before / after、动作、工具、percept、成本、outcome |
 
-大体积原始输出不直接写入 trajectory row；运行时先写 ArtifactStore，再在状态事件、PerceptionEvent 或 TrajectoryEvent 中保存引用。`case_id / execution_id / parent_execution_id` 贯穿状态事件、预算账本和能力调用，使 M8 能够从最终 `DecisionResult` 回溯到对应的 EvidenceRef、具体工具调用、执行预算和世界版本。
+大体积原始输出不直接写入 trajectory row；运行时先写 ArtifactStore，再在状态事件、PerceptionEvent 或 TrajectoryEvent 中保存引用。当前实现中 `packages/runtime/artifacts` 是 Execution-scoped RuntimeArtifact owner：artifact identity 绑定 ExecutionRun、producer、logical name、trust class 与 content hash，blob 使用 content-addressed store，read 必须重新 hash 校验。RuntimeArtifact 不取得 M2 Evidence authority；只有显式 promotion 经过 Source/EvidenceIngress 后才能转成 Observation/EvidenceArtifact。M2 的 EvidenceArtifact object store 同样使用 content-addressed URI；若 durable metadata 仍在而 blob 丢失，exact Evidence replay 只能用同 content hash 的原始 envelope bytes 恢复相同 storage URI，不创建新的 Observation identity。`case_id / execution_id / parent_execution_id` 贯穿状态事件、预算账本和能力调用，使 M8 能够从最终 `DecisionResult` 回溯到对应的 EvidenceRef、具体工具调用、执行预算和世界版本。
 
 Case 与执行状态都必须可恢复。worker 在提交状态事件后崩溃，不会丢失已经确认的事实；尚未完成的感知动作根据 execution 状态和幂等键重试。WATCH Case 的等待条件、`next_poll_at` 和开放 EvidenceNeed 都写入持久状态，进程恢复后可以重新调度。Budget 的已消费项和 capability invocation 也必须持久化到足以避免“恢复后预算归零”或重复执行高成本副作用。
 

@@ -7,7 +7,7 @@
 | 设计责任 | 当前实现 | 复验结论 |
 |---|---|---|
 | M1 Source capability / acquisition lifecycle 分离 | `packages.sources` 持有 source definition/adapter；`packages.monitoring` 持有 scheduler、AcquisitionRun、cursor/backoff | 一致。source reachability 不等于产品 coverage，scheduled 与 query-time acquisition 共用 durable run identity |
-| M2 Evidence authority | `EvidenceIngress → Observation/EvidenceArtifact`；EvidenceAttachment 产生稳定 `evidence:<link_id>` | 一致。raw/provider/model output 不会直接成为事实 |
+| M2 Evidence authority | `EvidenceIngress → Observation/EvidenceArtifact`；EvidenceAttachment 产生稳定 `evidence:<link_id>`；S3-compatible ArtifactStore 使用 content-addressed URI，exact replay 会校验 durable metadata 指向的 blob 是否仍存在，缺失时只允许用同 content hash 的原始 replay bytes 恢复同 URI | 一致。raw/provider/model output 不会直接成为事实；Observation/EvidenceArtifact identity 不因 blob 恢复而变化 |
 | M3 canonical Knowledge / enrichment | `EvidenceBackedKnowledgeWriter` + `enrichment-v1`；EnrichmentRole 通过 admission/Task Runtime 执行 | 一致。Role 化没有把 Knowledge write authority 搬进 Agent runtime |
 | M3→M4 handoff | `packages.intelligence.retrieval` 返回 object/relation/EvidenceRef；M4 只保存引用和 Case-local proposition | 一致。M4 没有复制一份第二事实库 |
 | Task-first runtime | `TaskIntent → domain compiler → TASK_ADMISSION → TaskContract → Context/Budget/ExecutionEnvelope → TaskRun` | 一致。background enrichment 与 Workbench Investigation 都已走统一入口 |
@@ -19,6 +19,8 @@
 | A2A interoperability | deterministic mapping + read-only GetTask；inbound message 只到 TaskIntent | 一致。没有为了“支持 A2A”绕过 authentication/classification/domain binding 直接建 Task |
 
 实现与 TD2 的主要差异发生在 physical packaging，而非 responsibility：设计稿早期画出的 `investigation/query/`、`runtime/identity/`、`runtime/network/`、`runtime/audit/` 目前没有独立目录。query normalization/physical read planning 分别落在 TaskIntent parser、intelligence retrieval 与 Perception；identity/network 约束进入 ExecutionEnvelope/Policy/Sandbox；audit record 跟随 owner service 持久化。没有独立生命周期前不拆空 package。TD2 仓库映射已经按当前实现修正。
+
+RuntimeArtifact owner 已作为真实 tracked module 固定在 `packages/runtime/artifacts/`：ExecutionRun 产生的 model/tool/sandbox 大体积输出通过 content-addressed blob store 持久化，PostgreSQL 只保存 artifact identity / producer / trust / content hash / storage URI；每次 read 都重新校验 SHA-256。`.gitignore` 只忽略仓库根 `/artifacts/` 工作目录，不再误伤 Python package。RuntimeArtifact 与 M2 EvidenceArtifact 仍是两个 authority domain：前者只证明“这次执行产生了什么”，只有显式 `apps.observation_promotion` 经过 EvidenceIngress 后才能进入 Evidence authority。
 
 ## 2. 赛题目的性复验
 
