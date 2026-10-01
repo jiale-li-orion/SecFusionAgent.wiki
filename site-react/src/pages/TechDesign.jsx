@@ -3,9 +3,11 @@ import { ArrowUpRight, ExternalLink } from "lucide-react"
 import { Shell } from "../components/Shell"
 import { ArchitectureCanvas } from "../components/visuals"
 import { Badge, ButtonLink, WorkspaceHeader } from "../components/ui"
+import { useProjectStatus } from "../runtime"
 
 export function TechDesign({ lang }) {
   const zh = lang === "zh"
+  const projectStatus = useProjectStatus()
   const prefix = window.location.pathname.includes("/next/") ? "../" : ""
   const suffix = zh ? "zh" : "en"
   const dataFrame = prefix + "diagrams/tech-design." + suffix + ".html?v=20260930"
@@ -75,6 +77,32 @@ export function TechDesign({ lang }) {
       />
 
       <div className="mx-auto max-w-[1180px] px-5 py-16 lg:py-20">
+        <section data-reveal className="mb-20 grid gap-8 border-y border-[#C9D2CD] py-7 lg:grid-cols-[260px_minmax(0,1fr)]">
+          <div>
+            <div className="sf-rule-label">{zh ? "仓库当前状态" : "REPOSITORY STATE"}</div>
+            <div className="mt-2 text-[14px] leading-6 text-[#718084]">
+              {projectStatus
+                ? `main ${projectStatus.main_sha} · wiki ${projectStatus.wiki_sha}`
+                : (zh ? "部署时注入当前 main / wiki revision。" : "Current main / wiki revisions are injected at deploy time.")}
+            </div>
+          </div>
+          <div>
+            <div className="text-[18px] font-medium text-[#21353D]">
+              {projectStatus
+                ? (zh ? projectStatus.phase_zh : projectStatus.phase_en)
+                : (zh ? "M1–M3 持续数据平面 + Agent / QA / Evaluation Control Plane" : "M1–M3 Continuous Data Plane + Agent / QA / Evaluation Control Plane")}
+            </div>
+            {projectStatus ? (
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-[#718084]">
+                <span>{projectStatus.source_definitions} source definitions</span>
+                <span>{projectStatus.migrations} migrations</span>
+                <span>{projectStatus.test_files} test files</span>
+                <span>{projectStatus.quality_gate.join(" / ")}</span>
+              </div>
+            ) : null}
+          </div>
+        </section>
+
         <section>
           <div data-reveal className="max-w-[780px]">
             <div className="text-[12px] font-medium uppercase tracking-[.12em] text-[#718084]">{zh ? "数据平面" : "DATA PLANE"}</div>

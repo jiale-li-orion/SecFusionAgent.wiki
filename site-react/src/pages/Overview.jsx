@@ -231,7 +231,7 @@ export function Overview({ lang }) {
               {zh ? "AI 安全情报与调查系统" : "AI SECURITY INTELLIGENCE & INVESTIGATION"}
             </div>
 
-            <h1 className="sf-display mt-6 max-w-[1040px] text-[44px] leading-[1.04] text-[#172A31] sm:text-[52px] lg:text-[62px] xl:text-[68px]">
+            <h1 className="sf-display mt-6 max-w-[980px] text-[42px] leading-[1.06] text-[#172A31] sm:text-[48px] lg:text-[56px] xl:text-[60px]">
               {zh
                 ? "SecFusionAgent 把分散的安全情报，持续整理成一份有证据的调查。"
                 : "SecFusionAgent turns scattered security intelligence into an evidence-backed investigation."}
