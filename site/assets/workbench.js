@@ -181,13 +181,18 @@
     var value = await api('/api/v1/workbench/cases/' + encodeURIComponent(caseId));
     var s = value.state;
     var needs = value.evidence_needs || [];
+    var trajectories = value.trajectories || [];
+    var snapshots = value.snapshots || [];
     $('case-detail').classList.remove('workbench-empty');
     $('case-detail').innerHTML =
       '<div class="workbench-detail-head"><div><span class="workbench-kicker">' + escapeHtml(value.case.status) + ' · rev ' + s.case_revision + '</span><h3>' + escapeHtml(value.case.goal) + '</h3></div><code>' + escapeHtml(caseId) + '</code></div>' +
       '<div class="workbench-state-grid">' + stateBucket('Confirmed', s.confirmed || []) + stateBucket('Conflicts', s.conflicts || []) + stateBucket('Unknowns', s.unknowns || []) + stateBucket('Hypotheses', s.hypotheses || []) + '</div>' +
-      '<section class="workbench-needs"><div class="workbench-subhead"><h4>EvidenceNeed</h4><button id="start-case-run" class="ui-button ui-button--primary ui-button--sm"' + (needs.length ? '' : ' disabled') + '>' + tr('启动 Investigation Task', 'Start Investigation Task') + '</button></div>' +
+      '<section class="workbench-needs"><div class="workbench-subhead"><h4>EvidenceNeed</h4><div class="workbench-run-controls"><select id="case-task-kind" class="workbench-input workbench-select"><option value="investigate_relation">investigate_relation</option><option value="verify_version_fix">verify_version_fix</option><option value="resolve_conflict">resolve_conflict</option><option value="investigate_incident">investigate_incident</option><option value="watch_incident">watch_incident</option><option value="assess_normative_applicability">assess_normative_applicability</option><option value="observe_live_asset">observe_live_asset</option></select><button id="start-case-run" class="ui-button ui-button--primary ui-button--sm"' + (needs.length ? '' : ' disabled') + '>' + tr('启动 Investigation Task', 'Start Investigation Task') + '</button></div></div>' +
       (needs.map(function (need) { return '<div class="workbench-record"><div><strong>' + escapeHtml(need.proposition_or_question) + '</strong><span>' + escapeHtml(need.purpose) + '</span></div><div>' + pill(need.status) + '<small>P' + need.priority + '</small></div></div>'; }).join('') || '<p class="workbench-muted">' + tr('没有 EvidenceNeed。', 'No EvidenceNeeds.') + '</p>') + '</section>' +
-      '<section><h4>Current decision</h4><pre class="workbench-code workbench-code--inner">' + escapeHtml(pretty(s.current_decision)) + '</pre></section>';
+      '<section><h4>Current decision</h4><pre class="workbench-code workbench-code--inner">' + escapeHtml(pretty(s.current_decision)) + '</pre></section>' +
+      '<section class="workbench-replay"><h4>M7 replay coordinates</h4>' +
+      '<div class="workbench-two-up"><div><strong class="workbench-mini-title">Trajectory</strong>' + (trajectories.map(function (item) { return '<div class="workbench-record"><div><strong>' + escapeHtml(item.trajectory_id) + '</strong><span>' + escapeHtml(item.outcome || item.status) + '</span></div><small>' + item.tool_calls + ' tools</small></div>'; }).join('') || '<p class="workbench-muted">—</p>') + '</div>' +
+      '<div><strong class="workbench-mini-title">Snapshot</strong>' + (snapshots.map(function (item) { return '<div class="workbench-record"><div><strong>' + escapeHtml(item.snapshot_id) + '</strong><span>case rev ' + item.case_revision + ' · world ' + (item.knowledge_revision == null ? '—' : item.knowledge_revision) + '</span></div><small>' + escapeHtml(item.policy_revision) + '</small></div>'; }).join('') || '<p class="workbench-muted">—</p>') + '</div></div></section>';
     var runButton = $('start-case-run');
     if (runButton) runButton.addEventListener('click', function () { startCaseRun(caseId, needs); });
   }
@@ -212,10 +217,12 @@
 
   async function startCaseRun(caseId, needs) {
     var open = needs.filter(function (item) { return item.status === 'open' || item.status === 'blocked'; });
+    var kindControl = $('case-task-kind');
+    var taskKind = kindControl ? kindControl.value : 'investigate_relation';
     try {
       var result = await api('/api/v1/workbench/cases/' + encodeURIComponent(caseId) + '/runs', {
         method: 'POST',
-        body: JSON.stringify({task_kind: 'investigate_relation', required_need_ids: open.map(function (item) { return item.need_id; })})
+        body: JSON.stringify({task_kind: taskKind, required_need_ids: open.map(function (item) { return item.need_id; })})
       });
       await loadTasks();
       await selectTask(result.run.run_id);
