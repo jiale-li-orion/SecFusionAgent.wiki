@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { motion } from "motion/react"
 import {
   CheckCircle2,
@@ -35,8 +36,9 @@ function RailButton({ active, href, label, Icon }) {
     <Tooltip content={label}>
       <motion.a
         href={href}
-        whileHover={{ scale: 1.07, x: 2 }}
-        whileTap={{ scale: .96 }}
+        whileHover={{ scale: 1.035, x: 1 }}
+        whileTap={{ scale: .975 }}
+        transition={{ duration: .18, ease: [.22, 1, .36, 1] }}
         className={cn(
           "relative grid size-11 place-items-center rounded-xl transition",
           active
@@ -54,6 +56,31 @@ function RailButton({ active, href, label, Icon }) {
 
 export function Shell({ lang = "zh", page, children }) {
   const current = pageMeta[page] || pageMeta.overview
+
+  useEffect(() => {
+    const nodes = [...document.querySelectorAll("[data-reveal]")]
+    if (!nodes.length) return undefined
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (reduced || !("IntersectionObserver" in window)) {
+      nodes.forEach((node) => node.setAttribute("data-reveal-visible", "true"))
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          entry.target.setAttribute("data-reveal-visible", "true")
+          observer.unobserve(entry.target)
+        })
+      },
+      { rootMargin: "0px 0px -9% 0px", threshold: 0.08 }
+    )
+
+    nodes.forEach((node) => observer.observe(node))
+    return () => observer.disconnect()
+  }, [page, lang])
 
   return (
     <TooltipProvider>
@@ -82,7 +109,9 @@ export function Shell({ lang = "zh", page, children }) {
             <Tooltip content="GitHub">
               <motion.a
                 href="https://github.com/jiale-li-orion/SecFusionAgent"
-                whileHover={{ scale: 1.07 }}
+                whileHover={{ scale: 1.035 }}
+                whileTap={{ scale: .975 }}
+                transition={{ duration: .18, ease: [.22, 1, .36, 1] }}
                 className="grid size-11 place-items-center rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               >
                 <Github className="size-[19px]" />
@@ -103,7 +132,7 @@ export function Shell({ lang = "zh", page, children }) {
           </div>
         </aside>
 
-        <header className="fixed inset-x-0 top-0 z-40 h-[58px] border-b border-[#D1D9E6] bg-white/95 backdrop-blur md:left-[74px]">
+        <header className="sf-topbar fixed inset-x-0 top-0 z-40 h-[58px] border-b border-[#D1D9E6] bg-white/95 backdrop-blur md:left-[74px]">
           <div className="flex h-full items-center gap-3 px-4 md:px-5 lg:px-7">
             <div className="flex min-w-0 items-center gap-2">
               <span className="hidden text-[14px] font-semibold text-slate-900 sm:inline">SecFusionAgent</span>

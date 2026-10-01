@@ -50,55 +50,80 @@ export function CaseConstellation({ lang = "zh" }) {
         <div className="mt-2 text-[15px] text-slate-600">{zh ? "系统持续把新证据和关系写入同一个调查状态。" : "The system continuously writes new evidence and relations into the same investigation state."}</div>
       </div>
       <div className="absolute right-6 top-6 z-10 flex items-center gap-2 text-[14px] text-slate-600">
-        <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_0_5px_rgba(52,211,153,.09)]" />
+        <span className="sf-live-dot size-2 rounded-full bg-emerald-500 text-emerald-500" />
         live
       </div>
 
       <svg className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M20 24 C34 24,38 45,48 50" stroke="#2559D6" strokeOpacity=".78" strokeWidth=".38" fill="none" />
-        <path d="M19 54 C31 54,37 51,48 50" stroke="#2559D6" strokeOpacity=".86" strokeWidth=".46" fill="none" />
-        <path d="M27 78 C38 72,41 59,48 50" stroke="#7567C8" strokeOpacity=".72" strokeWidth=".38" fill="none" />
-        <path d="M56 50 C67 44,70 25,79 20" stroke="#B7791F" strokeOpacity=".76" strokeWidth=".38" fill="none" />
-        <path d="M56 50 C70 50,75 49,84 49" stroke="#0F766E" strokeOpacity=".72" strokeWidth=".38" fill="none" />
-        <path d="M56 50 C67 58,70 73,76 78" stroke="#7567C8" strokeOpacity=".72" strokeWidth=".38" fill="none" />
-        <path d="M49 54 C50 66,50 72,50 84" stroke="#B7791F" strokeOpacity=".75" strokeDasharray="1.2 1.4" strokeWidth=".34" fill="none" />
+        {[
+          ["M20 24 C34 24,38 45,48 50", "#2559D6", .78, .38],
+          ["M19 54 C31 54,37 51,48 50", "#2559D6", .86, .46],
+          ["M27 78 C38 72,41 59,48 50", "#7567C8", .72, .38],
+          ["M56 50 C67 44,70 25,79 20", "#B7791F", .76, .38],
+          ["M56 50 C70 50,75 49,84 49", "#0F766E", .72, .38],
+          ["M56 50 C67 58,70 73,76 78", "#7567C8", .72, .38],
+        ].map(([d, stroke, opacity, width], index) => (
+          <motion.path
+            key={d}
+            d={d}
+            stroke={stroke}
+            strokeOpacity={opacity}
+            strokeWidth={width}
+            fill="none"
+            pathLength="1"
+            initial={{ pathLength: 0, opacity: .15 }}
+            animate={{ pathLength: 1, opacity: 1 }}
+            transition={{ delay: .12 + index * .07, duration: .55, ease: [.22, 1, .36, 1] }}
+          />
+        ))}
+        <motion.path
+          d="M49 54 C50 66,50 72,50 84"
+          stroke="#B7791F"
+          strokeOpacity=".75"
+          strokeDasharray="1.2 1.4"
+          strokeWidth=".34"
+          fill="none"
+          pathLength="1"
+          initial={{ pathLength: 0, opacity: 0 }}
+          animate={{ pathLength: 1, opacity: 1 }}
+          transition={{ delay: .56, duration: .5, ease: [.22, 1, .36, 1] }}
+        />
       </svg>
 
       {nodes.map((node, index) => (
-        <motion.div
+        <div
           key={node.label}
-          initial={{ opacity: 0, scale: .85 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: .05 + index * .05, duration: .32 }}
           className="absolute z-10 -translate-x-1/2 -translate-y-1/2"
           style={{ left: node.x + "%", top: node.y + "%" }}
         >
-          <div className="flex items-center gap-2 whitespace-nowrap text-[14px] font-medium text-slate-700">
+          <motion.div
+            initial={{ opacity: 0, y: 7 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: .15 + index * .07, duration: .34, ease: [.22, 1, .36, 1] }}
+            className="flex items-center gap-2 whitespace-nowrap text-[14px] font-medium text-slate-700"
+          >
             <span className="size-2.5 rounded-full shadow-[0_0_0_5px_rgba(36,87,214,.05)]" style={{ background: node.tone }} />
             <span>{node.label}</span>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       ))}
 
-      <motion.div
-        initial={{ opacity: 0, scale: .82 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: .42 }}
-        className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"
-      >
-        <div className="relative grid size-[126px] place-items-center rounded-full border border-[#BFD0F5] bg-white text-center shadow-[0_16px_45px_rgba(36,87,214,.14)]">
-          <motion.span
-            animate={{ scale: [1, 1.08, 1], opacity: [.45, .15, .45] }}
-            transition={{ duration: 3.4, repeat: Infinity }}
-            className="absolute inset-[-14px] rounded-full border border-[#2559D6]/24"
-          />
-          <div>
-            <ShieldCheck className="mx-auto size-5 text-[#2559D6]" />
-            <div className="mt-2 text-[15px] font-semibold">{zh ? "调查案例" : "CASE"}</div>
-            <div className="mt-1 text-[14px] text-slate-600">{zh ? "Hugging Face 入侵事件" : "HF intrusion"}</div>
+      <div className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2">
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: .38, ease: [.22, 1, .36, 1] }}
+        >
+          <div className="relative grid size-[126px] place-items-center rounded-full border border-[#BFD0F5] bg-white text-center shadow-[0_16px_45px_rgba(36,87,214,.14)] [animation:sf-breathe_3.6s_ease-in-out_infinite]">
+            <span className="sf-live-dot absolute inset-[-14px] rounded-full border border-[#2559D6]/24 text-[#2559D6]" />
+            <div>
+              <ShieldCheck className="mx-auto size-5 text-[#2559D6]" />
+              <div className="mt-2 text-[15px] font-semibold">{zh ? "调查案例" : "CASE"}</div>
+              <div className="mt-1 text-[14px] text-slate-600">{zh ? "Hugging Face 入侵事件" : "HF intrusion"}</div>
+            </div>
           </div>
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
 
       <div className="absolute bottom-[72px] left-1/2 z-10 -translate-x-1/2 text-center">
         <div className="text-[14px] font-semibold text-[#9A6818]">{zh ? "待补证据" : "EvidenceNeed"}</div>
@@ -225,7 +250,7 @@ export function ActivityFeed({ items, lang = "zh" }) {
 export function PipelineRail({ items, lang = "zh" }) {
   const zh = lang === "zh"
   return (
-    <div className="overflow-x-auto pb-1">
+    <div data-reveal className="overflow-x-auto pb-1">
       <div className="flex min-w-[980px] items-start">
         {items.map(([module, zhTitle, enTitle, zhDesc, enDesc, state], index) => (
           <div key={module} className="contents">

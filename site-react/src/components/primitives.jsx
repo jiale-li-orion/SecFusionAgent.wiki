@@ -36,10 +36,10 @@ export const SheetClose = DialogPrimitive.Close
 export function SheetContent({ className, children, title }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-slate-950/24 backdrop-blur-[1px]" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-slate-950/24 backdrop-blur-[1px] data-[state=open]:animate-[sf-overlay-in_.18s_ease-out_both]" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed inset-y-0 right-0 z-[90] flex w-[min(94vw,760px)] flex-col border-l border-[#D1D9E6] bg-white shadow-[-24px_0_80px_rgba(15,23,42,.18)] outline-none",
+          "fixed inset-y-0 right-0 z-[90] flex w-[min(94vw,760px)] flex-col border-l border-[#D1D9E6] bg-white shadow-[-24px_0_80px_rgba(15,23,42,.18)] outline-none data-[state=open]:animate-[sf-sheet-in_.24s_var(--sf-ease-out)_both]",
           className
         )}
       >
@@ -51,7 +51,16 @@ export function SheetContent({ className, children, title }) {
 }
 
 export const Tabs = TabsPrimitive.Root
-export const TabsContent = TabsPrimitive.Content
+export function TabsContent({ className, children, ...props }) {
+  return (
+    <TabsPrimitive.Content
+      className={cn("outline-none data-[state=active]:animate-[sf-panel-in_.18s_var(--sf-ease-out)_both]", className)}
+      {...props}
+    >
+      {children}
+    </TabsPrimitive.Content>
+  )
+}
 
 export function TabsList({ className, children }) {
   return (
@@ -65,7 +74,7 @@ export function TabsTrigger({ className, children, ...props }) {
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "rounded-md px-3.5 py-2 text-[14px] font-medium text-slate-700 outline-none transition hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-[#2559D6]/30 data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-sm",
+        "rounded-md px-3.5 py-2 text-[14px] font-medium text-slate-700 outline-none transition-[color,background-color,box-shadow,transform] duration-200 ease-[var(--sf-ease-out)] hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-[#2559D6]/30 active:scale-[.98] data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-sm",
         className
       )}
       {...props}
@@ -98,7 +107,7 @@ export function AccordionTrigger({ className, children }) {
     <AccordionPrimitive.Header>
       <AccordionPrimitive.Trigger className={cn("group flex w-full items-center justify-between gap-4 py-4 text-left text-[15px] font-semibold text-slate-900", className)}>
         {children}
-        <ChevronDown className="size-4 shrink-0 text-slate-600 transition group-data-[state=open]:rotate-180" />
+        <ChevronDown className="size-4 shrink-0 text-slate-600 transition-transform duration-200 ease-[var(--sf-ease-out)] group-data-[state=open]:rotate-180" />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )
@@ -121,7 +130,7 @@ export function PopoverContent({ className, children, align = "end", sideOffset 
       <PopoverPrimitive.Content
         align={align}
         sideOffset={sideOffset}
-        className={cn("z-50 w-[300px] rounded-xl border border-[#D1D9E6] bg-white p-4 shadow-[0_18px_60px_rgba(42,60,92,.16)] outline-none", className)}
+        className={cn("z-50 w-[300px] rounded-xl border border-[#D1D9E6] bg-white p-4 shadow-[0_18px_60px_rgba(42,60,92,.16)] outline-none data-[state=open]:animate-[sf-panel-in_.18s_var(--sf-ease-out)_both]", className)}
       >
         {children}
       </PopoverPrimitive.Content>
@@ -138,7 +147,7 @@ export function DropdownMenuContent({ className, children, align = "end" }) {
       <DropdownPrimitive.Content
         align={align}
         sideOffset={8}
-        className={cn("z-50 min-w-[180px] rounded-xl border border-[#D1D9E6] bg-white p-1.5 shadow-[0_18px_60px_rgba(42,60,92,.16)] outline-none", className)}
+        className={cn("z-50 min-w-[180px] rounded-xl border border-[#D1D9E6] bg-white p-1.5 shadow-[0_18px_60px_rgba(42,60,92,.16)] outline-none data-[state=open]:animate-[sf-panel-in_.18s_var(--sf-ease-out)_both]", className)}
       >
         {children}
       </DropdownPrimitive.Content>
@@ -168,10 +177,10 @@ export const DialogClose = DialogPrimitive.Close
 export function DialogContent({ className, children, title }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-[#172033]/35 backdrop-blur-[2px]" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-[#172033]/35 backdrop-blur-[2px] data-[state=open]:animate-[sf-overlay-in_.18s_ease-out_both]" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-[90] max-h-[86vh] w-[min(92vw,760px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-[#D1D9E6] bg-white shadow-[0_28px_100px_rgba(42,60,92,.28)] outline-none",
+          "fixed left-1/2 top-1/2 z-[90] max-h-[86vh] w-[min(92vw,760px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-[#D1D9E6] bg-white shadow-[0_28px_100px_rgba(42,60,92,.28)] outline-none data-[state=open]:animate-[sf-dialog-in_.2s_var(--sf-ease-out)_both]",
           className
         )}
       >
@@ -193,7 +202,7 @@ export function ToggleGroup({ className, children, ...props }) {
 export function ToggleItem({ className, children, ...props }) {
   return (
     <ToggleGroupPrimitive.Item
-      className={cn("rounded-md px-3 py-1.5 text-[14px] font-medium text-slate-700 transition hover:text-slate-950 data-[state=on]:bg-white data-[state=on]:text-slate-950 data-[state=on]:shadow-sm", className)}
+      className={cn("rounded-md px-3 py-1.5 text-[14px] font-medium text-slate-700 transition-[color,background-color,box-shadow,transform] duration-200 ease-[var(--sf-ease-out)] hover:text-slate-950 active:scale-[.98] data-[state=on]:bg-white data-[state=on]:text-slate-950 data-[state=on]:shadow-sm", className)}
       {...props}
     >
       {children}

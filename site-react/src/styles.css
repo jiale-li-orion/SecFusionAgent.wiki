@@ -11,6 +11,7 @@
   --sf-blue-hover: #1e47b8;
   --sf-blue-soft: #eaf0ff;
   --sf-line: #d1d9e6;
+  --sf-ease-out: cubic-bezier(.22, 1, .36, 1);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -27,6 +28,58 @@ button, a { -webkit-tap-highlight-color: transparent; }
 a { text-decoration: none; }
 button, select { font: inherit; }
 button { cursor: pointer; }
+
+.sf-pressable {
+  transition:
+    transform .2s var(--sf-ease-out),
+    background-color .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease,
+    color .2s ease;
+}
+
+.sf-pressable:hover {
+  transform: translateY(-1px);
+}
+
+.sf-pressable:active {
+  transform: translateY(0) scale(.985);
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity .28s var(--sf-ease-out),
+    transform .28s var(--sf-ease-out);
+  transition-delay: var(--sf-reveal-delay, 0ms);
+}
+
+[data-reveal][data-reveal-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.sf-topbar {
+  transition:
+    background-color .2s ease,
+    box-shadow .2s ease,
+    border-color .2s ease;
+}
+
+.sf-live-dot {
+  position: relative;
+}
+
+.sf-live-dot::after {
+  position: absolute;
+  inset: -5px;
+  content: "";
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  opacity: 0;
+  animation: sf-signal-ping 2.6s var(--sf-ease-out) infinite;
+}
 
 .sf-scrollbar {
   scrollbar-width: thin;
@@ -47,7 +100,49 @@ button { cursor: pointer; }
   to { height: 0; opacity: 0; }
 }
 
+@keyframes sf-panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sf-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sf-sheet-in {
+  from { opacity: .7; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes sf-dialog-in {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)) scale(.995); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes sf-signal-ping {
+  0% { opacity: .38; transform: scale(.65); }
+  70%, 100% { opacity: 0; transform: scale(1.55); }
+}
+
+@keyframes sf-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+
+@keyframes sf-line-draw {
+  from { stroke-dashoffset: 1; opacity: .15; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .sf-live-dot::after {
+    animation: none !important;
+  }
   *, *::before, *::after {
     scroll-behavior: auto !important;
     transition-duration: .001ms !important;

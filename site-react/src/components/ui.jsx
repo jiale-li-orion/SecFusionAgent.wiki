@@ -9,7 +9,7 @@ export function ButtonLink({ children, href, variant = "primary", className, siz
       : "border border-[#D1D9E6] bg-white text-slate-900 hover:border-slate-400 hover:bg-slate-50"
   const sizes = size === "sm" ? "h-9 px-3.5 text-[14px]" : "h-10 px-4 text-[14px]"
   return (
-    <a href={href} className={cn("inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition shadow-sm", styles, sizes, className)}>
+    <a href={href} className={cn("sf-pressable inline-flex items-center justify-center gap-2 rounded-lg font-semibold shadow-sm", styles, sizes, className)}>
       {children}
     </a>
   )
@@ -19,7 +19,7 @@ export const PageHeader = WorkspaceHeader
 
 export function WorkspaceHeader({ title, description, eyebrow, actions, meta, aside, className }) {
   return (
-    <header className={cn("border-b border-[#D1D9E6] bg-white/70", className)}>
+    <header data-reveal className={cn("border-b border-[#D1D9E6] bg-white/70", className)}>
       <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-5 lg:px-7">
         <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0">
@@ -37,7 +37,7 @@ export function WorkspaceHeader({ title, description, eyebrow, actions, meta, as
 
 export function SectionHeading({ title, description, action, className }) {
   return (
-    <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <div data-reveal className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="max-w-[850px]">
         <h2 className="text-[22px] font-semibold leading-tight tracking-[-.025em] text-[#172033]">{title}</h2>
         {description ? <p className="mt-2 text-[15px] leading-7 text-slate-700">{description}</p> : null}
@@ -49,7 +49,7 @@ export function SectionHeading({ title, description, action, className }) {
 
 export function MetricStrip({ items, className }) {
   return (
-    <div className={cn("grid overflow-hidden rounded-xl border border-[#D1D9E6] bg-white shadow-sm sm:grid-cols-2 xl:grid-cols-4", className)}>
+    <div data-reveal className={cn("grid overflow-hidden rounded-xl border border-[#D1D9E6] bg-white shadow-sm sm:grid-cols-2 xl:grid-cols-4", className)}>
       {items.map(([label, value, detail], index) => (
         <div key={label} className={cn("px-5 py-4", index ? "border-t border-[#D1D9E6] sm:border-l sm:border-t-0 xl:border-l" : "")}>
           <div className="text-[14px] font-medium text-slate-600">{label}</div>

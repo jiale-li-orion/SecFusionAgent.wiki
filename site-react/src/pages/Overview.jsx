@@ -31,7 +31,7 @@ export function Overview({ lang }) {
     <Shell lang={lang} page="overview">
       <section className="overflow-hidden border-b border-[#D1D9E6] bg-white">
         <div className="mx-auto grid max-w-[1500px] gap-10 px-4 py-10 sm:px-5 lg:px-7 lg:py-14 xl:grid-cols-[minmax(430px,.82fr)_minmax(620px,1.18fr)] xl:items-center">
-          <div className="max-w-[610px]">
+          <div data-reveal className="max-w-[610px]">
             <div className="flex items-center gap-3 text-[14px] font-semibold text-[#2559D6]">
               <span className="h-px w-8 bg-[#2559D6]" />
               {zh ? "AI 安全情报系统" : "AI SECURITY INTELLIGENCE"}
@@ -69,12 +69,14 @@ export function Overview({ lang }) {
             </div>
           </div>
 
-          <CaseConstellation lang={lang} />
+          <div data-reveal style={{ "--sf-reveal-delay": "70ms" }}>
+            <CaseConstellation lang={lang} />
+          </div>
         </div>
       </section>
 
       <section className="border-b border-[#D1D9E6] bg-white">
-        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-5 sm:px-5 lg:px-7">
+        <div data-reveal className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-5 sm:px-5 lg:px-7">
           <span className="text-[14px] font-semibold text-slate-600">{zh ? "8 类来源" : "8 source classes"}</span>
           {sources.map((item) => (
             <span key={item} className="flex items-center gap-2 text-[14px] font-medium text-slate-700">
@@ -88,7 +90,7 @@ export function Overview({ lang }) {
       <section className="mx-auto max-w-[1500px] px-4 py-16 sm:px-5 lg:px-7 lg:py-20">
         <div className="grid gap-12 xl:grid-cols-[minmax(0,1.18fr)_360px]">
           <div>
-            <div className="max-w-[820px]">
+            <div data-reveal className="max-w-[820px]">
               <div className="text-[14px] font-semibold text-[#2559D6]">{zh ? "代表性真实事件 · 2026" : "FLAGSHIP CASE / 2026"}</div>
               <h2 className="mt-3 text-[30px] font-semibold leading-tight tracking-[-.035em] text-slate-950 sm:text-[34px]">
                 {zh ? "同一个调查案例里，证据角色始终分开。" : "One Case, with evidence roles kept separate."}
@@ -96,7 +98,7 @@ export function Overview({ lang }) {
               <p className="mt-4 text-[16px] leading-8 text-slate-700">{zh ? hfCase.summaryZh : hfCase.summaryEn}</p>
             </div>
 
-            <div className="mt-10 border-t border-slate-300">
+            <div data-reveal className="mt-10 border-t border-slate-300">
               {relations.map(([state, detail, tone], index) => (
                 <div key={state} className="grid gap-4 border-b border-[#D1D9E6] py-5 sm:grid-cols-[58px_150px_minmax(0,1fr)] sm:items-start">
                   <div className="text-[14px] font-semibold text-slate-500">0{index + 1}</div>
@@ -107,7 +109,7 @@ export function Overview({ lang }) {
             </div>
           </div>
 
-          <aside className="border-l border-slate-300 pl-6 xl:pl-8">
+          <aside data-reveal style={{ "--sf-reveal-delay": "60ms" }} className="border-l border-slate-300 pl-6 xl:pl-8">
             <div className="text-[14px] font-semibold text-slate-600">{zh ? "事件指标" : "Incident metrics"}</div>
             <div className="mt-6">
               {hfCase.metrics.map(([value, zhLabel, enLabel], index) => (
@@ -123,7 +125,7 @@ export function Overview({ lang }) {
           </aside>
         </div>
 
-        <div className="mt-12 grid border-y border-[#D1D9E6] lg:grid-cols-3">
+        <div data-reveal className="mt-12 grid border-y border-[#D1D9E6] lg:grid-cols-3">
           {(zh
             ? [
                 ["情报监测", "系统持续从厂商公告、受影响项目复盘、安全快讯、技术博客、GitHub、漏洞数据库和独立调查中发现与同一事件有关的新材料，并记录每条材料的发布时间、来源角色与上游引用关系。"],
@@ -147,7 +149,7 @@ export function Overview({ lang }) {
       <section className="border-t border-[#D1D9E6] bg-[#F7F9FC] text-slate-950">
         <div className="mx-auto max-w-[1500px] px-4 py-14 sm:px-5 lg:px-7 lg:py-16">
           <div className="grid gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
-            <div>
+            <div data-reveal>
               <div className="text-[14px] font-semibold text-[#2559D6]">{zh ? "系统处理主链" : "SYSTEM PIPELINE"}</div>
               <h2 className="mt-3 text-[28px] font-semibold tracking-[-.035em]">{zh ? "M1–M6 共享同一套状态对象" : "M1–M6 share one state model"}</h2>
               <p className="mt-3 text-[15px] leading-7 text-slate-700">
@@ -155,12 +157,12 @@ export function Overview({ lang }) {
               </p>
             </div>
 
-            <div className="min-w-0 max-w-full overflow-hidden rounded-[22px] border border-[#D1D9E6] bg-white px-5 py-6 text-slate-900 shadow-sm">
+            <div data-reveal style={{ "--sf-reveal-delay": "60ms" }} className="min-w-0 max-w-full overflow-hidden rounded-[22px] border border-[#D1D9E6] bg-white px-5 py-6 text-slate-900 shadow-sm">
               <PipelineRail items={pipeline} lang={lang} />
             </div>
           </div>
 
-          <div className="mt-10 grid border-y border-slate-300 lg:grid-cols-3">
+          <div data-reveal className="mt-10 grid border-y border-slate-300 lg:grid-cols-3">
             {(zh
               ? [
                   ["评测与回归", "系统持续回归来源接入、富化、事件处理和问答能力，每次新增数据源、模型或策略后都会重新验证既有行为保持稳定。"],
@@ -184,7 +186,7 @@ export function Overview({ lang }) {
 
       <section className="bg-white">
         <div className="mx-auto max-w-[1500px] px-4 py-14 sm:px-5 lg:px-7 lg:py-16">
-          <div className="max-w-[820px]">
+          <div data-reveal className="max-w-[820px]">
             <div className="text-[14px] font-semibold text-[#2559D6]">{zh ? "当前能力" : "CURRENT CAPABILITY"}</div>
             <h2 className="mt-3 text-[28px] font-semibold tracking-[-.035em] text-slate-950">
               {zh ? "已经覆盖的系统能力与当前建设面" : "Implemented capability and active build surface"}
@@ -196,7 +198,7 @@ export function Overview({ lang }) {
             </p>
           </div>
 
-          <div className="mt-7 border-y border-[#D1D9E6]">
+          <div data-reveal className="mt-7 border-y border-[#D1D9E6]">
             {(zh
               ? [
                   ["01", "已覆盖", "多源情报采集", "覆盖漏洞数据库、代码平台、研究材料、厂商与社区、法规标准、互联网资产和安全事件来源。"],

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { motion } from "motion/react"
 import {
   Clock3,
   ExternalLink,
@@ -49,10 +50,10 @@ export function Lifecycle({ lang }) {
       />
 
       <div className="mx-auto max-w-[1700px] px-3 py-4 sm:px-4 lg:px-5">
-        <div className="grid min-h-[760px] overflow-hidden rounded-2xl border border-[#D1D9E6] bg-white shadow-[0_18px_60px_rgba(42,60,92,.08)] lg:grid-cols-[270px_minmax(0,1fr)_340px]">
+        <div data-reveal className="grid min-h-[760px] overflow-hidden rounded-2xl border border-[#D1D9E6] bg-white shadow-[0_18px_60px_rgba(42,60,92,.08)] lg:grid-cols-[270px_minmax(0,1fr)_340px]">
           <aside className="border-b border-[#D1D9E6] bg-[#F7F7F4] lg:border-b-0 lg:border-r">
             <div className="flex items-center justify-between border-b border-[#D1D9E6] px-4 py-3">
-              <div>
+              <div data-reveal>
                 <div className="text-[14px] font-semibold text-slate-900">{zh ? "真实调查案例" : "Real cases"}</div>
                 <div className="mt-1 text-[14px] leading-6 text-slate-600">
                   {zh
@@ -78,7 +79,7 @@ export function Lifecycle({ lang }) {
                         window.history.replaceState({}, "", url)
                       }}
                       className={cn(
-                        "mb-1 w-full rounded-xl px-3 py-3 text-left transition",
+                        "mb-1 w-full rounded-xl px-3 py-3 text-left transition-[background-color,color,box-shadow,transform] duration-200 ease-[var(--sf-ease-out)] active:scale-[.99]",
                         active ? "bg-[#EAF0FF] text-[#1E47B8] shadow-sm" : "text-slate-700 hover:bg-white"
                       )}
                     >
@@ -314,7 +315,13 @@ export function Lifecycle({ lang }) {
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-2xl border border-[#D1D9E6] bg-white shadow-sm">
+              <div data-reveal style={{ "--sf-reveal-delay": "60ms" }} className="overflow-hidden rounded-2xl border border-[#D1D9E6] bg-white shadow-sm">
+                <motion.div
+                  key={replayEvent.title}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: .22, ease: [.22, 1, .36, 1] }}
+                >
                 <div className="flex flex-col gap-5 border-b border-[#D1D9E6] px-5 py-5 lg:flex-row lg:items-start lg:justify-between">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -358,6 +365,7 @@ export function Lifecycle({ lang }) {
                   <div className="text-[14px] font-semibold text-slate-900">{replay.streamTitle}</div>
                   <p className="mt-2 text-[15px] leading-7 text-slate-700">{replayEvent.streamText}</p>
                 </div>
+                </motion.div>
               </div>
             </div>
           </div>
