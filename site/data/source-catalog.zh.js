@@ -2,7 +2,7 @@ window.SOURCE_CATALOG = {
   columnLabels: ["来源", "负责事实", "处理路径", "接入方式"],
   countLabel: "项",
   statusLabels: {
-    owned: "固定来源",
+    owned: "固定接入",
     partial: "部分覆盖",
     dynamic: "按事件解析"
   },
@@ -26,6 +26,8 @@ window.SOURCE_CATALOG = {
             { name: "NVD", kind: "漏洞富化", role: "CVSS、CWE、引用、发布时间与最后修改时间。", path: "高频监测", status: "owned", impl: "归属：nvd-cves-2" },
             { name: "OSV", kind: "软件包与版本", role: "package、affected versions、引用与修改时间，贴近软件包生态。", path: "按需查询", status: "owned", impl: "归属：osv-vulnerabilities" },
             { name: "CISA KEV", kind: "现实利用", role: "已知在野利用、加入时间、要求动作与勒索软件使用状态。", path: "按需查询", status: "owned", impl: "归属：cisa-kev" },
+            { name: "FIRST EPSS", kind: "利用概率", role: "每日 EPSS probability、percentile 与 score date，用于漏洞利用风险排序。", path: "按需查询 / 日级快照", status: "owned", impl: "归属：first-epss" },
+            { name: "Red Hat CSAF/VEX", kind: "厂商受影响状态", role: "CSAF/VEX 产品状态、not affected 理由与厂商修复判断。", path: "按需查询 / 证据冻结", status: "owned", impl: "归属：redhat-csaf-vex" },
             { name: "CNNVD", kind: "国内漏洞体系", role: "作为国内漏洞身份、分类和通报来源进入统一漏洞关联。", path: "外部查询", status: "owned", impl: "归属：cnnvd-vulnerabilities" },
             { name: "CNVD", kind: "国内漏洞体系", role: "作为国内漏洞共享、通报和 AI 行业漏洞信息来源进入统一漏洞关联。", path: "外部查询", status: "owned", impl: "归属：cnvd-vulnerabilities" }
           ]

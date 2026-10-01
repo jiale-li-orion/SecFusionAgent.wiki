@@ -2,7 +2,7 @@ window.SOURCE_CATALOG = {
   columnLabels: ["Source", "Fact ownership", "Processing path", "Integration mode"],
   countLabel: "items",
   statusLabels: {
-    owned: "Fixed source",
+    owned: "Fixed integration",
     partial: "Partial coverage",
     dynamic: "Resolved per case"
   },
@@ -26,6 +26,8 @@ window.SOURCE_CATALOG = {
             { name: "NVD", kind: "vulnerability enrichment", role: "CVSS, CWE, references, publication time and last-modified time.", path: "frequent monitoring", status: "owned", impl: "owner: nvd-cves-2" },
             { name: "OSV", kind: "package & version", role: "Package, affected versions, references and modification time aligned with package ecosystems.", path: "on-demand query", status: "owned", impl: "owner: osv-vulnerabilities" },
             { name: "CISA KEV", kind: "real-world exploitation", role: "Known exploitation, date added, required actions and ransomware-use state.", path: "on-demand query", status: "owned", impl: "owner: cisa-kev" },
+            { name: "FIRST EPSS", kind: "exploitation probability", role: "Daily EPSS probability, percentile and score date for exploit-risk prioritization.", path: "on-demand query / daily snapshot", status: "owned", impl: "owner: first-epss" },
+            { name: "Red Hat CSAF/VEX", kind: "vendor applicability", role: "CSAF/VEX product status, not-affected justification and vendor remediation judgment.", path: "on-demand query / frozen evidence", status: "owned", impl: "owner: redhat-csaf-vex" },
             { name: "CNNVD", kind: "China vulnerability system", role: "Domestic vulnerability identity, classification and advisory context.", path: "external query", status: "owned", impl: "owner: cnnvd-vulnerabilities" },
             { name: "CNVD", kind: "China vulnerability system", role: "Domestic vulnerability sharing, advisories and AI-sector vulnerability information.", path: "external query", status: "owned", impl: "owner: cnvd-vulnerabilities" }
           ]

@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="assets/palette.css?v=20260927a">
 <link rel="stylesheet" href="assets/visual-polish.css?v=20260927a">
 <link rel="stylesheet" href="assets/visual-system-v2.css?v=20260927a">
+<link rel="stylesheet" href="assets/data-plane-runtime.css?v=20261002a">
 </head>
 <body class="page-editorial page-sources page-sources-v6">
 <header class="topbar">
@@ -48,8 +49,78 @@
         <a href="source-catalog.en.html#assets" style="--radar-tone:#20a8c0"><span>07</span><strong>Assets</strong><i></i><small>Shodan · Censys · FOFA</small></a>
         <a href="source-catalog.en.html#incidents" style="--radar-tone:#c77a43"><span>08</span><strong>Incidents</strong><i></i><small>Signal · Telemetry · RCA</small></a>
       </div>
-      <div class="source-radar-foot"><span>99 source entries</span><span>63 fixed sources</span><span>on-demand assets</span></div>
+      <div class="source-radar-foot"><span>101 source entries</span><span>66 executable sources</span><span>on-demand assets</span></div>
     </aside>
+  </section>
+
+  <section class="section dp-runtime" id="live-monitoring" data-dp-runtime data-dp-lang="en">
+    <div class="dp-runtime-head">
+      <div>
+        <span class="dp-runtime-kicker">LIVE DATA PLANE · SCHEDULED MONITORING</span>
+        <h2>Continuous monitoring runtime</h2>
+        <p>Only scheduled acquisition after the public monitoring epoch enters this view. Fresh changes, backfill, query-time reads, and bootstrap corpus ingestion remain separate denominators.</p>
+      </div>
+      <div class="dp-window-switch" aria-label="Runtime metric window">
+        <button type="button" data-dp-window="1h" aria-pressed="true">1h</button>
+        <button type="button" data-dp-window="6h" aria-pressed="false">6h</button>
+        <button type="button" data-dp-window="24h" aria-pressed="false">24h</button>
+        <button type="button" data-dp-window="168h" aria-pressed="false">7d</button>
+      </div>
+    </div>
+    <div class="dp-kpis">
+      <article><span class="dp-runtime-label">Catalog → Exec → Scheduled</span><strong data-dp="portfolio">—</strong><small>product commitments → runtime owners → active monitors</small></article>
+      <article><span class="dp-runtime-label">Fresh changes</span><strong data-dp="fresh">—</strong><small>new/updated external events in <span data-dp="window-label">1h</span></small></article>
+      <article><span class="dp-runtime-label">Fresh breadth</span><strong data-dp="fresh-breadth">—</strong><small>contributing sources / categories</small></article>
+      <article><span class="dp-runtime-label">Scheduled run OK</span><strong data-dp="run-ok">—</strong><small>success + no_change / terminal runs</small></article>
+      <article><span class="dp-runtime-label">Event → Knowledge p95</span><strong data-dp="knowledge-p95">—</strong><small>fresh events only</small></article>
+      <article><span class="dp-runtime-label">Evidence integrity</span><strong data-dp="integrity">—</strong><small>physical evidence since public epoch</small></article>
+    </div>
+    <div class="dp-runtime-grid">
+      <article class="dp-panel">
+        <div class="dp-panel-head"><h3>Fresh / Backfill hourly flow</h3><span data-dp="trend-scale">—</span></div>
+        <svg class="dp-trend" data-dp-trend viewBox="0 0 640 150" preserveAspectRatio="none" aria-label="Fresh and backfill hourly traffic"></svg>
+        <div class="dp-legend"><span><i></i>Fresh external change</span><span><i></i>Backfill</span></div>
+      </article>
+      <article class="dp-panel">
+        <div class="dp-panel-head"><h3>Current source health</h3><span><span data-dp="categories">—</span> actively monitored classes</span></div>
+        <div class="dp-health-summary">
+          <div class="dp-health-row" data-state="healthy" data-dp-health="healthy"><span>Healthy</span><div class="dp-health-track"><i></i></div><strong>—</strong></div>
+          <div class="dp-health-row" data-state="degraded" data-dp-health="degraded"><span>Degraded</span><div class="dp-health-track"><i></i></div><strong>—</strong></div>
+          <div class="dp-health-row" data-state="blocked" data-dp-health="blocked"><span>Blocked</span><div class="dp-health-track"><i></i></div><strong>—</strong></div>
+          <div class="dp-health-row" data-state="warming" data-dp-health="warming"><span>Warming</span><div class="dp-health-track"><i></i></div><strong>—</strong></div>
+        </div>
+        <div class="dp-runtime-notes">
+          <div><span class="dp-runtime-label">Healthy rate</span><strong data-dp="health-rate">—</strong></div>
+          <div><span class="dp-runtime-label">Provider fail</span><strong data-dp="provider-fail">—</strong></div>
+          <div><span class="dp-runtime-label">Runtime fail</span><strong data-dp="runtime-fail">—</strong></div>
+          <div><span class="dp-runtime-label">Queue p95</span><strong data-dp="queue-p95">—</strong></div>
+          <div><span class="dp-runtime-label">Execution p95</span><strong data-dp="exec-p95">—</strong></div>
+        </div>
+      </article>
+    </div>
+    <article class="dp-panel dp-category-panel">
+      <div class="dp-panel-head"><h3>Eight-class runtime profile</h3><span>one measurement class per physical source</span></div>
+      <div class="dp-category-wrap">
+        <table class="dp-category-table">
+          <thead><tr><th>Class</th><th>Scheduled</th><th>Fresh</th><th>Backfill</th><th>Knowledge writes</th><th>Text growth</th><th>Run OK</th><th>Provider fail</th><th>Runtime fail</th></tr></thead>
+          <tbody data-dp-categories></tbody>
+        </table>
+      </div>
+    </article>
+    <article class="dp-panel dp-source-panel">
+      <div class="dp-panel-head"><h3>Source flow drill-down</h3><span>sorted by Fresh → Observation → Knowledge writes</span></div>
+      <div class="dp-category-wrap">
+        <table class="dp-category-table dp-source-table">
+          <thead><tr><th>Source</th><th>Class</th><th>Fresh</th><th>Obs</th><th>Writes</th><th>Evidence</th><th>Run OK</th><th>Provider fail</th><th>Runtime fail</th></tr></thead>
+          <tbody data-dp-sources></tbody>
+        </table>
+      </div>
+    </article>
+    <div class="dp-runtime-foot">
+      <span>Public monitoring epoch: <strong data-dp="epoch">—</strong> · earlier rows are bootstrap / corpus prefill.</span>
+      <span>Backfill <strong data-dp="backfill">—</strong> · writes/obs <strong data-dp="writes-per-obs">—</strong> · Top-1 fresh share <strong data-dp="top1">—</strong> · DB <strong data-dp="database">—</strong></span>
+      <span>snapshot <strong data-dp="generated">—</strong></span>
+    </div>
   </section>
 
   <section class="section source-basis-v6">
@@ -145,12 +216,14 @@
   </section>
 
   <section class="section implementation-v6">
-    <div class="implementation-v6-row implementation-summary-v7"><div><span>Current source catalog</span><strong>8 source classes · 99 source entries · 63 fixed sources</strong></div><p>Fixed sources cover routine monitoring; affected-project incident reports and event-specific GitHub remediation objects are resolved when a case requires them.</p><a href="source-catalog.en.html">View full source catalog →</a></div>
+    <div class="implementation-v6-row implementation-summary-v7"><div><span>Current source catalog</span><strong>8 source classes · 101 source entries · 66 executable sources</strong></div><p>Fixed sources cover routine monitoring; affected-project incident reports and event-specific GitHub remediation objects are resolved when a case requires them.</p><a href="source-catalog.en.html">View full source catalog →</a></div>
   </section>
 </main>
 <footer><div class="footer-row"><span>M1 discovery · M2 evidence & normalization · M3 enrichment & linking · M4 investigation context</span></div></footer>
 <script src="assets/site.js"></script>
 <script src="assets/ui.js"></script>
 <script src="assets/visual-polish.js?v=20260927a"></script>
+<script src="data/data-plane-runtime.js"></script>
+<script src="assets/data-plane-runtime.js?v=20261002a"></script>
 </body>
 </html>
