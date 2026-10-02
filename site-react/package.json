@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "npm run sync:data && vite --host 0.0.0.0",
     "build": "npm run sync:data && npm run lint:copy && vite build",
+    "promote": "node scripts/promote-site.cjs",
+    "build:promote": "npm run build && npm run promote",
     "preview": "vite preview --host 0.0.0.0",
     "sync:data": "node scripts/sync-cases.cjs && node scripts/sync-source-catalog.cjs",
     "lint:copy": "node scripts/lint-judge-copy.cjs"

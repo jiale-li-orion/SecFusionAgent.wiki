@@ -66,7 +66,7 @@ export function Requirements({ lang }) {
         ["角色责任", "用户负责调查目标与确认；数据源负责外部事实；AI Agent（智能体）负责补证动作；系统负责保存证据、状态和执行记录。"],
         ["对象边界", "系统把外部原文保存为原始文档，把可引用版本固定为证据版本，再把实体与关系组织进结构化知识；一次调查由调查案例承载，待补证据显式记录下一步取证目标，所有重要变化通过历史版本保留。"],
         ["证据约束", "结论必须能够回到具体来源与来源版本；冲突、待确认项和关系强度都会单独保存。"],
-        ["验收语义", "真实调查案例、历史回放、标准评测集与回归验证共同验证能力；直接证据仍待补充的关系会进入待确认状态。"],
+        ["验收语义", "真实调查案例、历史回放、标准评测集与回归验证共同验证能力；关系证据进入待确认状态后继续驱动补证。"],
       ]
     : [
         ["Role ownership", "Users own investigation goals and confirmation; sources own external facts; the Agent owns evidence-gathering actions; the system preserves evidence, state and execution records."],
@@ -82,7 +82,7 @@ export function Requirements({ lang }) {
         ["M3", "情报富化与关联", "围绕漏洞、版本、修复、利用状态、开发对象和跨来源关系补齐事实；富化字段继续携带来源证据。"],
         ["M4", "调查上下文", "Case / InvestigationState 持有已确认事实、冲突、开放问题、EvidenceNeed 与历史 revision，是 M5 与 M6 共用的 durable state。"],
         ["M5", "Agent 调查", "Task / Context / Capability / Policy / Budget / Execution 约束调查动作；外部结果先经过证据入口，再由 StatePatch Gate 更新调查状态。"],
-        ["M6", "研判与问答", "Decision Runtime 只消费当前调查状态与受控 retrieval context，形成带引用的 typed result；证据不足时产生 continuation request。"],
+        ["M6", "研判与问答", "Decision Runtime 消费当前调查状态与受控 retrieval context，形成带引用的 typed result；证据缺口会生成 continuation request 继续补证。"],
         ["M7", "评测", "冻结 world、deployment、benchmark case 与 model execution coordinate，记录可重放的 CaseRun、指标、回归与比赛报告。"],
         ["M8", "工程与运行", "承载部署、健康检查、TaskEvent、WATCH wake/resume、日志、trace、恢复与长期运行；运行失败与 provider failure 分开归因。"],
       ]
@@ -101,7 +101,7 @@ export function Requirements({ lang }) {
     ? [
         ["原始文档（Document）", "原始文档保存系统获取到的外部原文或规范文档，并把内容本身与后续结构化对象分开管理。", "系统需要保留来源身份、发布时间、具体来源版本和可恢复的原文内容。"],
         ["证据版本（Evidence）", "证据版本表示已经被固定、能够直接引用的具体来源版本，它是调查结论与外部事实之间的可追溯边界。", "系统需要保留 source role、provenance、content location，以及能够定位到原文的引用信息。"],
-        ["结构化知识（Knowledge）", "结构化知识把证据版本中的实体和关系规范化为可查询状态，同时允许多个来源对同一对象给出不同事实。", "系统需要保留 identity、relation、conflict 和 history，使归并后的知识持续携带来源差异。"],
+        ["结构化知识（Knowledge）", "结构化知识把证据版本中的实体和关系规范化为可查询状态，同时保留多个来源对同一对象给出的差异事实。", "系统需要保留 identity、relation、conflict 和 history，使归并后的知识持续携带来源差异。"],
         ["调查案例（Case）", "调查案例保存一次调查当前已经确认的事实、待确认项和正在继续追查的证据。", "系统需要保留已知事实、待确认项、待补证据和历史版本，使后续执行能够从同一调查状态继续。"],
         ["待补证据（EvidenceNeed）", "待补证据把调查中的证据缺口显式化，并说明这条证据的目标、原因和下一步验证动作。", "系统需要保留目标、原因、状态和后续调查任务，使 Agent 的动作能够对应一个明确缺口。"],
         ["历史版本（Revision）", "历史版本记录来源内容或调查状态发生过的具体变化，使历史时刻能够被恢复和比较。", "系统需要保留 timestamp、parent、diff 和 replay 所需的信息，并通过追加版本持续保存旧状态。"],
@@ -122,7 +122,7 @@ export function Requirements({ lang }) {
         "新增证据会追加到同一调查案例，历史状态通过版本链持续保留。",
         "冲突、待确认项和弱关系都会作为独立状态保留下来。",
         "监测、富化、调查和问答都会记录每个调查案例的可比较评测指标。",
-        "直接证据仍待补充的关系会保持待确认状态，并转成待补证据继续追踪。",
+        "关系证据进入待确认状态后，会转成待补证据继续追踪。",
       ]
     : [
         "Important facts resolve to a source and concrete revision.",

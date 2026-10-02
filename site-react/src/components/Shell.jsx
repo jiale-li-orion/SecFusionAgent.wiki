@@ -92,7 +92,7 @@ export function Shell({ lang = "zh", page, children }) {
             <span className="sf-live-dot size-1.5 rounded-full bg-[#1E7A63] text-[#1E7A63]" />
             {runtime
               ? (lang === "zh"
-                  ? `${taxonomy.scheduled_monitors} 个 scheduled monitor 正在运行 · ${health.healthy} healthy / ${health.degraded} degraded / ${health.blocked} blocked`
+                  ? `${taxonomy.scheduled_monitors} 个主动监测来源正在运行 · ${health.healthy} 健康 / ${health.degraded} 降级 / ${health.blocked} 阻塞`
                   : `${taxonomy.scheduled_monitors} scheduled monitors · ${health.healthy} healthy / ${health.degraded} degraded / ${health.blocked} blocked`)
               : (lang === "zh" ? "持续监测运行数据正在载入。" : "Loading continuous monitoring runtime.")}
           </span>

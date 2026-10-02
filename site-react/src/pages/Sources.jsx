@@ -97,7 +97,7 @@ function RuntimePanel({ lang, runtime }) {
           <h2 className="sf-display mt-3 text-[34px] leading-[1.12] text-[#21353D] sm:text-[38px]">{zh ? "持续监测运行面板" : "Continuous monitoring runtime"}</h2>
           <p className="mt-4 text-[16px] leading-7 text-[#52666C]">
             {zh
-              ? "只统计正式 monitoring epoch 之后的 scheduled acquisition。Fresh、Backfill、按需查询和历史预埋分开记账；下面的曲线、健康状态与来源下钻直接读取运行快照。"
+              ? "正式 monitoring epoch 之后的主动采集进入这一运行面。Fresh、Backfill、按需查询和历史预埋分别记账；曲线、健康状态与来源下钻直接读取运行快照。"
               : "Only scheduled acquisition after the public monitoring epoch enters this view. Fresh, backfill, query-time reads and bootstrap ingestion remain separate denominators."}
           </p>
         </div>
@@ -118,12 +118,12 @@ function RuntimePanel({ lang, runtime }) {
 
       <div data-reveal className="mt-7 grid border-y border-[#CBD4CF] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {[
-          [`${runtime.taxonomy.catalog_entries} → ${runtime.taxonomy.executable_sources} → ${runtime.taxonomy.scheduled_monitors}`, "Catalog → Exec → Scheduled", zh ? "产品来源 → 可执行 owner → 主动监测" : "catalog → executable owners → scheduled monitors"],
-          [String(current.fresh_external_changes ?? 0), zh ? "Fresh changes" : "Fresh changes", zh ? `${windowKey === "168h" ? "7d" : windowKey} 内新增/更新外部事件` : `new/updated external events in ${windowKey === "168h" ? "7d" : windowKey}`],
-          [`${current.fresh_contributing_sources ?? 0}/${current.fresh_contributing_categories ?? 0}`, "Fresh breadth", zh ? "贡献 source / category" : "contributing sources / categories"],
-          [formatPercent(current.scheduled_run_success_rate), "Scheduled run OK", "success + no_change / terminal runs"],
-          [formatDuration(current.fresh_knowledge_latency_p95_seconds), "Event → Knowledge p95", zh ? "只计算 fresh event" : "fresh events only"],
-          [formatPercent(epochIntegrity), "Evidence integrity", zh ? "正式 epoch 内物理证据闭环" : "physical evidence since public epoch"],
+          [`${runtime.taxonomy.catalog_entries} → ${runtime.taxonomy.executable_sources} → ${runtime.taxonomy.scheduled_monitors}`, zh ? "来源目录 → 可执行来源 → 主动监测" : "Catalog → Exec → Scheduled", zh ? "产品覆盖 → 运行 owner → 主动监测" : "catalog → executable owners → scheduled monitors"],
+          [String(current.fresh_external_changes ?? 0), zh ? "外部新增 / 更新" : "Fresh changes", zh ? `${windowKey === "168h" ? "7d" : windowKey} 内的新变化` : `new/updated external events in ${windowKey === "168h" ? "7d" : windowKey}`],
+          [`${current.fresh_contributing_sources ?? 0}/${current.fresh_contributing_categories ?? 0}`, zh ? "变化覆盖" : "Fresh breadth", zh ? "贡献来源 / 来源类别" : "contributing sources / categories"],
+          [formatPercent(current.scheduled_run_success_rate), zh ? "监测执行成功率" : "Scheduled run OK", "success + no_change / terminal runs"],
+          [formatDuration(current.fresh_knowledge_latency_p95_seconds), zh ? "事件进入知识 p95" : "Event → Knowledge p95", zh ? "统计 fresh event" : "fresh events only"],
+          [formatPercent(epochIntegrity), zh ? "证据闭环率" : "Evidence integrity", zh ? "正式 epoch 内物理证据闭环" : "physical evidence since public epoch"],
         ].map(([value, label, detail], index) => (
           <div key={label} className={`min-w-0 px-4 py-5 ${index ? "border-t border-[#D6DDD8] sm:border-l sm:border-t-0" : ""} ${index >= 2 ? "sm:border-t lg:border-t-0" : ""}`}>
             <div className="text-[12px] font-medium tracking-[.04em] text-[#718084]">{label}</div>
@@ -143,6 +143,7 @@ function RuntimePanel({ lang, runtime }) {
             <span className="text-[13px] text-[#718084]">max {maxValue}/h</span>
           </div>
           <div className="mt-5 border-y border-[#D6DDD8] py-5">
+            <div className="relative">
             <svg className="h-[210px] w-full overflow-visible" viewBox="0 0 640 150" preserveAspectRatio="none" aria-label={zh ? "Fresh 与 Backfill 小时流量曲线" : "Fresh and backfill hourly traffic"}>
               <line x1="0" y1="150" x2="640" y2="150" stroke="#D6DDD8" strokeWidth="1" />
               <line x1="0" y1="75" x2="640" y2="75" stroke="#E2E6E1" strokeWidth="1" />
@@ -170,6 +171,19 @@ function RuntimePanel({ lang, runtime }) {
                 transition={{ duration: .45 }}
               />
             </svg>
+            {maxValue === 1 && !fresh.some(Boolean) && !backfill.some(Boolean) ? (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-8 text-center">
+                <div>
+                  <div className="text-[15px] font-medium text-[#41565D]">{zh ? "当前窗口保持稳定" : "No fresh or backfill changes in this window"}</div>
+                  <div className="mt-2 text-[13px] leading-6 text-[#7A878A]">
+                    {zh
+                      ? `${current.scheduled_runs ?? 0} 次主动监测持续运行，记录 ${current.observations ?? 0} 次观测与 ${current.canonical_writes ?? 0} 次知识写入。`
+                      : `${current.scheduled_runs ?? 0} scheduled runs produced ${current.observations ?? 0} observations and ${current.canonical_writes ?? 0} knowledge writes.`}
+                  </div>
+                </div>
+              </div>
+            ) : null}
+            </div>
             <div className="mt-3 flex gap-6 text-[13px] text-[#657579]">
               <span className="inline-flex items-center gap-2"><i className="h-[2px] w-4 bg-[#195A69]" />Fresh external change</span>
               <span className="inline-flex items-center gap-2"><i className="h-[2px] w-4 bg-[#B7791F]" />Backfill</span>
@@ -178,7 +192,7 @@ function RuntimePanel({ lang, runtime }) {
         </article>
 
         <article data-reveal>
-          <div className="sf-rule-label">SOURCE HEALTH</div>
+          <div className="sf-rule-label">{zh ? "来源健康状态" : "SOURCE HEALTH"}</div>
           <h3 className="sf-display mt-2 text-[26px] text-[#21353D]">{zh ? "当前来源健康状态" : "Current source health"}</h3>
           <div className="mt-5 space-y-4 border-y border-[#D6DDD8] py-5">
             {[
@@ -206,10 +220,10 @@ function RuntimePanel({ lang, runtime }) {
           <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-4 text-[13px]">
             {[
               ["Healthy rate", formatPercent(scheduled ? (health.healthy || 0) / scheduled : null)],
-              ["Provider fail", formatPercent(current.provider_boundary_failure_rate)],
-              ["Runtime fail", formatPercent(current.runtime_owned_failure_rate)],
-              ["Queue p95", formatDuration(current.queue_delay_p95_seconds)],
-              ["Execution p95", formatDuration(current.execution_p95_seconds)],
+              [zh ? "外部数据源失败" : "Provider fail", formatPercent(current.provider_boundary_failure_rate)],
+              [zh ? "系统执行失败" : "Runtime fail", formatPercent(current.runtime_owned_failure_rate)],
+              [zh ? "排队 p95" : "Queue p95", formatDuration(current.queue_delay_p95_seconds)],
+              [zh ? "执行 p95" : "Execution p95", formatDuration(current.execution_p95_seconds)],
             ].map(([label, value]) => (
               <div key={label} className="border-t border-[#D6DDD8] pt-3">
                 <div className="text-[#718084]">{label}</div>
@@ -283,7 +297,7 @@ function RuntimePanel({ lang, runtime }) {
                   <td className="px-3 py-3.5">{formatPercent(flow.runtime_owned_failure_rate)}</td>
                 </tr>
               )) : (
-                <tr><td colSpan="9" className="py-6 text-center text-[#718084]">{zh ? "当前窗口尚无 scheduled run" : "No scheduled runs in this window"}</td></tr>
+                <tr><td colSpan="9" className="py-6 text-center text-[#718084]">{zh ? "当前窗口等待下一次主动监测记录" : "Waiting for the next scheduled run in this window"}</td></tr>
               )}
             </tbody>
           </table>

@@ -280,10 +280,10 @@ export function Overview({ lang }) {
             </div>
             <div className="grid border-y border-[#CBD4CF] sm:grid-cols-2 xl:grid-cols-4">
               {[
-                [`${catalogEntries} → ${executableSources} → ${scheduledMonitors}`, zh ? "Catalog → Exec → Scheduled" : "Catalog → Exec → Scheduled"],
-                [health ? `${health.healthy} / ${health.degraded} / ${health.blocked}` : "—", zh ? "Healthy / Degraded / Blocked" : "Healthy / Degraded / Blocked"],
-                [formatPercent(lastHour?.scheduled_run_success_rate), zh ? "最近 1h Scheduled run OK" : "Last 1h scheduled run OK"],
-                [formatDuration(lastHour?.queue_delay_p95_seconds), zh ? "最近 1h Queue p95" : "Last 1h queue p95"],
+                [`${catalogEntries} → ${executableSources} → ${scheduledMonitors}`, zh ? "来源目录 → 可执行来源 → 主动监测" : "Catalog → Exec → Scheduled"],
+                [health ? `${health.healthy} / ${health.degraded} / ${health.blocked}` : "—", zh ? "健康 / 降级 / 阻塞" : "Healthy / Degraded / Blocked"],
+                [formatPercent(lastHour?.scheduled_run_success_rate), zh ? "最近 1h 监测执行成功率" : "Last 1h scheduled run OK"],
+                [formatDuration(lastHour?.queue_delay_p95_seconds), zh ? "最近 1h 排队 p95" : "Last 1h queue p95"],
               ].map(([value, label], index) => (
                 <div key={label} className={index ? "border-t border-[#D6DDD8] px-4 py-5 sm:border-l sm:border-t-0" : "px-4 py-5"}>
                   <div className="text-[22px] font-medium tracking-[-.025em] text-[#21353D]">{value}</div>

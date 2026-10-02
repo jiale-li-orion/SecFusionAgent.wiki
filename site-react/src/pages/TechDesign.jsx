@@ -16,7 +16,7 @@ export function TechDesign({ lang }) {
   const ownerRows = zh
     ? [
         ["证据与结构化知识", "数据平面拥有来源、具体版本、规范化对象、关系和冲突状态，其他模块通过显式读取接口使用这些事实，来源语义由数据平面统一维护。", "数据平面"],
-        ["产品用例与 API", "Application 层组合产品行为：Question、Investigation、Monitoring 与 Read Surface 进入既有 Domain Runtime，不复制 M4–M7 的状态权限。", "Application"],
+        ["产品用例与 API", "Application 层组合 Question、Investigation、Monitoring 与 Read Surface，并复用既有 Domain Runtime 与 M4–M7 状态权限。", "Application"],
         ["调查案例", "Agent 平面通过调查案例保存当前问题、已确认事实、待确认项、待补证据和历史状态，使一次调查能够跨多轮执行连续推进。", "智能体平面"],
         ["Agent 执行器", "Agent 执行器会记录任务、工具调用、尝试次数、资源使用和状态更新，使一次自动调查的执行过程能够被解释、复现和审计。", "智能体平面"],
         ["评测与回归", "评测层保存标准评测集、案例运行记录、评测指标、回归结果和比赛报告，使方法变化与部署变化能够在固定输入下被比较。", "评测层"],
@@ -31,11 +31,11 @@ export function TechDesign({ lang }) {
 
   const runtimeRows = zh
     ? [
-        ["01", "统一 Task admission", "TaskIntent → domain binding/compiler → TASK_ADMISSION Policy → TaskContract → Context / Budget / ExecutionEnvelope → TaskRun。后台富化、调查任务和 Product Question 共用同一 admission seam。"],
+        ["01", "统一任务准入（Task admission）", "TaskIntent → domain binding/compiler → TASK_ADMISSION Policy → TaskContract → Context / Budget / ExecutionEnvelope → TaskRun。后台富化、调查任务和产品问答共用同一 admission seam。"],
         ["02", "M4 调查状态", "Case、InvestigationState、EvidenceNeed、StatePatch Gate 已形成 durable owner；新证据通过同一状态链进入，冲突、开放问题和历史 revision 持续保留。"],
-        ["03", "Product QA / Session", "POST /api/v1/questions 已接入 M6 Decision Runtime；DecisionResultStore、QuestionSession、RetrievalInvocation 和 Case-read profile 保存稳定 decision / target / retrieval coordinate。"],
+        ["03", "问答与会话（Product QA / Session）", "POST /api/v1/questions 已接入 M6 Decision Runtime；DecisionResultStore、QuestionSession、RetrievalInvocation 和 Case-read profile 保存稳定 decision / target / retrieval coordinate。"],
         ["04", "Capability / Policy / Budget", "Capability visibility 与 invocation policy 分离，Budget / Execution coordinate 持久化；外部读取统一经过 Acquisition → EvidenceIngress，事实写入权限归 Evidence / Knowledge owner。"],
-        ["05", "WATCH 与异步运行", "TaskEvent、waiting / resume、world-change wake 与 InvestigationRole episode 支撑长期调查；同一 Case 的 non-terminal writer 冲突会 fail closed。"],
+        ["05", "长期监测（WATCH）与异步运行", "TaskEvent、waiting / resume、world-change wake 与 InvestigationRole episode 支撑长期调查；同一 Case 的并发写入通过 fail-closed 规则保持单一状态 owner。"],
         ["06", "Replay / Evaluation", "DeploymentRevision、BenchmarkSuite / Run / CaseRun、MetricObservation、CompetitionReport 与 Experience → Skill promotion gate 已进入可执行评测平面。"],
       ]
     : [
