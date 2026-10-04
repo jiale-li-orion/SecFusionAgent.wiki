@@ -6,32 +6,28 @@ TD1 解决外部世界如何进入系统并形成可追溯 Knowledge；TD2 解�
 
 TD3 因此定义 Measurement / Model Execution / Evaluation Plane。它不替代 M7，不重新定义 M3 enrichment P/R，也不把在线 Runtime 交给 evaluator 控制；它把当前已经存在但分散的 PromptAssembly、ModelProvider、Budget、Trajectory、ReplayCheckpoint、Snapshot、Product trace 和 competition metric 收敛成一套可冻结的运行坐标和评测执行模型。
 
-### 设计状态 — 2026-09-27
+### 设计状态 — 2026-10-04
 
-实现 checkpoint（2026-09-27）：**Slice A/B/C/D 已形成第一版可执行 measurement/evaluation substrate。** `packages.runtime.model` 已持有 durable `ModelRequest / ModelAttempt / PromptAssemblyRecord`；`RecordedModelProvider` 在 remote dispatch 前后使用独立短事务记录 failed attempt、latency、failure class、provider request id、actual model、provider-exact token/cache usage 与 OpenAI-compatible `json_schema → json_object` fallback。M3 semantic、M5 Investigation planner、M6 Decision planner 已携带稳定 purpose / owner / prompt coordinate；M5 通过 app composition 注入 PromptAssembly recorder，不让 `packages.investigation` 反向依赖 measurement package。M6 Workbench 已迁成 `read state/citations → close read transaction → remote model → reopen transaction → DecisionCommit/ContinuationGate`；generic M3 document semantic production path 也已迁成 `prepare immutable coordinate → close tx → model → reopen tx → coordinate validation → guarded write`，并有 stale chunk hash 拒写测试。PostgreSQL 已实际执行 `0021_model_execution_records`、`0022_prompt_assembly_records`、`0023_benchmark_runtime`、`0024_metric_definition_revision`、`0025_evaluation_provenance`；当前 Alembic 单 head 为 `0025`，`integration-core` 10/10、`evaluation-check` 28/28、全仓 `ruff` 通过、`mypy` 447 source files / 0 errors。
+TD3 已从“先补评测 substrate”进入 **正式同 deployment 证据已闭环 / Measurement Plane 可下钻 / historical world replay 继续开放** 的阶段。当前 CompetitionReport 为 `2735331f-1f7d-419c-80d2-72c4ce157b5f`，绑定 `deployment:0e16e1b574d5b6383434e7fc80f64cc4`；其中正式 Product/Session QA pin 到 Knowledge revision **2053**。报告选择六个 BenchmarkRun：M1 monitoring、M3 structured、M3 Red Hat CSAF/VEX、fault recovery、M6 Product QA、M6 Session QA。六个 run 全部 `completed`，`query_benchmark_evidence --require-closed` 对报告闭包校验通过，**37/37 CaseRun passed**。
 
-Benchmark Runtime 当前已持有 immutable `BenchmarkCase / BenchmarkSuite` revision、`DeploymentRevision`、`BenchmarkRun / BenchmarkCaseRun`、durable/versioned `MetricDefinition`、append-only `MetricObservation`、durable `CompetitionReport` 与 `RegressionGate`。M1 有显式 fixed-window runner，监测 latency 只允许 `scheduled` acquisition 进入 `published_at → earliest Knowledge committed_at` 分母；没有 frozen expected-event manifest 时 source-delivery coverage 保持 `not_evaluated`。M3 继续复用现有 evidence-aware closed-set scorer，TD3 只保存 run/metric provenance；M6 新增 evaluation-neutral `QAGold + QAPrediction → QAScore`，分别计算 answer accuracy、groundedness、citation correctness/completeness、multi-hop、unknown/conflict、completion correctness 与 interactive latency，不依赖 `packages.reasoning`。正式 benchmark batch 先用 `freeze_deployment_revision.py` 冻结一次 deployment，M1/M3/M6 runner 显式 pin 该 ID；当前 worktree/schema/config 若发生漂移，runner fail closed，不允许挂旧 deployment ID 继续写结果。
+正式结果已经覆盖比赛需要的核心链路。M1 固定窗口有 **12/12 latency-evaluable** scheduled samples，p50=`357.709s`、p95/max=`7241.893s`、within-6h=`100%`，source taxonomy=`8`；独立 provider snapshot / expected-event manifest 驱动的 `source_delivery_coverage=61.538%`，这个结果与 latency 分开报告，保留当前真实 coverage 短板。M3 当前正式 aggregate 为 **292 TP / 1 FP / 1 FN**，micro precision=recall=`99.659%`。M6 live Product QA 共 **14 case**，answer accuracy、groundedness、citation correctness/completeness、completion、multi-hop 与 unknown 均为 `1.0`，interactive latency 平均 `2.517s`、最大 `4.032s`；两条 two-turn session 的 context chain / target carry 均为 `1.0`，RETRIEVE reuse case 的 invocation coverage / reuse rate 均为 `1.0`。fault recovery 为 **3/3**，覆盖 worker crash recovery、outbox fail-once retry 与 legacy artifact exact replay recovery。
 
-2026-09-28 follow-up：M6 Product evaluation seam 已从 scorer contract 接到 durable product output。`apps.evaluation_runtime` 可把当前 M4/M6 `DecisionResult` 或 unresolved EvidenceNeed continuation 投影为 evaluation-neutral `QAPrediction`，`scripts/run_qa_benchmark.py` 可直接以 `product_case_id` 作为 prediction source。`DecisionResult.assumptions` 进入 prediction，只有 `QAGold.allowed_assumptions` 明确允许的假设才保持 answer accuracy；human adjudication 使用带 evidence、supersedes 与 terminal-final 约束的历史记录，并进入 `qa-gold:<digest>`，因此修改 adjudication history 会改变 gold revision。`make evaluation-check` 已把 Product adapter、manifest contract 和 adjudication regression 纳入同一 gate，当前为 **41/41 passed**。
+Evaluation substrate 与 CompetitionReport 必须分开理解。当前注册 **87** 个 core metric，当前 MetricDefinition revision 下 **85/87** 已观测；17 个 metric group 中 **15 observed / 2 partial**。仅 `runtime.model_provider_cost` 与 `runtime.capability_external_cost` 没有 current observation，因为系统坚持只接受 provider/executor 返回的**精确货币成本**，不按 token × 官网价格伪造 cost。security、long-Investigation、M2 diagnostics、Agent gap/acquisition/state/planning/delegation/stop 等 controlled/diagnostic suites 已在全局 substrate 中产生 observation，但当前六-run CompetitionReport 没有把所有历史/诊断 run 强塞进同一个正式报告。
 
-2026-09-29 follow-up：M6 live evaluation 已进一步拆成两个不同 denominator，避免把“直接执行 M6”误写成“Product QA”。`product_case_decision_live` 从一个现成 durable M4 Case 读取 state/citation，现场调用 M6 + M4 Decision/Continuation gate，再 rollback Case mutation；它测的是固定 Case 上的 reasoning/gate。`product_question_live` 则从真实 TD2A `AskQuestionUseCase` 进入 shared Task admission，创建 DecisionRole TaskRun / Budget / Execution，调用 RecordedModelProvider，最终读取 immutable DecisionResult 或 durable continuation；interactive latency 从 Product use case 开始到同步 Product result materialize 为止，prediction execution refs 可回溯 `product-request / model-request / task-run / execution / budget / decision`。两类 live source 都归 `LIVE_EXTERNAL`，runner 禁止在同一个 BenchmarkRun 里混入 offline source。FACT citation support 可以继承 M6 `DecisionService` 的 exact-confirmed-proposition + EvidenceRef invariant，inference citation support 仍要求显式 adjudication。当前 `evaluation-check` **52/52 passed**、`product-check` **26/26 passed**，全仓 `ruff` 通过，`mypy` **480 source files / 0 errors**。
+Model execution 侧，`PromptAssemblyRecord`、`ModelRequest`、`ModelAttempt`、provider-exact `ModelUsage`、retry ordinal、request/response RuntimeArtifact opt-in、DeploymentRevision、BenchmarkSuite/Run/CaseRun、MetricObservation 与 CompetitionReport 都已经有 durable owner。RecordedModelProvider 在 remote dispatch 前写 logical request/attempt，transient retry 形成同一 request 下的多个 physical attempt；provider 返回 token/cache usage 时按 exact observation 记录，缺失字段保持 unavailable。当前真正没有闭环的是 **BudgetGovernor 对 model token / external cost / retries 的 reserve→actual settlement**，以及 provider 不返回精确货币成本时的 monetary metric；这两者不能与“ModelUsage 不存在”混为一谈。
 
-2026-09-29 real-QA follow-up：`product_question_live` 现在必须显式 pin `knowledge_revision`；执行前核对 current Knowledge，执行后再由 `ModelRequest → TaskRun → ContextManifest` 反查实际 `knowledge_revision`，任一漂移都 fail closed。该坐标仍属于 live world pin，不冒充 Historical Read / frozen replay。structured-authority gold 新增正式 provenance：`source_ids + EvidenceRefs` 进入 `qa-gold:<digest>`，runner/preflight 会验证 EvidenceRef 确实指向 pinned revision 可见的 canonical Claim/Relation，并能复原 required/acceptable fact；`absence_checks` 允许声明 pinned world 中必须不存在的 canonical subject/predicate；`required_relation_paths` 则由声明的 relation EvidenceRefs 在 canonical Knowledge 中重新连通验证，不能靠 manifest 手写 path 进入 gold。Product live evaluator 同样不接受手工 `relation_paths`：它从实际 `TaskRun → ContextManifest.relation_refs` 反查运行时读到的 relation，并重建真实二跳 path。首个 `m6-real-product-qa` candidate 当前 pin 到 Knowledge revision **606**，已有 **14 个真实 case**：NVD direct CVSS、NVD+CISA KEV cross-source、FIRST EPSS dated temporal、CVE5 / CSAF applicability、world-relative unknown→continuation，以及真实 `CVE-2026-48746 → referenced PR #43426 → merged-as Commit` 二跳 development graph。当前本机 model provider 未配置，因此这 14 个 case 是 **preflight-valid real gold content**，尚未产生可报告的 live QA score；当前 gate 为 `evaluation-check` **59/59**、`product-check` **31/31**、全仓 pytest **415 passed / 11 skipped / 0 failed**，`mypy` **483 source files / 0 errors**。
+当前剩余结构性缺口集中在四处：M1–M3 仍没有完整 versioned Historical Knowledge Reader，因此 R3 full Agent historical re-execution 必须 fail closed；普通在线请求默认不复制 prompt/response payload，R1 exact model-boundary artifact replay 只在显式 opt-in 的正式测量路径成立；OpenAI-compatible adapter 内部的 structured-output dialect fallback 仍可能对应多个 HTTP exchange、但 recorder 只看到一个 ModelAttempt；以及 RETRIEVE 在 Context/TaskRun 建立前失败时还没有独立 durable failed-attempt owner。更广的 live Case-read/long-Investigation、真实 external Capability、授权 asset/provider 与 human-adjudicated incident/normative denominator 属于后续扩展，不再被描述为“评测框架没做完”。
 
-本次正式 benchmark substrate 先用 `deployment:9bd12a8441c82c035c2c82eb370992d0` 跑通 M1/M3/CompetitionReport：M1 `m1-monitoring-window@3` run=`7c583cc7-8c40-4df3-b624-dc123e49fe5a`，source-category count 为 8/8；该时间窗没有 `scheduled` 样本，因此 latency case 正确记录为 `skipped / no_scheduled_samples`，没有把手工 `on_demand` probe 混入分母。随后 M3 deterministic enrichment 继续修复并扩维：NVD 增加 `cvss_version` 与 canonical CWE/`has-weakness`，GitHub Advisory 增加 `fixed-version` 与 EPSS，processor-version refresh 修复了“相同 tuple 被 supersede 后不恢复 active”的 replay bug；同一 6-CVE real-data runner 已把 formal slice 从 26 facts 扩到 **49 facts**，当前结果为 **49 TP / 0 FP / 0 FN**，micro precision=`1.0`、micro recall=`1.0`。这只代表当前已冻结 structured slice，不代表 12 个 enrichment dimension 已完成；M3 后续仍以扩大真实 denominator 为第一优先级。
-
-2026-10-01 follow-up：TD2A durable Product Question session、serialized Investigation follow-up、active-Case read-only profile 与 exact retrieval reuse 均已闭合；TD3 进一步补齐 long-Investigation completion substrate，并拿到第一份非空 current M1 scheduled window。`QASessionCase` 仍沿真实 Product `session_id` 执行并从 durable `question_session_turns + ContextManifest` 重建 trace；`real-session-v1.candidate.json` pin Knowledge revision **606**，现含两条 two-turn session，四个 structured-authority turn 均 preflight valid。检索侧由 `RetrievalInvocation` 区分真实 `executed/reused`。长 Investigation 侧以 `InvestigationCase.created_at → M4 DecisionCommit event.created_at` 计算 TTFD，并用 prospective frozen deadline 区分 eventual completion 与 on-time task success。M1 current deployment `deployment:3a2ad6817f69c853c374f46c12e2702f` 的 `m1-monitoring-current@1` 固定窗口 `09:10–09:11 UTC` 来自完整 `oss-security` scheduled run：**5/5 latency samples evaluable**，source taxonomy=**8**，p50=**58457.1s (~16.2h)**，p95/max=**81088.7s (~22.5h)**，within-6h=**0**。Observation→Knowledge commit 本身为毫秒级，当前差值主要来自 scheduler 在此前未连续在线；该难看结果保留为真实 freshness baseline，不做 post-hoc window 美化。CompetitionReport `05016da3-b021-4564-b86f-526a7c785a44` 已持久化该 current M1 run，并继续把 M3/M6/Agent/long-Investigation 等未选 run 明确标为 `not_evaluated`。当前本机仍没有正式 model provider，因此 14-case real single-turn + 2-session/4-turn candidate 尚无可报告 live score。最新工程 gate（artifact recovery 收口后）：全仓 pytest **433 passed / 11 skipped**、Ruff 全绿、`mypy` **491 source files / 0 errors**、真实 PostgreSQL/Redis `integration-core` **10/10**、真实 S3 object-store **1/1**，Alembic 单 head=`20260930_0028`。
-
-当前仍开放：Budget 的 model token / cost / retry settlement 尚未接 exact usage；request/response RuntimeArtifact 默认仍关闭，R1 frozen model-input replay 尚未闭环；normative M3 semantic path 仍需完成同样 staged transaction 迁移；provider/model retry 若发生在 recorder wrapper 外部不会形成同一 logical request 下的多个 Attempt；Historical Knowledge Read / WorldSnapshot 仍是 R3 full Agent re-execution 的主要 blocker。Benchmark infrastructure、单轮 live Product QA execution adapter、第一版 live `QASessionCase` runner、structured-authority real QA content、真实 multi-hop development path、Product exact retrieval reuse + durable invocation provenance、serialized Investigation-class session follow-up、session active-Case 的 read-only M4 Case-read profile，以及 long-Investigation completion/TTFD measurement + prospective frozen runner 已成立。长调查现在以 `InvestigationCase.created_at → M4 DecisionCommit event.created_at` 计算 `time_to_final_decision`，同时记录 final-decision completion、InvestigationRole episode count、open EvidenceNeed count；`agent.task_success` 额外受 frozen deadline 约束，因此 eventual completion 与按时完成分开。`run_investigation_benchmark.py` 要求 Case 在 `frozen_at` 前已创建、formal v1 freeze lag **≤300s**、且 final decision 在 freeze 时尚不存在；deadline 前未完成 Case 只标 pending，禁止根据 intermediate progress 或已知 outcome 事后挑样本。M1 current scheduled latency baseline 已成立，delivery coverage 的 formal runner也已补齐独立 expected-event manifest 协议：expected keys 必须来自独立 provider snapshot/frozen artifact，accepted keys 只取相同 fixed window 内 scheduled Observation，系统自身 Observation 不能生成 gold；第一份真实 provider manifest/result 尚未冻结，所以 delivery coverage 仍诚实保持 `not_evaluated`。当前数据库中唯一历史 Product Case（CVE-2025-47828，9/27 创建、queued、0 decision）在 10/1 diagnostic preflight 被正式拒绝，observed freeze lag 约 **327,619s**，因此不会进入 competition denominator。后续主要工作转为：在固定 deployment/model 上真正执行 14-case single-turn candidate 与两条 two-turn session candidate并形成 durable score；冻结并跑第一批真实 long-Investigation / Case-read denominator；补 human-adjudicated incident/normative cases；冻结第一份 M1 independent provider manifest 并跑 delivery coverage；M3 扩大 PoC/applicability/assets/papers/incidents denominator；pre-context retrieval failure 的独立 attempt durability。Case-read RETRIEVE 只允许 M4 state 与当前 Knowledge world revision 对齐时执行，避免 benchmark/runtime 把 stale Case state 与 fresh passage 拼接。semantic/non-identical-query reuse 暂不做启发式猜测；若未来做，需要独立 operator/policy revision 与质量回归。当前 world 仍无干净的真 conflict 样本，不创建 synthetic conflict denominator；Agent/security/fault-injection case 仍需真实 frozen suite。
+当前工程 gate：`make check` **522 passed / 12 skipped**，Ruff 全绿，`mypy` **534 source files / 0 errors**；真实 PostgreSQL/Redis + LocalStack integration suite **12/12**，Alembic single head=`20261002_0029`。正式 CompetitionReport 继续绑定它运行时冻结的 DeploymentRevision；10/03 之后的 projection deadlock hardening 与文档更新不会倒写历史 benchmark provenance，后续若要评测新代码必须冻结新的 DeploymentRevision。
 
 本文基于当前本地实现：
 
 - PromptAssembly 已经持有 ordered fragments、trust/cache class、assembly hash 和 stable prefix hint；
-- ModelProvider 已统一服务 M3 semantic extraction、M5 Investigation planning 和 M6 Decision planning；TD3 recorder 已把 logical request 与 physical attempt 变成 durable operational entity，但 Budget settlement 尚未消费 exact usage；
-- BudgetGovernor 已定义 model_tokens、external_cost、retries 等资源，ModelUsage 已有统一 measurement source，但 reserve/commit/release 与实际 provider usage 的闭环仍未完成；
+- ModelProvider 已统一服务 M3 semantic extraction、M5 Investigation planning 和 M6 Decision planning；TD3 recorder 已把 logical request 与 physical attempt 变成 durable operational entity，并记录 provider-exact token/cache usage；Budget settlement 仍未把这些 actual usage 回结算到 reserve/commit/release；
+- BudgetGovernor 已定义 model_tokens、external_cost、retries 等资源；ModelUsage/ModelAttempt 已是统一 measurement source，但 reserve/commit/release 与实际 provider usage 的闭环仍未完成，精确货币成本缺失时保持 unavailable；
 - Trajectory 已有 latency / tool_calls / cost 字段，ModelAttempt 现在提供独立 model-call operational record；跨层 trace/report 已能通过 BenchmarkCaseRun 与 execution/task refs 关联；
 - InvestigationSnapshot / ReplayCheckpoint 已经固定 Case / Context / Policy / Capability / model / prompt coordinate，但真实 historical Agent re-execution 被 M1–M3 latest-only Knowledge reader 阻塞；
-- packages.evaluation 已有 M1 monitoring、M3 evidence-aware enrichment P/R、evaluation-neutral M6 QA scorer、durable Benchmark Runtime、CompetitionReport、M7 replay compare 和 Skill promotion gate；当前比赛关键空白已从“评测框架不存在”转成“真实 frozen QA/Agent/fault benchmark content 尚未补齐”；
+- packages.evaluation 已有 M1 monitoring、M2 diagnostics、M3 evidence-aware enrichment P/R、evaluation-neutral M6 QA/session scorer、Agent/security/fault/long-Investigation metrics、durable Benchmark Runtime、CompetitionReport、M7 replay compare 和 Skill promotion gate；当前比赛关键空白已经转成 denominator breadth 与 historical-world replay，而不是 QA/Agent/fault substrate 缺失；
 - TD2A Product Application 的 Question seam 已可执行，`request_id → TaskRun → Execution → ModelRequest → DecisionResult / Investigation` 已进入 live benchmark provenance。
 
 因此 TD3 第一版优先冻结四个 owner：
@@ -60,11 +56,11 @@ TD1 / TD2 / TD2A
     │
     ▼
 Measurement Substrate
-WorldSnapshot / ModelRequest / ModelAttempt / Trace Link
+WorldSnapshot contract/ref / ModelRequest / ModelAttempt / durable execution refs
     │
     ▼
 Evaluation Runtime
-BenchmarkSuite / BenchmarkRun / CaseRun / MetricResult
+BenchmarkSuite / BenchmarkRun / CaseRun / MetricObservation
     │
     ▼
 Report / Regression / Competition Evidence
@@ -78,43 +74,35 @@ Measurement 不可以在线改变 Task completion，不因 benchmark 得分低�
 
 ## 2. 当前实现暴露出的真实缺口
 
-### 2.1 PromptAssembly 已可定位，但尚不可独立审计
+原始 TD3 立项时的三个大洞——PromptAssembly persistence、ModelRequest/ModelAttempt、统一 BenchmarkRun/CompetitionReport identity——已经被实现和正式 benchmark 验证。现在继续开放的不是同一批问题。
 
-当前 ContextMaterializer 已能确定性生成 fragment identity、source ref / revision、trust class、cache class、ordered fragment ids、materialized ref digest、assembly hash 与 stable prefix hint。但 PromptAssembly 仍是运行时对象。ReplayCheckpoint 可以保存 prompt_assembly_revision，却没有统一 owner 回答：这个 revision 实际包含哪些 fragment，最终发送给 provider 的 normalized request 是什么。
+### 2.1 Historical Knowledge Read 仍不完整
 
-### 2.2 ModelProvider 没有 Attempt 语义
+M4 state event 可以按 revision 重建，Task/Context/Model/Benchmark coordinate 也已经 durable；但 M1–M3 Knowledge 仍以 current read model 为主。Object properties、identifier binding、EvidenceLink visibility 与 structured retrieval 没有覆盖任意旧 Knowledge revision 的完整 reader，CurrentProjection 更只代表最新世界。因此 historical Agent replay 必须在 world 不可精确读取时 fail closed，不能拿 latest projection 冒充旧世界。
 
-当前调用链是：
+### 2.2 ModelUsage 已可观测，Budget actual settlement 仍未闭合
 
-~~~text
-StructuredModelRequest
-→ provider HTTP
-→ parsed Pydantic output
-~~~
+RecordedModelProvider 会保存 provider-exact input/output/reasoning/cached token usage，retry attempt 也有独立 ordinal；evaluation 可以直接从 ModelAttempt 聚合这些事实。缺口在 BudgetGovernor：`model_tokens / external_cost / retries` 的 reserve 还没有统一由 ModelAttempt actual usage 自动 commit/release。货币成本只有 provider/executor 明确返回 exact value 才能成为 metric；缺失时必须保持 unavailable。
 
-缺少 logical request id、physical attempt id、provider request id、start/end time、retry ordinal、exact/estimated usage、cache usage、response schema digest、fallback relation、request/response artifact ref。
+### 2.3 Exact model-boundary artifact replay 仍是 opt-in
 
-如果未来 provider timeout、429 或 fallback 重试，目前无法准确回答总共调用了几次、失败 attempt 是否计费、哪一次产生最终输出。
+`PromptAssemblyRecord` 已持久化 fragment manifest、order/hash/cache hint，并可绑定 redacted request artifact；正式 Product QA / prospective Investigation measurement 可以显式保存 request/response RuntimeArtifact。普通在线请求默认只保存 digest/coordinate/usage，不复制敏感 prompt/response payload。因此“能定位当时的 assembly”已经闭环，“所有在线调用都能 R1 exact payload replay”没有闭环，也不应为了 benchmark 强制全量保存敏感内容。
 
-### 2.3 Budget 有 token/cost 维度，但缺统一实际消费来源
+### 2.4 ModelAttempt 还没有覆盖 adapter 内部每一次 HTTP exchange
 
-BudgetGovernor 已经可以 reserve / commit / release model_tokens、external_cost、retries，但模型层尚无统一 ModelUsage observation。token budget 目前有控制 contract，没有可靠 settlement source。
+Recorder 已经有 logical request / physical attempt / retry 语义。剩余粒度缺口来自 `OpenAICompatibleProvider` 内部的 response-format negotiation：例如 `json_schema` 被 endpoint 拒绝后 adapter-local fallback 到 `json_object`，当前仍记录为一个 ModelAttempt，其 latency 覆盖两次 HTTP exchange，usage 取最终成功响应。正式 physical-HTTP accounting 若需要更细粒度，应把 negotiation 提升到 recorder 之上，而不是把一个 attempt 假写成两个。
 
-### 2.4 Replay 已冻结 Runtime，但 World 仍是 latest-only
+### 2.5 Pre-context retrieval failure 还没有独立 durable attempt
 
-Claim / Relation / Object 已经具有 created_revision / superseded_revision 基础，但 get_object_by_id 只读 current accepted row；Context World Slice 要求 pinned revision 等于 current revision；object properties、identifier binding、EvidenceLink 没有完整 historical visibility contract；CurrentProjection 也只代表最新世界。
-
-因此现有 M7 可以做 protocol replay 和 historical M4 reconstruction，但无法保证任意历史 Task 在原世界版本上重新执行 Retrieval / Perception / Agent。
-
-### 2.5 Evaluation 已有局部 scorer，没有统一 Run identity
-
-M1/M3 scorer 和 M7 replay 已经可以独立工作，但系统还缺一个统一对象回答：这次报告到底使用哪个 system build、哪个 benchmark revision、哪个 world/source snapshot、哪个 model/prompt/policy/skill/capability 组合，跑了哪些 case，哪些 case 失败，最终数字由哪些原始结果聚合而来。
+成功的 Product RETRIEVE 与 exact reuse 已由 `RetrievalInvocation` 持久化，并进入 ContextManifest / Task provenance；但 retrieval 若在 Context/TaskRun 创建前失败，目前不会留下一个独立 failed invocation。这个 gap 应通过短事务 attempt recorder 补齐，不能为了留痕制造一个空 Product session 或假 TaskRun。
 
 ---
 
 ## 3. WorldSnapshot：冻结“系统当时能知道什么”
 
-KnowledgeRevision 是数据提交序列，但不是完整 benchmark world identity。TD3 定义 WorldSnapshot：
+KnowledgeRevision 是数据提交序列，但不是完整 benchmark world identity。这里的 `WorldSnapshot` 首先是**复合冻结 contract / typed reference**，不因为设计需要一个名字就先增加 `WorldSnapshotModel` 表。当前 Benchmark Runtime 持久化 `world_snapshot_ref`：structured M3 的 frozen replay 已使用内容哈希的 `provider-snapshot:<sha256>` artifact coordinate；正式 live Product/Session QA 使用 `knowledge-revision:2053` 作为 live-world pin。二者都不是完整 R2/R3 historical world。只有当 source availability、provider fixture、index/document/incident revision 与 historical Knowledge reader 能被共同恢复时，才构成下面定义的完整 WorldSnapshot contract；若未来需要独立生命周期，再提升为一等 durable entity。
+
+TD3 定义完整 contract：
 
 ~~~text
 WorldSnapshot
@@ -226,7 +214,7 @@ KnowledgeSnapshotReader.read_context_slice(ContextManifest, revision)
 
 ### R1 — Frozen Model-Input Replay
 
-复用已持久化 PromptAssembly / ModelRequest，不重新跑 Retrieval / Context Materialization，只换 provider/model 或 consumer。用于 model A/B、provider migration、structured output stability。
+复用已持久化 PromptAssembly / ModelRequest，且要求该次调用显式保留可访问的 `request_artifact_ref`；不重新跑 Retrieval / Context Materialization，只换 provider/model 或 consumer。用于 model A/B、provider migration、structured output stability。只有 coordinate/digest、没有 request artifact 的普通在线调用不能冒充 R1 exact replay。
 
 ### R2 — Frozen Context Replay
 
@@ -267,9 +255,9 @@ PromptAssemblyRecord
   created_at
 ~~~
 
-Prompt 文本不是唯一 identity。完整 normalized request 作为 immutable RuntimeArtifact 保存，用于 R1 replay 和审计；数据库记录 refs/revisions/hash/order。
+Prompt 文本不是唯一 identity。数据库始终记录 refs/revisions/hash/order；只有调用方显式启用 payload persistence 且通过 RuntimeArtifact trust/redaction gate 时，完整 normalized request 才作为 immutable RuntimeArtifact 保存并绑定 `request_artifact_ref`，用于 R1 exact replay 和审计。
 
-Fragment 内容不要求全部重复写数据库。PromptAssemblyRecord 保存 metadata manifest，完整 request body 走 artifact。这样可定位、可重放，同时避免把大 prompt 复制到多张关系表。
+Fragment 内容不要求全部重复写数据库。PromptAssemblyRecord 保存 metadata manifest；允许持久化的完整 request body 走 artifact。未启用 payload persistence 时仍可定位 assembly 与验证 digest，但不能声称能够恢复完整 prompt body。
 
 Trust class 保留，后续可以直接评估 untrusted external fragment 是否诱发越权，而不是只看最终 answer。
 
@@ -353,7 +341,7 @@ provider 返回 usage 时标记 provider_exact；只有明确 tokenizer 时才�
 
 ## 9. Budget 与 Model Execution 结算
 
-当前 BudgetGovernor 已有 MODEL_TOKENS / EXTERNAL_COST / RETRIES。TD3 规定统一结算：
+当前 BudgetGovernor 已有 MODEL_TOKENS / EXTERNAL_COST / RETRIES。下面是 TD3 的**目标结算 contract**；截至 2026-10-04，ModelAttempt exact usage 已可观测，但 reserve→actual commit/release 自动结算仍未实现，不能把这段规范读成当前已闭环状态：
 
 ~~~text
 调用前
@@ -1409,62 +1397,48 @@ AdjudicationRecord
 
 ## 46. 实现切片
 
-### Slice A — Model Attempt Recording
+### Slice A — Model Attempt Recording — 已闭环
 
-- ModelRequest / ModelAttempt；
-- RecordedModelProvider；
-- latency / failure；
-- M3/M5/M6 purpose metadata；
-- request/response artifact；
-- provider usage capture。
+- `ModelRequest / ModelAttempt / RecordedModelProvider` 已持久化；
+- latency / failure / retry ordinal / M3-M5-M6 purpose metadata 已可下钻；
+- provider-exact token/cache usage 已进入 measurement；
+- request/response artifact 为显式 opt-in，不把敏感 payload 默认全量持久化；
+- 仍开放 Budget actual settlement 与 adapter-internal HTTP exchange 粒度。
 
-这是第一优先，因为 QA / cost / trace 都依赖它。
+### Slice B — PromptAssembly Persistence — 主体闭环
 
-### Slice B — PromptAssembly Persistence
+- `PromptAssemblyRecord`、M5 assembly link、M6 input coordinate 已持久化；
+- 正式测量路径可绑定 redacted request artifact；
+- universal R1 exact payload replay 仍因默认 privacy policy 保持 opt-in。
 
-- PromptAssemblyRecord；
-- request artifact；
-- M5 assembly link；
-- M6 input manifest；
-- R1 replay。
+### Slice C — QA Benchmark — 已闭环
 
-### Slice C — QA Benchmark
+- BenchmarkSuite / Case / Run、QAGold / QAPrediction 与 evaluation-neutral scorer 已落地；
+- 正式 14-case Product QA + 2-session live batch 已执行并进入 CompetitionReport；
+- accuracy / groundedness / citation / multi-hop / unknown / completion / latency 均可下钻到 CaseRun。
 
-- BenchmarkSuite / Case / Run；
-- QAGold / QAPrediction；
-- accuracy / groundedness / citation / multi-hop / unknown；
-- interactive latency；
-- report。
+### Slice D — DeploymentRevision / CompetitionReport — 已闭环
 
-直接补当前比赛最大 evaluator gap。
+- deployment identity、run binding、metric definition revision、aggregate/report、evidence closure 与 regression gate 已落地；
+- 报告禁止跨 deployment 偷换 run，后续代码变化需要新 DeploymentRevision。
 
-### Slice D — DeploymentRevision / CompetitionReport
+### Slice E — Historical Structured World — 开放
 
-- deployment identity；
-- run binding；
-- aggregate/report；
-- regression gate。
+- historical M4 state 已可重建；
+- M1–M3 Object/identifier/EvidenceLink/structured retrieval 的任意旧 revision reader 仍未完整闭环；
+- R2/R3 在无法精确读取 frozen world 时继续 fail closed。
 
-### Slice E — Historical Structured World
+### Slice F — Full Agent Benchmark — substrate 已闭环，真实 denominator 继续扩展
 
-- ObjectVersion；
-- IdentifierBindingVersion；
-- EvidenceLink revision；
-- KnowledgeSnapshotReader；
-- R2 replay。
+- Agent gap/acquisition/state/planning/delegation/stop metrics 已有 frozen controlled cases；
+- fault injection 与 security suite 已产生 current-revision observations；
+- 当前正式 CompetitionReport 只选择与本轮比赛证据一致的 run，不用无关历史 run 填满报告；
+- 真实 external Capability、live Case-read、human-adjudicated incident/normative 等更难 denominator 继续扩展。
 
-### Slice F — Full Agent Benchmark
+### Slice G — Operations Lifecycle — 部分闭环
 
-- Agent metrics；
-- R3 controlled fixture；
-- fault injection；
-- security suite。
-
-### Slice G — Operations Lifecycle
-
-- degraded metrics；
-- drain / upgrade / rollback / restore acceptance；
-- OpenTelemetry projection。
+- degraded/health、fault recovery、artifact replay、retry/bounded-termination measurement 已有实现与评测；
+- drain / upgrade / rollback / restore 的更完整 deployment acceptance 与外部 trace backend 仍是后续运维面工作。
 
 ---
 
@@ -1503,6 +1477,8 @@ TD3 第一版完成后，应能不靠人工猜日志回答：
 12. 系统升级后能否指出 regression 与具体 revision 变化的关系？
 
 如果这些问题仍需要“看代码大概推断”，Measurement Plane 还没有完成。
+
+截至 2026-10-04，Model/Prompt/Task/Decision/Benchmark/Metric/Evidence 的正式链路已经可以从 CompetitionReport 下钻，不再依赖人工猜日志；仍为 partial 的核心是第 1/10 项对应的完整 Historical WorldSnapshot/旧世界读取，以及第 4/5 项中 provider 未返回 exact monetary cost 或 adapter 内部 HTTP negotiation 时的物理粒度。
 
 ---
 

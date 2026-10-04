@@ -8,9 +8,9 @@
 
 运行时不围绕聊天历史建模，也不以自然语言摘要作为 Agent 之间的主要交接介质。系统处理的是持续变化的 Evidence World、版本化 Task/Context/State 引用和多个可独立恢复的 Loop：简单查询读取当前投影后结束；M3 Enrichment Role 可以后台持续补齐 canonical dimension；M5 Investigation Role 根据当前 Case 的 EvidenceNeed 主动调查；WATCH 以等待/唤醒事件驱动短 episode。Agent 只能通过受控感知读取世界，只能通过 State/Knowledge write gate 改变 durable state，只能通过 Capability Broker 执行真实动作。
 
-### 设计状态 — 2026-09-27
+### 设计状态 — 2026-10-04
 
-Technical Design 2 已进入按实现切片逐项验收阶段。当前已闭环 Task Runtime / duplex TaskEvent、统一 `TaskIntent → task_admission → TaskContract` 编译入口、M3 EnrichmentRole、M4 Investigation State、Context handoff、canonical VERIFY、Incident WATCH/async enrichment，以及 Slice 9 的 M6 Decision + A2A mapping；background enrichment 已作为第一个 production caller 接入统一 task admission，而不是直接构造 executable contract。M6 只读取物化后的 M4 state：model proposal 必须归一成 typed `DecisionDraft` 或 `ContinuationRequest`，fact 只能引用 confirmed M4 EvidenceRef，durable decision 写入由 M4 `DecisionCommit` event gate 持有；缺证据路径经过 `ContinuationRequest → TaskIntent → M4 ContinuationGate` 才创建 EvidenceNeed。A2A 已完成 Task/Artifact/Message/status/artifact stream/push 的 deterministic mapping，并提供 read-only HTTP GetTask compatibility seam；内部 Context identity 不复用为 A2A `contextId`。Slice 10 已实现 durable replay checkpoint、single-loop/multi-loop 与 context/policy/sandbox/Skill/Capability 单变量 intervention、历史 M4 state event replay、baseline/candidate regression compare，以及 `Experience → ExperiencePattern → SkillPatchCandidate → support/counterexample/regression replay → promotion` gate；当 pinned M1–M3 Knowledge revision 无法由当前 projection 精确读取时，M7 明确 fail closed，不允许 future fact 泄漏进历史 replay。当前本地 gate 为 **347 passed / 11 skipped**、`mypy` **402 source files / 0 errors**，`integration-core` 为 **10/10**。仍开放的主边界是真实 OpenShell/Firecracker substrate、reference-vs-summary context 实测、production external Capability catalog/binding、完整 A2A SendMessage/Subscribe/push transport，以及支持真正历史 Agent re-execution 的 M1–M3 versioned read path。本文继续冻结跨模块 ownership、Task/Context/State/Skill/Capability/Policy 协议和安全边界；具体算法、阈值、provider 组合与 Skill 晋级条件允许在 coding/eval 后修订。
+Technical Design 2 已进入按实现切片逐项验收阶段。当前已闭环 Task Runtime / duplex TaskEvent、统一 `TaskIntent → task_admission → TaskContract` 编译入口、M3 EnrichmentRole、M4 Investigation State、Context handoff、canonical VERIFY、Incident WATCH/async enrichment，以及 Slice 9 的 M6 Decision + A2A mapping；background enrichment 已作为第一个 production caller 接入统一 task admission，而不是直接构造 executable contract。M6 只读取物化后的 M4 state：model proposal 必须归一成 typed `DecisionDraft` 或 `ContinuationRequest`，fact 只能引用 confirmed M4 EvidenceRef，durable decision 写入由 M4 `DecisionCommit` event gate 持有；缺证据路径经过 `ContinuationRequest → TaskIntent → M4 ContinuationGate` 才创建 EvidenceNeed。A2A 已完成 Task/Artifact/Message/status/artifact stream/push 的 deterministic mapping，并提供 read-only HTTP GetTask compatibility seam；内部 Context identity 不复用为 A2A `contextId`。Slice 10 已实现 durable replay checkpoint、single-loop/multi-loop 与 context/policy/sandbox/Skill/Capability 单变量 intervention、历史 M4 state event replay、baseline/candidate regression compare，以及 `Experience → ExperiencePattern → SkillPatchCandidate → support/counterexample/regression replay → promotion` gate；当 pinned M1–M3 Knowledge revision 无法由当前 projection 精确读取时，M7 明确 fail closed，不允许 future fact 泄漏进历史 replay。当前正式代码坐标通过 `make check`：**522 passed / 12 skipped**，Ruff 全绿，`mypy` **534 source files / 0 errors**；真实 PostgreSQL/Redis + LocalStack integration suite **12/12**。TD2 的 Product-facing M6 路径已进入同一 deployment 的正式 live benchmark：14 个 single-turn Product QA case 与 2 个 two-turn session 全部完成，Decision/Continuation、ContextManifest、ModelRequest/Attempt 与 retrieval invocation 可以沿 durable ref 下钻。仍开放的主边界是真实 OpenShell/Firecracker substrate、production external Capability catalog/binding、完整 A2A SendMessage/Subscribe/push transport，以及支持真正 historical Agent re-execution 的 M1–M3 versioned read path；reference-vs-summary 不再是架构完成前置条件，而是独立实验问题。本文继续冻结跨模块 ownership、Task/Context/State/Skill/Capability/Policy 协议和安全边界；具体算法、阈值、provider 组合与 Skill 晋级条件允许在 coding/eval 后修订。
 
 本轮同时冻结两项早期基础设施选择：内部 Task Event Plane 使用 PostgreSQL durable event log + 独立逻辑 Redis Streams delivery role；Celery 继续承担 coarse-grained worker dispatch，Hot Cache Redis 继续只做 M1–M3 热状态。Sandbox v1 选择 OpenShell 作为 sandbox supervisor/enforcement runtime、OCI container（Docker/Podman backend）作为默认可执行隔离；高风险 arbitrary-code profile 选择 Firecracker microVM，在 KVM/backend 不可用时返回 `sandbox_unavailable`，禁止静默降级到普通 container。A2A 作为外部 interoperability adapter，对齐 Task / Artifact / SSE streaming / push notification；内部 duplex semantics 独立于 A2A transport。需要低延迟双向 transport 时可以通过 A2A custom WebSocket binding 适配，但不改变内部 Task/Event contract。
 
@@ -1297,6 +1297,8 @@ Breaking signal 先在 M1–M3 形成 IncidentCandidate。达到用户查询、p
 
 大体积原始输出不直接写入 trajectory row；运行时先写 ArtifactStore，再在状态事件、PerceptionEvent 或 TrajectoryEvent 中保存引用。当前实现中 `packages/runtime/artifacts` 是 Execution-scoped RuntimeArtifact owner：artifact identity 绑定 ExecutionRun、producer、logical name、trust class 与 content hash，blob 使用 content-addressed store，read 必须重新 hash 校验。RuntimeArtifact 不取得 M2 Evidence authority；只有显式 promotion 经过 Source/EvidenceIngress 后才能转成 Observation/EvidenceArtifact。M2 的 EvidenceArtifact object store 同样使用 content-addressed URI；若 durable metadata 仍在而 blob 丢失，exact Evidence replay 只能用同 content hash 的原始 envelope bytes 恢复相同 storage URI，不创建新的 Observation identity。`case_id / execution_id / parent_execution_id` 贯穿状态事件、预算账本和能力调用，使 M8 能够从最终 `DecisionResult` 回溯到对应的 EvidenceRef、具体工具调用、执行预算和世界版本。
 
+这里不建立第二套 usage truth。`Trajectory/TrajectoryEvent` 的 latency/cost 字段是执行摘要与关联坐标：模型 token/cache/attempt 的 exact 事实归 `ModelAttempt/ModelUsage`；预算 reserve/commit/release 的 authority 归 `budget_ledger`；外部 Capability 的实际调用与可得 cost 归 `capability_invocations`。M7/M8 可以聚合这些 owner 形成 trajectory/report，但不能把摘要值回写成 provider usage 或预算真值。
+
 Case 与执行状态都必须可恢复。worker 在提交状态事件后崩溃，不会丢失已经确认的事实；尚未完成的感知动作根据 execution 状态和幂等键重试。WATCH Case 的等待条件、`next_poll_at` 和开放 EvidenceNeed 都写入持久状态，进程恢复后可以重新调度。Budget 的已消费项和 capability invocation 也必须持久化到足以避免“恢复后预算归零”或重复执行高成本副作用。
 
 ## 失败与恢复
@@ -1474,7 +1476,7 @@ packages/
 
 `runtime/identity`、`runtime/network`、独立 `runtime/audit` 当前没有物理拆包：对应约束已经进入 ExecutionEnvelope、Policy、Sandbox 与各 owner 的 durable audit record。没有独立生命周期前不创建空 package。`apps/api` 只做 HTTP transport 与 application composition；除稳定 read/A2A route 外，local Runtime Workbench 也只组合 Case/Admission/Decision 等既有 gate，不持有 domain write authority。`apps/worker` 负责 coarse-grained task dispatch、WATCH wake 与 background work。Task Event Plane 不使用 Celery queue 充当 pub/sub。
 
-### 实现一致性复验 — 2026-09-27
+### 实现一致性复验 — 2026-10-04
 
 TD1→TD2 的 authority boundary 与当前代码一致：M1–M3 仍持有 Evidence/Knowledge 与 provider lifecycle；M4 持有 InvestigationState/EvidenceNeed/Decision durable write；M5 只通过 Perception、Task delegation 与受控 Capability 工作；M6 只消费物化 M4 state 并提出 typed final/continuation；M7 只评测 frozen coordinate 与 promotion，不反向成为 online runtime owner。当前实现中的目录合并（query、identity/network/audit）属于 physical packaging 差异，没有改变 owner 语义。
 
@@ -1482,19 +1484,19 @@ Task 入口也已统一：background enrichment 和 Runtime Workbench 的 Invest
 
 ## 实现切片
 
-现在不再等所有 TD2 细节完成才开始实现；先把最容易暴露协议错误的 vertical slice 做出来。
+下面保留原始 0–10 切片编号，状态按 2026-10-04 的实现证据更新；未闭环项继续挂在原 owner 上，不另造新层。
 
-0. **Protocol conformance gate**：TaskContract、TaskRun state、Role acceptance、ContextManifest revision、TaskEvent ordering、Capability/Policy matrix、sandbox profile selection，先写 30–50 deterministic cases。
-1. **Task Runtime + duplex event**：PostgreSQL TaskEvent log、Redis Streams、Task start/delegate/cancel/patch/wait/resume；不接 LLM 也能跑 parent-child state machine。
-2. **M3 EnrichmentRole**：把 Website 的 vulnerability/Incident enrichment gap 变成 EnrichmentTask，接现有 operator primitive，验证 background + delegated 两种 trigger 共用同一 EnrichmentState/Knowledge write path。
-3. **M4 State + InvestigationRole**：Case/InvestigationState/EvidenceNeed/StatePatch Gate 与 TaskContract desired state 对齐。
-4. **Context handoff**：ContextManifest inherit/filter/fork/rebase + materializer；比较 reference handoff 与 summary handoff 的 token、critical-context retention、stale/conflict rate。
-5. **Skill + Capability/Policy**：Skill manifest/procedure/step 渐进披露、seed Skill 与 Experience→SkillPatch replay；ToolImplementation→CapabilityBinding→CapabilityView→InvocationPlan/Result；visibility/invocation 两阶段授权、Policy obligation、delegation/effect ceiling。
-6. **Sandbox v1**：OpenShell + Docker/Podman 跑 process/container profile；验证 filesystem/network/credential isolation、timeout、artifact export、teardown；KVM 可用时接 Firecracker microVM，验证 fail-closed downgrade。
-7. **VERIFY end-to-end**：`VerifyFixBoundary` 跑 `TaskContract → Perception → Capability → Policy → Sandbox(optional) → Evidence → State`。
-8. **Incident WATCH + async enrichment**：InvestigationRole 与 EnrichmentRole 并行，测试 EnrichmentStateChanged 是否只在 relevance gate 命中时 wake parent。
-9. **M6 Decision + A2A adapter**：ContinuationRequest ownership、DecisionResult、A2A Task/Artifact/stream/push mapping。
-10. **M7 replay**：固定 TaskEvent/Context/Trajectory checkpoint，做 single-loop vs multi-loop、reference vs summary handoff 与 policy/sandbox intervention。
+0. **Protocol conformance gate — 已闭环**：TaskContract、TaskRun state、Role acceptance、ContextManifest revision、TaskEvent ordering、Capability/Policy matrix 与 sandbox profile selection 已进入 deterministic contract/test gate。
+1. **Task Runtime + duplex event — 已闭环**：PostgreSQL durable TaskEvent、Redis Streams delivery role、Task start/delegate/cancel/patch/wait/resume 与 parent-child state machine 已成立；Celery 只承担 coarse-grained dispatch。
+2. **M3 EnrichmentRole — 已闭环**：background + delegated trigger 共用 EnrichmentState、operator/source primitive 与 Evidence/Knowledge write path。
+3. **M4 State + InvestigationRole — 已闭环**：Case/InvestigationState/EvidenceNeed/StatePatch Gate 已与 TaskContract desired state、ContinuationGate 和 durable episode 对齐。
+4. **Context handoff — protocol 已闭环 / 实验继续**：ContextManifest inherit/filter/fork/rebase/materialize 已实现；reference-vs-summary 的 token、critical-context retention 与 stale/conflict 对照属于 M7 实验，不再阻塞 runtime contract。
+5. **Skill + Capability/Policy — substrate 已闭环 / production binding 扩展中**：Skill/Experience promotion、Capability contract/binding/view/invocation、两阶段 policy、obligation、delegation/effect ceiling 均有实现和 controlled evaluation；真实 external Capability catalog/binding 继续扩展。
+6. **Sandbox v1 — 部分闭环**：sandbox profile、ExecutionEnvelope、policy/fail-closed contract 与 replay/intervention seam 已成立；真实 OpenShell/OCI enforcement 与 Firecracker/KVM substrate 仍是明确 deployment boundary，不能用 mock/contract test 冒充。
+7. **VERIFY end-to-end — 已闭环**：`VerifyFixBoundary` 已沿 `TaskContract → Perception → Capability → Policy → Sandbox(optional) → Evidence → State` 形成 canonical VERIFY path。
+8. **Incident WATCH + async enrichment — 已闭环**：InvestigationRole/EnrichmentRole 的并行 episode、relevance-gated wake 与 durable wait/resume path 已成立。
+9. **M6 Decision + A2A adapter — Decision 闭环 / transport 部分闭环**：ContinuationRequest ownership、DecisionResult 与 A2A deterministic mapper 已实现；GetTask compatibility seam 已有，SendMessage/Subscribe/push/authentication 等完整 transport 继续开放。
+10. **M7 replay — controlled replay 已闭环 / historical world 开放**：TaskEvent/Context/Checkpoint、single/multi-loop 与 policy/sandbox/Skill/Capability intervention 已实现；真正 R3 historical Agent re-execution 继续受 M1–M3 versioned Historical Knowledge Read 阻塞。
 
 ## 技术评审与探针
 
