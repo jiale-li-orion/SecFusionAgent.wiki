@@ -481,7 +481,7 @@ Progress 不使用模型自由生成的百分比。如果没有可靠 denominato
 - stop reason；
 - created_at。
 
-当前 DecisionView 另提供可选的 `report_paragraphs`，用于已完成调查的自然段落研究报告。持久调查终局的 DecisionRole 显式启用报告提示词，在同一次结构化研判中先确定 `answer_payload` 与结论，再用问题的语言写出完整句子；段落只能引用该 Decision 已验证结论中的 EvidenceRef。普通同步问答和正式 QA 评测继续使用原有最小充分答案提示词，评测、回放及证据约束仍以结构化 DecisionResult 为准。历史结果没有段落时保持兼容读取。
+当前 DecisionView 另提供可选的 `report_paragraphs`，用于普通产品问答与已完成调查的自然段落研究报告。同步 Product Question 和持久调查终局的 DecisionRole 均显式启用报告提示词：在同一次结构化研判中先确定 `answer_payload` 与结论，再用问题的语言写出完整句子；段落只能引用该 Decision 已验证结论中的 EvidenceRef。前端优先显示段落和逐段证据，结构化字段留在可展开的审计层。正式 QA 的评分、回放及证据约束仍以结构化 DecisionResult 为准，不以报告措辞改写正确性；提示词版本从 `decision-model-v2` 变为 `decision-model-v4`，新评测须使用新的 DeploymentRevision，历史指标不能直接冒充当前版本。历史结果没有段落时保持兼容读取，以结论为主、字段可展开。
 
 ### 8.5 SourceStatusView
 
