@@ -345,7 +345,7 @@ provider 返回 usage 时标记 provider_exact；只有明确 tokenizer 时才�
 
 ## 9. Budget 与 Model Execution 结算
 
-当前 BudgetGovernor 已有 MODEL_TOKENS / EXTERNAL_COST / RETRIES。下面是 TD3 的**目标结算 contract**；截至 2026-10-04，ModelAttempt exact usage 已可观测，但 reserve→actual commit/release 自动结算仍未实现，不能把这段规范读成当前已闭环状态：
+当前 BudgetGovernor 已有 MODEL_TOKENS / EXTERNAL_COST / RETRIES。下面是 TD3 的**目标结算 contract**。截至 2026-10-09（产品仓库 `ec85421`），M6 Product QA 和 Case 决策已在每次物理 ModelAttempt 前预留 model_tokens，重试 attempt 同时预留 retries；终态按 provider exact usage 结算，没有 usage 时按预留上界保守结算，而 ModelUsage 仍标 unavailable。调用前耗尽 deadline 会释放预留。若实际 usage 超过预留估算，账本记录真实超额、后续剩余额度为零。M3/M5 尚未传入模型 token 预留坐标；provider 也未提供可信货币成本，因此 external_cost 仍未结算，不能把这一段读成全链路完成：
 
 ~~~text
 调用前
