@@ -707,6 +707,8 @@ Redis Streams 只承担内部实时 delivery；SSE reconnect 不能依赖 Redis 
 
 第一版选择 SSE，因为主要是 server → client 状态更新。只有未来 computer-use、协同操作或高频双向控制出现后才重新评估 WebSocket。
 
+2026-10-09 Product Question 补充：`POST /api/v1/questions/stream` 在同一请求内发送真实模型 `model_delta`，可选发送 provider reasoning；这些字节只是未验证草稿。React 会把已经收到的报告自然段按字符呈现，正式答案仍只来自通过 M6 证据不变量并持久化的 `DecisionResult`，到达 `result` 时立即替换草稿。完整会话默认请求 90 秒交互预算，服务端允许 1–120 秒；这只是执行上界，不人为延迟答案。终态 `error` 结束该幂等命令，重试生成新键。若模型 Decision 被证据门拒绝，服务端返回 `decision_validation_failed` 与失败 `TaskRun` 坐标，不持久化未通过校验的 Decision；前端保留明确标注“未完成、未校验”的部分报告，并按账户权限读取失败运行的模型/上下文/停止原因。未知异常只返回通用错误并在服务端按 request_id 记日志，不把内部异常或原始模型输出暴露给客户端。
+
 ---
 
 ## 13. 分页、过滤与排序
