@@ -191,3 +191,14 @@ Requirements Review 已完成。2026-09-26 的 M1–M3 addendum 进一步冻结�
 `实时监测` 没有统一轮询要求。M1 根据 source registry 的 update semantics 分别设计 delta、API、Git、RSS、页面 diff 与 on-demand schedule，并以 `≤6h` 作为比赛验收目标。普通 QA 与长时 investigation 的路由阈值属于 M5/M6 Technical Design；该阈值不改变两模块的职责边界。
 
 冻结后的实现顺序保持 `M1/M2 → M3 → M4 → M5 → M6`，M7 与 M8 横切推进。Technical Design 从 information intake / knowledge plane 开始，把已经固定的 source、证据、object、relation 与 retrieval contract 落成可执行的数据流和组件接口。
+
+## Product 追加需求：账户与个性化 — 2026-10-08
+
+本节承接用户在 Product Web 收尾时追加的注册、登录态、个人关注、会话绑定要求。它补充 M6 问答功能中“个性化推荐”的决赛优秀档语义，以及 C1 可追溯、C3 权限边界和 M8 运行要求；具体方案见[产品账户、会话与个性化](Product-Accounts-and-Personalization)。本节对真实产品入口的要求优先于上文早期“演示案例”措辞，评测能力仍留在工程侧。
+
+- **身份与私有数据**：用户可注册、登录、退出，关闭页面后在有效会话内保持身份。服务端从可撤销会话推导身份；客户端自报 principal 无权取得他人数据。个人提问、会话、Case、Decision、Task、关注、推荐反馈及其读/写/流式接口必须按账户隔离。公共来源、Evidence 与 canonical Knowledge 保持共享，不因用户偏好改变事实权威。
+- **继续会话**：START 可列出当前账户的近期会话并恢复持久 session/turn/target/Decision/Case 坐标。刷新页面和重新登录后继续真实会话；“新会话”清除旧结果和对象绑定。上一回合失败、等待和已经形成答案分别展示真实状态。
+- **个性化推荐**：用户明确输入关键词或关注对象后，系统从当前有证据且 accepted 的知识候选形成有理由的推荐；可打开来源、标记感兴趣或忽略并撤销。推荐不能冒充训练模型推断或把 missing/unknown 装饰为已验证事实。
+- **安全与运行**：密码不可明文保存；会话令牌不可进入前端持久存储或数据库明文；写操作校验同源和 CSRF；退出撤销服务端会话。生产入口需 HTTPS 与明确浏览器 Origin。公共的 system Case 只开放纯系统来源的只读引用，不授予取消或续写权。
+
+验收以双账户真实浏览器/API 操作为准：注册/登录、偏好与反馈持久化、推荐理由到证据、提问/调查与会话恢复、退出拒绝私有读取，以及伪造身份头和跨账户 URL/SSE/A2A 访问失败。当前实现不含邮箱验证、密码找回与 OAuth；这些属于后续账户生命周期需求，不计入本轮登录与会话交付。决赛 QA 准确率/时延仍需用当前交付版本单独评测，不能由账户功能通过推断。

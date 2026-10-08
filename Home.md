@@ -8,6 +8,8 @@
 
 技术要求已冻结 M1–M8、C1–C3、风险边界与验收口径。Requirements-SPEC 规定系统需要回答的问题、模块职责与验收口径；01 建立统一的来源、证据、对象、关系与 retrieval 契约，使漏洞数据库、代码与开发平台、论文、厂商技术报告、安全研究、法规标准和互联网资产情报能够进入同一数据语义；02 确定传统 CTI 标准、规则和平台能力的复用范围，并划定 SecFusionAgent 自身承担的 AI 安全语义加工与调查归属；03 将法规、标准和治理框架组织为独立的规范知识，使 requirement、control、applicability 与 runtime policy 能进入查询和执行约束；04 将模型/数据与 Agent/应用层的开放安全问题组织成可追溯证据、风险关系和持续更新的前沿安全洞察；05 单独定义 Incident / News Watch 的突发信号、primary / forensic / authority 来源、事件聚类、时间线、晋升和持续富化语义。Technical Design 1 把这些语义落成 M1–M3 Data Plane、M3→M4 handoff 与 Case / Trajectory / Experience 存储接缝；Technical Design 2 继续定义 M4–M6 的 task routing、query construction、Perception、Investigation State、Agent runtime、Execution Control Plane 与 Decision/QA。
 
+**2026-10-08 决赛复查**：[决赛标准逐项复查](Finals-Readiness-Review-2026-10-08)。当前 Product 已有真实论文调查和持久研判；历史评测只代表对应部署/样本。下文早期阶段数字与 09-27 review 保留为历史背景，当前达标范围与收尾优先级以日期明确的复查为准。
+
 ## 当前状态与阶段计划
 
 M3→M4 storage/read handoff 已经从文档约束变成 executable gate。当前实现覆盖 NVD Hot Bug 与 durable promotion、证据/canonical knowledge、OSV/GitHub Advisory/CISA KEV 富化、Incident candidate/promotion/timeline、GitHub Repo/Issue/PullRequest/Commit/Release development graph、HTML/PDF/plain managed content、PostgreSQL lexical FTS、pgvector dense state、verbatim evidence-gated semantic extraction、五类 materialized current view、evidence-rich read surface、time-bounded Internet asset observation，以及 Case/Trajectory/Experience 存储接缝。本轮 M1–M3 Review 进一步冻结 `enrichment-v1` 的 canonical/source-specific/exploratory vocabulary、八类产品数据源 coverage、monitoring latency 与 evidence-aware enrichment P/R contract；canonical CWE relation mapping、统一 applicability evaluator、PoC/EPSS、asset join 与 paper/incident benchmark 仍作为 M3 backlog。OpenAI-compatible model/embedding adapter 已接进 document indexing worker；无模型配置时保持 lexical-only，有配置时继续 dense + semantic。
@@ -36,5 +38,7 @@ Website：[jiale-li-orion.github.io/SecFusionAgent](https://jiale-li-orion.githu
 | [Technical Design 2](Technical-Design-2) · [EN](Technical-Design-2.en) | 技术设计 2：M4–M6 Task Routing、Perception、Investigation State、Skill、Capability / Budget / Sandbox Runtime、Decision / QA，以及 M7/M8 的 replay 与 telemetry 接缝 |
 | [Technical Design 2A](Technical-Design-2A) | Application Backend / Product Interface：基于当前实现冻结 Product API、Use Case、DTO/Read Model、Workbench/Product/A2A 分轨、HTTP/SSE、错误、幂等、健康检查与前端状态 ownership |
 | [Technical Design 3](Technical-Design-3) | Measurement / Model Execution / Evaluation：WorldSnapshot 与 historical read、PromptAssembly/ModelAttempt 持久化、模型 usage/budget 结算、BenchmarkSuite/Run、M6 QA 与 Agent/Security benchmark、DeploymentRevision、regression 和 competition report |
+| [产品账户、会话与个性化](Product-Accounts-and-Personalization) | 注册/登录、账户隔离、关注推荐及真实会话恢复；2026-10-08 实现契约 |
+| [决赛标准复查](Finals-Readiness-Review-2026-10-08) | 逐项对照赛题第七节 2.2；区分历史评测与当前 Product 交付缺口 |
 | [Implementation Review 2026-09-27](Implementation-Review-2026-09-27) | TD1/TD2→代码一致性复验、赛题评分目的性复验、当前接口与剩余交付缺口 |
 | [赛题九原文](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现) | 赛题 PDF 的文字整理稿，章节编号与评分项照原文 |

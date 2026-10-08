@@ -1,0 +1,37 @@
+# 产品账户、会话与个性化
+
+状态：2026-10-08 已实现并完成本机 Product Web / API 8001 联调。本文补充 PRD、TD2/TD2A 和 Product SPEC；账户需求来自用户追加的注册、登录态与会话绑定要求。
+
+## 账户与身份
+
+前端 `/auth?mode=login|register&returnTo=...` 提供注册、登录和安全站内回跳；页眉提供账户菜单与退出。邮箱唯一且规范化为小写；名称 1–80 字符；新密码 12–128 字符。密码使用带独立随机盐的 scrypt 哈希。随机会话令牌只进入 HttpOnly/SameSite=Lax Cookie，数据库仅保存令牌哈希和有效期，默认 7 天。生产环境 Cookie 为 Secure，入口使用 HTTPS。
+
+| API | 语义 |
+| --- | --- |
+| POST `/api/v1/auth/register` | 创建账户、签发会话，201 |
+| POST `/api/v1/auth/login` | 验证密码、轮换当前会话 |
+| GET `/api/v1/auth/me` | 读取当前账户；匿名返回 authenticated=false |
+| POST `/api/v1/auth/logout` | 持久撤销会话、清 Cookie |
+| GET `/api/v1/questions/sessions?limit=20` | 当前账户最近会话，最新回合及真实继续坐标 |
+
+业务身份从 Cookie 对应的账户产生 `user:{id}`，不再采信 `X-Principal`。注册、登录、退出以及已登录业务写操作要求 `X-SecFusion-CSRF: 1`，检查 Origin 和 Sec-Fetch-Site；校验错误不回显请求输入。账户及 Product API 使用 no-store。数据库迁移为 0031（承接 0030 偏好与推荐反馈）。
+
+## 私有与共享边界
+
+WORLD、共享来源证据、canonical Knowledge 和聚合健康可匿名浏览。提问、调查、个人偏好、推荐反馈、按需富化与任务运行明细需要账户。Case 的持久控制 TaskContract、会话 principal 和会话回合到 Decision 的引用是权限依据。详情、列表、Activity、SSE、模型请求统计和 A2A 不能绕过所有权。system 任务如果 on_behalf_of 指向另一个账户，也属于私有任务。公共 Skill/Experience 限定明确平台种子或完全由系统来源支撑的记录。来源链接可由已登录账户只读打开纯系统 Case：控制者须为 system，且任何关联任务均不得含 user principal/on_behalf_of；不授予取消或续写权，不加入个人调查列表。
+
+原 `user:local` 历史数据保留，不自动转移给首个注册账户。登录不会改变公共证据和知识的权威归属。账户切换会清理前端查询及 mutation 缓存、重建页面状态；BroadcastChannel 通知其他标签重新读取身份，窗口重新聚焦也强制检查登录态；迟到的旧请求不影响新登录。退出或过期后的 SSE 关闭。
+
+## 用户闭环
+
+注册 → 保存关键词/关注对象 → 查看解释性推荐及来源 → 感兴趣/忽略/撤销反馈 → 提问或调查 → 最近会话继续 → 退出 → 登录后恢复。推荐基于明确输入、当前 accepted 且有证据的 canonical 对象及关系；不声称训练个性化模型。
+
+START 恢复真实 session/turn/target/decision/case。新会话清除旧结果坐标。富化提交真实 EnrichmentRole task，带幂等键和选定维度，页面跟踪终态并更新档案；missing、unknown、conflict 不被装饰性完成度替代。
+
+## 部署与验收
+
+`SECFUSION_AUTH_ALLOWED_ORIGINS` 为精确 Origin 的 JSON 数组；本机代理已配置 127.0.0.1/localhost 的 4173、4174，生产反向代理应配置外部 HTTPS Origin。`SECFUSION_AUTH_SESSION_TTL_SECONDS` 默认 604800。沿用现有 Basic Auth 边界时，它是外围访问保护，不能代替应用账户。
+
+本机真实浏览器已验证注册、HttpOnly Cookie、保存偏好与刷新、真实调查/会话绑定、退出拒绝访问、重新登录恢复、两个账户与伪造 X-Principal 隔离。六空间桌面/手机无横向溢出及 pageerror，账户页中英文 320/390/760/800/1024/1440 宽度通过。账户、跨账户授权及既有 Product 接口使用最小相关回归；没有为账户引入认证绕过。
+
+邮箱验证、邮件找回密码和 OAuth 没有实现，不计入本轮注册/登录交付。文档不将本机联调等同于完整公网生产发布或决赛质量分数。

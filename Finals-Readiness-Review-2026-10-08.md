@@ -1,0 +1,80 @@
+# 决赛标准复查 — 2026-10-08
+
+本次以[赛题九原文](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现.md)第七节 **2.2 决赛阶段评分参考标准**为准。复查覆盖当前 Product Web、API 8001 的只读运行结果、能力 owner、部署/CI 与仓库现有评测。没有启动新一轮收费模型评测，没有把历史报告改成当前版本的结果，没有给答辩和主观评分预估总分。
+
+初次复查结论（后续实现更新见第 6 节）：三条核心业务链已具备可运行实现，六空间视觉和真实档案/引用也能现场操作；但“全项决赛优秀”尚无充分依据。优先缺口是个性化推荐、持续监测覆盖和统计刷新、富化开放维度的质量样本、当前部署的问答性能、生产运维与正式交付材料。UI 完成度不替代这些要求。
+
+## 1. 逐项复查
+
+| 决赛项 | 分值 | 官方档位 | 已核到的实现与结果 | 仍需完成或确认 |
+| --- | ---: | --- | --- | --- |
+| 监测功能 | 10 | 多源自动采集 6；广泛覆盖与增量 8；全自动、实时、去重 10 | `packages.sources`、`packages.monitoring.scheduler`、AcquisitionRun/cursor/backoff/outbox、EvidenceIngress；WORLD 可读真实来源和材料。历史 M2 去重诊断通过。运行窗口涵盖八类来源，39 个参与健康测量的来源。 | 类别数不是决赛优秀的充分条件。当前有降级和阻塞来源，6h 新变化主要来自两个来源方向；要验证广覆盖的持续输入，而不是以配置表或历史回填代替实时监测。 |
+| 富化功能 | 10 | 基本维度 6；多维自动 8；精准富化与智能关联 10 | `packages.enrichment`、结构化 normalizer、代码/版本/公告、EPSS、资产关联、论文正文关联与 Evidence-backed Knowledge；档案可读十二维状态。实际抽查有严重度、弱点、利用概率、公告等结果。 | 有维度定义不等于每个对象已富化。三个搜索样本仍缺产品、版本、修复、论文、资产等维度；另一个资产关联样本只有 identity/asset_exposure resolved。需提高按需富化覆盖并保留 missing/unknown 的真实边界。 |
+| 问答功能 | 10 | 语义问答 6；多轮与推理 8；深度推理与个性化推荐 10 | Product `AskQuestionUseCase → DecisionRole → validated DecisionResult`；DIRECT/RETRIEVE/VERIFY/INVESTIGATE/WATCH；实际论文调查已 resolved，能读取研判和引用；持久 Session/Case、后续问题、跨来源/代码两跳有实现和历史案例。 | 未找到完整的用户偏好/资产范围输入、推荐排序、推荐理由和反馈闭环。M6 的 recommendation 类型、Experience 的 recommended_actions 都不等于个性化推荐产品。论文、事件、规范问答也需独立判定样本。 |
+| 监测时效与稳定性 | 5 | ≤24h 3；≤12h 4；≤6h 5 | 2026-10-01 历史稳态样本 12/12，p95/max 7241.893s（2.01h），均在 6h 内。此次 API 运行窗口可读新变化与知识写入。 | 历史 independent delivery 只到达 8/13（61.5%），漏 5；低延迟不能覆盖漏采。此次 overview 一度返回约 31min 前快照，后续后台刷新恢复，仍观察到分钟级统计年龄；要明确刷新 SLA、观测大查询和长期运行稳定性。 |
+| 富化准确率与召回率 | 5 | P≥80% 且 R≥70% 3；两者≥90% 4；两者≥95% 5 | 历史同部署报告：292 TP、1 FP、1 FN，P/R 均 99.659%；12 个 structured cases 加 3 个 CSAF/VEX cases，有独立 provider gold 和证据坐标。 | 这是限定样本/维度结果。当前主报告未包含 research_paper、asset_exposure、incident_context 的广泛质量分母；单例论文 exact-CVE 和资产正例是另外的历史套件，不能合成“十二维整体 99.659%”。 |
+| 问答质量 | 10 | 准确率≥75% 且响应≤5s 6；准确率≥90% 与多跳 8；准确率≥95% 与可解释链 10 | 历史 live_external：14 个单轮问题加 2 个两轮会话，总计 18 turns，accuracy 100%，interactive p95 4.032s；其中多跳质量分母只有 1 个案例。 | 历史模型/部署/Knowledge 不等于当前运行版本。需要同版本复核，补困难 AI 安全问题和多跳样本。≤5s 应计交互问题到实际答案的时间；202 accepted、首个 SSE、缓存档案读取和长调查进度不能替代答案响应。 |
+| 智能体运用 | 15 | 有效 Agent 9；多 Agent 协作编排 12；架构创新与显著效果 15 | ORACLE/ARGUS/ALCHEMIST 对应真实三 Role；Task/Case 分离、Perception、EvidenceNeed、delegation、Task Event、预算与停止、经验/技能持久化。实际论文 Case 能完成 M5→M6。另有七类 controlled runtime 回归。 | controlled fixtures 不能替代真实外部工具成功率、主动补证收益及多角色收益对比。此次 recent_capabilities 为空不证明系统从未调用工具，也不能据此展示正在外部协作；仍需自然任务案例与基线效果比较。 |
+| 自动化与工程化 | 10 | 可部署 6；容器化与日志监控 8；完整 DevOps 与自动运维 10 | API/Web/PostgreSQL/独立 Redis/worker/scheduler Compose；CI 有 lint、type、test、web、部署契约；Nginx Basic Auth、SSE、健康路由、CSP；outbox 重试/stale acquisition 恢复有三例受控记录。 | Pages 工作流部署工程文档，不是生产应用 CD。未核到完整生产发布/回滚、告警送达和 worker 心跳闭环；系统健康接口明确没有 worker heartbeat，model configured 也不是 live probe。不能因此宣称完整自动运维。 |
+| 文档质量 | 10 | 完整规范 6–8；可作技术参考 8–10 | PRD、TD1/TD2/TD2A/TD3、模块 README、部署文档、机器生成的评测资料、Product SPEC 和 UI cache 都存在。 | Home 与 09-27 review 包含历史“未配置模型/无正式 QA”等描述，需用日期区分历史。旧自动报告将“至少七类来源”标作 finals target，应标明那是初赛/产品覆盖目标；完整决赛 rubric 本页单独校准。Markdown/JSON 评测报告不等于交付要求的 Word/PDF 技术报告。 |
+| 答辩表现 | 10 | 清晰回答基础问题 6–8；严谨深入且应变精准 8–10 | 六页可操作，正文、来源、调查研判和执行边界可阅读；桌面/手机已检查。 | 现场陈述、问答和应变由实际答辩判定，不能由 UI 或自动化测试给分。需要练习讲清真实发现→富化→疑问→补证→研判，以及来源失败/未知结论时的处理。 |
+| 其他综合 | 5 | 创新、系统性、实用性、团队协作，评委主观评分 | Evidence authority、可追溯材料、长调查、角色边界与工程组织可支撑创新阐释。 | 需结合真实使用价值、效果比较和协作分工陈述；不自证分数。 |
+
+分值合计：功能 30 + 性能 20 + 优化 25 + 文档 10 + 答辩 10 + 其他 5 = **100**。上述“已核到”描述实现或特定运行结果，不是评分保证。
+
+## 2. 历史评测的适用范围
+
+主报告为 `benchmarks/competition/current.json`，生成于 `2026-10-03T11:16:46.524279Z`，Deployment `deployment:0e16e1b574d5b6383434e7fc80f64cc4`、Knowledge `2053`，QA resolved model 为 `deepseek-flash`。报告的五个 target_checks 只是部分数值门槛，不覆盖全部十一项 rubric。
+
+- M1：窗口 `2026-10-01T10:00Z → 14:02Z`；244 候选排除 232 bootstrap/backfill 后，12 个稳态 latency 样本。Independent delivery 8/13，不能只报告 within-6h=100%。
+- M3：主报告选择 structured/VEX 两组，事实级 P/R 不是所有漏洞的富化覆盖率；开放语义关联仍需要标注、反例和判定。
+- M6：14 single-turn + 4 session-turns；两个两轮会话证明限定上下文链，多跳 n=1。历史准确率和 latency 不是当前所有自然问题的保证。
+- 主报告明示未纳入 M2 diagnostics、Agent runtime、Long Investigation completion、Security hard gates/breadth。它们在其他文件中有不同部署或受控结果，不应跨部署拼成一份“全优”报告。
+- 决赛富化门槛是 **准确率与召回率同时达标**；不得套用初赛的单准确率要求。决赛功能顶档还包含个性化推荐，不应在需求收尾中遗漏。
+
+## 3. 此次实际读取
+
+读取时点 `2026-10-08T12:05:23Z`；本机 API 8001。下面是时点记录，不是新一轮正式质量评测。
+
+| 实际入口 | 结果 | 限制 |
+| --- | --- | --- |
+| `/health/ready` | 200，ready | 依赖就绪不代表全流程或模型健康 |
+| `/world/hot?limit=64` | 200；驻留 14,107，排名窗口 64 | Hot record 不等于 unique CVE；64 是载入窗口，不是驻留总量 |
+| `/world/overview` | 200；39 来源，31 healthy/6 degraded/2 blocked；6h scheduled 103、fresh 90、write 981 | 返回测量时间 11:33:42Z；后续请求更新到 12:06:36Z，30 healthy/7 degraded/2 blocked。不要把缓存时点当成此刻运行状态 |
+| 同一 6h 测量窗口 | scheduled success 82.52%；fresh latency p95 1736.434s；新变化仅 2 来源/2 类，top1 share 98.89% | 运行观测指标，不替代独立 expected-event 分母或跨来源总体稳定性 |
+| `/observatory/system` | 200；依赖 healthy，outbox/task delivery/stream pending 为 0 | worker 心跳 unavailable；模型只确认 configured。此次批量并发读取有部分耗时 >5s，这是读接口耗时，不是 QA 答案 latency |
+| 三个搜索 CVE 的 enrichment | 200；identity/severity/weakness/exploit_likelihood/advisory_reference resolved，exploit_state unknown | 产品/版本/修复/资产/论文/事件 missing，不能靠填假数据变成“完成” |
+| `CVE-2014-4078` enrichment | 200；identity、asset_exposure resolved | 单样本资产关联，不代表全部十二维完成 |
+| Case `a8b949cb-705f-44ca-a0d5-ab383392ff90` | 200，resolved，2 confirmed findings，持久 decision `fb08ae5711b3c7337ad6e4c2b4ac5a99`，1 source citation | 真实论文调查闭环；一例不构成 QA 总体准确率 |
+
+临时只读原始记录位于 `/tmp/secfusion-world/finals-live-audit.json` 与 `finals-enrichment-samples.json`；运行数据不加入源码仓库。初次 urllib 读取走了环境代理而得到 502，绕开代理后 API 正常；该次客户端路由问题不计为后端故障。
+
+## 4. 按决赛价值安排收尾
+
+1. **P0：监测稳定性和快照刷新。** 解释并修复 independent delivery 的五个 misses；保证 scheduler/worker 持续运行；控制 overview 聚合耗时并明确旧快照状态；减少单来源主导。Owner：M1/M8，优先于再加来源卡片。
+2. **P0：富化有效覆盖。** 从真实 AI 框架漏洞、提示注入/外传、版本修复、PoC、论文与资产场景选代表性对象，把可获取维度自动补齐；按证据区分 missing/unknown/conflict。Owner：M3，不能通过改变样本或 UI 状态提高分数。
+3. **P0：当前版本 QA 质量。** 在拟交付部署上验证真实自然问题、多轮和多跳，回答耗时与准确率一起计量；保留论文/标准/事件独立样本。Owner：M6/M7。正式批次使用既有 runner，不在这次视觉迭代中重复大批模型调用。
+4. **P1：真实个性化推荐。** 从用户明确提供的关注范围/资产/任务目标形成推荐理由、排序和反馈；引用当前证据，不把通用建议或内部经验策略冒充个性化。Owner：应用/M6，实施前先固定这条产品契约。
+5. **P1：多智能体实效和运维。** 用自然缺口触发真实能力调用/委派，记录补证收益及预算；补 heartbeat、告警、生产发布/回滚与恢复验证。Owner：M5/M8。
+6. **P1：正式材料。** 在已查 repo 和 Wiki 中未发现匿名答辩 PPT、完整技术报告 Word/PDF 和操作视频成品；若在外部目录已有文件，应核对版本和完整性。PPT 按赛题不得包含单位/人名识别信息。操作视频展示真实产品流程，正常产品 UI 不加入冻结证明、导览 demo 或延时路径。
+
+## 5. 本轮 UI 与必要验证
+
+重做角色和类别实体：ORACLE 黑色球核/双轨环，ARGUS 镜头/八叶光圈，ALCHEMIST 四层光学玻璃/金属框/贯穿核心，以及代码框架、资产切面、漏洞断裂结构。主模型使用实时 WebGL；小封面/选择器使用一致的 SVG 材质画面，避免列表启动多个 GL context。真实数据与动画身份明确分离。
+
+共同组件调整导航选中态、按钮表面/悬停、输入焦点、资料封面深度和角色选中态。继续使用独立 foundation/spaces 两份 CSS，不增加旧样式补丁层。登录认证 realm 删除 competition demo 文案，访问保护保留。
+
+六页桌面 1440×1000、手机 390×844 浏览器读取通过：没有横向溢出或 pageerror；本地 Manrope 加载；WORLD、INTEL、AGENTS、START 的 WebGL 绘制成功。构建、Web lint/CSS authority/source size、部署静态契约和 diff 空白检查通过。指针交互、WebGL 丢失和不支持 WebGL 的后备显示另行检查。结果只证明本轮视觉及这些读取边界，不宣称所有生产/性能缺口已修复。
+
+
+## 6. 同日产品收尾更新
+
+本节覆盖上文初次只读复查之后完成的开发；不改写历史测量和未重新评测的质量分母。
+
+- **个性化与账户已落地**：新增注册、登录、退出、Cookie 会话与近期会话找回；关注关键词/对象、推荐排序解释、证据入口、感兴趣/忽略/撤销都持久保存。Case/Session/Decision/Task/模型请求/A2A 按真实账户隔离，客户端 X-Principal 无身份效力。具体契约见[产品账户与个性化](Product-Accounts-and-Personalization.md)。上文“未找到完整个性化闭环”已不再代表当前代码。
+- **按需富化已接入前端**：档案可以选择缺口维度并提交真实 EnrichmentRole；幂等请求、任务状态、恢复和终态刷新均接入。FIRST EPSS 与 Red Hat CSAF/VEX 补齐生产组合。真实 CVE-2014-4078 的 exploit_likelihood 从 missing 到 resolved，产生两条有来源 accepted claims；这是一条真实闭环，不代表所有对象十二维完整。
+- **快照刷新已修正**：operational 聚合改用有界 168h 读取和一致性读，overview 共享刷新、15s 缓存、60s 最大成功响应年龄、10s 读取等待；超时返回不可用而不刷新旧测量时间。它解决统计读缓存问题，不等于独立来源漏采率已达标。
+- **运维可见性新增真实 worker probe**：Celery ping + active_queues，当前 collection/enrichment/investigation/indexing 四队列均实际观察到消费者。它是有时间戳的控制面探测，不是持久 heartbeat、进程 uptime、告警送达或完整 CD。
+- **会话与展示状态修复**：START 新会话清除原结果，恢复从 URL/持久读取确定，failed/accepted 不显示完成；档案富化引用按 authoritative accepted_fact_refs 展开。移动导航中英文窄屏与新账户页面均已检查。
+
+本轮完成前后端真实联调与必要回归，没有执行新的完整收费模型质量批次。正式 QA 准确率/延迟、广覆盖采集分母、开放富化维度质量、正式交付材料仍按上文独立验收，不能因为产品入口可操作就标记全项优秀。

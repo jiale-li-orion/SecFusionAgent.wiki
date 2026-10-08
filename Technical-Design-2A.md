@@ -903,13 +903,13 @@ Workbench route 可以留在同一 OpenAPI document，但标记 internal/workben
 
 ## 19. Authentication / Authorization Seam
 
-比赛 / 本地 demo 可以使用简化 principal，但 Product Application 从第一版携带 principal 概念。
+2026-10-08 的 Product 实现已将 principal 绑定到真实账户会话；完整契约见[产品账户、会话与个性化](Product-Accounts-and-Personalization)。旧的固定 local principal 仅属于历史数据，不自动归属新账户。
 
 Presentation：
 
-- 解析 session / API key / credential；
+- 从 HttpOnly Cookie 对应的服务端会话解析身份；
 - 构造 RequestContext principal；
-- 处理 401。
+- 处理 401、Origin/CSRF 与跨标签账户变化。
 
 Application / Domain：
 
@@ -917,9 +917,9 @@ Application / Domain：
 - command permission；
 - TD2 Policy / Capability execution authorization。
 
-前端隐藏按钮不能替代 authorization。单用户 demo 可以使用固定 local principal，但不能把固定身份写死进 domain model。
+前端隐藏按钮不能替代 authorization。`X-Principal` 不能作为 Product 身份来源；会话、Case、Decision、Task、SSE 和 A2A 读取必须在服务端按 durable owner 判定。公共 Evidence/Knowledge 与明确纯系统来源的只读 Case 引用另设边界，不泄漏私有 Task 或会话。
 
-Workbench 继续由 environment + feature flag 保护；它不是最终 production admin auth 方案。
+退役的 Workbench 不进入 Product 路由或导航。Nginx Basic Auth 可作为外围保护，但不能代替应用账户。生产 Cookie 需要 HTTPS、精确允许的浏览器 Origin 和可撤销的服务端 session。
 
 ---
 
@@ -1430,3 +1430,33 @@ Workbench
   https://github.com/khasky/backend-architecture-playbook
 - RFC 9457 — Problem Details for HTTP APIs
   https://www.rfc-editor.org/rfc/rfc9457
+
+## 34. WORLD heterogeneous read projection — 2026-10-08
+
+WORLD 的首轮重构采用以下读取边界。`GET /api/v1/world/stories?limit=4..18` 由 Application Query 组合既有 Document/Revision/Chunk、带 Observation 的开发对象/InternetAsset 和 durable Incident；不写 Knowledge、不启动 M4–M6、不产生新的研判。
+
+DTO 返回原始 headline/excerpt、excerpt_origin、结构化 facts、source、对象/事件引用、published_at / happened_at / observed_at，以及 Observation / DocumentRevision / Chunk / locator。`generated_at` 是读取快照的测量时间。删除 prototype 的 narrative/why_it_matters、标题特判、AI 关键词评分、类别加权与 regex 摘要。类别来自 source inventory；宽泛 independent/incidents 源需要 accepted、未 supersede 的 Repo/ResearchWork 关系，或 registry 中已有 AI/model/Agent authority scope。source abstract 优先于普通 body，来源与类别交错是覆盖规则，不代表安全重要性评分。
+
+每个文档只读最新 Revision；SQL 按来源限量，正文只读最终选中的文档。opaque SHA 和单纯身份不会伪装成有内容的变化。来源文字保持原语言，界面与类型表达由 Web 的中文/英文 presentation 持有；不把固定英文判断模板写进 Query。
+
+`WorldStoryReader` 是进程内、可替换的 15 秒 read cache。冷读取由锁合并，响应深复制，测量时间保持不变。已有快照过期后立即返回原测量并用独立 session 后台更新；刷新失败保留原测量，shutdown 取消后台读取。API bootstrap 最多预热 5 秒；读取失败/超时会记录日志，其他 Product 路由继续可用。它不替代 durable Evidence authority，也不承担历史 WorldSnapshot/replay。
+
+首屏只依赖 stories。Hot working set 后续独立读取，不能被当作已经晋升的 Knowledge；overview 与 formation 在故事首次读取后独立读取，overview 提供近 24h 的真实采集/变化/写入摘要；完整来源 health 仍在方向 inspect 中展开。DOM 叙事 + SVG 空间对象支持 reduced motion，不依赖 WebGL；邻近位置只表示共同处于观察世界，不虚构对象间关系。对象操作带既有 object/incident/CVE/question 坐标进入 dossier 或 START。技术坐标下沉至 inspect。
+
+
+## 35. Product WORLD / START / dossier 联调收口 — 2026-10-08
+
+WORLD 的 Hot read 保留排名窗口（64 条）并单独返回 `resident_total`，计数仅包含尚有 Redis payload 的驻留对象，排除排序/固定/访问等索引与过期成员。Web 每组展示八个真实对象，搜索明确限于已载入窗口；数量不是 Knowledge 留存数。来源方向、Hot 和阅读模式支持 URL 进入。
+
+`GET /api/v1/world/formation` 从已有 ProcessingRun、cause Observation 与 KnowledgeRevision 读取最近富化处理；活动处理另行保留。只有存在 cause_processing_run_id 对应的 Knowledge 提交才显示“已写入知识”，success 本身不等于 canonical commit。字段属于 Application View，不新增业务 authority，不调用调查链。
+
+Product Document read 新增最新修订第一个原始 Chunk 的 `source_excerpt / excerpt_chunk_id / excerpt_locator`。前端直接阅读节选，并保留原文入口；修订/索引/Observation 坐标折叠。世界来源材料可进入对象档案，再携带真实对象与可读标题进入 START。裸情报入口不再默认选择一个 CVE。
+
+同步 QA 的逻辑模型超时在既有 Task/Execution 失败记录之后转为可重试 `deadline_exceeded` ProblemDetail，携带实际 run_id / timeout_seconds。不生成回答或异步成功状态。无目标检索若模型要求继续调查，则呈现选择目标的明确提示。
+
+M5 对非 Vulnerability 对象采用 `SourceInvestigationPlannerDecision`（perceive / patch / wait / stop），不向模型开放只支持 CVE 的 EnrichmentRole v1 委派。实际能力限制同时进入受信 runtime invariant；Vulnerability 仍沿原委派协议运行。模型自行选择读取与 StatePatch，既有 M4 证据 gate 保持不变。此修复来自真实 ResearchWork 调查被误委派、因空 CVE 失败的联调记录。
+
+
+Investigation Product View 另行返回 `case_lifecycle`（既有 durable Case owner 的状态），`status` 继续表示当前运行投影。回合 blocked/failed 不等于 Case 已关闭；开放 Case 的追问沿同一 Case 继续，取消权限使用真实 Case lifecycle + owner principal。真正 resolved/cancelled/closed 后的后续问题仍按原 session continuation 协议处理。这一差异来自真实 follow-up 联调，前端不再依据上一回合 failed 推断“创建新 Case”。
+
+本轮真实论文联调进一步定位到 INSPECT 仅返回结构化投影、不返回已收录正文。已补充 document 物理读取算子：按精确 object_id 读取各文档最新 revision 的有序片段，最多 100 条，并携带该版本 Observation 对应的对象 EvidenceLink。缺失新版本片段时返回空结果，不混入旧正文；不创建新事实，也不绕过 StatePatch。真实 ResearchWork 感知已读到 20 个正文片段及 1 个持久证据引用。
