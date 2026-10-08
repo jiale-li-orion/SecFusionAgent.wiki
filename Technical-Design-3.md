@@ -92,9 +92,9 @@ RecordedModelProvider 会保存 provider-exact input/output/reasoning/cached tok
 
 Recorder 已经有 logical request / physical attempt / retry 语义。剩余粒度缺口来自 `OpenAICompatibleProvider` 内部的 response-format negotiation：例如 `json_schema` 被 endpoint 拒绝后 adapter-local fallback 到 `json_object`，当前仍记录为一个 ModelAttempt，其 latency 覆盖两次 HTTP exchange，usage 取最终成功响应。正式 physical-HTTP accounting 若需要更细粒度，应把 negotiation 提升到 recorder 之上，而不是把一个 attempt 假写成两个。
 
-### 2.5 Pre-context retrieval failure 还没有独立 durable attempt
+### 2.5 Pre-context retrieval failure 的独立 durable attempt — 2026-10-09 已补
 
-成功的 Product RETRIEVE 与 exact reuse 已由 `RetrievalInvocation` 持久化，并进入 ContextManifest / Task provenance；但 retrieval 若在 Context/TaskRun 创建前失败，目前不会留下一个独立 failed invocation。这个 gap 应通过短事务 attempt recorder 补齐，不能为了留痕制造一个空 Product session 或假 TaskRun。
+成功的 Product RETRIEVE 与 exact reuse 由 `RetrievalInvocation` 持久化，并进入 ContextManifest / Task provenance。现在物理检索或 exact-ref replay 在 Context/TaskRun 创建前失败时，Application 回滚 provisional Question transaction，随后在短事务写入 `failed` RetrievalInvocation：保存原请求坐标、时间和异常类别，不复制原始问题，也不制造空 Product session / 假 TaskRun。失败行不能作为后续 exact reuse 候选；数据库自身不可用时无法保证 attempt 写入，原检索失败仍向调用方传播。实现落在主仓库 migration `20261009_0033` 与 `packages/runtime/retrieval` / `AskQuestionUseCase`，不改变成功检索的权威边界。
 
 ---
 

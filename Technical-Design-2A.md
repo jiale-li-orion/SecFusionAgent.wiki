@@ -1284,7 +1284,8 @@ E2E 验证产品 contract，不重复 M7 的模型质量 benchmark。
 - [x] TD3 `QASessionCase` evaluation（per-turn QA + durable context/target trace）；
 - [x] cross-turn retrieval chunk-overlap baseline metric；
 - [x] retrieval invocation provenance + exact-query/session result reuse；
-- [ ] failed retrieval attempt 独立 durability、semantic/non-identical-query reuse policy；
+- [x] pre-context failed retrieval attempt 独立 durability（2026-10-09）；
+- [ ] semantic/non-identical-query reuse policy；
 - [x] serialized Investigation-class follow-up on the same durable Case；
 - [x] LOOKUP / RETRIEVE 直接读取 active Case M4 state。
 
