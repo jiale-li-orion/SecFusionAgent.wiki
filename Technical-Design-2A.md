@@ -818,6 +818,8 @@ expires_at?
 
 这不替代 TD1/TD2 内部 Observation/Event/Task idempotency，只处理 public command retry。
 
+2026-10-09 实现进度：`product_command_records`（migration `20261009_0032`）现在按账户、操作、客户端键保存归一化请求摘要与既有结果坐标。`POST /questions`、`POST /questions/stream`、`POST /investigations` 和 `POST /investigations/{case_id}/cancel` 已接入；同键同请求不重复调用模型、写会话回合或建立 Case，同键不同请求返回 `409 idempotency_conflict`。Question SSE 重放只返回既有终态结果，不伪造先前流式 token。Case/会话回合/最终响应与命令记录在一次事务中提交；同步模型调用之前的 TaskRun 是独立 durable checkpoint，进程在中途退出后 pending 键 fail closed，避免再次执行。失败模型调用把键标为 failed，下一次明确重试需使用新键。Web 对同一未完成表单请求复用键，并在成功后清理。独立 `/resume` Product route 仍未建立：现在的用户追问通过 Question session/ContinueInvestigationUseCase，运行时等待恢复由 Task Runtime 持有，不能把它们描述成已有的通用手工 resume。
+
 ---
 
 ## 16. Revision 与并发控制
@@ -831,6 +833,8 @@ expires_at?
 - 基于 Case state 的修改动作。
 
 revision mismatch 返回 409 revision_conflict，不静默覆盖新状态。
+
+2026-10-09 实现进度：Product Investigation GET/POST 返回 quoted revision `ETag`；取消命令必须携带 `If-Match`（quoted 或整数形式），Application 在锁定 Case 后与 `current_revision` 对照。浏览器从所展示的 Case revision 发送条件写；失败返回 `409 revision_conflict`，旧页面不能覆盖较新的 Case 状态。会话追问的继续调查路径仍由现有 active-run 与 M4 revision gate 控制，独立 Product `/resume` 尚未提供。
 
 ---
 
