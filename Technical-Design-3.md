@@ -18,6 +18,8 @@ Model execution 侧，`PromptAssemblyRecord`、`ModelRequest`、`ModelAttempt`�
 
 当前剩余结构性缺口集中在三处：M1–M3 仍没有完整 versioned Historical Knowledge Reader，因此 R3 full Agent historical re-execution 必须 fail closed；普通在线请求默认不复制 prompt/response payload，R1 exact model-boundary artifact replay 只在显式 opt-in 的正式测量路径成立；OpenAI-compatible adapter 内部的 structured-output dialect fallback 仍可能对应多个 HTTP exchange、但 recorder 只看到一个 ModelAttempt。RETRIEVE 在 Context/TaskRun 建立前失败时现由独立 `RetrievalInvocation(disposition=failed)` 留下请求坐标与异常类别（迁移 `20261009_0033`），不再属于开放缺口。更广的 live Case-read/long-Investigation、真实 external Capability、授权 asset/provider 与 human-adjudicated incident/normative denominator 属于后续扩展，不再被描述成“评测框架没做完”。
 
+2026-10-09 补充：上述 dialect fallback 粒度缺口限于 `auto` 协商路径。对探针已确认的 DeepSeek dialect，运行时已显式配置 `json_object`，单次模型调用只发送一次 HTTP exchange；这个新配置进入 DeploymentRevision digest，不回写之前 `decision-model-v2` 的 QA 指标。
+
 当前工程 gate：`make check` **522 passed / 12 skipped**，Ruff 全绿，`mypy` **534 source files / 0 errors**；真实 PostgreSQL/Redis + LocalStack integration suite **12/12**，Alembic single head=`20261002_0029`。正式 CompetitionReport 继续绑定它运行时冻结的 DeploymentRevision；10/03 之后的 projection deadlock hardening 与文档更新不会倒写历史 benchmark provenance，后续若要评测新代码必须冻结新的 DeploymentRevision。
 
 本文基于当前本地实现：
@@ -90,7 +92,7 @@ RecordedModelProvider 会保存 provider-exact input/output/reasoning/cached tok
 
 ### 2.4 ModelAttempt 还没有覆盖 adapter 内部每一次 HTTP exchange
 
-Recorder 已经有 logical request / physical attempt / retry 语义。剩余粒度缺口来自 `OpenAICompatibleProvider` 内部的 response-format negotiation：例如 `json_schema` 被 endpoint 拒绝后 adapter-local fallback 到 `json_object`，当前仍记录为一个 ModelAttempt，其 latency 覆盖两次 HTTP exchange，usage 取最终成功响应。正式 physical-HTTP accounting 若需要更细粒度，应把 negotiation 提升到 recorder 之上，而不是把一个 attempt 假写成两个。
+Recorder 已经有 logical request / physical attempt / retry 语义。已知 endpoint 的 response dialect 现在可由 `SECFUSION_MODEL_RESPONSE_FORMAT` 固定为 `json_schema` 或 `json_object`；后者仍把同一 JSON Schema 放入 system instruction 并做本地 schema validation。2026-10-09 实际 DeepSeek 探针在 `auto` 下发生 fallback，固定 `json_object` 后返回 `http_exchanges=1 / response_format_fallback=false`，本地 API 容器也通过同一探针。未知 endpoint 的 `auto` 仍在 adapter 内协商：若 `json_schema` 被拒绝后重试 `json_object`，它保持一个 ModelAttempt，latency 覆盖两次 HTTP exchange，usage 取最终成功响应，并显式报告 `http_exchanges=2`。若正式测量必须覆盖 `auto` 路径每一次物理交换，应把 negotiation 提升到 recorder 之上，而不是把一个 attempt 假写成两个。
 
 ### 2.5 Pre-context retrieval failure 的独立 durable attempt — 2026-10-09 已补
 
@@ -1405,7 +1407,7 @@ AdjudicationRecord
 - latency / failure / retry ordinal / M3-M5-M6 purpose metadata 已可下钻；
 - provider-exact token/cache usage 已进入 measurement；
 - request/response artifact 为显式 opt-in，不把敏感 payload 默认全量持久化；
-- 仍开放 Budget actual settlement 与 adapter-internal HTTP exchange 粒度。
+- 仍开放 Budget actual settlement；adapter-internal HTTP exchange 粒度只在 `auto` fallback 路径开放，已知 dialect 应在部署前固定。
 
 ### Slice B — PromptAssembly Persistence — 主体闭环
 
