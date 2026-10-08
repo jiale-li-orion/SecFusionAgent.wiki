@@ -113,3 +113,9 @@
 当前开发范围按用户最新指示只推进产品本身；本轮不制作答辩稿和技术报告，先前章节对这些材料的待办属于历史复查记录。
 
 主仓库 `d3247c9`：真实浏览器发现 INTELLIGENCE 的“漏洞”类别仅过滤最多 12 条近期原文精选，筛后显示 0 份资料；同一部署实际有数万条 Hot CVE，且可按 CVE 打开 canonical 档案。这是页面数据面选错，不是世界里没有漏洞。现将该筛选接入真实 `/world/hot`：展示至多 16 条已载入漏洞和独立驻留总量，选择后保留 Hot source/object 坐标进入漏洞视图。页面明确标注 Hot 是可变工作集，只有档案里的 Evidence/Knowledge 能支撑持久事实。其他类别空态也改为“当前精选窗口没有”，不暗示全库为空。桌面和 390px 手机均实际点击筛选、打开漏洞，并检查无横向溢出或浏览器错误。
+
+## 11. 同日来源正文错配修复
+
+WORLD 的[微软安全博客文章](https://www.microsoft.com/en-us/security/blog/2026/09/10/detect-and-disrupt-ai-themed-attacks-with-microsoft-defender/)标题是 “Detect and disrupt AI-themed attacks with Microsoft Defender”，但旧 DocumentRevision `441054f2-5b3a-5db9-9a58-044fd73853ec` 的唯一 chunk 实为页面下方另一篇“CISO perspectives ...”相关文章卡片。根因是通用 HTML parser 用一组并列 CSS 选择器，按 DOM 顺序碰到 `article` 卡片就停止；正文 `.entry-content` 被漏掉。这是产品上的真实证据错配，不能归为视觉问题。
+
+主仓库 `904ae2f`：解析器 v2 按正文容器优先级选择 `.entry-content`、`main`、`[role=main]`，最后才用 `article`；HTML index 的单 URL 按需查询在没有发现页标题时从当前响应的 `h1` 取得标题。修复后针对同一官方 URL 做一次有 AcquisitionRun 的按需采集，新增 Observation 和 DocumentRevision `a61ce91e-c382-5ee4-99b6-e1291bcc99a5`、3 个正文 chunk。旧原文和旧版本仍保留，不覆盖历史。WORLD 刷新后同标题的摘要开始于正文 “Every wave of technology excitement...” 而非相关文章；真实页面浏览器也读到对应文本。采集/任务 worker 已重建并运行，容器内解析器版本为 `2`。针对 parser 与 adapter 的 7 个测试通过；这个单源修复不代表全部历史 HTML 文档均无类似错配，后续需做语料抽样审计。
