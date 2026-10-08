@@ -89,3 +89,13 @@
 - **CVE 官方增量源修复了关键积压路径**：上游 `deltaLog` 实际为倒序，旧初始化却取尾部最老一项。现在按 `fetchTime` 排序、优先新披露、每轮上限 150 条，并保留未处理 revision 的 `backfill_pending` 游标。实际 worker 一轮 75 秒成功处理 150 条；随后的代理瞬断仍造成一次失败，因此新增有限传输重试。该来源处于继续补采状态，不把这一轮成功宣称为 6 小时覆盖或所有来源健康。BleepingComputer、ISO 等上游 403 仍是真实阻塞。
 
 决赛未闭合项继续是广覆盖来源的独立 delivery 分母、开放富化维度质量、更多困难/多跳 QA、可送达告警与生产回滚，以及匿名 PPT、Word/PDF 技术报告、操作视频。产品可操作性与单次联调均不替代这些交付。
+
+## 8. 2026-10-09 重启恢复与完整调查联调
+
+主机重启后，数据库、Redis 与容器自动恢复，本机 API/Web 入口和代理桥需要重新启动。重启前全局 `HTTP_PROXY` 既让直连可用的供应商源误报 `ConnectError`，又使 Agent worker 无法访问 DeepSeek；代理变量被置为空字符串时，HTTP 客户端还会在创建阶段抛错并留下等待超时恢复的 `running` 采集记录。现将代理限制在明确选中的采集源，普通 Agent/模型请求直连，并用已有的持久任务恢复服务重新排队已异常退出的 CVE、MITRE 运行记录。没有清除游标或伪造成功状态。
+
+重试后 GitHub、Meta AI、BleepingComputer、MITRE、供应商与规范源恢复。SlowMist 报告改从[官方报告目录](https://www.slowmist.com/report/)指向的 2026 上半年英文 PDF 获取：官方链接的 Google Drive 下载返回 `application/octet-stream`，采集器核对 PDF 文件头后按 PDF 保存，实际形成 1 条 Observation、1 个 `application/pdf` Artifact 和 76 个 DocumentChunk。刷新时 39 个监测源约 36 healthy、1 degraded（CVE 官方增量历史补采期间）、2 blocked（Foresight 页面反爬/结构变化、ISO 403）；运行中的补采会使瞬时健康数在 35–37 间变化，不能把单张快照解释为长期可用率。CVE 游标仍报告 `backfill_pending=true`，新披露优先处理，正式 independent delivery 分母尚未重测。
+
+使用真实账户和已配置的 DeepSeek，`CVE-2026-7273` 的深度调查 Case `007a6233-7bd7-4936-b46a-1c4a4ebde011` 完成：6 个确认发现、0 个开放证据缺口，最终回答引用 7 条 Evidence，并明确区分已证实的在野利用、修复版本和未知的具体攻击载荷。任务链含 InvestigationRole 和 DecisionRole 各一次成功模型调用，Case 事件、上下文、Prompt 片段来源与引用均可从 QUESTIONS 页面读取。联调先暴露并修复了相同 PromptAssembly 被恢复规划重复使用时的请求 Artifact 一对一绑定错误；前端审计栏也从只读最终 DecisionRole 改为汇总 Case 关联的两个 TaskRun，浏览器复核显示 7 条引用、2 次模型调用和 2 份上下文，手机 390px 无横向溢出。该例是端到端可审计链条，不替代正式 QA 准确率/延迟样本。
+
+仍待独立完成：广覆盖采集 delivery 分母、开放语义富化 P/R、困难与多跳问答样本、生产告警送达与发布回滚，以及决赛要求的匿名 PPT、Word/PDF 技术报告和操作视频。
