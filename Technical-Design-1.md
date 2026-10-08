@@ -640,6 +640,8 @@ benchmark case 固定 world snapshot、source availability、source revision、v
 
 CVE/GHSA/NVD/OSV/KEV 的 delta 首先更新 Redis 热工作集。新发布记录和已有记录的版本变化都进入热路径；M2 做廉价规范化与 field-level diff，M3 只对 target repo match、KEV/PoC/critical 信号、active query/investigation 等高优先级对象继续 enrichment。普通记录在 TTL/LFU 后淘汰，历史 miss 直接从 canonical provider 重取。
 
+Product WORLD 的 Hot 浏览窗口按固定、工作流使用、访问和更新排序，最多载入一段排名靠前的记录；它不代表全部驻留 CVE。完整 CVE 编号走 `/api/v1/world/hot/search`，按 source/external ID 精确查找 Redis 当前驻留池，再返回各来源的 Hot 记录。普通文本仍只过滤已载入窗口。两条读取路径都不触发 promotion，也不把 Hot 记录标成 durable Knowledge。对应 Product Web/API 变更：`64e93fe`。
+
 当某个漏洞进入 target repo graph、M4/M5 调查、M6 citation、source conflict、评测集或 analyst review 时，Promotion Gate 固定当前 provider 版本并写 durable 证据 / canonical knowledge。GitHub issue–PR–commit–release、affected/fixed version 和供应链关系随后长期保留。这样漏洞 feed 的时效性由 bounded 工作集承担，长期数据库只沉淀 SecFusionAgent 真正使用或产生的新知识。
 
 ### 目标仓库 / 供应链
