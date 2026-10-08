@@ -119,3 +119,7 @@
 WORLD 的[微软安全博客文章](https://www.microsoft.com/en-us/security/blog/2026/09/10/detect-and-disrupt-ai-themed-attacks-with-microsoft-defender/)标题是 “Detect and disrupt AI-themed attacks with Microsoft Defender”，但旧 DocumentRevision `441054f2-5b3a-5db9-9a58-044fd73853ec` 的唯一 chunk 实为页面下方另一篇“CISO perspectives ...”相关文章卡片。根因是通用 HTML parser 用一组并列 CSS 选择器，按 DOM 顺序碰到 `article` 卡片就停止；正文 `.entry-content` 被漏掉。这是产品上的真实证据错配，不能归为视觉问题。
 
 主仓库 `904ae2f`：解析器 v2 按正文容器优先级选择 `.entry-content`、`main`、`[role=main]`，最后才用 `article`；HTML index 的单 URL 按需查询在没有发现页标题时从当前响应的 `h1` 取得标题。修复后针对同一官方 URL 做一次有 AcquisitionRun 的按需采集，新增 Observation 和 DocumentRevision `a61ce91e-c382-5ee4-99b6-e1291bcc99a5`、3 个正文 chunk。旧原文和旧版本仍保留，不覆盖历史。WORLD 刷新后同标题的摘要开始于正文 “Every wave of technology excitement...” 而非相关文章；真实页面浏览器也读到对应文本。采集/任务 worker 已重建并运行，容器内解析器版本为 `2`。针对 parser 与 adapter 的 7 个测试通过；这个单源修复不代表全部历史 HTML 文档均无类似错配，后续需做语料抽样审计。
+
+## 12. 同日情报检索提交语义
+
+主仓库 `629ca58`：INTELLIGENCE 原先的自由文本提交复用 `useDeferredValue` 驱动的建议查询结果；快速改词并回车，可能打开上一词的第一个对象，或在当前请求完成前误报不存在。现在点击“打开档案”或回车会用表单里的当前词发起明确 API 查询，等待其结果后才导航，并在请求期间展示忙碌/失败状态。真实浏览器从已有 “Microsoft Defender” 建议快速改为 “AdvSim2Real” 并回车，最终进入正确论文对象 `fc41787b-4c58-56bb-a8cc-35652e799cbe`，无页面异常。
