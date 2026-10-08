@@ -123,3 +123,9 @@ WORLD 的[微软安全博客文章](https://www.microsoft.com/en-us/security/blo
 ## 12. 同日情报检索提交语义
 
 主仓库 `629ca58`：INTELLIGENCE 原先的自由文本提交复用 `useDeferredValue` 驱动的建议查询结果；快速改词并回车，可能打开上一词的第一个对象，或在当前请求完成前误报不存在。现在点击“打开档案”或回车会用表单里的当前词发起明确 API 查询，等待其结果后才导航，并在请求期间展示忙碌/失败状态。真实浏览器从已有 “Microsoft Defender” 建议快速改为 “AdvSim2Real” 并回车，最终进入正确论文对象 `fc41787b-4c58-56bb-a8cc-35652e799cbe`，无页面异常。
+
+## 13. 同日远端设计复查与外部取证入口
+
+对照决赛三模块、PRD 与 TD2 Capability 边界复查，生产 InvestigationRole 原先只接本地 Perception 和富化委派；Capability 注册、Broker、临时观察与 Evidence 提升各自存在，但没有真实外部读取组合。当前主仓库加入一条严格限定的官方 NVD CVE 能力：目标必须是当前 TaskContract 绑定的现有 Vulnerability，且具有唯一合法 CVE 标识。Agent 的 `observe_external` 经能力可见性、策略、执行范围与预算审查，调用 NVD 官方 API；原始返回先记入有父 TaskRun 的 AcquisitionRun 和执行 Artifact，作为不可信临时观察，再经独立提升策略、EvidenceIngress 与目标绑定生成可引用 EvidenceRef。相同请求走 Capability 审计重放，不重复请求上游；跨 Case 或 Task 目标被拒绝。
+
+隔离数据库的端到端回归验证了采集运行、Capability 审计、Observation 与 EvidenceLink 各自的持久身份和重放；另对真实 NVD 接口验证 `CVE-2026-7273` 能返回目标记录。当前 API 健康入口恢复为 200，调查 worker 已重建并保留模型配置。这里尚未把一例自然语言 Agent 自动选择该能力的线上成功率写成正式 M5 效果分母；更广的仓库、资产、网页外部能力，以及独立来源 delivery、开放富化维度和困难多跳 QA 分母仍待继续完成。用户已明确要求产品开发优先，历史 PPT/技术报告/答辩材料条目不作为本轮产品工作。
