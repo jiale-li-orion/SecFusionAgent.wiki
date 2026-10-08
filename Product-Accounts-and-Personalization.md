@@ -12,7 +12,8 @@
 | POST `/api/v1/auth/login` | 验证密码、轮换当前会话 |
 | GET `/api/v1/auth/me` | 读取当前账户；匿名返回 authenticated=false |
 | POST `/api/v1/auth/logout` | 持久撤销会话、清 Cookie |
-| GET `/api/v1/questions/sessions?limit=20` | 当前账户最近会话，最新回合及真实继续坐标 |
+| GET `/api/v1/questions/sessions?limit=20&cursor=...` | 当前账户最近会话；返回 `has_more` 与 `next_cursor` 继续读取更早会话 |
+| GET `/api/v1/questions/sessions/{session_id}?limit=50&before_turn=...` | 当前账户的会话回合；返回 `has_more` 与 `next_before_turn` 继续读取更早回合 |
 
 业务身份从 Cookie 对应的账户产生 `user:{id}`，不再采信 `X-Principal`。注册、登录、退出以及已登录业务写操作要求 `X-SecFusion-CSRF: 1`，检查 Origin 和 Sec-Fetch-Site；校验错误不回显请求输入。账户及 Product API 使用 no-store。数据库迁移为 0031（承接 0030 偏好与推荐反馈）。
 
@@ -27,6 +28,8 @@ WORLD、共享来源证据、canonical Knowledge 和聚合健康可匿名浏览�
 注册 → 保存关键词/关注对象 → 查看解释性推荐及来源 → 感兴趣/忽略/撤销反馈 → 提问或调查 → 最近会话继续 → 退出 → 登录后恢复。推荐基于明确输入、当前 accepted 且有证据的 canonical 对象及关系；不声称训练个性化模型。
 
 START 恢复真实 session/turn/target/decision/case。新会话清除旧结果坐标。富化提交真实 EnrichmentRole task，带幂等键和选定维度，页面跟踪终态并更新档案；missing、unknown、conflict 不被装饰性完成度替代。
+
+会话列表与回合历史使用服务端所有权校验的游标分页。前端按需加载更早的会话和回合，直达旧回合的链接会继续取页直到找到目标回合；分页不改变 Decision、Case 和 Evidence 的权威归属。
 
 ## 部署与验收
 

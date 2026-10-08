@@ -481,6 +481,8 @@ Progress 不使用模型自由生成的百分比。如果没有可靠 denominato
 - stop reason；
 - created_at。
 
+当前 DecisionView 另提供可选的 `report_paragraphs`，用于已完成调查的自然段落研究报告。持久调查终局的 DecisionRole 显式启用报告提示词，在同一次结构化研判中先确定 `answer_payload` 与结论，再用问题的语言写出完整句子；段落只能引用该 Decision 已验证结论中的 EvidenceRef。普通同步问答和正式 QA 评测继续使用原有最小充分答案提示词，评测、回放及证据约束仍以结构化 DecisionResult 为准。历史结果没有段落时保持兼容读取。
+
 ### 8.5 SourceStatusView
 
 至少覆盖：
@@ -1458,5 +1460,11 @@ M5 对非 Vulnerability 对象采用 `SourceInvestigationPlannerDecision`（perc
 
 
 Investigation Product View 另行返回 `case_lifecycle`（既有 durable Case owner 的状态），`status` 继续表示当前运行投影。回合 blocked/failed 不等于 Case 已关闭；开放 Case 的追问沿同一 Case 继续，取消权限使用真实 Case lifecycle + owner principal。真正 resolved/cancelled/closed 后的后续问题仍按原 session continuation 协议处理。这一差异来自真实 follow-up 联调，前端不再依据上一回合 failed 推断“创建新 Case”。
+
+真实 VERIFY 联调还发现重复委派同一 EnrichmentRole 子任务时，子任务可能已经 completed，而父 InvestigationRole 再次进入 `waiting_dependency`，因此不会再收到可唤醒的终态事件。运行时现在读取委派结果中的子任务状态：已完成则立即读取当前 canonical Evidence 并继续本回合；失败、阻塞或取消则给出明确阻塞原因；只有仍在运行的子任务才进入事件驱动等待。子任务输出本身不被提升为事实。
+
+后续追查确认，旧委派 ID 包含 planner iteration 和 assembly hash，同一父任务在富化后刷新 Context 时会创建另一个语义相同的子任务。现将委派身份固定为父 TaskRun、目标对象/CVE 与标准维度集合，重放时复用已完成子任务；子任务保留创建时的 Knowledge 快照，父子 Context 修订变化不构成身份冲突。新的追问 TaskRun 仍可独立发起新一轮富化。
+
+另一次真实 VERIFY 中，模型将 `inferred reasoning_relation` 的命题直接写入 `confirmed`，M4 State Gate 按既有规则拒绝。InvestigationRole 现在把拒绝原因作为下一轮规划反馈，受 no-progress 上限约束；模型可改写为有直接证据支撑的确认或保留为 tentative/hypothesis。拒绝本身不产生 Case 事实，也不再直接让整次 TaskRun 发生意外失败。
 
 本轮真实论文联调进一步定位到 INSPECT 仅返回结构化投影、不返回已收录正文。已补充 document 物理读取算子：按精确 object_id 读取各文档最新 revision 的有序片段，最多 100 条，并携带该版本 Observation 对应的对象 EvidenceLink。缺失新版本片段时返回空结果，不混入旧正文；不创建新事实，也不绕过 StatePatch。真实 ResearchWork 感知已读到 20 个正文片段及 1 个持久证据引用。
