@@ -16,7 +16,7 @@ Evaluation substrate 与 CompetitionReport 必须分开理解。当前注册 **8
 
 Model execution 侧，`PromptAssemblyRecord`、`ModelRequest`、`ModelAttempt`、provider-exact `ModelUsage`、retry ordinal、request/response RuntimeArtifact opt-in、DeploymentRevision、BenchmarkSuite/Run/CaseRun、MetricObservation 与 CompetitionReport 都已经有 durable owner。RecordedModelProvider 在 remote dispatch 前写 logical request/attempt，transient retry 形成同一 request 下的多个 physical attempt；provider 返回 token/cache usage 时按 exact observation 记录，缺失字段保持 unavailable。当前真正没有闭环的是 **BudgetGovernor 对 model token / external cost / retries 的 reserve→actual settlement**，以及 provider 不返回精确货币成本时的 monetary metric；这两者不能与“ModelUsage 不存在”混为一谈。
 
-当前剩余结构性缺口集中在四处：M1–M3 仍没有完整 versioned Historical Knowledge Reader，因此 R3 full Agent historical re-execution 必须 fail closed；普通在线请求默认不复制 prompt/response payload，R1 exact model-boundary artifact replay 只在显式 opt-in 的正式测量路径成立；OpenAI-compatible adapter 内部的 structured-output dialect fallback 仍可能对应多个 HTTP exchange、但 recorder 只看到一个 ModelAttempt；以及 RETRIEVE 在 Context/TaskRun 建立前失败时还没有独立 durable failed-attempt owner。更广的 live Case-read/long-Investigation、真实 external Capability、授权 asset/provider 与 human-adjudicated incident/normative denominator 属于后续扩展，不再被描述为“评测框架没做完”。
+当前剩余结构性缺口集中在三处：M1–M3 仍没有完整 versioned Historical Knowledge Reader，因此 R3 full Agent historical re-execution 必须 fail closed；普通在线请求默认不复制 prompt/response payload，R1 exact model-boundary artifact replay 只在显式 opt-in 的正式测量路径成立；OpenAI-compatible adapter 内部的 structured-output dialect fallback 仍可能对应多个 HTTP exchange、但 recorder 只看到一个 ModelAttempt。RETRIEVE 在 Context/TaskRun 建立前失败时现由独立 `RetrievalInvocation(disposition=failed)` 留下请求坐标与异常类别（迁移 `20261009_0033`），不再属于开放缺口。更广的 live Case-read/long-Investigation、真实 external Capability、授权 asset/provider 与 human-adjudicated incident/normative denominator 属于后续扩展，不再被描述成“评测框架没做完”。
 
 当前工程 gate：`make check` **522 passed / 12 skipped**，Ruff 全绿，`mypy` **534 source files / 0 errors**；真实 PostgreSQL/Redis + LocalStack integration suite **12/12**，Alembic single head=`20261002_0029`。正式 CompetitionReport 继续绑定它运行时冻结的 DeploymentRevision；10/03 之后的 projection deadlock hardening 与文档更新不会倒写历史 benchmark provenance，后续若要评测新代码必须冻结新的 DeploymentRevision。
 
@@ -166,6 +166,8 @@ ObjectVersion
 ~~~
 
 ObjectModel 保留 stable identity/current convenience state；ObjectVersion 负责历史属性。
+
+2026-10-09 写入路径复核还发现 Claim/Relation 在处理器版本刷新时会把匹配旧事实的 `superseded_revision` 清回 `NULL`。这会抹掉旧的不可见区间；因此 4.1 的现有 revision 字段只足以过滤从未重新激活的事实，完整 Historical Reader 还必须保存 Claim/Relation 的可见区间。迁移前无法证明的旧区间必须 fail closed，不能用当前行反推过去状态。
 
 #### External identifier binding
 
