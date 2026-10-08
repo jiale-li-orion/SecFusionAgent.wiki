@@ -78,3 +78,14 @@
 - **会话与展示状态修复**：START 新会话清除原结果，恢复从 URL/持久读取确定，failed/accepted 不显示完成；档案富化引用按 authoritative accepted_fact_refs 展开。移动导航中英文窄屏与新账户页面均已检查。
 
 本轮完成前后端真实联调与必要回归，没有执行新的完整收费模型质量批次。正式 QA 准确率/延迟、广覆盖采集分母、开放富化维度质量、正式交付材料仍按上文独立验收，不能因为产品入口可操作就标记全项优秀。
+
+## 7. 2026-10-09 持续闭环记录
+
+以下是初次复查之后的新证据，不回写第 1–3 节的历史观察。
+
+- **问答成为完整产品空间**：`/product/start` 现为账户持有的三栏会话工作台，完整展示多回合、五种执行路径、证据引用、世界版本、ContextManifest、模型尝试、Prompt 片段来源元数据、Capability/Task/Case 事件。DIRECT/RETRIEVE 使用真实 OpenAI-compatible SSE 内容片段；提供方有 `reasoning_content` 时，用户可以选择临时显示。生成中的结构化草稿明确标注为未校验；只有持久化、证据校验后的 Decision 是最终答案。调查路径沿用持久 Case 与调查事件 SSE。真实账户浏览器验证的 `CVE-2026-7273` 问题返回 8.8、1 条可打开的 Evidence 引用、Knowledge revision 3443；一次带推理选项的浏览器流收到 104 个内容片段、102 个推理片段和 1 个最终 Decision。该单例仅验证联调，不是质量总体分母。
+- **当前同部署正式 QA 已重跑**：`benchmarks/qa/README.md` 对应 Deployment `deployment:2713f58f83915b2d0d0a9621ed4b7ac7`、Knowledge revision 3443、`deepseek-flash`；14 个 Product cases 加 4 个 session turns，准确率 100%，交互延迟 p95 3.655 秒。多跳只有一个案例，仍需扩充分母；这组结果不能外推所有自然问题。
+- **生产入口已按账户产品调整**：去掉演示用 Nginx Basic Auth 和 htpasswd 依赖；公网入口由账户注册/登录、服务端 HttpOnly/Secure Session Cookie、Origin/CSRF 与各私有对象的 owner check 承担。部署前仍必须配置 TLS 终止和精确允许的浏览器 Origin。Compose 与静态部署 gate 已同步。
+- **CVE 官方增量源修复了关键积压路径**：上游 `deltaLog` 实际为倒序，旧初始化却取尾部最老一项。现在按 `fetchTime` 排序、优先新披露、每轮上限 150 条，并保留未处理 revision 的 `backfill_pending` 游标。实际 worker 一轮 75 秒成功处理 150 条；随后的代理瞬断仍造成一次失败，因此新增有限传输重试。该来源处于继续补采状态，不把这一轮成功宣称为 6 小时覆盖或所有来源健康。BleepingComputer、ISO 等上游 403 仍是真实阻塞。
+
+决赛未闭合项继续是广覆盖来源的独立 delivery 分母、开放富化维度质量、更多困难/多跳 QA、可送达告警与生产回滚，以及匿名 PPT、Word/PDF 技术报告、操作视频。产品可操作性与单次联调均不替代这些交付。
