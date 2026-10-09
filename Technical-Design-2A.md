@@ -558,7 +558,7 @@ failed
 - 未经 redaction 的 tool output；
 - sandbox filesystem path。
 
-Workbench 仍可以查看更底层的 TaskEvent / ContextManifest；Product UI 只看 RuntimeActivityView。
+Workbench 仍可以查看更底层的 TaskEvent / ContextManifest。Product AGENTS 的 Task 详情读取经 owner check 的 `AgentTaskDetail` 投影：只展示 ContextManifest 的版本、引用数量与可追溯坐标、每次 ModelAttempt 的模型/状态/提供方用量/预算结算，以及已有的预算、事件、CapabilityInvocation；证据与对象引用跳转到 INTELLIGENCE read。页面不接收完整 prompt、模型私有推理文本、secret 或 raw PolicyDecision。对应实现：`d8ddfed`。
 
 ---
 
@@ -999,7 +999,7 @@ Structured log 至少包含：
 
 Audit 与 debug log 分离。Cancel / Resume / future human review 记录谁对哪个 revision 做了什么动作。Secret / credential 不进入日志。
 
-更细的 ModelAttempt、token / context attribution 留给 TD3。
+跨运行的 ModelAttempt、token / context 评测归因留给 TD3；单次 Task 的已持久化用量与 context 坐标由 Product read projection 呈现。
 
 ---
 
@@ -1169,7 +1169,7 @@ Product Route
 | Ask / QA | QuestionResultView + DecisionView |
 | Operations | SourceStatusView + HealthView |
 
-Product Frontend 不理解 TaskContract、ContextManifest、StatePatch、PolicyDecision、CapabilityBinding、Budget row。
+Product Frontend 不直接消费 TaskContract、原始 ContextManifest、StatePatch、PolicyDecision、CapabilityBinding 或 Budget row；AGENTS/QUESTIONS 使用 Application 层经过授权和裁剪的审计投影展示 context refs、model attempts 与预算状态。
 
 比赛如果需要“展示 Agent 在干什么”，使用 RuntimeActivityView；需要专家调试时进入 Workbench。
 
