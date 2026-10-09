@@ -1236,6 +1236,8 @@ DecisionResult
 
 Citation binder 用 EvidenceRef 与 locator 绑定具体结论。多跳问题保存中间关系；同一对象的追问通过 ContextBinding 保持对象、版本、时间范围和已确认条件一致。Chat、report、API、timeline UI 都是 `DecisionResult` 的 presentation adapter。
 
+Product Evidence 详情沿引用读取固定 Observation/Artifact 与 locator。对于 `access_rights.classification=public` 的 managed document，可返回同一 Observation 最新 parser revision 的有限正文节选（最多 6 段、每段 320 字符）供人工核对；受限来源不返回正文。对象级 EvidenceLink 仍只表示文档级支撑，节选不能冒充逐句 claim locator，完整来源由 canonical URL 或授权的 L4 路径继续查看。
+
 ## 端到端路径
 
 下面六条路径覆盖快速查询、普通检索、主动验证、持续 Incident、规范知识和实时外部观测，也直接作为第一轮 integration / 评测样例。
