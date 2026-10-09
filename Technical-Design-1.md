@@ -640,7 +640,7 @@ benchmark case 固定 world snapshot、source availability、source revision、v
 
 CVE/GHSA/NVD/OSV/KEV 的 delta 首先更新 Redis 热工作集。新发布记录和已有记录的版本变化都进入热路径；M2 做廉价规范化与 field-level diff，M3 只对 target repo match、KEV/PoC/critical 信号、active query/investigation 等高优先级对象继续 enrichment。普通记录在 TTL/LFU 后淘汰，历史 miss 直接从 canonical provider 重取。
 
-Product WORLD 的 Hot 索引按固定、工作流使用、访问和更新排序，`/api/v1/world/hot?limit=24&offset=N` 每页返回来源记录，并单独报告驻留总量；API 当前限制 offset 不超过 4096。完整 CVE 编号走 `/api/v1/world/hot/search`，按 source/external ID 精确查找 Redis 当前驻留池，再返回各来源的 Hot 记录。普通文本只过滤已载入页面。两条读取路径都不触发 promotion，也不把 Hot 记录标成 durable Knowledge。对应 Product Web/API 变更：`64e93fe`、`5543be5`。
+Product WORLD 的 Hot 索引按固定、工作流使用、访问和更新排序，`/api/v1/world/hot?limit=24&offset=N` 每页返回来源记录，并单独报告驻留总量；API 当前限制 offset 不超过 4096。完整 CVE 编号走 `/api/v1/world/hot/search`，扫描 Redis 当前驻留 payload 的外部 ID 与 `projection.cve_id`，因此外部编号为 GHSA、但投影关联同一 CVE 的来源记录也能返回。普通文本只过滤已载入页面。两条读取路径都不触发 promotion，也不把 Hot 记录标成 durable Knowledge。对应 Product Web/API 变更：`64e93fe`、`5543be5`、`cc8fea3`。
 
 当某个漏洞进入 target repo graph、M4/M5 调查、M6 citation、source conflict、评测集或 analyst review 时，Promotion Gate 固定当前 provider 版本并写 durable 证据 / canonical knowledge。GitHub issue–PR–commit–release、affected/fixed version 和供应链关系随后长期保留。这样漏洞 feed 的时效性由 bounded 工作集承担，长期数据库只沉淀 SecFusionAgent 真正使用或产生的新知识。
 
