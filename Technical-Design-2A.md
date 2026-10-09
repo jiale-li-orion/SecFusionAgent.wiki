@@ -1483,3 +1483,7 @@ Investigation Product View 另行返回 `case_lifecycle`（既有 durable Case o
 同一会话在外部 Knowledge 已前进后继续 RETRIEVE，原路径将新检索结果与旧 M4 世界版本比较并报冲突，用户无法继续。现在 Product 在 Case-read 前检查 revision；若已过期，直接在同一 active Case 接受新的 InvestigationRole 回合，让 Perception 刷新 M4 后再做研判。查询意图规划期间发生版本变化时也落到同一续接路径。无显式目标的会话继续保留原 Case 和会话顺序；显式重绑仍走独立轻量读取。前端提交失败会清掉未保存的流式草稿，保留输入文字供重试。
 
 该续接路径的真实运行又暴露 M6 交付缺口：M4 已确认 Chainalysis 的行动并记录 Bitget 自身措施未知，但 DecisionRole 仍返回 EvidenceNeed，用户没有报告。现在调查回合结束时，只要 M4 仍有未知项或开放 EvidenceNeed，就要求 M6 交付“已知事实 + 未知边界”的阶段性自然语言报告，并让 Case 保持 waiting 供后续追问；如果模型仍返回继续调查请求，使用仅含已确认事实和对应引用的有界报告兜底。QA 评测和权威结论仍以结构化 Decision 字段为准。
+
+真实多轮会话还暴露历史渲染串位：所有共享同一 Case 的旧回合都从 Case 的 mutable `latest_decision` 读取最新报告。现在 M6 收口时通过父 InvestigationRole 的 request_id 将 Decision ID 回填至该会话回合的 `decision_ref`；问答记录只按此稳定引用展示对应报告和引用，Case 页面仍展示当前最新研判。旧回合无稳定引用时明确显示未单独归档，不把新报告冒充旧回答。
+
+问答右侧审计轨迹同样按请求坐标收窄：TaskRun 摘要公开本次 Product request_id，前端将相同 request_id 的运行及其父子/前驱 DecisionRole 归入选中回合，事件随 TaskRun 过滤。Case 完整页仍保留所有回合的整体时间线。本地既有数据中可精确匹配的 9 个历史 Decision 已按父运行 trace_context 回填至所属会话回合。
