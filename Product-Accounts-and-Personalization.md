@@ -31,6 +31,8 @@ START 恢复真实 session/turn/target/decision/case。新会话清除旧结果�
 
 会话列表与回合历史使用服务端所有权校验的游标分页。前端按需加载更早的会话和回合，直达旧回合的链接会继续取页直到找到目标回合；分页不改变 Decision、Case 和 Evidence 的权威归属。
 
+AGENTS 的近期拓扑保留有限运行窗口，旁边的历史列通过 `GET /api/v1/tasks?limit=24&cursor=...` 逐页读取同一账户可见的旧 Task。页序按 `updated_at` 和 `run_id` 稳定排序，游标返回 `has_more` 与 `next_cursor`；单个 Task 详情仍独立校验所有权。INTELLIGENCE 的推荐首屏显示 6 条，可继续浏览最多 24 条当前匹配结果；每条推荐理由都有直达对应 Evidence 的入口。打开 Incident 档案时不再同时渲染首页目录与个人推荐区。
+
 ## 部署与验收
 
 `SECFUSION_AUTH_ALLOWED_ORIGINS` 为精确 Origin 的 JSON 数组；本机代理已配置 127.0.0.1/localhost 的 4173、4174，生产反向代理应配置外部 HTTPS Origin。`SECFUSION_AUTH_SESSION_TTL_SECONDS` 默认 604800。沿用现有 Basic Auth 边界时，它是外围访问保护，不能代替应用账户。
