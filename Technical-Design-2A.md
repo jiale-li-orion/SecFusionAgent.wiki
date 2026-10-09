@@ -1481,3 +1481,5 @@ Investigation Product View 另行返回 `case_lifecycle`（既有 durable Case o
 2026-10-09 多轮 Bitget 调查暴露另一边界：模型把解释性长句放进 WAIT/STOP `reason`，超过 TaskRun `stop_reason` 的 128 字符存储契约，使已经确认事实的 Case 意外失败。Planner 在模型输出边界保留短机器码，对自由文本或过长原因使用有界停止/等待码；原有 Case 事实、未知项与模型调用记录仍按各自 owner 保留，终结与 M6 研判不再被存储长度错误截断。
 
 同一会话在外部 Knowledge 已前进后继续 RETRIEVE，原路径将新检索结果与旧 M4 世界版本比较并报冲突，用户无法继续。现在 Product 在 Case-read 前检查 revision；若已过期，直接在同一 active Case 接受新的 InvestigationRole 回合，让 Perception 刷新 M4 后再做研判。查询意图规划期间发生版本变化时也落到同一续接路径。无显式目标的会话继续保留原 Case 和会话顺序；显式重绑仍走独立轻量读取。前端提交失败会清掉未保存的流式草稿，保留输入文字供重试。
+
+该续接路径的真实运行又暴露 M6 交付缺口：M4 已确认 Chainalysis 的行动并记录 Bitget 自身措施未知，但 DecisionRole 仍返回 EvidenceNeed，用户没有报告。现在调查回合结束时，只要 M4 仍有未知项或开放 EvidenceNeed，就要求 M6 交付“已知事实 + 未知边界”的阶段性自然语言报告，并让 Case 保持 waiting 供后续追问；如果模型仍返回继续调查请求，使用仅含已确认事实和对应引用的有界报告兜底。QA 评测和权威结论仍以结构化 Decision 字段为准。
