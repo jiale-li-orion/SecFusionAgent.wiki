@@ -333,7 +333,7 @@ M1–M3 的 control flow 由项目 package 直接持有：调度器、source rou
 | `acquisition_runs` | trigger、source、query/cursor、attempt、status、parent run/task | M1/M3 |
 | `observations` | source object 身份、external 版本、published/updated/fetched time、content hash | M2 |
 | `evidence_artifacts` | 观测、media type、storage URI、hash、access rights、trust class | M2 |
-| `documents` / `document_revisions` | stable document 身份、source object、观测、external 版本、parser 版本、元数据 | M2 |
+| `documents` / `document_revisions` | stable document 身份、source object、观测、external 版本、parser 名称/版本、元数据；同一 Observation 可对应多个不可变 parser revision，唯一键为 `(observation_id, parser_name, parser_version)` | M2 |
 | `objects` | internal ID、`object_type`、canonical key、typed properties | M2 |
 | `external_identifiers` | namespace、value、object ID | M2 |
 | `claims` | subject、predicate、value、qualifier、origin、生命周期、processing run | M2/M3 |
@@ -348,6 +348,8 @@ M1–M3 的 control flow 由项目 package 直接持有：调度器、source rou
 | `document_chunks` | document/section、text、元数据、embedding、index version | 索引器 |
 | `knowledge_changes` | monotonic 版本、changed IDs、cause run、commit time | M2/M3 |
 | `outbox_events` | domain event、payload、delivery state | transaction handoff |
+
+Managed HTML parser v3 优先选择 `.entry-content`、`.post-content` 等正文容器，避免把站点的“相关阅读”卡片误当正文。源内容字节未变化而解析器升级时，M2 保留原 Observation/Artifact 与旧 DocumentRevision，新增 parser revision；当前 lexical、compact-name 与 dense 检索只取文档最新解析版本，已记录的 chunk 引用仍可按原 revision 精确回放。
 | `investigation_cases` | task signature、target objects、goal、initial knowledge 版本、rubric、status | M4/M5 |
 | `investigation_trajectories` | case、step/tool/证据 event、retrieved experience version、outcome、latency/cost | M5/M7 |
 | `experience_candidates` | extracted procedure/failure pattern、scope、supporting trajectory、candidate state | M5/M7 |
