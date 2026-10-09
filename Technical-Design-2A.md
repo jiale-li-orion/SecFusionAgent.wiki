@@ -286,6 +286,8 @@ WATCH
 | GetInvestigationActivity | Query | TaskEvent / Trajectory projection | ActivityPage |
 | StreamInvestigation | Stream | ProductEvent projection | SSE |
 
+Product Web 通过 `ListInvestigations(origin_scope=product, cursor)` 连续读取账户可见的 Case 页面，并把“展开已载入”与“载入更早调查”分开。深链接先由 `GetInvestigation` 执行 owner check；若该 Case 不在当前列表页面，读取成功后仍把它放进可见索引。对应实现：`2e131cc`。
+
 当前 Workbench 的 create_case + create_run 是工程复验用的两步操作；Product Use Case 可以把它们组合成 StartInvestigation，同时继续调用相同 CaseService、InvestigationStateService、TaskContractService、BudgetGovernor、ExecutionRunService 和 TaskRun storage gate。
 
 ### 4.4 Monitoring / Operations
