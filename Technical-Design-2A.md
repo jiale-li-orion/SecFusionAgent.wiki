@@ -1477,3 +1477,5 @@ Investigation Product View 另行返回 `case_lifecycle`（既有 durable Case o
 另一次真实 VERIFY 中，模型将 `inferred reasoning_relation` 的命题直接写入 `confirmed`，M4 State Gate 按既有规则拒绝。InvestigationRole 现在把拒绝原因作为下一轮规划反馈，受 no-progress 上限约束；模型可改写为有直接证据支撑的确认或保留为 tentative/hypothesis。拒绝本身不产生 Case 事实，也不再直接让整次 TaskRun 发生意外失败。
 
 本轮真实论文联调进一步定位到 INSPECT 仅返回结构化投影、不返回已收录正文。已补充 document 物理读取算子：按精确 object_id 读取各文档最新 revision 的有序片段，最多 100 条，并携带该版本 Observation 对应的对象 EvidenceLink。缺失新版本片段时返回空结果，不混入旧正文；不创建新事实，也不绕过 StatePatch。真实 ResearchWork 感知已读到 20 个正文片段及 1 个持久证据引用。
+
+2026-10-09 多轮 Bitget 调查暴露另一边界：模型把解释性长句放进 WAIT/STOP `reason`，超过 TaskRun `stop_reason` 的 128 字符存储契约，使已经确认事实的 Case 意外失败。Planner 在模型输出边界保留短机器码，对自由文本或过长原因使用有界停止/等待码；原有 Case 事实、未知项与模型调用记录仍按各自 owner 保留，终结与 M6 研判不再被存储长度错误截断。
