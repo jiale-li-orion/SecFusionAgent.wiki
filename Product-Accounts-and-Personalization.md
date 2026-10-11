@@ -47,3 +47,13 @@ AGENTS 的近期拓扑保留有限运行窗口，旁边的历史列通过 `GET /
 本机真实浏览器已验证注册、HttpOnly Cookie、保存偏好与刷新、真实调查/会话绑定、退出拒绝访问、重新登录恢复、两个账户与伪造 X-Principal 隔离。六空间桌面/手机无横向溢出及 pageerror，账户页中英文 320/390/760/800/1024/1440 宽度通过。账户、跨账户授权及既有 Product 接口使用最小相关回归；没有为账户引入认证绕过。
 
 邮箱验证、邮件找回密码和 OAuth 没有实现，不计入本轮注册/登录交付。文档不将本机联调等同于完整公网生产发布或决赛质量分数。
+
+## 2026-10-12 关注身份与动态流
+
+`GET /api/v1/intelligence/follow-resolution?q=...` 依据对象名称、规范身份和外部标识返回唯一精确匹配或候选列表；同名对象需要选择，找不到对象时可明确保存为主题。关注对象保存在既有 preferences 中，资料页与情报页展示可打开档案、可取消关注的持久关注列表。仓库、产品和包是关注身份，不直接作为动态卡片。
+
+新增 `GET /api/v1/intelligence/feed`，`mode=following|recommended` 由服务端分别生成关注时间流和安全优先推荐流。匹配仅使用标题/正文的显式主题或自身留证关系；不扫描整个 properties JSON。普通 PR/提交不进入动态；安全 PR/提交必须同时具有安全内容和连接漏洞/安全事件等对象的已接受、已留证安全关系。Release 需要安全内容或明确重大/不兼容变化。默认 `window=30d`，可以显式选择 `all` 包含更早材料；动态时间来自当前有意义内容或安全关系的首次支持证据，优先取来源更新时间、发布时间，缺失时取发现时间；原始发布时间与动态更新时间分别保留。
+
+分页通过稳定排序与 `next_cursor` 延续；游标携带观察截止时间和 Knowledge revision，取消原 24 条显示上限。该视图仍组合当前 Knowledge，而非历史 Knowledge 重放保证。完整有意义标题/正文及规范安全关系形成稳定 activity ID，采集次数和 metadata 更新不会产生新条目；内容重复时合并来源引用。只有标题时保留对象身份参与去重，避免把不同对象的同名标题合并。标题、摘要、时间继续保留各自 provenance。
+
+`PUT /api/v1/intelligence/feed/{activity_id}/feedback` 保存单条动态的 interested/ignored/neutral，迁移 0035 增加 principal + activity ID 主键的独立表。忽略不会修改对象关注，也不会覆盖原 `/recommendations/{object_id}/feedback` 数据；旧推荐 API 保留兼容语义，既有对象级忽略仍过滤新动态流。当前动态不增加模型调用，eligibility/ranking 由 `packages.intelligence.feed` 持有。空结果保留空态，不用资料库对象补满推荐列表。
