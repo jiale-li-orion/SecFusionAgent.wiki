@@ -1487,3 +1487,21 @@ Investigation Product View 另行返回 `case_lifecycle`（既有 durable Case o
 真实多轮会话还暴露历史渲染串位：所有共享同一 Case 的旧回合都从 Case 的 mutable `latest_decision` 读取最新报告。现在 M6 收口时通过父 InvestigationRole 的 request_id 将 Decision ID 回填至该会话回合的 `decision_ref`；问答记录只按此稳定引用展示对应报告和引用，Case 页面仍展示当前最新研判。旧回合无稳定引用时明确显示未单独归档，不把新报告冒充旧回答。
 
 问答右侧审计轨迹同样按请求坐标收窄：TaskRun 摘要公开本次 Product request_id，前端将相同 request_id 的运行及其父子/前驱 DecisionRole 归入选中回合，事件随 TaskRun 过滤。Case 完整页仍保留所有回合的整体时间线。本地既有数据中可精确匹配的 9 个历史 Decision 已按父运行 trace_context 回填至所属会话回合。
+
+## 36. 调查意图、关联取证与回合报告 — 2026-10-11
+
+真实产品反馈暴露：从 Repo 档案进入问答并明确要求“调查关联证据、冲突、未知与外部上下文”，原自动路由因存在 object_id 而直接 LOOKUP；M6 将仓库语言、许可证和热度计数包装成“调查完成”。现由 Application 在已有稳定 object/CVE 或会话目标时识别明确的调查请求，携完整原问题进入 InvestigationRole。普通属性问题和“调查报告是什么”仍是读取；无稳定目标的自然语言问题仍先 RETRIEVE。正文重复当前 Case 的 CVE 可以继续同一 Case，真实换目标以及显式 API 重绑仍受既有生命周期约束。
+
+M5 非漏洞规划指导升级为 `investigation-model-v4-source`：按问题需要追查双向关系、读取相关对象、检索简短项目名，批量写入相关事实，未覆盖维度写入 unknown，不能用元数据完成关系或安全调查。`perception-planner-v2` 在 TRACE/EXPAND 的 graph 步骤后追加依赖式证据读取；只沿此次返回的至多 20 条关系读取真实 EvidenceLink。读取额度按关系分配，在 SQL 限制候选行数并报告截断及实际读取次数；Percept 保留关联端点供后续导航。该动作不创建事实、不晋升候选、不绕开 M4 StatePatch gate。SEARCH 仍是本地索引搜索，不能被描述为实时外网检索。
+
+M6 使用 `decision-model-v6`（不要求报告的调用使用 `decision-model-v6-core`），按完整问题判断证据充分性；报告首段说明重大覆盖缺口，空 conflicts/unknowns 列表不是不存在风险的证明，公开/未归档/stars 不能推导安全或维护质量。段落仍只能引用经过结构化结论验证的证据，旧 DecisionResult 保持不可变。
+
+所有正常完成或受控 BLOCKED 的调查回合都可进入既有独立 DecisionRole 收口；FAILED/CANCELLED 不被改成成功。即使 M5 曾认为 EvidenceNeed 已解决，M6 新发现缺口时也先通过 M4 ContinuationGate 保留 Need，再以新 revision 提交可读阶段报告，两个操作在同一事务内完成。本轮问答绑定该不可变 Decision，Case 保持 waiting。非法 continuation target 仍被拒绝，并进入安全边界报告回退；任务重投不重复创建 Need/Decision。新报告包含 unknowns 时也保持 waiting，不因模型给出 final 就误报调查完成。
+
+同一调查继续暴露 SEARCH 回传正文却遗漏已有 EvidenceLink 的问题。现在由 M3 公开读取接口按 chunk、DocumentRevision、object 和该 revision 的 Observation 精确绑定已存在引用，M5 的 lexical/dense Percept 同时携带段落与证据；不存在匹配 link 时仍留空，不借用新版本。文献支撑的发现必须归因原文，并以文档对象为 StatePatch target，不把论文提到仓库视为已经独立验证仓库安全状态。该链路经过原有 M4 支撑对象校验；不修改来源或自动晋升 canonical Knowledge。
+
+真实运行进一步发现 StatePatch 拒绝反馈被 recent_percepts 遮蔽，模型看不到 target_ref 校验失败并重复同一写入直至 no_progress。Planner 现在合并最近来源 Percepts 和未重复的 last_percept；拒绝原因与可引用材料共同进入下一次 PromptAssembly。仅从已展示对象补全稳定 object 引用，relation ID 不会被自动改绑；结构化 schema 明示 target_ref 的对象/事件命名空间。完整 Role-loop 回归覆盖先拒绝、再纠正、最终只接受一个事实，M4 gate 保持原有严格性。
+
+报告质量复查又发现模型选择 continuation 后，旧回退仅取最近三条事实，丢失更早且更相关的安全发现。Product 的已结束调查回合现使用 final-only `InvestigationReportResponse`，由同一次 M6 调用从全量 confirmed state 选择相关结论并组织段落；未检查维度写入 Decision unknowns，Case 保持 waiting。“交付报告”不等于“证据充分”。普通 QA/M6 调用保留 continuation，旧 continuation → Need → report 分支保留为非标准 provider 的防御兼容。新增 schema 与生命周期回归覆盖 M5 已解决原 Need、M6 仍发现覆盖缺口的情形。
+
+本地真实问题复核已输出关联 PR、研究论文中的安全线索和清晰的待核实边界，报告自然段、固定来源版本、原文入口与会话回填均已走通；Case 保持 waiting。该检查是产品功能联调，不作为正式 QA 准确率或安全覆盖率结论；CVE/NVD、官方通告和版本修复状态仍需进一步取证。实现分批推送于 `8c45072`、`60354f5`、`9396e24`；详情阅读组件迭代为 `831b8cb`。
