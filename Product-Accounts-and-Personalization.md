@@ -12,6 +12,7 @@
 | POST `/api/v1/auth/login` | 验证密码、轮换当前会话 |
 | GET `/api/v1/auth/me` | 读取当前账户；匿名返回 authenticated=false |
 | POST `/api/v1/auth/logout` | 持久撤销会话、清 Cookie |
+| PUT `/api/v1/auth/profile` | 更新当前账户显示名称，保留身份与会话；要求 Origin/CSRF |
 | GET `/api/v1/questions/sessions?limit=20&cursor=...` | 当前账户最近会话；返回 `has_more` 与 `next_cursor` 继续读取更早会话 |
 | GET `/api/v1/questions/sessions/{session_id}?limit=50&before_turn=...` | 当前账户的会话回合；返回 `has_more` 与 `next_before_turn` 继续读取更早回合 |
 
@@ -22,6 +23,12 @@
 WORLD、共享来源证据、canonical Knowledge 和聚合健康可匿名浏览。提问、调查、个人偏好、推荐反馈、按需富化与任务运行明细需要账户。Case 的持久控制 TaskContract、会话 principal 和会话回合到 Decision 的引用是权限依据。详情、列表、Activity、SSE、模型请求统计和 A2A 不能绕过所有权。system 任务如果 on_behalf_of 指向另一个账户，也属于私有任务。公共 Skill/Experience 限定明确平台种子或完全由系统来源支撑的记录。来源链接可由已登录账户只读打开纯系统 Case：控制者须为 system，且任何关联任务均不得含 user principal/on_behalf_of；不授予取消或续写权，不加入个人调查列表。
 
 原 `user:local` 历史数据保留，不自动转移给首个注册账户。登录不会改变公共证据和知识的权威归属。账户切换会清理前端查询及 mutation 缓存、重建页面状态；BroadcastChannel 通知其他标签重新读取身份，窗口重新聚焦也强制检查登录态；迟到的旧请求不影响新登录。退出或过期后的 SSE 关闭。
+
+## 2026-10-11 资料与工作空间
+
+`/workspace` 汇总当前账户的会话、调查、关注和运行工作台入口。`/workspace/profile` 可编辑 1–80 字符显示名称，并管理最多 20 个关键词与 20 个关注对象；保存后推荐读取失效并重新加载。资料修改是幂等的值替换，账户由 Cookie 解析，不能用请求体或 X-Principal 选择其他账户。名称写入后 `/auth/me` 读取同一持久值，不涉及邮箱更改或会话轮换。
+
+问答历史通过抽屉访问；调查与运行的既有深链接保留。顶层导航及视觉规范以 [本轮体验规范](Product-Web-Experience-2026-10) 为准。
 
 ## 用户闭环
 
@@ -35,7 +42,7 @@ AGENTS 的近期拓扑保留有限运行窗口，旁边的历史列通过 `GET /
 
 ## 部署与验收
 
-`SECFUSION_AUTH_ALLOWED_ORIGINS` 为精确 Origin 的 JSON 数组；本机代理已配置 127.0.0.1/localhost 的 4173、4174，生产反向代理应配置外部 HTTPS Origin。`SECFUSION_AUTH_SESSION_TTL_SECONDS` 默认 604800。沿用现有 Basic Auth 边界时，它是外围访问保护，不能代替应用账户。
+`SECFUSION_AUTH_ALLOWED_ORIGINS` 为精确 Origin 的 JSON 数组；本机代理已配置 127.0.0.1/localhost 的 5173、4173，生产反向代理应配置外部 HTTPS Origin。`SECFUSION_AUTH_SESSION_TTL_SECONDS` 默认 604800。沿用现有 Basic Auth 边界时，它是外围访问保护，不能代替应用账户。
 
 本机真实浏览器已验证注册、HttpOnly Cookie、保存偏好与刷新、真实调查/会话绑定、退出拒绝访问、重新登录恢复、两个账户与伪造 X-Principal 隔离。六空间桌面/手机无横向溢出及 pageerror，账户页中英文 320/390/760/800/1024/1440 宽度通过。账户、跨账户授权及既有 Product 接口使用最小相关回归；没有为账户引入认证绕过。
 
