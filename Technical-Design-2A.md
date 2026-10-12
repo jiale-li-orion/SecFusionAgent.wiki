@@ -1474,6 +1474,8 @@ Investigation Product View 另行返回 `case_lifecycle`（既有 durable Case o
 
 2026-10-12 逻辑修正：上述失败、阻塞、取消或超时此前会直接阻塞父 TaskRun，使“工具失败改变后续动作”无法执行。现在子任务状态与停止原因作为无证据的 Percept 反馈给父规划器；可改查既有证据或其他已授权来源，重复无进展仍按上限停止。子任务失败不等于原问题已被否定，也不自动满足 EvidenceNeed。
 
+同日收紧委派选择：规划器仅用调查绑定的目标对象类型决定是否开放 CVE 专用委派，关联上下文的漏洞对象不改变论文或仓库任务的 schema；混合目标任务使用不含 CVE 委派的安全路由。委派适配器再次核对目标是绑定的 Vulnerability 且 CVE 标识一致，拒绝伪造或错绑目标。
+
 后续追查确认，旧委派 ID 包含 planner iteration 和 assembly hash，同一父任务在富化后刷新 Context 时会创建另一个语义相同的子任务。现将委派身份固定为父 TaskRun、目标对象/CVE 与标准维度集合，重放时复用已完成子任务；子任务保留创建时的 Knowledge 快照，父子 Context 修订变化不构成身份冲突。新的追问 TaskRun 仍可独立发起新一轮富化。
 
 另一次真实 VERIFY 中，模型将 `inferred reasoning_relation` 的命题直接写入 `confirmed`，M4 State Gate 按既有规则拒绝。InvestigationRole 现在把拒绝原因作为下一轮规划反馈，受 no-progress 上限约束；模型可改写为有直接证据支撑的确认或保留为 tentative/hypothesis。拒绝本身不产生 Case 事实，也不再直接让整次 TaskRun 发生意外失败。
