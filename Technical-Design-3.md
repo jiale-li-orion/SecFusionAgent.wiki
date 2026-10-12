@@ -14,7 +14,7 @@ TD3 已从“先补评测 substrate”进入 **正式同 deployment 证据已闭
 
 Evaluation substrate 与 CompetitionReport 必须分开理解。当前注册 **87** 个 core metric，当前 MetricDefinition revision 下 **85/87** 已观测；17 个 metric group 中 **15 observed / 2 partial**。仅 `runtime.model_provider_cost` 与 `runtime.capability_external_cost` 没有 current observation，因为系统坚持只接受 provider/executor 返回的**精确货币成本**，不按 token × 官网价格伪造 cost。security、long-Investigation、M2 diagnostics、Agent gap/acquisition/state/planning/delegation/stop 等 controlled/diagnostic suites 已在全局 substrate 中产生 observation，但当前六-run CompetitionReport 没有把所有历史/诊断 run 强塞进同一个正式报告。
 
-Model execution 侧，`PromptAssemblyRecord`、`ModelRequest`、`ModelAttempt`、provider-exact `ModelUsage`、retry ordinal、request/response RuntimeArtifact opt-in、DeploymentRevision、BenchmarkSuite/Run/CaseRun、MetricObservation 与 CompetitionReport 都已经有 durable owner。RecordedModelProvider 在 remote dispatch 前写 logical request/attempt，transient retry 形成同一 request 下的多个 physical attempt；provider 返回 token/cache usage 时按 exact observation 记录，缺失字段保持 unavailable。当前真正没有闭环的是 **BudgetGovernor 对 model token / external cost / retries 的 reserve→actual settlement**，以及 provider 不返回精确货币成本时的 monetary metric；这两者不能与“ModelUsage 不存在”混为一谈。
+Model execution 侧，`PromptAssemblyRecord`、`ModelRequest`、`ModelAttempt`、provider-exact `ModelUsage`、retry ordinal、request/response RuntimeArtifact opt-in、DeploymentRevision、BenchmarkSuite/Run/CaseRun、MetricObservation 与 CompetitionReport 都已经有 durable owner。RecordedModelProvider 在 remote dispatch 前写 logical request/attempt，transient retry 形成同一 request 下的多个 physical attempt；provider 返回 token/cache usage 时按 exact observation 记录，缺失字段保持 unavailable。2026-10-12 更新：M6 Product/Case Decision 与 M5 Investigation planning 已接入 model token/retry reserve→actual settlement；M3 semantic extraction 仍未接入。提供方不返回精确货币成本时，`external_cost` 与 monetary metric 保持 unavailable，不能与“ModelUsage 不存在”混为一谈。
 
 当前剩余结构性缺口集中在三处：M1–M3 仍没有完整 versioned Historical Knowledge Reader，因此 R3 full Agent historical re-execution 必须 fail closed；普通在线请求默认不复制 prompt/response payload，R1 exact model-boundary artifact replay 只在显式 opt-in 的正式测量路径成立；OpenAI-compatible adapter 内部的 structured-output dialect fallback 仍可能对应多个 HTTP exchange、但 recorder 只看到一个 ModelAttempt。RETRIEVE 在 Context/TaskRun 建立前失败时现由独立 `RetrievalInvocation(disposition=failed)` 留下请求坐标与异常类别（迁移 `20261009_0033`），不再属于开放缺口。更广的 live Case-read/long-Investigation、真实 external Capability、授权 asset/provider 与 human-adjudicated incident/normative denominator 属于后续扩展，不再被描述成“评测框架没做完”。
 
@@ -84,7 +84,7 @@ M4 state event 可以按 revision 重建，Task/Context/Model/Benchmark coordina
 
 ### 2.2 ModelUsage 已可观测，Budget actual settlement 仍未闭合
 
-RecordedModelProvider 会保存 provider-exact input/output/reasoning/cached token usage，retry attempt 也有独立 ordinal；evaluation 可以直接从 ModelAttempt 聚合这些事实。缺口在 BudgetGovernor：`model_tokens / external_cost / retries` 的 reserve 还没有统一由 ModelAttempt actual usage 自动 commit/release。货币成本只有 provider/executor 明确返回 exact value 才能成为 metric；缺失时必须保持 unavailable。
+RecordedModelProvider 会保存 provider-exact input/output/reasoning/cached token usage，retry attempt 也有独立 ordinal；evaluation 可以直接从 ModelAttempt 聚合这些事实。M6 Product/Case Decision 与 M5 Investigation planning 现在为每次模型尝试预留 token 与 retry 预算，并在 ModelAttempt 终态按 provider exact 用量或预留上界结算；M5 允许轮次来自任务预算，恢复时计入已记录的逻辑模型请求。M3 semantic extraction 尚未统一使用这条预算链。货币成本只有 provider/executor 明确返回 exact value 才能成为 metric；缺失时必须保持 unavailable。
 
 ### 2.3 Exact model-boundary artifact replay 仍是 opt-in
 
@@ -346,6 +346,8 @@ provider 返回 usage 时标记 provider_exact；只有明确 tokenizer 时才�
 ## 9. Budget 与 Model Execution 结算
 
 当前 BudgetGovernor 已有 MODEL_TOKENS / EXTERNAL_COST / RETRIES。下面是 TD3 的**目标结算 contract**。截至 2026-10-09（产品仓库 `ec85421`），M6 Product QA 和 Case 决策已在每次物理 ModelAttempt 前预留 model_tokens，重试 attempt 同时预留 retries；终态按 provider exact usage 结算，没有 usage 时按预留上界保守结算，而 ModelUsage 仍标 unavailable。调用前耗尽 deadline 会释放预留。若实际 usage 超过预留估算，账本记录真实超额、后续剩余额度为零。M3/M5 尚未传入模型 token 预留坐标；provider 也未提供可信货币成本，因此 external_cost 仍未结算，不能把这一段读成全链路完成：
+
+2026-10-12 更新：上段的 M5 状态是 10-09 历史记录。当前 Product 调查接纳为每个允许的规划轮次建立 token/retry 账户，M5 Planner 给 RecordedModelProvider 传递预留坐标；Role 读取账户允许轮次，恢复时从已持久化的 ModelRequest 数量续接。M3 与货币成本仍不在此闭环内；这一修正尚未经过余额不足期间的付费模型实跑。
 
 ~~~text
 调用前
