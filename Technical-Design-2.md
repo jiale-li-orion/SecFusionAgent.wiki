@@ -1150,6 +1150,8 @@ TrajectoryEvent 至少保存 `task_run_id / parent_run_id / base_context_revisio
 
 2026-10-12 外部取证增量：除已有 NVD CVE 读取外，InvestigationRole 现在注册 `source.read_registered_document@1`。任务只可对自身 TaskContract 中的对象，指定一个配置内公开且角色为 primary/authority/forensic 的 HTML 来源，读取该来源域名下的 URL 或先按标题从有界索引发现再读取。Capability Registry/Policy/Broker/Budget 记录授权和调用；来源适配器逐跳校验 HTTPS 域名，AcquisitionRun 和 RuntimeArtifact 保留原始页，EphemeralObservation 经 promotion policy、EvidenceIngress 与 EvidenceLink 才成为可供 StatePatch 引用的证据。索引无匹配只产生失败坐标，不证明不存在相关事实，也不关闭 EvidenceNeed。此切片不是任意 Web 搜索、浏览器、仓库或资产 Capability；这些仍需独立 contract/binding 与控制面验收。
 
+同日补充 GitHub 精确取证：`github.read_development_record@1` 只接受 TaskContract 已绑定、属于 `github-target-repos` 白名单的 Repo/Issue/PullRequest/Commit/Release。Agent 可读取对象自身记录或同仓库的精确 GitHub 链接；PR 读取同时取得 API 记录与最多首 100 个改动文件，合并为同一原始 JSON 证据，标注列表可能截断与缺失 patch。版本列表保留有界的真实多条记录，不擅自把第一条称为已修复版本。所有调用同样经 Capability/Policy/Broker/Budget、AcquisitionRun、RuntimeArtifact 和 Evidence promotion；标题、描述或补丁片段不自动越过 M4 State Gate。任意仓库搜索、网络资产和 sandbox 仍未因此获得授权。
+
 Agent turn 只是系统里的一个循环。retrieval expansion、来源回退、Incident follow-up、重试、repo traversal、subagent 和 Experience 重放都使用统一 `BoundedLoop`：
 
 ```text
