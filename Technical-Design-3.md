@@ -1034,6 +1034,8 @@ Redis cache / stream 可以重建，durable Event / Knowledge 不允许依赖未
 
 同日补齐 Task Event Plane 的对应恢复边界：Celery 投递返回成功、Redis 事件已确认，但 worker 始终未 claim 的 Role TaskRun 也可能永久停在 `queued`。Task Runtime 现在按绝对 ExecutionEnvelope deadline 先分流：过期写入 `timed_out`，缺失或损坏的 envelope 写入 `blocked`；未过期且无待投递或近期已投递事件时，以原 run ID 追加可审计的补投 TaskEvent，经正常 outbox/Redis/Celery 路径恢复。即使原 Celery 消息迟到，worker 的原子 `queued → running` claim 仍只允许一次进入 Role handler。补投是派发恢复，不绕过 M4/M5 State 与 Policy gate，也不意味着调查成功。
 
+同一执行恢复 owner 还按绝对 deadline 收束长期停留在 `running` 的 canonical Role episode，覆盖进程中断后没有写终态的同步 DecisionRole。只在 TaskRun 足够久未更新、ExecutionRun 仍为活动态且 envelope 可验证并已过期时写入 `timed_out`；不重新调用模型，不从缺失/损坏的执行记录推断超时。现场曾有两条 10 月 2 日起停在 `running` 的 DecisionRole，deadline 均在创建后数秒，作为这一恢复规则的核对样本。
+
 ---
 
 ## 32. Observability 与 SLO
