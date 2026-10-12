@@ -1030,6 +1030,8 @@ Build 记录 git/image/schema/config revision；Bootstrap 检查 migration、sou
 
 Redis cache / stream 可以重建，durable Event / Knowledge 不允许依赖未备份 transient Redis。
 
+2026-10-12 M8 恢复补充：原 scheduler 仅恢复超时 `running` 采集，已投递但未被 worker 启动的 `queued` 任务会长期占住该来源的 active-run 门。现在对已超时、没有待投递事件且最近未重投的 scheduled queued run，以原 run ID 重新产生 `collection.requested` outbox 事件；启动与落库仍保持幂等。真实数据库中 `certcc-vulnerability-notes` 曾存在自 10 月 8 日起的此类滞留记录，后续以真实执行终态核对恢复效果，不把重新投递等同于采集成功。
+
 ---
 
 ## 32. Observability 与 SLO
