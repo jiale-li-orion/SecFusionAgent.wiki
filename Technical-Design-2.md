@@ -1148,6 +1148,8 @@ TrajectoryEvent 至少保存 `task_run_id / parent_run_id / base_context_revisio
 
 2026-10-12 实际任务复盘：一份二次文献的 INSPECT 已取得有引用的段落，但其 `reference` 来源角色不能满足 EvidenceNeed 要求的 `primary_source`。原执行把“记录该文献所说的内容”和“关闭整个缺口”放在同一批 StatePatch；关闭校验失败使整批局部发现回滚，随后模型重试至 `no_progress`。运行时现将这种**仅关闭条件失败**的批次拆为仍经 State Gate 校验的局部发现写入，保留 EvidenceNeed 为 open，并记录延期关闭的 TaskEvent。重复尝试关闭同一缺口以 `evidence_contract_unmet` 停止，重复提交非法状态以 `state_patch_rejected` 停止，使结果与缺口原因可区分。其他非法 StatePatch 仍拒绝。文档 INSPECT 每页最多八个 chunk，Percept 指出下一 offset；后续页面或定向 SEARCH 由 Planner 选择。`PerceptionEvent` 是本地读取的真实执行记录，不应被只展示外部 `CapabilityInvocation` 的前端误报为“没有工具调用”。这不把二次文献升级为原始来源，也不表示外部通用 Capability 已完成接入。
 
+2026-10-12 外部取证增量：除已有 NVD CVE 读取外，InvestigationRole 现在注册 `source.read_registered_document@1`。任务只可对自身 TaskContract 中的对象，指定一个配置内公开且角色为 primary/authority/forensic 的 HTML 来源，读取该来源域名下的 URL 或先按标题从有界索引发现再读取。Capability Registry/Policy/Broker/Budget 记录授权和调用；来源适配器逐跳校验 HTTPS 域名，AcquisitionRun 和 RuntimeArtifact 保留原始页，EphemeralObservation 经 promotion policy、EvidenceIngress 与 EvidenceLink 才成为可供 StatePatch 引用的证据。索引无匹配只产生失败坐标，不证明不存在相关事实，也不关闭 EvidenceNeed。此切片不是任意 Web 搜索、浏览器、仓库或资产 Capability；这些仍需独立 contract/binding 与控制面验收。
+
 Agent turn 只是系统里的一个循环。retrieval expansion、来源回退、Incident follow-up、重试、repo traversal、subagent 和 Experience 重放都使用统一 `BoundedLoop`：
 
 ```text
