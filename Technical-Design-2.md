@@ -1146,6 +1146,8 @@ TrajectoryEvent 至少保存 `task_run_id / parent_run_id / base_context_revisio
 
 ### 有界循环
 
+2026-10-12 实际任务复盘：一份二次文献的 INSPECT 已取得有引用的段落，但其 `reference` 来源角色不能满足 EvidenceNeed 要求的 `primary_source`。原执行把“记录该文献所说的内容”和“关闭整个缺口”放在同一批 StatePatch；关闭校验失败使整批局部发现回滚，随后模型重试至 `no_progress`。运行时现将这种**仅关闭条件失败**的批次拆为仍经 State Gate 校验的局部发现写入，保留 EvidenceNeed 为 open，并记录延期关闭的 TaskEvent。其他非法 StatePatch 仍拒绝。文档 INSPECT 每页最多八个 chunk，Percept 指出下一 offset；后续页面或定向 SEARCH 由 Planner 选择。`PerceptionEvent` 是本地读取的真实执行记录，不应被只展示外部 `CapabilityInvocation` 的前端误报为“没有工具调用”。这不把二次文献升级为原始来源，也不表示外部通用 Capability 已完成接入。
+
 Agent turn 只是系统里的一个循环。retrieval expansion、来源回退、Incident follow-up、重试、repo traversal、subagent 和 Experience 重放都使用统一 `BoundedLoop`：
 
 ```text
