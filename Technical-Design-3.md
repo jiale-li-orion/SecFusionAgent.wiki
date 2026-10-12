@@ -1030,7 +1030,9 @@ Build 记录 git/image/schema/config revision；Bootstrap 检查 migration、sou
 
 Redis cache / stream 可以重建，durable Event / Knowledge 不允许依赖未备份 transient Redis。
 
-2026-10-12 M8 恢复补充：原 scheduler 仅恢复超时 `running` 采集，已投递但未被 worker 启动的 `queued` 任务会长期占住该来源的 active-run 门。现在对已超时、没有待投递事件且最近未重投的 scheduled queued run，以原 run ID 重新产生 `collection.requested` outbox 事件；启动与落库仍保持幂等。真实数据库中 `certcc-vulnerability-notes` 曾存在自 10 月 8 日起的此类滞留记录，后续以真实执行终态核对恢复效果，不把重新投递等同于采集成功。
+2026-10-12 M8 恢复补充：原 scheduler 仅恢复超时 `running` 采集，已投递但未被 worker 启动的 `queued` 任务会长期占住该来源的 active-run 门。现在对已超时、没有待投递事件且最近未重投的 scheduled queued run，以原 run ID 重新产生 `collection.requested` outbox 事件；启动与落库仍保持幂等。真实数据库中 `certcc-vulnerability-notes` 曾存在自 10 月 8 日起的此类滞留记录；修复上线后原 run 被重新执行并以 `success` 终结，后续定时运行也以 `no_change` 正常完成。
+
+同日补齐 Task Event Plane 的对应恢复边界：Celery 投递返回成功、Redis 事件已确认，但 worker 始终未 claim 的 Role TaskRun 也可能永久停在 `queued`。Task Runtime 现在按绝对 ExecutionEnvelope deadline 先分流：过期写入 `timed_out`，缺失或损坏的 envelope 写入 `blocked`；未过期且无待投递或近期已投递事件时，以原 run ID 追加可审计的补投 TaskEvent，经正常 outbox/Redis/Celery 路径恢复。即使原 Celery 消息迟到，worker 的原子 `queued → running` claim 仍只允许一次进入 Role handler。补投是派发恢复，不绕过 M4/M5 State 与 Policy gate，也不意味着调查成功。
 
 ---
 
