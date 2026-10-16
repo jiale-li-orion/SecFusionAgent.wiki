@@ -200,3 +200,33 @@ Incident source onboarding 遵守 01 的 Source Definition / monitoring runtime 
 转载依赖通过 `source_family / upstream_source` 保留，independent corroboration 按独立上游来源围绕同一 strong anchor 计算。live reachability、反爬、地区网络、凭据、限流和 provider fallback 属于运行/工程状态，不改变 Incident taxonomy、source role 或 lifecycle contract；历史探针与实现决策保留在本地 Wiki 决策记录。
 
 动态 project/vendor/GitHub follow-up 的目标发现属于后续 M4/M5 调查；一旦需要读取新外部内容，仍重新进入 Acquisition + Evidence boundary，不能从 Agent/tool output 直接写成 Incident fact。
+
+## 2026-10-15 实现补充：资料覆盖与重点事件
+
+公开资料库独立于首页精选，使用完整公开语料的分页、来源/类型筛选和细分主题统计。
+新增 Hugging Face、CrowdStrike、METR、Transluce 原始报告来源，以及 REA 官方项目材料；
+REA 也进入 GitHub 仓库定时快照范围。主仓库 inventory 与中英文站点来源目录同步。
+
+历史档案使用显式 analyst pin：每个节点绑定留存文档版本及可核对原文片段，保留真实
+采集时间。来源记载日期、发布时间、观测时间分别标注，历史回填不计作实时发现。
+导入使用稳定 edition key，重复导入不增生节点；同 key 改写内容被拒绝。任何支撑来源
+或原始材料转为非公开后，公开事件列表、详情和重点展示均隐藏相应历史档案。
+
+首页重点不等于 CVE 热缓存。重点关注可包含重大事件、工具能力和研究进展，和漏洞热缓存
+组成展示层；M1 热缓存语义不变。OpenAI/Hugging Face 展示 Agent 跨边界攻击的影响范围，
+ARTEX/韩国金融机构展示自动化攻击对现有防御的压力，REA 展示逆向能力普及后的攻防成本变化。
+事实摘要与“为什么关注”的分析分开，工具动态不标为已发生攻击，GitHub 当前 star 不当作
+历史增长率或攻防有效性的证明。
+
+本轮审计确认：HF 种子报告此前已留存正文，缺口是没有事件化；韩国快讯历史是否被采集
+不能仅从当前 Redis 判断，信号 TTL、最新窗口和逐条历史缺失限制了追溯。现有筛选规则
+已覆盖韩国银行攻击标题；单一来源且缺乏锚点仍可能不晋升。补采与档案创建不伪装为当时检测成功。
+
+
+### 2026-10-16：持续资料积累运行修正（本地工作树）
+
+来源注册由 monitoring owner 把完整定义同步和 source_state 初始化放在同一事务内，scheduler 启动时执行，源同步和历史回填入口复用。更新镜像后新增来源不再需要另行手工初始化调度；已有游标、失败次数、退避与排定时间保留，显式关闭计划的来源不会自动启用。
+
+arXiv 安全研究改为每 6 小时检查增量，托管文章/PDF 采集遵守来源声明的 polite_interval_seconds。Transluce 研究索引修正为可访问的官方首页。PDF parser v3 修复字符映射产生的 UTF-16 代理对，原始证据不修改，失败重试仍走正常采集和版本化入库。
+
+这些改动保证资料采集持续运行，不将资料成功入库等同于事件已经确认。文档到事件的自动跟进与晋升仍遵守原有证据门禁；本次没有新增推测性事件。

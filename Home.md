@@ -10,6 +10,15 @@
 
 **2026-10-08 决赛复查**：[决赛标准逐项复查](Finals-Readiness-Review-2026-10-08)。当前 Product 已有真实论文调查和持久研判；历史评测只代表对应部署/样本。下文早期阶段数字与 09-27 review 保留为历史背景，当前达标范围与收尾优先级以日期明确的复查为准。
 
+## 2026-10 产品与信息质量文档
+
+当前产品与运行增量见以下文档；本页早期运行数量和验收记录保留为历史快照，不能作为当前在线状态。
+
+- [Product Web 体验](Product-Web-Experience-2026-10)：四个入口、事件时间线、资料库与阅读交互。
+- [Product Web 视觉系统](Product-Web-Visual-System)：颗粒显影、局部字体与组件主题规范。
+- [信息质量与 HTML 研报](Information-Quality-and-Reports-2026-10)：材料质量、摘要、审校、权限和后台模型暂停。
+
+
 ## 当前状态与阶段计划
 
 M3→M4 storage/read handoff 已经从文档约束变成 executable gate。当前实现覆盖 NVD Hot Bug 与 durable promotion、证据/canonical knowledge、OSV/GitHub Advisory/CISA KEV 富化、Incident candidate/promotion/timeline、GitHub Repo/Issue/PullRequest/Commit/Release development graph、HTML/PDF/plain managed content、PostgreSQL lexical FTS、pgvector dense state、verbatim evidence-gated semantic extraction、五类 materialized current view、evidence-rich read surface、time-bounded Internet asset observation，以及 Case/Trajectory/Experience 存储接缝。本轮 M1–M3 Review 进一步冻结 `enrichment-v1` 的 canonical/source-specific/exploratory vocabulary、八类产品数据源 coverage、monitoring latency 与 evidence-aware enrichment P/R contract；canonical CWE relation mapping、统一 applicability evaluator、PoC/EPSS、asset join 与 paper/incident benchmark 仍作为 M3 backlog。OpenAI-compatible model/embedding adapter 已接进 document indexing worker；无模型配置时保持 lexical-only，有配置时继续 dense + semantic。

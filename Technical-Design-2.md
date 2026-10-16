@@ -1533,3 +1533,10 @@ Task 入口也已统一：background enrichment 和 Runtime Workbench 的 Invest
 - GitHub Agentic Workflows Security Architecture: https://github.github.com/gh-aw/introduction/architecture/
 - Firecracker design: https://github.com/firecracker-microvm/firecracker/blob/main/docs/design.md
 - DeepSeek Elastic Compute (DSec): https://arxiv.org/abs/2609.22978
+
+
+### 2026-10-16 调查运行时只读边界
+
+Investigation planner/role 通过 `packages.runtime.read` 获取预算 limits 的值副本与
+按 task/purpose 限定的逻辑模型请求次数，保持恢复后的迭代窗口，不直接依赖 runtime ORM。
+预算修改与模型记账继续属于 runtime owner；依赖门只开放该只读接口，不开放任意 storage import。

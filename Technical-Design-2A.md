@@ -1510,3 +1510,12 @@ M6 使用 `decision-model-v6`（不要求报告的调用使用 `decision-model-v
 报告质量复查又发现模型选择 continuation 后，旧回退仅取最近三条事实，丢失更早且更相关的安全发现。Product 的已结束调查回合现使用 final-only `InvestigationReportResponse`，由同一次 M6 调用从全量 confirmed state 选择相关结论并组织段落；未检查维度写入 Decision unknowns，Case 保持 waiting。“交付报告”不等于“证据充分”。普通 QA/M6 调用保留 continuation，旧 continuation → Need → report 分支保留为非标准 provider 的防御兼容。新增 schema 与生命周期回归覆盖 M5 已解决原 Need、M6 仍发现覆盖缺口的情形。
 
 本地真实问题复核已输出关联 PR、研究论文中的安全线索和清晰的待核实边界，报告自然段、固定来源版本、原文入口与会话回填均已走通；Case 保持 waiting。该检查是产品功能联调，不作为正式 QA 准确率或安全覆盖率结论；CVE/NVD、官方通告和版本修复状态仍需进一步取证。实现分批推送于 `8c45072`、`60354f5`、`9396e24`；详情阅读组件迭代为 `831b8cb`。
+
+## 37. 信息质量与公开 HTML 编研 — 2026-10-15
+
+[信息质量与 HTML 情报报告](Information-Quality-and-Reports-2026-10) 冻结本轮补充合同：WORLD 仍为无模型读取，但过滤错误页、正文污染并保留真实日期语义；公开编研使用独立 M4 tentative → M6 Decision → 审校 → publication 写入流程。私人 HTML 沿用账户权限，公开目录只读通过审校且来源当前仍公开、修订未变化的发布记录。模型输出自然段与有界章节，受控 renderer 生成 HTML；生成不改变权限。具体 prompt、幂等、UTC 窗口、失效及验证边界见该页。实现迁移为 `20261015_0036`（公开研报）与 `20261015_0037`（自动编研任务），代码位于 `feat/product-experience-october` 分支。
+
+
+2026-10-16 Document excerpt 读取收紧：只有 Source 明确为 public、当前 Observation 至少存在一个
+EvidenceArtifact 且所有产物均明确为 public 时，才返回最多 1,200 字符的正文节选及其 chunk/locator。
+权限缺失或受限时三个字段一并隐藏，保留既有索引/文档元数据合同。相关正反例纳入 API 回归。

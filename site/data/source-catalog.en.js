@@ -53,6 +53,7 @@ window.SOURCE_CATALOG = {
           title: "GitHub source streams",
           note: "The same platform enters different paths according to object semantics.",
           items: [
+            { name: "REA · Reverse Engineer Anything", url: "https://github.com/morluto/rea", kind: "Reverse engineering capabilities and project documentation", role: "Reverse engineering capabilities and project documentation", path: "Retained documents", status: "owned", impl: "Owner: rea-project" },
             { name: "GitHub Global Advisories", kind: "vulnerability enrichment stream", role: "GHSA, package, affected versions, severity, CWE and references.", path: "on-demand query", status: "owned", impl: "owner: github-global-advisories" },
             { name: "GitHub Target Repositories", kind: "development-object stream", role: "Repository identity, state, default branch and archive state, with later Issue / PR / Commit / Release graph expansion.", path: "selective index", status: "owned", impl: "owner: github-target-repos" }
           ]
@@ -157,6 +158,7 @@ window.SOURCE_CATALOG = {
           title: "Frontier labs",
           note: "Frontier-lab research, security pages and system cards are monitored as first-party sources.",
           items: [
+            { name: "Hugging Face Security", url: "https://huggingface.co/blog", kind: "Platform security and incident reports", role: "Platform security and incident reports", path: "Retained documents", status: "owned", impl: "Owner: huggingface-security" },
             { name: "OpenAI Research / Security / System Cards", kind: "frontier lab", role: "Frontier capability, prompt injection, agent control and model/system evaluation.", path: "versioned content", status: "owned", impl: "owner: openai-deployment-safety + openai-research + openai-safety" },
             { name: "Anthropic Research / News / System Cards", kind: "frontier lab", role: "Agent autonomy, prompt injection, supervision, system cards and deployment constraints.", path: "versioned content", status: "owned", impl: "owner: anthropic-system-cards + anthropic-research + anthropic-news" },
             { name: "Google DeepMind Responsibility & Safety", kind: "frontier lab", role: "Frontier capability, responsibility and safety research.", path: "versioned content", status: "owned", impl: "owner: deepmind-safety" },
@@ -195,6 +197,9 @@ window.SOURCE_CATALOG = {
           title: "Independent research",
           note: "The initial Independent security research portfolio fixed in document 04.",
           items: [
+            { name: "Transluce Research", url: "https://transluce.org/research", kind: "Agent behavior and boundary research", role: "Agent behavior and boundary research", path: "Retained documents", status: "owned", impl: "Owner: transluce-research" },
+            { name: "METR Research", url: "https://metr.org/blog/", kind: "Independent model evaluations and investigations", role: "Independent model evaluations and investigations", path: "Retained documents", status: "owned", impl: "Owner: metr-research" },
+            { name: "CrowdStrike Intelligence", url: "https://www.crowdstrike.com/en-us/blog/", kind: "Intrusion investigations and agent misuse", role: "Intrusion investigations and agent misuse", path: "Retained documents", status: "owned", impl: "Owner: crowdstrike-research" },
             { name: "Trail of Bits", kind: "independent research", role: "Agent, tool, software-supply-chain and systems-security research.", path: "versioned content", status: "owned", impl: "owner: trailofbits-research" },
             { name: "Wiz Research", kind: "cloud & AI infrastructure", role: "MCP, prompt injection, AI-infrastructure exploits and cross-product research.", path: "versioned content", status: "owned", impl: "owner: wiz-research" },
             { name: "HiddenLayer Research", kind: "AI / ML security", role: "Model, ML-system and AI-security vulnerability research.", path: "versioned content", status: "owned", impl: "owner: hiddenlayer-security-advisories + hiddenlayer-reports" },

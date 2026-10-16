@@ -866,3 +866,14 @@ Technical Review 需要确认本文的 runtime、storage 和 code 归属能完�
 | Experience evolution | 5–10 个已知调查 case：trajectory → candidate → merge/create → 重放 → outcome | 正/负经验可追溯；错误经验不会单次成功后直接进入 active |
 
 OpenCTI/MISP interoperability 作为 integration test：导入/导出一组 STIX object 并验证内部 object/relation/证据 mapping。若探针发现某个成熟平台可以直接替换自研 provider，优先替换 provider；Requirements 中的证据、knowledge、risk 与评测集 contract 继续保持。
+
+### 2026-10-16：后台模型费用暂停开关（当前工作树）
+
+运行时增加 `SECFUSION_BACKGROUND_LLM_ENABLED`。设为 false 时，document worker
+仍完成 lexical index，但不启动 embedding、semantic/normative extraction；
+projection 与 WorldChange 处理继续，自动 WATCH episode 不再新增；自动编研的
+scheduler 和 worker 同时检查此开关。Compose 当前默认关闭后台模型及自动编研。
+
+此开关不清空共用模型配置：用户问答、调查和手动报告维持可用。非模型的采集、
+证据留存、规则富化和投影继续运行。恢复后不自动补跑暂停期间跳过的模型阶段，
+需要按 revision 显式重处理。运行中的请求在 worker 优雅退出时完成；既有结果保留。

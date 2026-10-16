@@ -53,6 +53,7 @@ window.SOURCE_CATALOG = {
           title: "GitHub 来源流",
           note: "同一平台根据对象语义进入不同路径。",
           items: [
+            { name: "REA · Reverse Engineer Anything", url: "https://github.com/morluto/rea", kind: "逆向工具能力与项目文档", role: "逆向工具能力与项目文档", path: "留存原文", status: "owned", impl: "归属: rea-project" },
             { name: "GitHub Global Advisories", kind: "漏洞富化流", role: "GHSA、软件包、受影响版本、严重度、CWE 与引用。", path: "按需查询", status: "owned", impl: "归属：github-global-advisories" },
             { name: "GitHub Target Repositories", kind: "开发对象流", role: "仓库身份、仓库状态、默认分支、归档状态，以及后续 Issue / PR / Commit / Release 图。", path: "选择性索引", status: "owned", impl: "归属：github-target-repos" }
           ]
@@ -157,6 +158,7 @@ window.SOURCE_CATALOG = {
           title: "前沿实验室",
           note: "持续监测前沿实验室的官方研究、安全页面和系统卡，优先使用一手来源。",
           items: [
+            { name: "Hugging Face Security", url: "https://huggingface.co/blog", kind: "平台安全与事件复盘", role: "平台安全与事件复盘", path: "留存原文", status: "owned", impl: "归属: huggingface-security" },
             { name: "OpenAI Research / Security / System Cards", kind: "前沿实验室", role: "前沿能力、Prompt Injection、智能体控制与模型/系统评测。", path: "版本化语料", status: "owned", impl: "归属：openai-deployment-safety + openai-research + openai-safety" },
             { name: "Anthropic Research / News / System Cards", kind: "前沿实验室", role: "智能体自主性、Prompt Injection、监督、系统卡与部署约束。", path: "版本化语料", status: "owned", impl: "归属：anthropic-system-cards + anthropic-research + anthropic-news" },
             { name: "Google DeepMind Responsibility & Safety", kind: "前沿实验室", role: "前沿能力、责任与安全研究。", path: "版本化语料", status: "owned", impl: "归属：deepmind-safety" },
@@ -195,6 +197,9 @@ window.SOURCE_CATALOG = {
           title: "独立安全研究",
           note: "独立研究来源补充厂商之外的复现、攻击路径和事件分析。",
           items: [
+            { name: "Transluce Research", url: "https://transluce.org/research", kind: "Agent行为与越界研究", role: "Agent行为与越界研究", path: "留存原文", status: "owned", impl: "归属: transluce-research" },
+            { name: "METR Research", url: "https://metr.org/blog/", kind: "独立模型评估与事件调查", role: "独立模型评估与事件调查", path: "留存原文", status: "owned", impl: "归属: metr-research" },
+            { name: "CrowdStrike Intelligence", url: "https://www.crowdstrike.com/en-us/blog/", kind: "攻击调查与Agent滥用", role: "攻击调查与Agent滥用", path: "留存原文", status: "owned", impl: "归属: crowdstrike-research" },
             { name: "Trail of Bits", kind: "独立研究", role: "智能体、工具、软件供应链和系统安全研究。", path: "版本化语料", status: "owned", impl: "归属：trailofbits-research" },
             { name: "Wiz Research", kind: "云与 AI 基础设施研究", role: "MCP、Prompt Injection、AI 基础设施漏洞利用与跨产品研究。", path: "版本化语料", status: "owned", impl: "归属：wiz-research" },
             { name: "HiddenLayer Research", kind: "AI / ML 安全研究", role: "模型、ML 系统与 AI 安全漏洞研究。", path: "版本化语料", status: "owned", impl: "归属：hiddenlayer-security-advisories + hiddenlayer-reports" },
