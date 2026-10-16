@@ -1,5 +1,7 @@
 # SecFusionAgent 实现一致性与赛题目的性复验 — 2026-09-27
 
+> 历史复查记录：正文中的运行结果与缺口属于各自记录日期，不是当前待办。2026-10-16 已逐项复核，当前验收状态与关闭条件统一见 [当前验收台账](Current-Acceptance)。历史测量不回写为新版本成绩。
+
 本文是一次从代码反向审查设计的 checkpoint。它不重新定义 Requirements，也不增加第三套架构；目标是回答三个问题：TD1/TD2 写下的 ownership 和 authority 是否仍被代码遵守；实现过程中形成的目录/API 是否已经与 Wiki 漂移；当前工程投入是否仍直接服务赛题的“监测、富化、问答”三项核心能力和现场演示。
 
 ## 1. TD1 → TD2 → 实现一致性
@@ -57,14 +59,16 @@ POST /api/v1/workbench/cases/{case_id}/decision
 
 静态站新增 `site/console.html` / `console.en.html`。页面可以连接本地 API，查看 source runtime、CVE Knowledge、Case/InvestigationState/EvidenceNeed、TaskContract/Context/TaskEvent、M6 output 与 Case 上已有的 trajectory/snapshot replay coordinate；可以通过正式 admission 创建 Investigation Task，也可以把 vulnerability enrichment 发到 production worker queue。页面本身不具备 Evidence/Knowledge/State 写权限。
 
-## 4. 当前明确未完成
+## 4. 原七项缺口的现状验收（2026-10-16）
 
-1. M1–M3 versioned historical Knowledge read：M7 true historical Agent re-execution 的硬 blocker。
-2. Production external Capability catalog/binding/executor：M5 当前仍是 local-Perception-first。
-3. M6 real Product QA benchmark：Product `/questions` routing、stable Decision read、scorer/runner、Case-live、真实 `product_question_live`、Knowledge world pin、structured-authority gold preflight、targetless RETRIEVE escalation、online Product follow-up session binding、serialized Investigation-class Case follow-up、active-Case read-only M4 Question profile、第一版 `QASessionCase` evaluator、durable retrieval invocation provenance、exact-query/session result reuse，以及 prospective long-Investigation measurement runner 均已有；14-case single-turn candidate 与 2-session/4-turn session candidate 都在 revision 606 完成 Evidence provenance preflight，session 侧 **4/4 turn valid**。长调查 runner 已固定 `frozen_at / measurement_deadline / Product Case ID`，禁止 final decision 已知后再选样本，并以 M4 DecisionCommit event 计算 TTFD。当前缺固定 model/deployment 上的正式 live QA run、第一批真实 prospective long-Investigation/Case-read manifest + result、human-adjudicated incident/normative gold、pre-context failed retrieval attempt durability、Historical Read/frozen replay；当前 world 无干净真 conflict 样本，因此不创建 synthetic conflict denominator。
-4. M3 PoC / EPSS / unified applicability / asset join / paper+incident benchmark bridge。
-5. Reference-vs-summary context handoff 的真实实验数据。
-6. OpenShell/OCI/Firecracker substrate acceptance 与部署级监控告警。
-7. Full A2A SendMessage/Subscribe/push/authentication；在 authoritative binding 完成前继续保持 read-only transport。
+| 原待办 | 现状 | 验收台账 |
+| --- | --- | --- |
+| M1–M3 historical read | 未关闭，完整任意旧世界仍不能重建 | O04 |
+| Production external Capability | NVD/注册网页/指定 GitHub 已接入并有受控回归；通用搜索/资产和广泛在线成功率仍开放 | A08、O03/O07 |
+| 正式 QA 与 Product 扩展 | 原 14-case/2-session 候选已形成正式历史报告；failed retrieval durability、幂等/cancel/SSE 已实现；更广新版本 live 分母未验收 | A05–A09、O01/O03 |
+| PoC/EPSS/applicability/asset/paper bridge | 对应确定性实现和限定 frozen gold 已有；开放语义、资产与事件广泛质量仍开放 | A03、O02 |
+| Reference-vs-summary 实验 | 未执行可比正式实验，不阻塞现有 reference-preserving contract | O10 |
+| 隔离 substrate、生产告警/恢复 | 控制面实现；真实隔离与恢复演练未验收 | O05/O11 |
+| 完整 A2A transport | 只有 mapping/GetTask；写入/订阅/push 未交付 | O06 |
 
-以上项目应按“是否直接提升三大核心能力、是否能形成可重复指标、是否能现场演示”排序，而不是按架构图上还缺几个方块排序。
+本节取代旧“当前明确未完成”列表；前文保留当时的代码与测量判断供追溯。

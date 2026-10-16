@@ -10,17 +10,15 @@ Requirements 持有“系统需要做什么”；[01-Data-Sources-and-Processing
 
 本文为 Technical Design 1，范围止于 M1–M3 Data Plane、M3→M4 handoff 与 Case / Trajectory / Experience 存储接缝。M4–M6 的 Task Routing、Perception、Investigation State、Agent Runtime、Execution Control Plane 与 Decision/QA 由 [Technical Design 2](Technical-Design-2) 继续定义。
 
-### 实现状态 — 2026-10-04
+### 实现状态 — 2026-10-16
 
-M1–M3 Data Plane 已进入 **M3→M4 storage/read handoff 已验证 / semantic enrichment contract 已冻结 / source lifecycle compatibility 收口**。四种 retention path 都已有 executable path：`hot_window` 由 NVD + Redis Hot Bug 工作集承载；`durable_managed` 由 managed document revision/chunk、PostgreSQL FTS、provider-neutral dense embedding 与 evidence-gated semantic extraction承载；`selective_index` 已从 GitHub repo metadata扩展到 Issue / PullRequest / Commit / Release 一等对象和显式 reference graph；`incident_signal` 已有 SignalItem / IncidentCandidate / durable Incident timeline。Hot Bug promotion与 provider enrichment继续经过 `AcquisitionRun → EvidenceIngress → evidence-backed knowledge writer`。
+M1–M3 已有持续采集、Evidence/Knowledge、文档版本与索引、确定性富化、Incident 候选/晋升/时间线及 M3→M4 read handoff。当前代码配置为 106 个来源目录条目、71 个可执行 SourceDefinition、43 个定时来源；这是配置计数，不是今日在线健康率。
 
-M3→M4 的 storage/read boundary 已经落地：knowledge read 返回 claim/relation 对应的 `EvidenceRef`；Current Projection 包含 `current_vulnerability_view`、`current_affected_versions`、`current_fix_status`、`current_repo_security_state` 和 `current_incident_view`。`enrichment-v1` vocabulary、八类产品数据源 coverage contract、monitoring latency sample 与 evidence-aware enrichment scorer 已进入可执行 contract；deterministic/source-asserted write 会拒绝未注册 vocabulary，semantic 未注册结果标记为 exploratory。Document semantic processor 仍要求 proposal 携带原文 verbatim quote，quote 无法在 chunk 中定位时拒绝写入。此后 canonical CWE/`has-weakness`、NVD/CVE5/OSV/CSAF source-specific applicability、FIRST EPSS、GitHub Advisory EPSS/fixed-version、显式 PoC、InternetAsset→CPE→完整 NVD configuration applicability join 都已落地；剩余 M3 工作主要是扩大授权 live asset、paper/incident、semantic provider 等真实 denominator，而不是再发明一套统一风险字段。ANN / hybrid retrieval / rerank 继续由实际 retrieval workload 决定。
+CWE、显式 PoC、FIRST/GitHub EPSS、NVD/CVE5/OSV/CSAF applicability、修复版本、资产 CPE join 和论文 exact-CVE 关联已有实现，不能继续作为“尚未开发”待办。材料质量门、保留证据重解析、PDF 编码修复、注册源扩充与证据绑定的事件编目也已落地。质量与广泛覆盖仍按各自固定样本验收。
 
-当前正式代码坐标已通过 `make check`：**522 passed / 12 skipped**，Ruff 全绿，`mypy` **534 source files / 0 errors**；真实 PostgreSQL/Redis + LocalStack integration suite **12/12**。同一正式 deployment `deployment:0e16e1b574d5b6383434e7fc80f64cc4` 已形成 M1/M3/M6/fault-recovery 六个 BenchmarkRun 与 CompetitionReport；其中 M1 固定窗口有 **12/12 evaluable** scheduled samples，p50=`357.709s`、p95=`7241.893s`、within-6h=`100%`；同一正式 run 的独立 expected-event manifest 下 `source_delivery_coverage=61.538%`，该值保留为真实覆盖短板，不由 latency 结果掩盖。M3 当前正式 aggregate 为 **292 TP / 1 FP / 1 FN**。Product QA 已证明兼容模型端点可以沿 TD1 Evidence/Knowledge → TD2/2A Context/Decision 路径形成正式证据；M3 semantic/dense provider E2E 仍是独立扩展 denominator，不与 structured M3 或 Product QA 的已闭环结果混写。Data Source ownership、外部 access blocker 与凭据约束继续按 source/provider 事实记录，不用“当前有没有某个临时 credential”定义架构完成度。
+本地 Compose 当前默认关闭后台模型与自动编研；采集、证据、词法索引、确定性富化和投影继续。`durable_managed` 的 dense/semantic/normative 阶段仅在显式启用并配置 provider 时运行。调度启动同步 registry 与 schedule state，保留 cursor/backoff；`time_bounded` 资产来源保持按需读取。
 
-这轮 compatibility closeout 进一步把配置声明变成 runtime invariant：`SourceModel.enabled` 表示 source capability，`schedule_policy.enabled` 只控制 scheduler；`time_bounded` source 必须有 downstream consumer，Hot Bug adapter 必须同时具备 hot / durable normalizer，Incident adapter 必须有 signal extractor。Shodan / Censys / FOFA / ZoomEye 在 provider 边界统一为 `AssetObservation`；CVE Program/cvelistV5 已闭合 Hot→durable canonical promotion；durable Incident 在首次 promotion 后继续吸收 material signal并追加 revision/timeline/evidence；Managed HTML content 使用 bounded revalidation；`EvidenceIngress` 对“同 provider revision / idempotency key、不同 content hash”保留 revision-collision Observation。以上变化不扩大 M3→M4 边界，只保证交给 M4 的世界状态具有可执行、可追溯的生命周期。
-
-2026-09-29 graph-completion follow-up：`EnrichmentRole` 的 deterministic fixed-point 不再把“某 dimension 已有一个 resolved fact”误当成“该 dimension 的所有辅助图关系都已闭合”。`graph.github_references` 与 `graph.osv_fix_boundary` 现在是显式 supplemental operator：当 `FIX_REMEDIATION` 已 resolved、但 exact development/fix prerequisite 已存在且对应 graph edge 尚未 materialize 时仍可继续执行一轮；这不会把 dimension 改回 missing，也不进入 formal M3 denominator。GitHub exact-reference path 同时改为 local-first：优先按 `github_pull_request / github_issue / git_commit_sha / github_release_tag` 强标识复用 canonical development object，只有 miss 才重新 acquisition。以 `CVE-2026-48746` 为 production probe，NVD 与 GitHub Advisory 中对 `vllm-project/vllm#43426` 的 exact reference 已在 **0 次新增 GitHub fetch** 下 materialize 为两条 evidence-backed `references-development-object`，并与既有 PR `merged-as/head-commit/belongs-to-repo` 形成真实二跳图。
+当前代码验收、历史 benchmark 及尚未关闭的来源 delivery、开放语义/资产/事件质量分母见 [验收台账](Current-Acceptance)。2026-10-01/08 的运行指标只属于其冻结窗口；不得将旧来源健康数或 QA 结果解释为当前部署状态。跨模块材料与报告约束见 [信息质量与研报](Information-Quality-and-Reports-2026-10)。
 
 ## 架构
 
@@ -31,7 +29,6 @@ SecFusionAgent 的 Data Plane 同时存在三个不同的分类轴，不能互�
 - **Durable value/state family**：Knowledge、Incident、Insight、Experience，回答“系统长期积累什么”。
 
 同一个 provider 可以产生多条 source stream，同一 source class 也可以根据对象/内容进入不同 processing path。processing convergence 只复用 runtime/retention 机制，不合并 source authority 或 provenance。Website 的“八类来源 → 四条主处理路径 + asset side path”与本设计使用同一语义。
-
 
 `SourceDefinition.retention_mode` 是 processing path 的可执行编码，不再增加第二套枚举：
 
@@ -461,7 +458,6 @@ class SourceAdapter(Protocol):
 
 M1/M7 分开记录 provider fetch latency 与 monitoring latency。比赛 monitoring latency 使用 `published_at → M2 available_at`：热漏洞以 `HotNormalizationResult.available_at` 为终点，durable source 以 `NormalizationResult.committed_at` 为终点。这样可以分别定位来源发现、网络获取、热接入和 durable 处理的延迟。
 
-
 ### M1 评测契约
 
 `config/source-inventory.json` 同时承担产品来源清单与 source-category coverage denominator。当前 portfolio 固定为八类：`vulnerability / development / academic / vendor / independent / normative / assets / incidents`，八类全部计入 category coverage；比赛要求是 `≥7` 类。`assets` 虽然通过 M3 on-demand enrichment side path 获取，但仍是正式数据源类别。类别只有存在 `coverage=owned` 的 fixed/grouped owner 且 runtime adapter factory 可构造时才计 supported，dynamic resolver、partial ownership 和一次 live probe 成功都不增加类别数。
@@ -557,7 +553,6 @@ NormalizationResult
 
 `HotNormalizationResult` 驱动 Bug Stream 的 priority/enrichment；`IncidentSignalResult` 驱动 Incident Watch 的聚类/follow-up；`NormalizationResult + KnowledgeChange` 与 incident 版本/发件箱驱动 durable M3、当前投影与索引器。Requirements 的 monitoring latency 使用对应生命周期的 `available_at/committed_at`。
 
-
 ### M2 质量契约
 
 M2 的自动 identity merge 只接受强 identifier 或可复现的 deterministic cross-reference。CVE/GHSA/OSV/CNVD/CNNVD、DOI/arXiv、GitHub repo full name、package PURL 或 ecosystem+name、commit SHA 可以作为强标识；名称相似、标题相似和 embedding proximity 只能形成 candidate，不直接合并 object。
@@ -614,7 +609,6 @@ M3 的共享流水线根据 01–04 加载领域处理器：AI Infra 沿 repo/co
 paper、vendor report、system/model card、独立研究先作为证据/object 进入 M2。M3 根据 04 的晋升 criteria 生成 `InsightCandidate`，记录它支持、反驳或扩展的既有 claim、证据成熟度、what changed 与处理版本；source 权威继续由原观测持有。
 
 Knowledge commit 后发出 `KnowledgeChange`。索引器对新增/变更 document/object 构建切块、元数据和 embedding；旧 index entry 按上游版本失效。M4–M6 可以立即读取 canonical knowledge，semantic retrieval 读取对应 `indexed_revision`；M7 评测集固定 knowledge/index 版本以保证可复现。
-
 
 ### Vocabulary 与富化闭集
 
@@ -832,7 +826,7 @@ packages/
 
 每个切片都能从真实外部来源跑到本地可查询状态；下一个切片复用前一个切片的 contract。
 
-历史 checkpoint（2026-09-26）：当时 M3→M4 handoff 已有 executable gate，Foundation、Hot Bug、Promotion/Canonical Knowledge、provider-backed Enrichment、Incident domain、HTML/PDF/plain Managed Content、Current Projection、GitHub development graph、lexical/dense indexing、semantic evidence gate、time-bounded Internet asset observation、S3-compatible ArtifactStore、outbox/Celery replay/idempotency与 Experience storage 接缝均已有代码/tests；真实 PostgreSQL/pgvector/FTS、Redis、Celery和 S3-compatible integration已通过。该 checkpoint 当时记录的 MinIO/provider access、Shodan credential、semantic+dense live E2E、OSV `GIT fixed`样本与 Incident follow-up 等缺口属于历史推进状态；当前完成度以上文 2026-10-04 状态与正式 benchmark evidence 为准。Task routing、query construction、retrieval fusion/rerank、candidate assembly、Percept construction 与 Investigation State 的 owner 仍保持在 M4 / Technical Design 2。
+历史 checkpoint（2026-09-26）：当时 M3→M4 handoff 已有 executable gate，Foundation、Hot Bug、Promotion/Canonical Knowledge、provider-backed Enrichment、Incident domain、HTML/PDF/plain Managed Content、Current Projection、GitHub development graph、lexical/dense indexing、semantic evidence gate、time-bounded Internet asset observation、S3-compatible ArtifactStore、outbox/Celery replay/idempotency与 Experience storage 接缝均已有代码/tests；真实 PostgreSQL/pgvector/FTS、Redis、Celery和 S3-compatible integration已通过。该 checkpoint 当时记录的 MinIO/provider access、Shodan credential、semantic+dense live E2E、OSV `GIT fixed`样本与 Incident follow-up 等缺口属于历史推进状态；当前完成度以上文 2026-10-16 状态与正式 benchmark evidence 为准。Task routing、query construction、retrieval fusion/rerank、candidate assembly、Percept construction 与 Investigation State 的 owner 仍保持在 M4 / Technical Design 2。
 
 ## 设计参考
 

@@ -150,6 +150,16 @@
             "note": "同一平台根据对象语义进入不同路径。",
             "items": [
               {
+                "name": "REA · Reverse Engineer Anything",
+                "url": "https://github.com/morluto/rea",
+                "kind": "逆向工具能力与项目文档",
+                "role": "逆向工具能力与项目文档",
+                "path": "留存原文",
+                "note": "",
+                "status": "owned",
+                "impl": "归属: rea-project"
+              },
+              {
                 "name": "GitHub Global Advisories",
                 "url": "",
                 "kind": "漏洞富化流",
@@ -524,6 +534,16 @@
             "note": "持续监测前沿实验室的官方研究、安全页面和系统卡，优先使用一手来源。",
             "items": [
               {
+                "name": "Hugging Face Security",
+                "url": "https://huggingface.co/blog",
+                "kind": "平台安全与事件复盘",
+                "role": "平台安全与事件复盘",
+                "path": "留存原文",
+                "note": "",
+                "status": "owned",
+                "impl": "归属: huggingface-security"
+              },
+              {
                 "name": "OpenAI Research / Security / System Cards",
                 "url": "",
                 "kind": "前沿实验室",
@@ -651,6 +671,36 @@
             "title": "独立安全研究",
             "note": "独立研究来源补充厂商之外的复现、攻击路径和事件分析。",
             "items": [
+              {
+                "name": "Transluce Research",
+                "url": "https://transluce.org/research",
+                "kind": "Agent行为与越界研究",
+                "role": "Agent行为与越界研究",
+                "path": "留存原文",
+                "note": "",
+                "status": "owned",
+                "impl": "归属: transluce-research"
+              },
+              {
+                "name": "METR Research",
+                "url": "https://metr.org/blog/",
+                "kind": "独立模型评估与事件调查",
+                "role": "独立模型评估与事件调查",
+                "path": "留存原文",
+                "note": "",
+                "status": "owned",
+                "impl": "归属: metr-research"
+              },
+              {
+                "name": "CrowdStrike Intelligence",
+                "url": "https://www.crowdstrike.com/en-us/blog/",
+                "kind": "攻击调查与Agent滥用",
+                "role": "攻击调查与Agent滥用",
+                "path": "留存原文",
+                "note": "",
+                "status": "owned",
+                "impl": "归属: crowdstrike-research"
+              },
               {
                 "name": "Trail of Bits",
                 "url": "",
@@ -1516,6 +1566,16 @@
             "note": "The same platform enters different paths according to object semantics.",
             "items": [
               {
+                "name": "REA · Reverse Engineer Anything",
+                "url": "https://github.com/morluto/rea",
+                "kind": "Reverse engineering capabilities and project documentation",
+                "role": "Reverse engineering capabilities and project documentation",
+                "path": "Retained documents",
+                "note": "",
+                "status": "owned",
+                "impl": "Owner: rea-project"
+              },
+              {
                 "name": "GitHub Global Advisories",
                 "url": "",
                 "kind": "vulnerability enrichment stream",
@@ -1890,6 +1950,16 @@
             "note": "Frontier-lab research, security pages and system cards are monitored as first-party sources.",
             "items": [
               {
+                "name": "Hugging Face Security",
+                "url": "https://huggingface.co/blog",
+                "kind": "Platform security and incident reports",
+                "role": "Platform security and incident reports",
+                "path": "Retained documents",
+                "note": "",
+                "status": "owned",
+                "impl": "Owner: huggingface-security"
+              },
+              {
                 "name": "OpenAI Research / Security / System Cards",
                 "url": "",
                 "kind": "frontier lab",
@@ -2017,6 +2087,36 @@
             "title": "Independent research",
             "note": "The initial Independent security research portfolio fixed in document 04.",
             "items": [
+              {
+                "name": "Transluce Research",
+                "url": "https://transluce.org/research",
+                "kind": "Agent behavior and boundary research",
+                "role": "Agent behavior and boundary research",
+                "path": "Retained documents",
+                "note": "",
+                "status": "owned",
+                "impl": "Owner: transluce-research"
+              },
+              {
+                "name": "METR Research",
+                "url": "https://metr.org/blog/",
+                "kind": "Independent model evaluations and investigations",
+                "role": "Independent model evaluations and investigations",
+                "path": "Retained documents",
+                "note": "",
+                "status": "owned",
+                "impl": "Owner: metr-research"
+              },
+              {
+                "name": "CrowdStrike Intelligence",
+                "url": "https://www.crowdstrike.com/en-us/blog/",
+                "kind": "Intrusion investigations and agent misuse",
+                "role": "Intrusion investigations and agent misuse",
+                "path": "Retained documents",
+                "note": "",
+                "status": "owned",
+                "impl": "Owner: crowdstrike-research"
+              },
               {
                 "name": "Trail of Bits",
                 "url": "",

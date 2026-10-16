@@ -6,42 +6,17 @@ TD1 解决外部世界如何进入系统并形成可追溯 Knowledge；TD2 解�
 
 TD3 因此定义 Measurement / Model Execution / Evaluation Plane。它不替代 M7，不重新定义 M3 enrichment P/R，也不把在线 Runtime 交给 evaluator 控制；它把当前已经存在但分散的 PromptAssembly、ModelProvider、Budget、Trajectory、ReplayCheckpoint、Snapshot、Product trace 和 competition metric 收敛成一套可冻结的运行坐标和评测执行模型。
 
-### 设计状态 — 2026-10-04
+### 实现与评测状态 — 2026-10-16
 
-TD3 已从“先补评测 substrate”进入 **正式同 deployment 证据已闭环 / Measurement Plane 可下钻 / historical world replay 继续开放** 的阶段。当前 CompetitionReport 为 `2735331f-1f7d-419c-80d2-72c4ce157b5f`，绑定 `deployment:0e16e1b574d5b6383434e7fc80f64cc4`；其中正式 Product/Session QA pin 到 Knowledge revision **2053**。报告选择六个 BenchmarkRun：M1 monitoring、M3 structured、M3 Red Hat CSAF/VEX、fault recovery、M6 Product QA、M6 Session QA。六个 run 全部 `completed`，`query_benchmark_evidence --require-closed` 对报告闭包校验通过，**37/37 CaseRun passed**。
+ModelRequest/Attempt、PromptAssembly、provider usage、DeploymentRevision、BenchmarkSuite/Run/CaseRun、MetricObservation 和 CompetitionReport 均有 durable owner。M5/M6 已做 token/retry reserve→settle；M3 semantic/normative 模型预算结算仍未统一。精确货币成本缺失时保留 unavailable，token × 定价仅是运营估算。
 
-正式结果已经覆盖比赛需要的核心链路。M1 固定窗口有 **12/12 latency-evaluable** scheduled samples，p50=`357.709s`、p95/max=`7241.893s`、within-6h=`100%`，source taxonomy=`8`；独立 provider snapshot / expected-event manifest 驱动的 `source_delivery_coverage=61.538%`，这个结果与 latency 分开报告，保留当前真实 coverage 短板。M3 当前正式 aggregate 为 **292 TP / 1 FP / 1 FN**，micro precision=recall=`99.659%`。M6 live Product QA 共 **14 case**，answer accuracy、groundedness、citation correctness/completeness、completion、multi-hop 与 unknown 均为 `1.0`，interactive latency 平均 `2.517s`、最大 `4.032s`；两条 two-turn session 的 context chain / target carry 均为 `1.0`，RETRIEVE reuse case 的 invocation coverage / reuse rate 均为 `1.0`。fault recovery 为 **3/3**，覆盖 worker crash recovery、outbox fail-once retry 与 legacy artifact exact replay recovery。
+最新留存报告是 `benchmarks/competition/current.json`：`eb0a1c43-a786-434e-904a-fd976d751105`，生成于 2026-10-08，绑定 `deployment:2713f58f83915b2d0d0a9621ed4b7ac7`。它选择 M1、structured M3、CSAF/VEX、故障恢复、Product QA、session QA 六个 run。M3 为 292 TP/1 FP/1 FN；M6 留存 accuracy=100%、interactive max=3.655s。上述结果不是 2026-10-16 当前代码的新评测；样本、deployment、source window 和 excluded domains 由原 JSON 持有。
 
-Evaluation substrate 与 CompetitionReport 必须分开理解。当前注册 **87** 个 core metric，当前 MetricDefinition revision 下 **85/87** 已观测；17 个 metric group 中 **15 observed / 2 partial**。仅 `runtime.model_provider_cost` 与 `runtime.capability_external_cost` 没有 current observation，因为系统坚持只接受 provider/executor 返回的**精确货币成本**，不按 token × 官网价格伪造 cost。security、long-Investigation、M2 diagnostics、Agent gap/acquisition/state/planning/delegation/stop 等 controlled/diagnostic suites 已在全局 substrate 中产生 observation，但当前六-run CompetitionReport 没有把所有历史/诊断 run 强塞进同一个正式报告。
+2026-10-16 基线 `6654199` 的工程回归为 890 passed、12 integration deselected，mypy 670 source files，远端 CI 全通过；本轮不重跑收费模型评测，不把历史 12/12 集成结果标为今日完成。源码 migration head 为 `20261015_0037`，实际部署升级需要独立检查。
 
-Model execution 侧，`PromptAssemblyRecord`、`ModelRequest`、`ModelAttempt`、provider-exact `ModelUsage`、retry ordinal、request/response RuntimeArtifact opt-in、DeploymentRevision、BenchmarkSuite/Run/CaseRun、MetricObservation 与 CompetitionReport 都已经有 durable owner。RecordedModelProvider 在 remote dispatch 前写 logical request/attempt，transient retry 形成同一 request 下的多个 physical attempt；provider 返回 token/cache usage 时按 exact observation 记录，缺失字段保持 unavailable。2026-10-12 更新：M6 Product/Case Decision 与 M5 Investigation planning 已接入 model token/retry reserve→actual settlement；M3 semantic extraction 仍未接入。提供方不返回精确货币成本时，`external_cost` 与 monetary metric 保持 unavailable，不能与“ModelUsage 不存在”混为一谈。
+完整 Historical Knowledge Reader/R3 重执行、`auto` dialect negotiation 的逐 HTTP-exchange 记账、更广 live Agent/Case-read/困难 QA 分母及生产恢复演练仍开放。R1 prompt/response artifacts 是隐私约束下的显式 opt-in，不能作为必须自动全量保存的待办。Pre-context retrieval failure 的 durable attempt 已由 migration 0033 补齐。
 
-当前剩余结构性缺口集中在三处：M1–M3 仍没有完整 versioned Historical Knowledge Reader，因此 R3 full Agent historical re-execution 必须 fail closed；普通在线请求默认不复制 prompt/response payload，R1 exact model-boundary artifact replay 只在显式 opt-in 的正式测量路径成立；OpenAI-compatible adapter 内部的 structured-output dialect fallback 仍可能对应多个 HTTP exchange、但 recorder 只看到一个 ModelAttempt。RETRIEVE 在 Context/TaskRun 建立前失败时现由独立 `RetrievalInvocation(disposition=failed)` 留下请求坐标与异常类别（迁移 `20261009_0033`），不再属于开放缺口。更广的 live Case-read/long-Investigation、真实 external Capability、授权 asset/provider 与 human-adjudicated incident/normative denominator 属于后续扩展，不再被描述成“评测框架没做完”。
-
-2026-10-09 补充：上述 dialect fallback 粒度缺口限于 `auto` 协商路径。对探针已确认的 DeepSeek dialect，运行时已显式配置 `json_object`，单次模型调用只发送一次 HTTP exchange；这个新配置进入 DeploymentRevision digest，不回写之前 `decision-model-v2` 的 QA 指标。
-
-当前工程 gate：`make check` **522 passed / 12 skipped**，Ruff 全绿，`mypy` **534 source files / 0 errors**；真实 PostgreSQL/Redis + LocalStack integration suite **12/12**，Alembic single head=`20261002_0029`。正式 CompetitionReport 继续绑定它运行时冻结的 DeploymentRevision；10/03 之后的 projection deadlock hardening 与文档更新不会倒写历史 benchmark provenance，后续若要评测新代码必须冻结新的 DeploymentRevision。
-
-本文基于当前本地实现：
-
-- PromptAssembly 已经持有 ordered fragments、trust/cache class、assembly hash 和 stable prefix hint；
-- ModelProvider 已统一服务 M3 semantic extraction、M5 Investigation planning 和 M6 Decision planning；TD3 recorder 已把 logical request 与 physical attempt 变成 durable operational entity，并记录 provider-exact token/cache usage；Budget settlement 仍未把这些 actual usage 回结算到 reserve/commit/release；
-- BudgetGovernor 已定义 model_tokens、external_cost、retries 等资源；ModelUsage/ModelAttempt 已是统一 measurement source，但 reserve/commit/release 与实际 provider usage 的闭环仍未完成，精确货币成本缺失时保持 unavailable；
-- Trajectory 已有 latency / tool_calls / cost 字段，ModelAttempt 现在提供独立 model-call operational record；跨层 trace/report 已能通过 BenchmarkCaseRun 与 execution/task refs 关联；
-- InvestigationSnapshot / ReplayCheckpoint 已经固定 Case / Context / Policy / Capability / model / prompt coordinate，但真实 historical Agent re-execution 被 M1–M3 latest-only Knowledge reader 阻塞；
-- packages.evaluation 已有 M1 monitoring、M2 diagnostics、M3 evidence-aware enrichment P/R、evaluation-neutral M6 QA/session scorer、Agent/security/fault/long-Investigation metrics、durable Benchmark Runtime、CompetitionReport、M7 replay compare 和 Skill promotion gate；当前比赛关键空白已经转成 denominator breadth 与 historical-world replay，而不是 QA/Agent/fault substrate 缺失；
-- TD2A Product Application 的 Question seam 已可执行，`request_id → TaskRun → Execution → ModelRequest → DecisionResult / Investigation` 已进入 live benchmark provenance。
-
-因此 TD3 第一版优先冻结四个 owner：
-
-1. World Snapshot / Historical Read：同一 benchmark / replay 运行读取哪个世界。
-2. Model Execution Record：每一次逻辑模型请求与物理 provider attempt 到底发生了什么。
-3. Benchmark Runtime：固定 suite、gold、系统版本与执行条件，运行并产出可比较指标。
-4. Measurement / Operations：把 TaskEvent、Trajectory、CapabilityInvocation、ModelAttempt、Budget 与 deployment revision 连接成可解释运行链。
-
-KV cache、Agentic RL、small-model optimizer、自动 prompt search 都不属于 TD3 第一版前置条件。
-
----
+完整验收结论、可复现证据及未完成关闭条件见 [当前验收台账](Current-Acceptance)。本文继续冻结 WorldSnapshot、Model execution、Benchmark、measurement 四个 owner，不改变历史报告口径。
 
 ## 1. Ownership：Measurement Plane 不接管 Online Runtime
 
@@ -82,7 +57,7 @@ Measurement 不可以在线改变 Task completion，不因 benchmark 得分低�
 
 M4 state event 可以按 revision 重建，Task/Context/Model/Benchmark coordinate 也已经 durable；但 M1–M3 Knowledge 仍以 current read model 为主。Object properties、identifier binding、EvidenceLink visibility 与 structured retrieval 没有覆盖任意旧 Knowledge revision 的完整 reader，CurrentProjection 更只代表最新世界。因此 historical Agent replay 必须在 world 不可精确读取时 fail closed，不能拿 latest projection 冒充旧世界。
 
-### 2.2 ModelUsage 已可观测，Budget actual settlement 仍未闭合
+### 2.2 M5/M6 用量结算已闭合，M3 仍待接入
 
 RecordedModelProvider 会保存 provider-exact input/output/reasoning/cached token usage，retry attempt 也有独立 ordinal；evaluation 可以直接从 ModelAttempt 聚合这些事实。M6 Product/Case Decision 与 M5 Investigation planning 现在为每次模型尝试预留 token 与 retry 预算，并在 ModelAttempt 终态按 provider exact 用量或预留上界结算；M5 允许轮次来自任务预算，恢复时计入已记录的逻辑模型请求。M3 semantic extraction 尚未统一使用这条预算链。货币成本只有 provider/executor 明确返回 exact value 才能成为 metric；缺失时必须保持 unavailable。
 
@@ -345,9 +320,9 @@ provider 返回 usage 时标记 provider_exact；只有明确 tokenizer 时才�
 
 ## 9. Budget 与 Model Execution 结算
 
-当前 BudgetGovernor 已有 MODEL_TOKENS / EXTERNAL_COST / RETRIES。下面是 TD3 的**目标结算 contract**。截至 2026-10-09（产品仓库 `ec85421`），M6 Product QA 和 Case 决策已在每次物理 ModelAttempt 前预留 model_tokens，重试 attempt 同时预留 retries；终态按 provider exact usage 结算，没有 usage 时按预留上界保守结算，而 ModelUsage 仍标 unavailable。调用前耗尽 deadline 会释放预留。若实际 usage 超过预留估算，账本记录真实超额、后续剩余额度为零。M3/M5 尚未传入模型 token 预留坐标；provider 也未提供可信货币成本，因此 external_cost 仍未结算，不能把这一段读成全链路完成：
+BudgetGovernor 提供 MODEL_TOKENS / EXTERNAL_COST / RETRIES。M6 Product/Case 决策和 M5 调查规划在每次物理 attempt 前预留 token/retry；终态按 provider exact usage 结算，无 usage 时保守消耗预留上界，ModelUsage 仍标 unavailable。调用前 deadline 耗尽释放预留，实际超额保持真实并清空剩余额度。M5 恢复时从持久 ModelRequest 数量续接规划轮次。
 
-2026-10-12 更新：上段的 M5 状态是 10-09 历史记录。当前 Product 调查接纳为每个允许的规划轮次建立 token/retry 账户，M5 Planner 给 RecordedModelProvider 传递预留坐标；Role 读取账户允许轮次，恢复时从已持久化的 ModelRequest 数量续接。M3 与货币成本仍不在此闭环内；这一修正尚未经过余额不足期间的付费模型实跑。
+未关闭的是 M3 模型预算链与 provider 未返回的精确货币成本；external_cost 不从价目表推算。本轮 recorder 受控回归通过，不将其描述为新的收费模型效果实验。完整结算目标如下，其中货币值必须有可信提供方观测：
 
 ~~~text
 调用前
@@ -1415,7 +1390,7 @@ AdjudicationRecord
 - latency / failure / retry ordinal / M3-M5-M6 purpose metadata 已可下钻；
 - provider-exact token/cache usage 已进入 measurement；
 - request/response artifact 为显式 opt-in，不把敏感 payload 默认全量持久化；
-- 仍开放 Budget actual settlement；adapter-internal HTTP exchange 粒度只在 `auto` fallback 路径开放，已知 dialect 应在部署前固定。
+- M5/M6 token/retry settlement 已完成；M3 仍开放。adapter-internal HTTP exchange 粒度只在 `auto` fallback 路径开放，已知 dialect 应在部署前固定。
 
 ### Slice B — PromptAssembly Persistence — 主体闭环
 
@@ -1490,7 +1465,7 @@ TD3 第一版完成后，应能不靠人工猜日志回答：
 
 如果这些问题仍需要“看代码大概推断”，Measurement Plane 还没有完成。
 
-截至 2026-10-04，Model/Prompt/Task/Decision/Benchmark/Metric/Evidence 的正式链路已经可以从 CompetitionReport 下钻，不再依赖人工猜日志；仍为 partial 的核心是第 1/10 项对应的完整 Historical WorldSnapshot/旧世界读取，以及第 4/5 项中 provider 未返回 exact monetary cost 或 adapter 内部 HTTP negotiation 时的物理粒度。
+截至 2026-10-16，Model/Prompt/Task/Decision/Benchmark/Metric/Evidence 的正式链路已经可以从 CompetitionReport 下钻，不再依赖人工猜日志；仍为 partial 的核心是第 1/10 项对应的完整 Historical WorldSnapshot/旧世界读取，以及第 4/5 项中 provider 未返回 exact monetary cost 或 adapter 内部 HTTP negotiation 时的物理粒度。
 
 ---
 

@@ -1,6 +1,6 @@
 # Product knowledge network
 
-Applies to branch `feat/product-experience-october`, 2026-10-12 implementation.
+Applies to the current `main` implementation. Acceptance scope and remaining historical-world limitations are recorded in [Current acceptance](Current-Acceptance).
 
 The new `/api/v1/intelligence/objects/{object_id}/network` projection belongs to
 `packages/intelligence/knowledge/network.py`; HTTP transport remains in the knowledge

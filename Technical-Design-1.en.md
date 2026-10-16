@@ -10,15 +10,15 @@ Requirements owns what the system needs to do; [01-Data-Sources-and-Processing](
 
 This is Technical Design 1. Its scope ends at the M1–M3 Data Plane, M3→M4 handoff, and the Case / Trajectory / Experience storage seam. Task Routing, Perception, Investigation State, Agent Runtime, Execution Control Plane, and Decision/QA for M4–M6 are defined in [Technical Design 2](Technical-Design-2.en).
 
-### Implementation status — 2026-10-04
+### Implementation status — 2026-10-16
 
-The M1–M3 Data Plane has reached **verified M3→M4 storage/read handoff / frozen semantic-enrichment contract / source-lifecycle compatibility closure**. All four retention paths have executable paths: `hot_window` is carried by NVD + the Redis Hot Bug working set; `durable_managed` by managed document revision/chunk, PostgreSQL FTS, provider-neutral dense embedding state, and evidence-gated semantic extraction; `selective_index` has expanded from GitHub repo metadata to first-class Issue / PullRequest / Commit / Release objects and an explicit reference graph; `incident_signal` has SignalItem / IncidentCandidate / durable Incident timeline. Hot Bug promotion and provider enrichment continue through `AcquisitionRun → EvidenceIngress → evidence-backed knowledge writer`.
+M1–M3 implements continuous acquisition, Evidence/Knowledge, document revisions/indexes, deterministic enrichment, incident candidates/promotion/timelines and the M3→M4 read handoff. Current configuration contains 106 catalog entries, 71 executable SourceDefinitions and 43 scheduled sources; these counts are not a live-health measurement.
 
-The M3→M4 storage/read boundary has landed: knowledge reads return `EvidenceRef` for claims/relations; Current Projection includes `current_vulnerability_view`, `current_affected_versions`, `current_fix_status`, `current_repo_security_state`, and `current_incident_view`. The executable contract now includes the `enrichment-v1` vocabulary, the eight-category product source coverage contract, monitoring-latency sample semantics, and an evidence-aware enrichment scorer. Deterministic/source-asserted writes reject unregistered vocabulary, while unregistered semantic results are marked exploratory. The document semantic processor still requires every proposal to carry a verbatim quote locatable in the source chunk. Canonical CWE/`has-weakness`, source-specific NVD/CVE5/OSV/CSAF applicability, FIRST EPSS, GitHub Advisory EPSS/fixed-version, explicit PoC evidence, and the InternetAsset→CPE→full-NVD-configuration applicability join are implemented. Remaining M3 work is primarily broader authorized live-asset, paper/incident, and semantic-provider denominators rather than another generic risk field. ANN / hybrid retrieval / reranking remain workload-driven decisions.
+CWE, explicit PoC, FIRST/GitHub EPSS, NVD/CVE5/OSV/CSAF applicability, fixed versions, asset CPE joins and exact paper-CVE links are implemented. Material quality gates, retained-evidence reparsing, PDF encoding repair, registered-source expansion and evidence-bound curated incidents are also implemented. Their breadth and quality remain subject to frozen evaluation denominators.
 
-The current formal code coordinate passes `make check`: **522 passed / 12 skipped**, Ruff is clean, and `mypy` reports **534 source files / 0 errors**; the real PostgreSQL/Redis + LocalStack integration suite passes **12/12**. One formal deployment, `deployment:0e16e1b574d5b6383434e7fc80f64cc4`, now binds six M1/M3/M6/fault-recovery BenchmarkRuns into a CompetitionReport. M1 has **12/12 evaluable** scheduled samples in its frozen window with p50=`357.709s`, p95=`7241.893s`, and within-6h=`100%`; under the same formal run and independent expected-event manifest, `source_delivery_coverage=61.538%`, which remains an explicit coverage weakness rather than being hidden by the latency result. The current formal M3 aggregate is **292 TP / 1 FP / 1 FN**. Product QA proves that a compatible model endpoint can traverse the TD1 Evidence/Knowledge → TD2/2A Context/Decision path and produce formal evidence. M3 semantic/dense provider E2E remains a separate expansion denominator and is not conflated with the closed structured-M3 or Product-QA results. Source ownership, external access blockers, and credentials continue to be recorded as source/provider facts rather than using the presence of a temporary credential as an architecture-completion criterion.
+Local Compose pauses background model stages and automatic editorial by default. Collection, evidence retention, lexical indexing, deterministic enrichment and projections continue. Dense/semantic/normative document work requires explicit enablement and configured providers. Startup synchronizes registry/schedule state while preserving cursor/backoff; time-bounded asset sources remain on demand.
 
-The compatibility closeout turns configuration claims into runtime invariants: `SourceModel.enabled` represents source capability while `schedule_policy.enabled` controls scheduler activation only; every `time_bounded` source has a downstream consumer, every Hot Bug adapter has both hot and durable normalizers, and every Incident adapter has a signal extractor. Shodan / Censys / FOFA / ZoomEye normalize to provider-neutral `AssetObservation`; CVE Program/cvelistV5 now closes Hot→durable canonical promotion; promoted Incidents keep absorbing later material signals into revisions/timeline/evidence; Managed HTML uses bounded revalidation; and `EvidenceIngress` preserves a revision-collision Observation when the same provider revision/idempotency key arrives with a different content hash. These changes do not expand the M3→M4 boundary; they make the world handed to M4 executable and traceable across its lifecycle.
+The [acceptance register](Current-Acceptance) distinguishes current code checks, retained benchmark results and open delivery/semantic/asset/incident-quality denominators. Historical 2026-10-01/08 metrics do not describe current runtime health. See the [information-quality/report contract](Information-Quality-and-Reports-2026-10) for public material and report boundaries.
 
 ## Architecture
 
@@ -29,7 +29,6 @@ The SecFusionAgent Data Plane has three classification axes that must not substi
 - **Durable value/state family**: Knowledge, Incident, Insight, and Experience answer “what the system accumulates durably.”
 
 One provider may produce several source streams, and one source class may enter different processing paths depending on the object/content. Processing convergence only reuses runtime and retention mechanics; it never collapses source authority or provenance. The Website model “eight source classes → four primary processing paths + asset side path” uses the same semantics as this design.
-
 
 `SourceDefinition.retention_mode` is the executable encoding of the processing path; the design does not introduce a second enum:
 
@@ -457,7 +456,6 @@ The Scheduler queries sources with `next_due_at <= now()` on a fixed tick, creat
 
 M1/M7 record provider fetch latency and monitoring latency separately. Competition monitoring latency uses `published_at → M2 available_at`: for a hot bug the endpoint is `HotNormalizationResult.available_at`, and for a durable source it is `NormalizationResult.committed_at`. This localizes the latency of source discovery, network fetch, hot ingest, and durable processing separately.
 
-
 ### M1 evaluation contract
 
 `config/source-inventory.json` serves both the product source inventory and the source-category coverage denominator. The portfolio is fixed to eight categories: `vulnerability / development / academic / vendor / independent / normative / assets / incidents`, and all eight count toward category coverage; the competition threshold is `≥7`. `assets` is acquired through an M3 on-demand enrichment side path but remains a first-class source category. A category counts as supported only when it has a `coverage=owned` fixed/grouped owner and the runtime adapter factory can construct it. A dynamic resolver, partial ownership, or one successful live probe does not increase the category count.
@@ -553,7 +551,6 @@ NormalizationResult
 
 `HotNormalizationResult` drives Bug Stream priority/enrichment; `IncidentSignalResult` drives Incident Watch clustering/follow-up; `NormalizationResult + KnowledgeChange` together with the incident revision/outbox drives durable M3, current projections, and the Indexer. Requirements monitoring latency uses `available_at/committed_at` of the corresponding lifecycle.
 
-
 ### M2 quality contract
 
 M2 automatically merges identity only through strong identifiers or reproducible deterministic cross-reference. CVE/GHSA/OSV/CNVD/CNNVD, DOI/arXiv, GitHub repository full name, package PURL or ecosystem+name, and commit SHA can act as strong identifiers; name similarity, title similarity, and embedding proximity create candidates only and do not directly merge objects.
@@ -610,7 +607,6 @@ Domain processors extend object types, claim predicates, and relation types, whi
 A paper, vendor report, system/model card, or independent research enters M2 as evidence/object first. M3 produces an `InsightCandidate` according to the promotion criteria in 04, recording the existing claims it supports, refutes, or extends, the evidence maturity, what changed, and the processing revision; source authority continues to be held by the original observation.
 
 A `KnowledgeChange` is emitted after a knowledge commit. The Indexer builds chunks, metadata, and embeddings for added/changed documents/objects; an old index entry is invalidated by upstream revision. M4–M6 can read canonical knowledge immediately, semantic retrieval reads the corresponding `indexed_revision`, and the M7 benchmark fixes the knowledge/index revision to stay reproducible.
-
 
 ### Vocabulary and enrichment closed set
 
@@ -826,7 +822,7 @@ The first implementation round proceeds in independently acceptable vertical sli
 
 Every slice runs from a real external source to a locally queryable state; the next slice reuses the previous slice's contracts.
 
-Historical checkpoint (2026-09-26): at that point the M3→M4 handoff already had an executable gate, and Foundation, Hot Bug, Promotion/Canonical Knowledge, provider-backed Enrichment, the Incident domain, HTML/PDF/plain Managed Content, Current Projection, the GitHub development graph, lexical/dense indexing, the semantic evidence gate, time-bounded Internet asset observation, S3-compatible ArtifactStore, outbox/Celery replay/idempotency, and the Experience storage seam had code/tests; real PostgreSQL/pgvector/FTS, Redis, Celery, and S3-compatible integration had passed. The MinIO/provider-access, Shodan-credential, semantic+dense live-E2E, OSV `GIT fixed` sample, and Incident-follow-up gaps listed by that checkpoint are historical progress state; current completion is defined by the 2026-10-04 status and formal benchmark evidence above. Task routing, query construction, retrieval fusion/reranking, candidate assembly, Percept construction, and Investigation State remain owned by M4 / Technical Design 2.
+Historical checkpoint (2026-09-26): at that point the M3→M4 handoff already had an executable gate, and Foundation, Hot Bug, Promotion/Canonical Knowledge, provider-backed Enrichment, the Incident domain, HTML/PDF/plain Managed Content, Current Projection, the GitHub development graph, lexical/dense indexing, the semantic evidence gate, time-bounded Internet asset observation, S3-compatible ArtifactStore, outbox/Celery replay/idempotency, and the Experience storage seam had code/tests; real PostgreSQL/pgvector/FTS, Redis, Celery, and S3-compatible integration had passed. The MinIO/provider-access, Shodan-credential, semantic+dense live-E2E, OSV `GIT fixed` sample, and Incident-follow-up gaps listed by that checkpoint are historical progress state; current completion is defined by the 2026-10-16 status and formal benchmark evidence above. Task routing, query construction, retrieval fusion/reranking, candidate assembly, Percept construction, and Investigation State remain owned by M4 / Technical Design 2.
 
 ## Design references
 

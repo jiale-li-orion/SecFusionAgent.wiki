@@ -19,8 +19,8 @@ export const pipeline = [
   ["M2","证据与规范化","Evidence","M2 保存原文和具体来源版本，再完成身份归并、去重与冲突保留，使后续结论能够回到原始证据。","M2 preserves source text and concrete revisions, then normalizes identity, deduplicates records and retains conflicts so later claims remain traceable.","done"],
   ["M3","富化与关联","Enrich","M3 为已规范化对象补充版本、修复、利用状态、开发对象和事件关系，并为每条关系保留来源依据。","M3 enriches normalized objects with versions, fixes, exploitation state, development objects and incident relations while retaining provenance for every relation.","done"],
   ["M4","调查状态","Context","M4 把已确认事实、冲突、待确认项、待补证据和历史版本组织进同一个调查案例，使后续调查始终基于可恢复的状态继续。","M4 organizes confirmed facts, conflicts, unknowns, EvidenceNeed items and historical revisions inside one Case so investigation continues from recoverable state.","done"],
-  ["M5","自动调查","Investigate","M5 围绕调查案例中显式存在的待补证据调用外部能力补证，并把新增材料按来源角色写回同一个调查状态。","M5 invokes external capabilities around explicit EvidenceNeed items and writes newly gathered material back to the same Case with its source role preserved.","review"],
-  ["M6","研判与问答","Decide","M6 依据当前证据集合形成带引用的判断和回答；证据强度仍处于待补状态时，它会保留待确认项并生成下一轮调查任务。","M6 produces cited judgments and answers only from the current evidence set; when evidence remains insufficient, it preserves unresolved items and emits the next investigation continuation.","review"]
+  ["M5","自动调查","Investigate","M5 围绕调查案例中显式存在的待补证据调用外部能力补证，并把新增材料按来源角色写回同一个调查状态。","M5 invokes external capabilities around explicit EvidenceNeed items and writes newly gathered material back to the same Case with its source role preserved.","done"],
+  ["M6","研判与问答","Decide","M6 依据当前证据集合形成带引用的判断和回答；证据强度仍处于待补状态时，它会保留待确认项并生成下一轮调查任务。","M6 produces cited judgments and answers only from the current evidence set; when evidence remains insufficient, it preserves unresolved items and emits the next investigation continuation.","done"]
 ]
 
 export const hfCase = {

@@ -179,12 +179,11 @@ export function Overview({ lang }) {
   const zh = lang === "zh"
   const runtime = useDataPlaneRuntime()
   const projectStatus = useProjectStatus()
-  const taxonomy = runtime?.taxonomy
   const health = runtime?.source_health?.counts
   const lastHour = runtime?.rolling_windows?.["1h"]?.scheduled_monitoring
-  const catalogEntries = taxonomy?.catalog_entries ?? 101
-  const executableSources = taxonomy?.executable_sources ?? 66
-  const scheduledMonitors = taxonomy?.scheduled_monitors ?? 39
+  const catalogEntries = projectStatus?.catalog_entries ?? "—"
+  const executableSources = projectStatus?.source_definitions ?? "—"
+  const scheduledMonitors = projectStatus?.scheduled_monitors ?? "—"
 
   const sourceNames = zh
     ? ["漏洞数据库", "代码平台", "厂商公告", "独立研究", "学术论文", "法规规范", "互联网资产", "安全事件"]
@@ -192,12 +191,12 @@ export function Overview({ lang }) {
 
   const capability = zh
     ? [
-        ["多源采集", `系统维护 8 类、${catalogEntries} 个来源条目，其中 ${executableSources} 个具有可执行 owner、${scheduledMonitors} 个进入主动 scheduled monitoring；每次读取继续记录来源、发布时间、采集时间与具体版本。`],
+        ["多源采集", `系统维护 8 类、${catalogEntries} 个来源条目，其中 ${executableSources} 个具有可执行 owner、${scheduledMonitors} 个配置为 scheduled monitoring；每次读取继续记录来源、发布时间、采集时间与具体版本。`],
         ["证据关联", "系统把漏洞、软件包、仓库、修复、研究材料与安全事件连接到统一对象，同时保留每条关系的来源依据。"],
         ["持续调查", "AI Agent（智能体）围绕待补证据继续查询、取证和更新调查状态，最终形成可以回溯原文的研判结果。"],
       ]
     : [
-        ["Multi-source ingestion", `The system maintains ${catalogEntries} source entries across 8 classes, with ${executableSources} executable owners and ${scheduledMonitors} active scheduled monitors, while preserving provenance, publication time, acquisition time and revision.`],
+        ["Multi-source ingestion", `The system maintains ${catalogEntries} source entries across 8 classes, with ${executableSources} executable owners and ${scheduledMonitors} configured scheduled monitors, while preserving provenance, publication time, acquisition time and revision.`],
         ["Evidence linking", "Vulnerabilities, packages, repositories, fixes, research and incidents are connected to stable objects with provenance for every relation."],
         ["Continuous investigation", "The Agent follows explicit evidence needs, gathers additional material and updates the same investigation into a citable conclusion."],
       ]
@@ -270,10 +269,11 @@ export function Overview({ lang }) {
         <div className="mx-auto max-w-[1180px] px-5 py-10">
           <div data-reveal className="grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start">
             <div>
-              <div className="sf-rule-label">{zh ? "实时运行" : "LIVE RUNTIME"}</div>
+              <div className="sf-rule-label">{zh ? "留存运行快照" : "RETAINED RUNTIME SNAPSHOT"}</div>
               <h2 className="sf-display mt-2 text-[29px] leading-[1.15] text-[#21353D]">
-                {zh ? "网站直接读取持续监测运行面。" : "The site reads the continuous monitoring runtime directly."}
+                {zh ? "来源配置与留存监测快照分别标识。" : "Source configuration and retained monitoring snapshots stay distinct."}
               </h2>
+              <p className="mt-3 text-[13px] leading-6 text-[#657579]">{zh ? "监测快照时间：" : "Monitoring snapshot: "}{runtime?.generated_at ?? (zh ? "未取得" : "unavailable")}</p>
               <a href={zh ? "sources.html#live-monitoring" : "sources.en.html#live-monitoring"} className="mt-4 inline-flex items-center gap-2 text-[14px] font-medium text-[#195A69]">
                 {zh ? "打开完整曲线与来源下钻" : "Open curves and source drill-down"} <ArrowUpRight className="size-4" />
               </a>

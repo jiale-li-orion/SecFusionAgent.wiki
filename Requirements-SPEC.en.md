@@ -6,6 +6,8 @@ English | [中文](Requirements-SPEC.md)
 
 Read this document before changing product behavior, technical design or evaluation criteria. This document defines the decomposition rationale, module division, data semantics and acceptance criteria of SecFusionAgent. The Requirements Review completed on `2026-09-25`, and this file serves as the frozen requirement baseline; design changes that alter M1–M8, C1–C3, the acceptance criteria or the four risk boundaries re-enter Requirements Review. The scoring table, the deliverable list and the competition schedule are held by [Topic 9 original text](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现); technical architecture, component selection, models, databases and interfaces belong to the Technical Design Review.
 
+Current implementation acceptance is tracked separately in [Current acceptance](Current-Acceptance); this requirements baseline does not assert that every criterion has passed.
+
 ## Decomposition Rationale
 
 The competition scoring criteria give three capabilities, whose module boundaries follow the stages of the data flow: monitoring, enrichment and question answering read and write the same security intelligence, and each answers the question of one stage — where the material comes from, whether different materials describe the same object, what is still missing around one question, and what conclusion the existing evidence supports. One function page can expose several modules in parallel, and one module can be consumed by several pages.
@@ -122,7 +124,6 @@ Internal stages: build and deployment, log and metric collection, alerting, fail
 Acceptance: containerized deployment runs repeatably; `CI/CD`, logs, monitoring and alerting are verified in operation; a failure can be located to the task and the source; the design tradeoffs, evaluation method and failure handling of each module are explained clearly by team members and reproduced with experiments, and code is reviewed section by section after AI assistance.
 
 The development order is `SPEC → Requirements Review → DESIGN → Technical Review → PROBE → module implementation → integration testing / system evaluation → Release → Deploy → Operate → Incident / Feedback → next iteration`. **Probe** answers only high-risk technical questions: whether a source can be collected reliably, whether the vulnerability samples of a certain kind of repo support a benchmark, whether an evaluation method can distinguish good from bad. The probe conclusion returns to the formal design.
-
 
 ## M1–M3 Review Addendum — 2026-09-26
 

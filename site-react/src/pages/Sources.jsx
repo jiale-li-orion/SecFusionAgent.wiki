@@ -93,8 +93,8 @@ function RuntimePanel({ lang, runtime }) {
     <section id="live-monitoring" className="scroll-mt-28">
       <div data-reveal className="flex flex-col gap-6 border-b border-[#C9D2CD] pb-7 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-[800px]">
-          <div className="sf-rule-label">LIVE DATA PLANE · SCHEDULED MONITORING</div>
-          <h2 className="sf-display mt-3 text-[34px] leading-[1.12] text-[#21353D] sm:text-[38px]">{zh ? "持续监测运行面板" : "Continuous monitoring runtime"}</h2>
+          <div className="sf-rule-label">RETAINED DATA PLANE · SCHEDULED MONITORING</div>
+          <h2 className="sf-display mt-3 text-[34px] leading-[1.12] text-[#21353D] sm:text-[38px]">{zh ? "持续监测留存快照" : "Retained monitoring snapshot"}</h2>
           <p className="mt-4 text-[16px] leading-7 text-[#52666C]">
             {zh
               ? "正式 monitoring epoch 之后的主动采集进入这一运行面。Fresh、Backfill、按需查询和历史预埋分别记账；曲线、健康状态与来源下钻直接读取运行快照。"
