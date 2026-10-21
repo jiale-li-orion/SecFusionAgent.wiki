@@ -3,6 +3,7 @@
 **当前产品与验收**
 
 * [验收台账与剩余工作](Current-Acceptance)
+* [初赛评估与冻结结果（2026-10-17）](Evaluation-Preliminary-2026-10-17)
 * [产品体验](Product-Web-Experience-2026-10)
 * [视觉系统](Product-Web-Visual-System)
 * [信息质量与研报](Information-Quality-and-Reports-2026-10)

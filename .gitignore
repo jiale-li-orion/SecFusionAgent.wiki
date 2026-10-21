@@ -1,0 +1,27 @@
+# Local-only workspace, authored notes, and private competition deliverables.
+/README.md
+/本地wiki/
+/.local/
+/交付成果/
+
+# Keep editable presentations, reports, video and export bundles off the public Wiki.
+*.ppt
+*.pptx
+*.pdf
+*.doc
+*.docx
+*.mp4
+*.mov
+*.webm
+*.zip
+*.7z
+*.tar.gz
+*.bak
+*.tmp
+*.log
+
+# Regenerable website build products and architecture preview artifacts.
+/site-react/node_modules/
+/site-react/dist/
+/site/diagrams/*.png
+/site/diagrams/*.visual-check.*

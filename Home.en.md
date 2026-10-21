@@ -4,13 +4,13 @@ English | [中文](Home)
 
 **Agent-driven AI security intelligence fusion and assessment.** The current product combines continuous evidence collection, intelligence reading, event timelines, a subject-filtered material library, private questions/investigations and explicitly published HTML briefings.
 
-## Current state — 2026-10-16
+## Current state — 2026-10-21
 
-The latest implementation is on the code repository's default `main` branch. M1–M3, M4–M6, Task Runtime, the evaluation substrate and the four-space Product Web are implemented. Current code checks passed on baseline `6654199`; retained model benchmarks have their own deployment/sample dates and are not current runtime measurements.
+The code repository's `main` branch was last verified at `e75646e` (2026-10-19). M1–M3, M4–M6, Task Runtime, the evaluation substrate and the four-space Product Web have working implementations. Acceptance distinguishes implemented code, bounded validation, and open-world quality. The 2026-10-17 preliminary evaluation has a separate frozen deployment and cannot be treated as a current production measurement.
 
 Local Compose pauses unattended document-model stages, automatic editorial and new WATCH wakeups. Collection, evidence, lexical indexing, deterministic enrichment and user-requested QA/investigation remain available. Report reads use deterministic HTML rendering and do not call a model. No daily monetary cap is imposed.
 
-Start with the [current acceptance register](Current-Acceptance): it closes implemented TODOs and retains explicit requirements for historical-world replay, real isolation, full A2A transport, M3 model-budget settlement, production recovery and broader live-quality denominators. The 09-27 implementation review and 10-08 finals review are historical checkpoints, not the current task list.
+Start with the [current acceptance register](Current-Acceptance) and the [preliminary evaluation (Chinese, 2026-10-17)](Evaluation-Preliminary-2026-10-17): it closes implemented TODOs and retains explicit requirements for historical-world replay, real isolation, full A2A transport, M3 model-budget settlement, production recovery and broader live-quality denominators. The 09-27 implementation review and 10-08 finals review are historical checkpoints, not the current task list.
 
 ## Product and implementation contracts
 
@@ -34,7 +34,7 @@ TD1 owns the data plane; TD2 owns investigation/execution; TD2A owns Product App
 | [Technical Design 1](Technical-Design-1.en) | M1–M3 Data Plane, M3→M4 handoff, storage/runtime architecture and the Case/Trajectory/Experience seam |
 | [Technical Design 2](Technical-Design-2.en) | M4–M6 Task Routing, Query Construction, Perception, Investigation State, Agent Runtime, Execution Control Plane and Decision/QA |
 | [Topic 9 original text](赛题：网信产业应用赛道‐智能体驱动的-AI-安全知识情报系统设计与实现) | Plain-text transcript of the competition topic PDF, with chapter numbering and scoring items following the original |
-
 | [Technical Design 2A](Technical-Design-2A) | Current Product Application/API contracts |
 | [Technical Design 3](Technical-Design-3) | Measurement/evaluation contracts |
 | [Current acceptance](Current-Acceptance) | Implemented scope, retained evidence and open criteria |
+| [Preliminary evaluation, 2026-10-17 (Chinese)](Evaluation-Preliminary-2026-10-17) | Frozen QA and M3 metrics, canonical M1 delay failure, exact reproducibility scope |

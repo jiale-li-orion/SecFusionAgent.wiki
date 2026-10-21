@@ -6,15 +6,19 @@ TD1 解决外部世界如何进入系统并形成可追溯 Knowledge；TD2 解�
 
 TD3 因此定义 Measurement / Model Execution / Evaluation Plane。它不替代 M7，不重新定义 M3 enrichment P/R，也不把在线 Runtime 交给 evaluator 控制；它把当前已经存在但分散的 PromptAssembly、ModelProvider、Budget、Trajectory、ReplayCheckpoint、Snapshot、Product trace 和 competition metric 收敛成一套可冻结的运行坐标和评测执行模型。
 
-### 实现与评测状态 — 2026-10-16
+### 实现与评测状态 — 2026-10-17
 
 ModelRequest/Attempt、PromptAssembly、provider usage、DeploymentRevision、BenchmarkSuite/Run/CaseRun、MetricObservation 和 CompetitionReport 均有 durable owner。M5/M6 已做 token/retry reserve→settle；M3 semantic/normative 模型预算结算仍未统一。精确货币成本缺失时保留 unavailable，token × 定价仅是运营估算。
 
-最新留存报告是 `benchmarks/competition/current.json`：`eb0a1c43-a786-434e-904a-fd976d751105`，生成于 2026-10-08，绑定 `deployment:2713f58f83915b2d0d0a9621ed4b7ac7`。它选择 M1、structured M3、CSAF/VEX、故障恢复、Product QA、session QA 六个 run。M3 为 292 TP/1 FP/1 FN；M6 留存 accuracy=100%、interactive max=3.655s。上述结果不是 2026-10-16 当前代码的新评测；样本、deployment、source window 和 excluded domains 由原 JSON 持有。
+2026-10-17 已执行新的有界真实模型 QA 及完整子基准回放，详见 [初赛评估章节](Evaluation-Preliminary-2026-10-17)。源码为 `cd46bae4563d28ebb5fc02490dcf354933113edd` 加本地未提交修改，各批保存 source snapshot 和独立 DeploymentRevision；不是已推送 main 的发布成绩。固定 Knowledge 8024，严格 `qa-v2` 保留失败分母。最终 v9 为 **27/28 全任务（96.43%）、25/26 两跳（96.15%）**，达到本轮 90% 目标；其中主开发集 19/20 两跳，六题复测 6/6。历史 v7 主集 12/20、v8 9/20 和六题首次留出 2/6 均保留，复测不能称为新盲测。最终报告 `20fcc81a-cbef-46b6-9d90-a30a8498a4a9` 绑定 `deployment:056e482bdb3598135b48cb6c192e5e2a`，包含 10 个 run。
 
-2026-10-16 基线 `6654199` 的工程回归为 890 passed、12 integration deselected，mypy 670 source files，远端 CI 全通过；本轮不重跑收费模型评测，不把历史 12/12 集成结果标为今日完成。源码 migration head 为 `20261015_0037`，实际部署升级需要独立检查。
+来源类别支持为 8；结构化 M3 snapshot 回放仍为 292 TP/1 FP/1 FN，P/R 均 99.659%；M2、M5、controlled security、11 类 adversarial security 及 3 项恢复均有本批运行证据。canonical M1 的最大延迟检查仍 FAIL。Hot Pool 的 3,737 条留存 NVD 记录只证明最后更新至成功采集完成的上界 ≤6h；不能证明首次发布至首次采集或完整 delivery。窗口内发布的 281 条留存记录中，仅 180 条的该发布上界 ≤6h，旧采集时刻可能已被 latest 覆盖，故首次采集时延仍未证实。
 
-完整 Historical Knowledge Reader/R3 重执行、`auto` dialect negotiation 的逐 HTTP-exchange 记账、更广 live Agent/Case-read/困难 QA 分母及生产恢复演练仍开放。R1 prompt/response artifacts 是隐私约束下的显式 opt-in，不能作为必须自动全量保存的待办。Pre-context retrieval failure 的 durable attempt 已由 migration 0033 补齐。
+`benchmarks/competition/current.json` 中 2026-10-08 报告 `eb0a1c43-a786-434e-904a-fd976d751105` 仍作为历史 six-run 证据保留；其中旧 QA accuracy=100%、interactive max=3.655s 不代表本次严格两跳结果。preliminary profile 与下文保留的 finals 设计分别版本化，不能混合 metric revision、部署或样本来拼接成绩。
+
+2026-10-16 基线 `6654199` 的工程回归为 890 passed、12 integration deselected，mypy 670 source files，远端 CI 全通过；这些仍是当日工程证据，不冒充 10-17 全量重跑。本次授权的有界模型评测不恢复后台自动模型工作；各批设置、回归与运行坐标见新章节。源码 migration head 为 `20261015_0037`，实际部署升级需要独立检查。
+
+完整 Historical Knowledge Reader/R3 重执行、`auto` dialect negotiation 的逐 HTTP-exchange 记账、更广 live Agent/Case-read/困难 QA 分母及生产恢复演练仍开放。新 gold 的原始 blob 校验不代表历史缺失证据或缓存首次观测已修复。R1 prompt/response artifacts 是隐私约束下的显式 opt-in，不能作为必须自动全量保存的待办。Pre-context retrieval failure 的 durable attempt 已由 migration 0033 补齐。
 
 完整验收结论、可复现证据及未完成关闭条件见 [当前验收台账](Current-Acceptance)。本文继续冻结 WorldSnapshot、Model execution、Benchmark、measurement 四个 owner，不改变历史报告口径。
 
