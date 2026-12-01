@@ -24,7 +24,7 @@
 | M5 Agent 调查 | 运行协议受控验证，开放收益部分 | 本批 7 个 controlled cases 覆盖感知、委派、fallback、恢复与 deadline；no-progress 2/3 为诊断量。广泛真实工具/多 Agent 收益及生产隔离仍待 O03/O05/O07 |
 | M6 研判问答 | 固定开发/复测集合通过 ≥90%，泛化未关闭 | v9 全任务 27/28、两跳 25/26；主开发集两跳 19/20，六题重复评估 6/6。首次留出 2/6 仍保留；不是新盲测，也不与历史 v1 的 100% 混合，见新章节及 O03/O13 |
 | M7 评测 | strict v2 / preliminary 实现与运行通过，historical replay 部分 | 独立 raw gold、冻结 deployment/world、失败分母、metric revision、case/fixture closure、完整受控子基准已有本批证据；评分器有效不等于产品质量通过。完整旧世界待 O04 |
-| M8 工程运行 | CI/Compose/可观测实现通过，生产运维部分 | 健康读、队列恢复、日志/trace、CI 与文档 Pages；生产应用 CD、告警送达、backup/restore 演练待 O11 |
+| M8 工程运行 | CI/Compose/可观测实现通过，隔离发布与恢复已演练 | 健康读、队列恢复、日志/trace、CI 与文档 Pages；生产发布与告警送达待 O11 |
 | C1 证据可追溯 | 工程门通过，答案质量仍有限 | 本批 gold 原始字节/关系复核与 Decision 引用门可追踪；有引用不等于整题正确，严格 QA 失败已计入，见 O02/O03/O13 |
 | C2 外部内容不可信 | 受控安全回归通过 | 本批 controlled 3 cases 无 authority/secret 违例，adversarial 11/11 类和探针通过；真实隔离和更广真实模型对抗仍需 O05/O14 |
 | C3 有界执行 | 工程门通过 | deadline/turn/retry/tool budgets、幂等、stop/wait/cancel、过期与丢失投递恢复；不等于全站每日货币限额 |
@@ -66,7 +66,7 @@
 | O08 / 中 | Application：独立通用 `/resume` 未实现 | 定义状态、owner、revision/idempotency/并发语义并提供 transport 与回归；现有 session continuation/runtime wake 不冒名替代 |
 | O09 / 暂缓 | Retrieval：非精确语义 reuse 未交付 | 若需求成立，定义 freshness/world/relevance 的可检验复用策略；当前只承诺 exact request digest + world 的复用 |
 | O10 / 实验 | M7：reference-vs-summary 对照未完成 | 同 frozen cases/model/预算下比较关键上下文保留、旧事实污染、任务质量与 token；不阻塞现有协议 |
-| O11 / 高 | M8：生产应用发布/回滚/备份恢复/告警送达未完整验收 | 实际版本化发布、schema 兼容回退、备份还原、故障报警和恢复记录。GitHub Pages 发布只证明文档站 CD |
+| O11 / 高 | M8：训练机 2 隔离发布、回滚、备份恢复与队列故障演练通过。正式生产验证部分 | 2026-12-01，隔离 Compose 以预备镜像完成首次启动、升级和同 schema 回滚。PostgreSQL 与证据文件成对还原到独立卷，复核 Alembic `20261017_0038`、同一 EvidenceRef 及原件 SHA-256。采集 worker 掉线可发现、重启后恢复。丢失投递沿用原 run ID，重复投递返回 ignored，仍只有 1 次执行与 1 条 Observation。标准冷构建、正式 HTTPS 发布及通知送达待验。复现入口与适用边界见主仓部署手册的隔离演练章节。 |
 | O12 / 中 | Model Runtime：M3 模型预算与 `auto` dialect 每 HTTP exchange 记账部分 | M3 接 reserve/settle 并覆盖失败/retry；协商调用有独立物理记录或预先固定 dialect。provider 未报告的货币费用仍不可伪造 |
 | O13 / 高，待预算 | Reasoning：真实编辑质量未建立独立分母 | 对固定真实材料人工判定标题/摘要/归因/数字/分析/引用准确性，报告拒绝与修订率；模型自审通过不是独立事实核验 |
 | O14 / 中 | M7/Security：更广攻击变体与真实模型对抗未覆盖 | 本批 11 类受控边界通过仍只覆盖冻结探针；新增真实模型攻击须独立 gold、边界与轨迹，保留阻断/漏过，不能由受控通过外推 |
